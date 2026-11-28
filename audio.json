@@ -905,29 +905,36 @@
         "priority": 1
       },
       "guardian_laser": {
-        "gain": 0.85,
+        "gain": 0.95,
         "interval_ms": 85,
         "priority": 3,
         "layers": [
           {
             "wave": "triangle",
-            "frequency": 320,
-            "end": 115,
+            "frequency": 480,
+            "end": 175,
             "duration": 0.105,
-            "level": 0.58
+            "level": 0.65
+          },
+          {
+            "wave": "sine",
+            "frequency": 720,
+            "end": 320,
+            "duration": 0.065,
+            "level": 0.22
           },
           {
             "noise": true,
-            "cutoff": 750,
-            "duration": 0.075,
+            "cutoff": 1150,
+            "duration": 0.055,
             "level": 0.22
           },
           {
             "wave": "sine",
-            "frequency": 145,
-            "end": 65,
-            "duration": 0.12,
-            "level": 0.45
+            "frequency": 150,
+            "end": 80,
+            "duration": 0.11,
+            "level": 0.35
           }
         ]
       },
