@@ -905,7 +905,7 @@
         "priority": 1
       },
       "guardian_laser": {
-        "gain": 0.78,
+        "gain": 0.7,
         "interval_ms": 85,
         "priority": 3,
         "layers": [
@@ -981,7 +981,7 @@
         ]
       },
       "coin": {
-        "gain": 0.09,
+        "gain": 0.06,
         "interval_ms": 280,
         "priority": 2,
         "layers": [
