@@ -1357,8 +1357,11 @@ function drawTower(side,x,hp){
      towerConfigs[side]?.sheet_columns||4,towerConfigs[side]?.sheet_rows||1);
    if(towerConfigs[side]?.render_mode==='guardian'){
     const ratio=Math.max(0,hp/maxHp),left=x-width/2,top=y-16,phase=state.time;
-    if(ratio<.7){ctx.save();for(let i=0;i<(ratio<.3?9:4);i++){const p=(phase*.75+i*.19)%1,px=x-width*.17+Math.sin(i*2.4+p*4)*width*.12,py=top+height*.43-p*height*.48,r=3+p*12;ctx.globalAlpha=(1-p)*(ratio<.3?.38:.19);const smoke=ctx.createRadialGradient(px,py,0,px,py,r);smoke.addColorStop(0,'#35404a');smoke.addColorStop(1,'#35404a00');ctx.fillStyle=smoke;ctx.fillRect(px-r,py-r,r*2,r*2);}ctx.restore();}
-    if(ratio<.7){ctx.save();const color=ratio<.3?'#ff3543':'#ffb64b',pulse=ratio<.3?.63+.30*Math.sin(phase*9):.48;for(const [cx,cy,rx,ry] of Object.values(towerConfigs[side].lights)){ctx.save();ctx.translate(left+cx*width,top+cy*height);ctx.scale(rx*width,ry*height);const light=ctx.createRadialGradient(0,0,0,0,0,1);light.addColorStop(0,color);light.addColorStop(.65,color);light.addColorStop(1,'transparent');ctx.globalAlpha=ratio<=0?.2:pulse;ctx.fillStyle=light;ctx.fillRect(-1,-1,2,2);ctx.restore();}ctx.restore();}
+    if(ratio>0&&ratio<.1){ctx.save();for(let i=0;i<9;i++){const p=(phase*.75+i*.19)%1,px=x-width*.17+Math.sin(i*2.4+p*4)*width*.12,py=top+height*.43-p*height*.48,r=3+p*12;ctx.globalAlpha=(1-p)*.38;const smoke=ctx.createRadialGradient(px,py,0,px,py,r);smoke.addColorStop(0,'#35404a');smoke.addColorStop(1,'#35404a00');ctx.fillStyle=smoke;ctx.fillRect(px-r,py-r,r*2,r*2);}ctx.restore();}
+    // Two health colours only. The pulse is local to the visor and energy core.
+    if(ratio>0){ctx.save();const warning=ratio<.5,color=warning?'#ff3543':'#42d9ff',pulse=warning?.78+.17*Math.sin(phase*6):.38+.15*Math.sin(phase*2.8);
+     for(const [cx,cy,rx,ry] of Object.values(towerConfigs[side].lights)){ctx.save();ctx.translate(left+cx*width,top+cy*height);ctx.scale(rx*width,ry*height);ctx.beginPath();ctx.ellipse(0,0,1,1,0,0,Math.PI*2);ctx.clip();const light=ctx.createRadialGradient(0,0,0,0,0,1);light.addColorStop(0,warning?'#ffb1a1':'#d2faff');light.addColorStop(.35,color);light.addColorStop(.8,color);light.addColorStop(1,'transparent');ctx.globalAlpha=pulse;ctx.fillStyle=light;ctx.fillRect(-1,-1,2,2);ctx.restore();}ctx.restore();}
+
    }
    ctx.restore();
  }else{
@@ -1467,12 +1470,14 @@ function draw(){
  for(let j=0;j<6;j++){const q=(t*.42+j/6)%1,ang=j*2.4+t*1.1,x=Math.cos(ang)*57,y=Math.sin(ang)*19,top=50+q*66,color=(hue+j*57)%360;const mist=ctx.createLinearGradient(0,y,0,y-top);mist.addColorStop(0,'hsla('+color+',100%,75%,.02)');mist.addColorStop(.28,'hsla('+color+',100%,74%,'+(.22*Math.sin(q*Math.PI))+')');mist.addColorStop(.72,'hsla('+color+',95%,82%,.09)');mist.addColorStop(1,'hsla('+color+',100%,75%,0)');ctx.fillStyle=mist;ctx.beginPath();ctx.moveTo(x-12,y);ctx.bezierCurveTo(x+34,y-top*.35,x-38,y-top*.7,x*.35,y-top);ctx.bezierCurveTo(x-17,y-top*.7,x+48,y-top*.35,x+12,y);ctx.closePath();ctx.fill();}
  for(let j=0;j<32;j++){const q=(t*(.28+j%4*.035)+j/32)%1,ang=j*2.399+t*.85+q*2,r=(28+j%5*12)*(1-q*.45),x=Math.cos(ang)*r,y=Math.sin(ang)*r*.35-q*(60+j%5*12),size=1.2+j%4*.55,color=(hue+j*37)%360,fade=Math.sin(q*Math.PI);const g=ctx.createRadialGradient(x,y,0,x,y,size*3.5);g.addColorStop(0,'hsla('+color+',100%,96%,'+(.95*fade)+')');g.addColorStop(.3,'hsla('+color+',100%,78%,'+(.75*fade)+')');g.addColorStop(1,'hsla('+color+',100%,65%,0)');ctx.fillStyle=g;ctx.fillRect(x-size*3.5,y-size*3.5,size*7,size*7);}
  ctx.restore();}
- if(state.allyBase>0&&!state.ended){const guardian=towerConfigs.ally?.render_mode==='guardian',pose=guardian?guardianPose():null,anchorX=pose?pose.hoverAnchor.x:towerLayout.x,hover=12-Math.sin(state.time*2.2)*3,footScale=(guardian?.85:1)*(1-(hover-12)*.012);ctx.save();ctx.translate(anchorX,towerLayout.ground);ctx.scale(actorRatio*footScale,footScale);
- ctx.fillStyle='rgba(8,19,30,'+(.24-(hover-12)*.012)+')';ctx.beginPath();ctx.ellipse(0,0,48,8,0,0,Math.PI*2);ctx.fill();
- const pulse=.84+.16*Math.sin(state.time*4);
- ctx.save();ctx.translate(0,-2);ctx.scale(1,.25);const glow=ctx.createRadialGradient(0,0,0,0,0,53);glow.addColorStop(0,'rgba(76,206,255,'+(.40*pulse)+')');glow.addColorStop(.45,'rgba(27,160,255,.19)');glow.addColorStop(1,'rgba(25,125,255,0)');ctx.fillStyle=glow;ctx.fillRect(-53,-53,106,106);ctx.restore();
- for(let i=0;i<2;i++){const p=(state.time*.72+i*.5)%1;ctx.strokeStyle='rgba(95,211,255,'+(.32*(1-p))+')';ctx.lineWidth=1.15;ctx.beginPath();ctx.ellipse(0,-2,23+28*p,4+5*p,0,0,Math.PI*2);ctx.stroke();}
+ if(state.allyBase>0&&!state.ended){
+ const guardian=towerConfigs.ally?.render_mode==='guardian',pose=guardian?guardianPose():null,anchorX=pose?pose.hoverAnchor.x:towerLayout.x;
+ const baseY=pose?pose.top+pose.height:towerLayout.ground-12, radius=pose?Math.max(30,pose.width*.32):42;
+ ctx.save();ctx.translate(anchorX,0);ctx.scale(actorRatio,1);
+ // Same expanding levitation rings as the generator, scaled for the fortress.
+ for(let i=0;i<3;i++){const phase=(state.time*.65+i/3)%1;ctx.globalAlpha=(1-phase)*.30;ctx.strokeStyle='#65ddff';ctx.shadowColor='#38bfff';ctx.shadowBlur=7;ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,baseY+4+phase*13,radius*(1+phase*.45),5+phase*5,0,0,Math.PI*2);ctx.stroke();}
  ctx.restore();}
+
  for(const [kind,img,cols] of [['attack',towerImages.ally,towerConfigs.ally?.sheet_columns||4],['drone',droneImage,equipmentConfig.drone_sheet_columns],['generator',generatorImage,1]]){const c=$('gear-art-'+kind);if(readyImage(img)&&c.dataset.src!==img.src){c.dataset.src=img.src;const g=c.getContext('2d'),sw=img.naturalWidth/cols,sh=img.naturalHeight,k=Math.min(88/sw,68/sh);g.clearRect(0,0,88,68);g.drawImage(img,0,0,sw,sh,(88-sw*k)/2,(68-sh*k)/2,sw*k,sh*k);}}const sc=$('gear-art-shield');if(!sc.dataset.ready){sc.dataset.ready='1';const g=sc.getContext('2d');g.save();g.translate(44,34);g.scale(.45,.45);const shield={hp:160,max:160,phase:1.57,flash:0,broken:0};TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,false);TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,true);g.restore();}
  const hero=progression.summoner.characters.find(c=>c.id===profile.summoner)||progression.summoner.characters[0],art=hero?.art,heroCanvas=$('battle-hero');
  if(art?.sheet&&battleHeroSource!==art.sheet){battleHeroSource=art.sheet;battleHeroBounds=null;battleHeroFrame=-1;battleHeroImage.src=art.sheet;$('battle-hero-name').textContent=hero.name;}
