@@ -553,7 +553,7 @@ function soundEffect(type){
   let remaining=layers.length;activeSfx++;
   for(const layer of layers){
    const begin=t+(layer.delay||0),duration=Math.max(.06,layer.duration||.15),finish=begin+duration,gain=ac.createGain();
-   gain.gain.setValueAtTime(.0001,begin);gain.gain.linearRampToValueAtTime(Math.max(.0001,layer.level||.5),begin+Math.min(.045,duration*.18));gain.gain.exponentialRampToValueAtTime(.0001,finish);
+   const rise=Math.min(duration*.45,layer.attack??Math.min(.045,duration*.18)),fall=Math.min(duration-rise,layer.release??(duration-rise)),peak=Math.max(.0001,layer.level||.5);gain.gain.setValueAtTime(.0001,begin);gain.gain.linearRampToValueAtTime(peak,begin+rise);gain.gain.setValueAtTime(peak,Math.max(begin+rise,finish-fall));gain.gain.exponentialRampToValueAtTime(.0001,finish);
    let source;
    if(layer.noise){source=ac.createBufferSource();source.buffer=soundNoise;const filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=Math.min(4000,layer.cutoff||400);filter.Q.value=.7;source.connect(filter);filter.connect(gain);}
    else{source=ac.createOscillator();source.type=layer.wave||'sine';source.frequency.setValueAtTime(Math.max(30,Math.min(3000,layer.frequency||100)),begin);source.frequency.exponentialRampToValueAtTime(Math.max(30,Math.min(3000,layer.end||layer.frequency||100)),finish);source.connect(gain);}
@@ -586,7 +586,7 @@ async function loadGameCatalog(){
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
   fetch('towers.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
-  fetch('audio.json?v=20261129-guardian-sfx',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('audio.json?v=20261129-soft-sfx',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
@@ -844,8 +844,8 @@ function renderEquipment(){
 }
 function buyUpgrade(kind){
  if(!run.active||state.ended||battleMenuOpen||state.countdown>0)return;
- if(kind==='sp'){const c=progression.summoner,lv=run.spLevel||0,cost=Math.round(c.run_sp_upgrade_cost*(1+lv*.5));if(lv>=c.run_sp_max_level||run.wallet<cost)return;run.wallet-=cost;run.spLevel=lv+1;state.availablePower+=c.run_sp_per_level;refreshSummoner();refreshCoinDisplays();renderUpgrades();return;}
- const oldHP=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp;if(TowerUpgrades.purchase(run,state.towerShield,equipmentConfig,kind)){state.allyBase+=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp-oldHP;refreshCoinDisplays();renderUpgrades();}
+ if(kind==='sp'){const c=progression.summoner,lv=run.spLevel||0,cost=Math.round(c.run_sp_upgrade_cost*(1+lv*.5));if(lv>=c.run_sp_max_level||run.wallet<cost)return;run.wallet-=cost;run.spLevel=lv+1;soundEffect('upgrade');state.availablePower+=c.run_sp_per_level;refreshSummoner();refreshCoinDisplays();renderUpgrades();return;}
+ const oldHP=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp;if(TowerUpgrades.purchase(run,state.towerShield,equipmentConfig,kind)){soundEffect('upgrade');state.allyBase+=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp-oldHP;refreshCoinDisplays();renderUpgrades();}
 }
 function toggleGearDetail(button,kind){
  const detail=$('gear-detail'),closing=!detail.hidden&&detail.dataset.kind===kind;
