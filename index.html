@@ -214,7 +214,8 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 .arena-wrap{position:relative}
 .run-results{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable;background:linear-gradient(145deg,#112943f5,#081a2df7);border:2px solid #d8ac62;border-radius:20px;padding:clamp(15px,2vw,28px);width:min(540px,92%);max-height:96%;overflow-y:auto;box-shadow:0 12px 70px #000b;color:#fff4dd;text-align:center}
 .run-results[hidden]{display:none!important}
-.run-results.preparing{inset:0;transform:none;width:100%;max-height:none;height:100%;box-sizing:border-box;border:0;border-radius:0;background:#11263a;box-shadow:none;padding:clamp(12px,2vw,26px);overflow-y:auto;z-index:20}
+.battle-middle:has(.run-results.preparing) canvas#game{visibility:hidden}
+.run-results.preparing{inset:0;transform:none;width:100%;max-width:none;max-height:none;height:100%;box-sizing:border-box;border:0;border-radius:0;background:#11263a;box-shadow:none;padding:clamp(12px,2vw,26px);overflow-y:auto;z-index:20}
 .run-results.preparing>*{max-width:1120px;margin-left:auto;margin-right:auto}
 .run-results.preparing .prep-panel{width:min(100%,1120px)}
 .run-results.preparing h2{font-size:clamp(23px,3vw,36px)}
@@ -586,7 +587,7 @@ async function loadGameCatalog(){
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
   fetch('towers.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
-  fetch('audio.json?v=20261129-soft-sfx',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
@@ -1006,7 +1007,7 @@ function reset(){
  refreshCoinDisplays();
  cooldowns={ally:{},enemy:{}};enemyTimer=2;
  towerCooldowns.ally=1;
- towerAttackAnims.ally=0;state.flameRemaining=0;state.flameCooldown=0;state.flameTick=0;state.guardianTilt=0;state.guardianFacing=1;state.guardianFlameAngle=0;state.guardianTarget=null;towerProjectiles=[];chargeEffects=[];unitSerial=0;
+ towerAttackAnims.ally=0;state.flameRemaining=0;state.flameCooldown=0;state.flameTick=0;state.guardianTilt=0;state.guardianRecoil=0;state.guardianFacing=1;state.guardianFlameAngle=0;state.guardianTarget=null;towerProjectiles=[];chargeEffects=[];unitSerial=0;
  state.enemyRoster=roster.filter(m=>window.MonstersClashEnvironment?.matchesElement(m));if(!state.enemyRoster.length)state.enemyRoster=roster.slice();else{const other=roster.filter(m=>!state.enemyRoster.includes(m));if(other.length)state.enemyRoster.push(other[Math.floor(Math.random()*other.length)]);}
  state.finalMonster=state.finalRank?state.enemyRoster[Math.floor(Math.random()*state.enemyRoster.length)]:null;
  $('gear-detail').hidden=true;document.querySelector('.battle-sidebar').append($('gear-detail'));$('gear-detail').dataset.kind='';document.querySelectorAll('.battle-sidebar [aria-controls="gear-detail"]').forEach(b=>b.setAttribute('aria-expanded','false'));$('battle-items').replaceChildren(...progression.summoner.equipment.slots.map((slot,i)=>{const b=document.createElement('button'),small=document.createElement('small'),id=profile.summonerEquipment?.[slot],inst=profile.inventory.find(x=>x.id===id),item=progression.summoner.equipment.items.find(x=>x.id===inst?.item_id);b.textContent=['♛','◇','⚔','▣','○','▤'][i];small.textContent=slot;b.append(small);b.title=item?.name||'Empty '+slot;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','gear-detail');b.onclick=()=>toggleGearDetail(b,'item:'+slot);return b;}));
@@ -1166,9 +1167,9 @@ function separateGroundUnits(){
 }
 // One pose defines the sprite, weapon origins and shield centre in world coordinates.
 function guardianPose(){
- const img=towerImages.ally,height=towerLayout.height,width=readyImage(img)?height*img.naturalWidth/img.naturalHeight:height,top=towerLayout.ground-height+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),cx=towerLayout.x,cy=top+height*.5,angle=state.guardianTilt||0;
+ const img=towerImages.ally,height=towerLayout.height,width=readyImage(img)?height*img.naturalWidth/img.naturalHeight:height,top=towerLayout.ground-height+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),cy=top+height*.5,angle=state.guardianTilt||0;
  const actorRatio=Math.min(1,cv.height/(Math.min(cv.clientWidth,cv.clientHeight)<=500?450:H)/(cv.width/W||1));
- const facing=state.guardianFacing||1;const point=(p)=>{const x=(p[0]-.5)*width*facing,y=(p[1]-.5)*height;return {x:cx+(x*Math.cos(angle)-y*Math.sin(angle))*actorRatio,y:cy+x*Math.sin(angle)+y*Math.cos(angle)};};
+ const facing=state.guardianFacing||1,cx=towerLayout.x-(state.guardianRecoil||0)*facing*actorRatio;const point=(p)=>{const x=(p[0]-.5)*width*facing,y=(p[1]-.5)*height;return {x:cx+(x*Math.cos(angle)-y*Math.sin(angle))*actorRatio,y:cy+x*Math.sin(angle)+y*Math.cos(angle)};};
  return {height,width,top,cx,cy,angle,actorRatio,laser:point(towerConfigs.ally.muzzles.laser),flame:point(towerConfigs.ally.muzzles.flame),core:point(towerConfigs.ally.shield_center||towerConfigs.ally.lights.core),hoverAnchor:point(towerConfigs.ally.hover_anchor||[.5,.5])};
 }
 function stepTowerDefense(dt){
@@ -1178,13 +1179,14 @@ function stepTowerDefense(dt){
  const {range,damage}=attack;
  const foes=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-(towerLayout.x-40),(u.y-335)*.6)<=range).sort((a,b)=>a.x-b.x);
  if(attack.type==='laser'){
+ state.guardianRecoil=(state.guardianRecoil||0)*Math.exp(-dt*9);
  const skill=attack.skill,camera=Math.max(0,Math.min(progression.defence.fortress_world_width-W,towerLayout.x-progression.defence.fortress_start_x));
  const visible=state.units.filter(u=>u.hp>0&&u.side<0&&u.x>=camera&&u.x<=camera+W*.75&&Math.abs(u.x-towerLayout.x)<=range).sort((a,b)=>Math.hypot(a.x-towerLayout.x,a.y-335)-Math.hypot(b.x-towerLayout.x,b.y-335));
  const target=visible.includes(state.guardianTarget)?state.guardianTarget:visible[0];state.guardianTarget=target||null;
  if(target&&Math.abs(target.x-towerLayout.x)>12)state.guardianFacing=target.x>=towerLayout.x?1:-1;
  let pose=guardianPose();const maxTilt=towerConfigs.ally.aim.max_tilt_degrees*Math.PI/180,desired=target?state.guardianFacing*Math.max(-maxTilt,Math.min(maxTilt,Math.atan2(target.y-34-pose.laser.y,Math.max(1,Math.abs(target.x-pose.laser.x)/Math.max(.01,pose.actorRatio))))):0;
  state.guardianTilt+=(desired-state.guardianTilt)*(1-Math.exp(-dt*towerConfigs.ally.aim.tracking_speed));pose=guardianPose();
- if(target&&towerCooldowns.ally<=0){soundEffect('guardian_laser');dmg(target,damage,attack.damageType,attack.penetration,false);towerProjectiles.push({type:'laser',x:pose.laser.x,y:pose.laser.y,tx:target.x,ty:target.y-34,age:0,duration:Math.max(.13,Math.hypot(target.x-pose.laser.x,target.y-34-pose.laser.y)/1500)});towerCooldowns.ally+=attack.interval;}
+ if(target&&towerCooldowns.ally<=0){state.guardianRecoil=Math.min(9,(state.guardianRecoil||0)+5.5);pose=guardianPose();soundEffect('guardian_laser');dmg(target,damage,attack.damageType,attack.penetration,false);towerProjectiles.push({type:'laser',x:pose.laser.x,y:pose.laser.y,tx:target.x,ty:target.y-34,age:0,duration:Math.max(.13,Math.hypot(target.x-pose.laser.x,target.y-34-pose.laser.y)/1500)});towerCooldowns.ally+=attack.interval;}
  state.flameCooldown=Math.max(0,(state.flameCooldown||0)-dt);
  const nearby=state.units.filter(u=>u.hp>0&&u.side<0&&(u.x-pose.flame.x)*state.guardianFacing>=0&&Math.hypot(u.x-pose.flame.x,u.y-34-pose.flame.y)<=skill.range);
  const flameTarget=nearby.find(u=>u.rank==='boss'||u.rank==='elite')||nearby[0];
@@ -1219,7 +1221,7 @@ function stepTowerDefense(dt){
 function step(dt){
  if(state.ended)return;
  if(state.preparing){const img=mapBackground(stageBackgroundPath(stage())),ready=readyImage(img),failed=img?.complete&&!ready;const prepArt=$('prep-banner-art');if(img&&prepArt.src!==img.src)prepArt.src=img.src;const btn=$('next-battle');if(state.countdown>0){state.countdown=Math.max(0,state.countdown-dt);btn.disabled=true;btn.textContent='Start Battle';$('prep-status').textContent='Battle starting…';if(state.countdown<=0){state.preparing=false;$('run-results').classList.remove('preparing');$('run-results').hidden=true;$('prep-panel').hidden=true;$('status').textContent='Deploy monsters when ready.';} }else{btn.disabled=!ready&&!failed;btn.textContent=failed?'Retry Map':'Start Battle';$('prep-status').textContent=ready?'Battlefield ready':failed?'Map failed to load. Retry to continue.':'Preparing battlefield…';}return;}
- if(state.portalUnlocked){const cfg=progression.defence;state.time+=dt;state.portalAge+=dt;state.fortressMoving=false;const goal=cfg.fortress_goal_x;if(state.portalAge>=cfg.portal_activation_seconds){state.fortressMoving=towerLayout.x<goal;towerLayout.x=Math.min(goal,towerLayout.x+Math.max(cfg.fortress_move_speed,(goal-state.portalStartX)/3)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;if(towerLayout.x>=goal){state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}}if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';showResult();}return;}
+ if(state.portalUnlocked){const cfg=progression.defence;state.guardianRecoil=(state.guardianRecoil||0)*Math.exp(-dt*9);state.guardianTilt=(state.guardianTilt||0)*Math.exp(-dt*7);state.time+=dt;state.portalAge+=dt;state.fortressMoving=false;const goal=cfg.fortress_goal_x;if(state.portalAge>=cfg.portal_activation_seconds){state.fortressMoving=towerLayout.x<goal;towerLayout.x=Math.min(goal,towerLayout.x+Math.max(cfg.fortress_move_speed,(goal-state.portalStartX)/3)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;if(towerLayout.x>=goal){state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}}if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';run.battle+=1;reset();toggleBattleMenu(false);}return;}
  const gearStats=TowerUpgrades.equipmentStats(run,equipmentConfig);state.time+=dt;state.generatorPulse=Math.max(0,state.generatorPulse-dt);if(run.generatorLevel>0&&state.allyBase>0){run.generatorElapsed+=dt;while(run.generatorElapsed>=gearStats.generatorInterval){run.generatorElapsed-=gearStats.generatorInterval;state.generatorPulse=.85;const coins=gearStats.generatorIncome;run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.earnings.push({x:towerLayout.generatorX,y:towerLayout.generatorY-towerLayout.generatorHeight/2-5,value:coins,life:1.35});refreshCoinDisplays();}}state.earnings=state.earnings.filter(f=>(f.life-=dt)>0);TowerUpgrades.update(state.towerShield,dt,equipmentConfig,run);
  window.MonstersClashDayNight?.update(dt);
  window.MonstersClashDayNight?.updateLabel($('day-night-label'));
@@ -1352,7 +1354,7 @@ function drawTower(side,x,hp){
  if(readyImage(img)){
    const height=towerLayout.height,width=height*(img.naturalWidth/(towerConfigs[side]?.sheet_columns||4))/(img.naturalHeight/(towerConfigs[side]?.sheet_rows||1));
    // Low hover keeps the fortress near the ground; destroyed artwork rests at ground level.
-   ctx.save();if(towerConfigs[side]?.render_mode==='guardian'){ctx.translate(x,y-16+height*.5);ctx.rotate(state.guardianTilt||0);ctx.scale(state.guardianFacing||1,1);ctx.translate(-x,-(y-16+height*.5));}
+   ctx.save();if(towerConfigs[side]?.render_mode==='guardian'){ctx.translate(x-(state.guardianRecoil||0)*(state.guardianFacing||1),y-16+height*.5);ctx.rotate(state.guardianTilt||0);ctx.scale(state.guardianFacing||1,1);ctx.translate(-x,-(y-16+height*.5));}
    spriteFrame(img,frame,x-width/2,y-16,width,height,
      towerConfigs[side]?.sheet_columns||4,towerConfigs[side]?.sheet_rows||1);
    if(towerConfigs[side]?.render_mode==='guardian'){
@@ -1442,8 +1444,8 @@ function draw(){
  ctx.setTransform(1,0,0,1,0,0);
  ctx.clearRect(0,0,cv.width,cv.height);
  ctx.save();ctx.setTransform(horizontalScale,0,0,worldScale,viewOffsetX*horizontalScale,viewOffsetY*worldScale);
- const s=state.ended&&state.victory&&nextStage&&readyImage(mapBackground(stageBackgroundPath(nextStage)))?nextStage:stage(),colors={nature:['#78ceff','#95cb79','#7dbe57'],fire:['#f87b52','#a84c35','#b75c3d'],ice:['#b6e7ff','#a5d3e5','#cceaf5'],earth:['#b5c5cf','#9b927f','#bfae85'],neutral:['#93cce7','#81a081','#9eb982']}[s?.affinity]||['#8ed1ef','#89bd73','#92c269'];
- const backdrop=mapBackground(stageBackgroundPath(s));
+ const s=stage(),colors={nature:['#78ceff','#95cb79','#7dbe57'],fire:['#f87b52','#a84c35','#b75c3d'],ice:['#b6e7ff','#a5d3e5','#cceaf5'],earth:['#b5c5cf','#9b927f','#bfae85'],neutral:['#93cce7','#81a081','#9eb982']}[s?.affinity]||['#8ed1ef','#89bd73','#92c269'];
+ const backdrop=state.preparing?null:mapBackground(stageBackgroundPath(s));
  if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<=Math.floor((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}drawMapBackground(backdrop,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
  else{const grad=ctx.createLinearGradient(0,0,0,ground);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.fillStyle=grad;ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);ctx.fillStyle=colors[2];ctx.fillRect(-viewOffsetX,ground,viewWidth,Math.max(0,viewHeight-viewOffsetY-ground));ctx.fillStyle='#446b48';ctx.fillRect(-viewOffsetX,ground,viewWidth,5)}
  window.MonstersClashDayNight?.render(ctx,-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);
