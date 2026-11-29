@@ -502,7 +502,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button id="battle-menu-home">Main Menu</button>
  </nav>
 </main>
-<script src="modules/elements/environment.js?v=20261128-ice-status"></script>
+<script src="modules/elements/environment.js?v=20261129-rank-traps"></script>
 <script src="modules/day-night/engine.js?v=20261127-fixed-time"></script>
 <script src="modules/towers/upgrades.js?v=20261129-drone-laser"></script>
 <script>
@@ -588,7 +588,7 @@ async function loadGameCatalog(){
   fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261129-rank-traps',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  towerRegistry=towers;
@@ -932,7 +932,7 @@ function chooseRandomStage(){
  const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;
  currentStage=nextStage|| (choices.length?choices[Math.floor(Math.random()*choices.length)]:null);nextStage=null;
  if(currentStage){run.lastStageId=currentStage.id;mapBackground(stageBackgroundPath(currentStage))};
- window.MonstersClashEnvironment?.configure(currentStage);
+ window.MonstersClashEnvironment?.configure(currentStage,run.battle,progression.trap_growth);
  window.MonstersClashDayNight?.configure(currentStage);
  window.MonstersClashDayNight?.updateLabel($('day-night-label'));
  const label=$('stage-label');if(label)label.textContent=currentStage?currentStage.name:'Battlefield';
@@ -961,7 +961,7 @@ function renderStageInfo(){
  if(Number(mod.incoming_damage_reduction_pct))line('Damage Reduction','+'+pct(mod.incoming_damage_reduction_pct));
  if(Number(mod.max_hp_bonus_pct))line('Maximum HP','+'+pct(mod.max_hp_bonus_pct));
  if(!Object.values(mod).some(v=>Number(v)>0))line('Elemental Bonus','None');
- const hazard=map.hazard;
+ const hazard=window.MonstersClashEnvironment?.getHazard()||map.hazard;
  const timeMode=map.time_of_day?.mode;if(timeMode==='fixed_day'||timeMode==='fixed_night'){heading('Battlefield Time');line('Time',timeMode==='fixed_night'?'Eternal Night':'Eternal Day');}
  heading('Environmental Hazards');
  if(!hazard?.enabled){line('Hazards','None');return;}
@@ -1055,7 +1055,7 @@ const groundRows=[343,363,385,407,429];
 const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(best,Math.hypot((u.x-spawnX)*.8,(u.y-y)*1.4)),Infinity)})).sort((a,b)=>b.clearance-a.clearance)[0];
 const forward=side>0?1:-1;
 const x=side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance));
-state.units.push({m,side,rank,scale,damageScale,skillScale,attackSpeed,defenceScale:1+(bonus.defence||0)/100,skillCD:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),rankStyle:specialBosses.includes(m)?'normal':rank,darkEvolved:rank==='boss'&&!specialBosses.includes(m),nightBoost:false,rankParticles:[],rankEmit:0,visualScale:rank==='boss'?cfg.boss_sprite_scale:rank==='elite'?cfg.elite_sprite_scale:cfg.normal_sprite_scale,x,y:row.y,radius:m.role==='tank'?27:23,hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&rank!=='normal'){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
+state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:1+(bonus.defence||0)/100,skillCD:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),rankStyle:specialBosses.includes(m)?'normal':rank,darkEvolved:rank==='boss'&&!specialBosses.includes(m),nightBoost:false,rankParticles:[],rankEmit:0,visualScale:rank==='boss'?cfg.boss_sprite_scale:rank==='elite'?cfg.elite_sprite_scale:cfg.normal_sprite_scale,x,y:row.y,radius:m.role==='tank'?27:23,hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&rank!=='normal'){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
 function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true){
  if(!Number.isFinite(amount)||amount<=0||u.hp<=0)return;
  // DEF and RES mitigate direct hits before existing map, passive and shield protection.
@@ -1127,13 +1127,14 @@ function performCharge(u,dt){
     const damage=Number(u.m.skill.effect.damage)||0;
     const power=damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.skillScale*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
     let landed=false;
-    if(c.target&&c.target.hp>0&&unitDistance(u,c.target)<u.radius+c.target.radius+18){
+    if(c.target&&c.target.hp>0&&unitDistance(u,c.target)<u.radius+c.target.radius+18*(u.skillArea||1)){
      dmg(c.target,power,u.m.skill.effect.damage_type||u.m.attack.damage_type);landed=true;
+     const effect=u.m.skill.effect,push=(Number(effect.knockback_distance)||0)*(u.skillKnockback||1);if(push>0&&c.target.hp>0){const dx=c.target.x-u.x,dy=(c.target.y-u.y)*1.45,len=Math.hypot(dx,dy)||1;c.target.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,c.target.x+dx/len*push));c.target.y=Math.max(343,Math.min(429,c.target.y+dy/len*push/1.45));}
     }else if(!c.target&&unitDistance(u,c.destination)<18){
      hitTower(u.side,power,u.m.attack.damage_type);landed=true;
     }
     c.hit=true;u.motion=.22;
-    if(landed)soundEffect('charge_hit');if(landed)chargeEffects.push({x:u.x,y:u.y-38*u.visualScale,scale:u.visualScale,life:.34,maxLife:.34,impact:true,side:u.side});
+    if(landed)soundEffect('charge_hit');if(landed)chargeEffects.push({x:u.x,y:u.y-38*u.visualScale,scale:u.visualScale*(u.skillArea||1),life:.34,maxLife:.34,impact:true,side:u.side});
    }
    c.phase='recover';c.time=.22;
   }
@@ -1147,7 +1148,7 @@ function performCharge(u,dt){
 }
 function beginCharge(u,target,point){
  const skill=u.m.skill?.effect;if(skill?.type!=='dash_hit')return false;
- u.charge={phase:'windup',time:.24,target:target||null,destination:{x:point.x,y:point.y},distance:Math.max(0,Number(skill.distance)||0),travel:0,elapsed:0,hit:false};
+ u.charge={phase:'windup',time:.24,target:target||null,destination:{x:point.x,y:point.y},distance:Math.max(0,Number(skill.distance)||0)*(u.skillCharge||1),travel:0,elapsed:0,hit:false};
  u.atk=Math.max(u.atk,.8);u.skill=u.skillCD??u.m.skill.cooldown_seconds;
  u.anim={type:'skill',duration:.8,remaining:.8};
  soundEffect('charge');
@@ -1308,7 +1309,7 @@ function step(dt){
   const atTarget=distance<=attackRange;
   if(u.side>0&&!atTarget&&dx>0&&u.x>=advanceLimit-.01){u.walking=false;continue;}
   const canCharge=!rooted&&u.m.skill?.effect?.type==='dash_hit'&&u.skill<=0;
-  const chargeReach=(Number(u.m.skill?.effect?.distance)||0)+(target?u.radius+target.radius+15:17);
+  const chargeReach=(Number(u.m.skill?.effect?.distance)||0)*(u.skillCharge||1)+(target?u.radius+target.radius+15:17)*(u.skillRange||1);
   if(canCharge&&(target||slot.rank===0)&&distance<=chargeReach&&distance>20&&(u.side<0||dx<=0||point.x<=advanceLimit)){
     beginCharge(u,target,point);continue;
   }
@@ -1710,7 +1711,7 @@ function showMonsterProfile(id,fromRoute=false,rank='normal'){
   if(rank!=='normal'){const note=document.createElement('p');note.textContent=(special?'Special boss: authored base statistics.':'Rank bonuses: HP +'+bonus.hp+'% · Attack +'+bonus.damage+'% · Skill power +'+bonus.skill_power+'% · Attack speed +'+(bonus.attack_speed??0)+'% · Defence +'+(bonus.defence||0)+'% · Skill CD reduction '+(bonus.skill_cdr||0)+'%.')+' Round progression and environmental bonuses are excluded.';details.append(note);if(rank==='boss'&&!special){const night=document.createElement('p'),n=progression.dark_night_bonus_pct;night.textContent='Dark affinity at night: HP +'+n.hp+'% · Damage +'+n.damage+'% · Attack speed +'+n.attack_speed+'% (battle only).';details.append(night);}}
   const attack=document.createElement('p');attack.textContent='Attack: '+(monster.attack?.type||'Unknown')+' · '+(monster.attack?.base_damage==null?'—':Math.round(monster.attack.base_damage*attackFactor*100)/100)+' damage · Range '+(monster.attack?.range??'—')+' · '+(monster.attack?.interval_seconds==null?'—':(monster.attack.interval_seconds/speedFactor).toFixed(2))+'s interval';
   const skill=document.createElement('p');skill.textContent='Skill: '+String(monster.skill?.id||'Unknown').replaceAll('_',' ')+' · '+(monster.skill?.cooldown_seconds==null?'—':Math.max(.1,monster.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)).toFixed(2))+'s cooldown';const cost=document.createElement('p');cost.textContent='Summoning Cost: '+summonPowerCost(monster)+' SP';details.append(cost);
-  const effect=monster.skill?.effect;if(effect?.damage!=null)skill.textContent+=' · '+Math.round(effect.damage*shieldFactor*100)/100+' damage';if(effect?.type==='shield_self'&&effect.amount!=null)skill.textContent+=' · '+Math.round(effect.amount*shieldFactor*100)/100+' shield HP';details.append(attack,skill);
+  const effect=monster.skill?.effect;if(effect?.distance!=null)skill.textContent+=' · '+Math.round(effect.distance*(1+(bonus.skill_charge||0)/100))+' charge distance';if(effect?.knockback_distance!=null)skill.textContent+=' · '+Math.round(effect.knockback_distance*(1+(bonus.skill_knockback||0)/100))+' knockback';if(effect?.damage!=null)skill.textContent+=' · '+Math.round(effect.damage*shieldFactor*100)/100+' damage';if(effect?.type==='shield_self'&&effect.amount!=null)skill.textContent+=' · '+Math.round(effect.amount*shieldFactor*100)/100+' shield HP';details.append(attack,skill);
  }
  // The in-game screen is authoritative. URL linking must never block navigation.
  openView('monster-profile',true);
