@@ -265,7 +265,6 @@
     "recovery_seconds": 12,
     "activation": {
       "qualify_seconds": 1.2,
-      "blocked_seconds": 4,
       "gank_count": 3,
       "gank_radius": 105,
       "ally_radius": 180,
@@ -275,8 +274,8 @@
         "boss": 0.55,
         "unique": 0.7
       },
-      "blocked_radius": 160,
-      "blocked_progress_distance": 12
+      "raging_ally_count": 2,
+      "raging_ally_radius": 180
     },
     "types": {
       "raging": {
@@ -329,6 +328,7 @@
         "defence": 1,
         "skill_power": 1.1
       }
-    }
+    },
+    "max_active": 4
   }
 }
