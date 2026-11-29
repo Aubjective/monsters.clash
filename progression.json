@@ -54,7 +54,9 @@
     "portal_clearance": 155,
     "final_spawn_seconds": 4,
     "portal_exit_seconds": 2,
-    "portal_activation_seconds": 1
+    "portal_activation_seconds": 1,
+    "ally_wait_clearance": 18,
+    "ally_wait_resume_clearance": 45
   },
   "rank_bonus_pct": {
     "normal": {
@@ -272,7 +274,9 @@
         "elite": 0.35,
         "boss": 0.55,
         "unique": 0.7
-      }
+      },
+      "blocked_radius": 160,
+      "blocked_progress_distance": 12
     },
     "types": {
       "raging": {
