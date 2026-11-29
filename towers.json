@@ -267,7 +267,7 @@
     {
       "id": "d001",
       "name": "Sentinel Drone",
-      "description": "Wingless floating arcane drone with an arrow firing port. Patrols ahead of the fortress.",
+      "description": "Floating Sentinel combat drone with a forward firing port. Patrols ahead of the fortress.",
       "type": "projectile",
       "unlock_cost": 0,
       "deploy_cost": 80,
@@ -276,7 +276,7 @@
       "interval_seconds": 1.8,
       "range": 320,
       "sheet": "assets/drones/d001/sentinel-drone-sheet.png",
-      "sheet_columns": 4,
+      "sheet_columns": 1,
       "series": "Sentinel",
       "ability": "Sentry Fire",
       "projectile_sprite": "assets/weapons/w001/sentinel-arrow.png",
@@ -287,11 +287,6 @@
         "vertical_amplitude": 7
       },
       "sheet_rows": 1,
-      "damage_thresholds_pct": [
-        70,
-        30,
-        0
-      ],
       "upgrades": {
         "drone": {
           "label": "Deploy drone",
