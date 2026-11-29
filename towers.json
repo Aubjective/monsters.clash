@@ -137,6 +137,14 @@
         "smoke_hp": 0.1,
         "healthy_speed": 2.8,
         "warning_speed": 6
+      },
+      "retreat": {
+        "trigger_distance": 155,
+        "minimum_enemies": 2,
+        "speed": 12,
+        "max_distance": 78,
+        "reset_clear_seconds": 3,
+        "retarget_margin": 35
       }
     },
     {
@@ -321,7 +329,10 @@
         }
       },
       "weapon_id": "w001",
-      "damage_type": "physical"
+      "damage_type": "physical",
+      "lighting": {
+        "healthy_speed": 2.8
+      }
     },
     {
       "id": "d002",
@@ -393,6 +404,9 @@
           "step": 0.12,
           "cost": 90
         }
+      },
+      "lighting": {
+        "healthy_speed": 2.8
       }
     },
     {
