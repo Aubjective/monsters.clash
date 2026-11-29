@@ -588,7 +588,7 @@ async function loadGameCatalog(){
   fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-moods',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261129-mood-triggers',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  towerRegistry=towers;
@@ -1277,8 +1277,6 @@ function step(dt){
     if(latched[key]||clocks[key]<(key==='aggressive'?a.blocked_seconds:a.qualify_seconds))continue;
     latched[key]=true;
     if(key==='determined')u.determinedUsed=true;
-    const chance=Math.min(a.max_pct,a.starting_pct+(run.battle-1)*a.per_stage_pct)/100;
-    if(Math.random()>=Math.min(1,chance*(key==='ally'?(a.ally_rank_chance_factor[allyRank]||1):1)))continue;
     const kind=key==='ally'?(Math.random()<a.fear_probability[allyRank]?'fearful':'inspired'):key;
     u.mood=types[kind];u.moodRemaining=u.mood.duration_seconds;break;
    }
