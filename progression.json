@@ -253,5 +253,86 @@
     "duration_pct": 1,
     "max_duration_factor": 1.3,
     "visual_thickness": 1.2
+  },
+  "moods": {
+    "enabled": true,
+    "eligible_side": "enemy",
+    "eligible_ranks": [
+      "normal"
+    ],
+    "recovery_seconds": 12,
+    "activation": {
+      "starting_pct": 5,
+      "per_stage_pct": 2.5,
+      "max_pct": 80,
+      "qualify_seconds": 1.2,
+      "blocked_seconds": 4,
+      "gank_count": 3,
+      "gank_radius": 105,
+      "ally_radius": 180,
+      "low_hp_ratio": 0.3,
+      "ally_rank_chance_factor": {
+        "elite": 1,
+        "boss": 1.25,
+        "unique": 1.5
+      },
+      "fear_probability": {
+        "elite": 0.35,
+        "boss": 0.55,
+        "unique": 0.7
+      }
+    },
+    "types": {
+      "raging": {
+        "label": "Raging",
+        "color": "#ff6262",
+        "duration_seconds": 6,
+        "damage": 1.35,
+        "attack_speed": 1.25,
+        "movement": 1.1,
+        "defence": 0.9,
+        "skill_power": 1.2
+      },
+      "aggressive": {
+        "label": "Aggressive",
+        "color": "#ffb24a",
+        "duration_seconds": 8,
+        "damage": 1.15,
+        "attack_speed": 1.15,
+        "movement": 1.3,
+        "defence": 1,
+        "skill_power": 1.1
+      },
+      "determined": {
+        "label": "Determined",
+        "color": "#74df83",
+        "duration_seconds": 8,
+        "damage": 1.2,
+        "attack_speed": 1,
+        "movement": 1,
+        "defence": 1.3,
+        "skill_power": 1.15
+      },
+      "fearful": {
+        "label": "Fearful",
+        "color": "#c3a1ff",
+        "duration_seconds": 5,
+        "damage": 0.85,
+        "attack_speed": 0.9,
+        "movement": 1.15,
+        "defence": 1,
+        "skill_power": 1
+      },
+      "inspired": {
+        "label": "Inspired",
+        "color": "#65d9ff",
+        "duration_seconds": 8,
+        "damage": 1.15,
+        "attack_speed": 1.1,
+        "movement": 1,
+        "defence": 1,
+        "skill_power": 1.1
+      }
+    }
   }
 }
