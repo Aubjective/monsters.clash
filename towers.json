@@ -131,7 +131,13 @@
       "hover_anchor": [
         0.43,
         0.55
-      ]
+      ],
+      "lighting": {
+        "warning_hp": 0.5,
+        "smoke_hp": 0.1,
+        "healthy_speed": 2.8,
+        "warning_speed": 6
+      }
     },
     {
       "id": "t002",
