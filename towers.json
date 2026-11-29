@@ -146,65 +146,6 @@
         "reset_clear_seconds": 3,
         "retarget_margin": 35
       }
-    },
-    {
-      "id": "t002",
-      "name": "Arcane Fortress",
-      "sheet": "assets/towers/t002/electric-tower-sheet.png",
-      "max_hp": 2400,
-      "damage_thresholds_pct": [
-        70,
-        30,
-        0
-      ],
-      "abilities": [],
-      "basic_attack": {
-        "type": "electric_pulse",
-        "range": 260,
-        "damage": 14,
-        "cooldown_seconds": 4.2,
-        "damage_type": "magical"
-      },
-      "sheet_columns": 4,
-      "sheet_rows": 1,
-      "unlock_cost": 500,
-      "series": "Arcane",
-      "description": "Area energy pulses and crowd control.",
-      "ability": "Energy Wave",
-      "available": false,
-      "planned_skill": "Arcane Storm — three energy waves with brief stun; proposed attack level 3, 30s cooldown.",
-      "upgrades": {
-        "attack": {
-          "label": "Magic damage",
-          "step": 0.14,
-          "cost": 75
-        },
-        "fortress_hp": {
-          "label": "Maximum HP",
-          "step": 150,
-          "cost": 80
-        },
-        "fortress_speed": {
-          "label": "Attack speed",
-          "step": 0.15,
-          "cost": 65
-        },
-        "fortress_range": {
-          "label": "Attack range",
-          "step": 15,
-          "cost": 60
-        },
-        "fortress_penetration": {
-          "label": "Resistance penetration",
-          "step": 5,
-          "cost": 90
-        },
-        "fortress_stun": {
-          "label": "Stun duration",
-          "step": 0.12,
-          "cost": 100
-        }
-      }
     }
   ],
   "default_shield": "s001",
@@ -230,39 +171,6 @@
           "label": "Shield capacity",
           "step": 160,
           "cost": 60
-        },
-        "shield_regen": {
-          "label": "Shield regeneration",
-          "step": 3,
-          "cost": 85
-        },
-        "shield_recovery": {
-          "label": "Recovery delay reduction",
-          "step": 0.4,
-          "cost": 75
-        }
-      }
-    },
-    {
-      "id": "s002",
-      "name": "Arcane Shield",
-      "series": "Arcane",
-      "available": false,
-      "type": "energy",
-      "description": "Orbiting magical energy plates protect the fortress.",
-      "ability": "Energy Absorption",
-      "planned_skill": "Energy Burst — proposed area damage on total shield depletion.",
-      "unlock_cost": null,
-      "upgrade_cost": 75,
-      "hp_per_level": 140,
-      "plate_min": 3,
-      "plate_max": 6,
-      "orbit_speed": 0.85,
-      "upgrades": {
-        "shield": {
-          "label": "Shield capacity",
-          "step": 140,
-          "cost": 75
         },
         "shield_regen": {
           "label": "Shield regeneration",
@@ -334,51 +242,6 @@
       "projectile_type": "laser",
       "projectile_length": 9,
       "projectile_speed": 1300
-    },
-    {
-      "id": "d002",
-      "name": "Arcane Drone",
-      "series": "Arcane",
-      "available": false,
-      "type": "chain_lightning",
-      "description": "Floating magical support unit with proposed multi-target attacks.",
-      "ability": "Chain Lightning",
-      "planned_skill": "Chains to two additional nearby enemies with reduced damage per bounce.",
-      "unlock_cost": null,
-      "deploy_cost": 100,
-      "max_active": 3,
-      "damage": 10,
-      "interval_seconds": 2.4,
-      "range": 300,
-      "sheet_columns": 4,
-      "upgrades": {
-        "drone": {
-          "label": "Deploy drone",
-          "step": 1,
-          "cost": 100
-        },
-        "drone_damage": {
-          "label": "Drone damage",
-          "step": 0.15,
-          "cost": 65
-        },
-        "drone_speed": {
-          "label": "Drone attack speed",
-          "step": 0.15,
-          "cost": 70
-        },
-        "drone_range": {
-          "label": "Drone range",
-          "step": 20,
-          "cost": 60
-        },
-        "drone_penetration": {
-          "label": "Drone penetration",
-          "step": 5,
-          "cost": 85
-        }
-      },
-      "damage_type": "magical"
     }
   ],
   "default_generator": "g001",
@@ -408,30 +271,6 @@
       },
       "lighting": {
         "healthy_speed": 2.8
-      }
-    },
-    {
-      "id": "g002",
-      "name": "Arcane Generator",
-      "series": "Arcane",
-      "available": false,
-      "description": "Produces larger batches of Battle Points at longer intervals.",
-      "ability": "BP Production",
-      "unlock_cost": null,
-      "upgrade_cost": 120,
-      "income_per_level": 8,
-      "interval_seconds": 15,
-      "upgrades": {
-        "generator": {
-          "label": "BP production",
-          "step": 8,
-          "cost": 120
-        },
-        "generator_speed": {
-          "label": "Production speed",
-          "step": 0.12,
-          "cost": 90
-        }
       }
     }
   ],
