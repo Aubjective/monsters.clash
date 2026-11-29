@@ -362,7 +362,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 .lobby-sentinel{position:absolute;left:10%;bottom:11%;width:min(19.55vw,39.1vh,272px);aspect-ratio:1;z-index:4;animation:lobbyFloat 4s ease-in-out infinite;pointer-events:none}.lobby-fortress,.lobby-drone,.lobby-generator{position:absolute;pointer-events:none;background-repeat:no-repeat;filter:drop-shadow(0 10px 6px #11251f8c)}
 .lobby-fortress{inset:0;background-image:url('assets/fortresses/f001/sentinel-guardian.png');background-size:contain;background-position:left center;z-index:2}
 .lobby-shield{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.lobby-shield-rear{z-index:1}.lobby-shield-front{z-index:3}
-.lobby-drone{left:18%;bottom:55%;width:min(11vw,22vh,145px);aspect-ratio:1;background-image:url('assets/drones/d001/sentinel-drone-sheet.png');background-size:400% 100%;background-position:left center;z-index:3;animation:lobbyPatrol 6s ease-in-out infinite}
+.lobby-drone{left:18%;bottom:55%;width:min(11vw,22vh,145px);aspect-ratio:1;background-image:url('assets/drones/d001/sentinel-drone-sheet.png?v=20261129-sentinel-single');background-size:contain;background-position:center;z-index:3;animation:lobbyPatrol 6s ease-in-out infinite}
 .lobby-generator{left:8%;bottom:60%;width:min(9vw,17vh,110px);aspect-ratio:1;background:url('assets/generators/g001/sentinel-generator.png') center/contain no-repeat;z-index:2;animation:lobbyFloat 3.6s ease-in-out infinite}
 .lobby-shadow{position:absolute;z-index:1;pointer-events:none;background:radial-gradient(ellipse,#162b1c73 0%,#15281a38 40%,transparent 72%);height:5%;border-radius:50%}.lobby-shadow.sentinel{left:11%;width:20%;bottom:12%}.lobby-shadow.moss{left:28%;width:16%;bottom:6%}.lobby-shadow.cinder{left:34%;width:16%;bottom:23%}.lobby-shadow.elite{right:26%;width:20%;bottom:6%}.lobby-shadow.boss{right:11%;width:24%;bottom:26%}.lobby-shadow.minion-one{right:5%;width:16%;bottom:7%}.lobby-shadow.minion-two{right:18%;width:16%;bottom:1%}
 .lobby-world .drone-a{left:21%;bottom:62%}.lobby-world .drone-b{left:11%;bottom:73%;animation-delay:-1.8s}.lobby-world .drone-c{left:31%;bottom:55%;animation-delay:-3.2s}
@@ -585,7 +585,7 @@ let towerRegistry=null,towerConfigs={ally:null},equipmentTab='towers',equipmentC
 async function loadGameCatalog(){
  const [index,towers,rules,audio,progress]=await Promise.all([
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
-  fetch('towers.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
+  fetch('towers.json?v=20261129-sentinel-single',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
@@ -811,7 +811,7 @@ function selectEquipment(){
  const selected=TowerUpgrades.selectEquipment(towerRegistry,selectionProfile,{...progression.defence,equipment_round_growth_pct:progression.round_growth_pct.equipment});
  towerConfigs.ally=selected.tower;equipmentConfig=selected.config;
  if(selected.tower.sheet)towerImages.ally.src=selected.tower.sheet+'?v=20261127-low-hover-v2';
- if(selected.drone.sheet)droneImage.src=selected.drone.sheet+'?v=20261127-low-hover-v2';else droneImage.removeAttribute('src');
+ if(selected.drone.sheet)droneImage.src=selected.drone.sheet+'?v=20261129-sentinel-single';else droneImage.removeAttribute('src');
  for(const [img,path] of [[generatorImage,selected.generator.sprite],[hpBarImage,selected.tower.hp_bar],[towerArrowImage,selected.tower.basic_attack.sprite],[droneArrowImage,selected.drone.projectile_sprite]]){if(path)img.src=path+'?v=20261127-low-hover-v2';else img.removeAttribute('src');}
  storeProfile();
 }
