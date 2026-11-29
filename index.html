@@ -585,7 +585,7 @@ let towerRegistry=null,towerConfigs={ally:null},equipmentTab='towers',equipmentC
 async function loadGameCatalog(){
  const [index,towers,rules,audio,progress]=await Promise.all([
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
-  fetch('towers.json?v=20261129-sentinel-single',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
+  fetch('towers.json?v=20261129-sentinel-lighting',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
@@ -1359,10 +1359,21 @@ function drawTower(side,x,hp){
      towerConfigs[side]?.sheet_columns||4,towerConfigs[side]?.sheet_rows||1);
    if(towerConfigs[side]?.render_mode==='guardian'){
     const ratio=Math.max(0,hp/maxHp),left=x-width/2,top=y-16,phase=state.time;
-    if(ratio>0&&ratio<.1){ctx.save();for(let i=0;i<9;i++){const p=(phase*.75+i*.19)%1,px=x-width*.17+Math.sin(i*2.4+p*4)*width*.12,py=top+height*.43-p*height*.48,r=3+p*12;ctx.globalAlpha=(1-p)*.38;const smoke=ctx.createRadialGradient(px,py,0,px,py,r);smoke.addColorStop(0,'#35404a');smoke.addColorStop(1,'#35404a00');ctx.fillStyle=smoke;ctx.fillRect(px-r,py-r,r*2,r*2);}ctx.restore();}
-    // Two health colours only. The pulse is local to the visor and energy core.
-    if(ratio>0){ctx.save();const warning=ratio<.5,color=warning?'#ff3543':'#42d9ff',pulse=warning?.78+.17*Math.sin(phase*6):.38+.15*Math.sin(phase*2.8);
-     for(const [cx,cy,rx,ry] of Object.values(towerConfigs[side].lights)){ctx.save();ctx.translate(left+cx*width,top+cy*height);ctx.scale(rx*width,ry*height);ctx.beginPath();ctx.ellipse(0,0,1,1,0,0,Math.PI*2);ctx.clip();const light=ctx.createRadialGradient(0,0,0,0,0,1);light.addColorStop(0,warning?'#ffb1a1':'#d2faff');light.addColorStop(.35,color);light.addColorStop(.8,color);light.addColorStop(1,'transparent');ctx.globalAlpha=pulse;ctx.fillStyle=light;ctx.fillRect(-1,-1,2,2);ctx.restore();}ctx.restore();}
+    if(ratio>0&&ratio<(towerConfigs[side].lighting?.smoke_hp??.1)){ctx.save();for(let i=0;i<9;i++){const p=(phase*.75+i*.19)%1,px=x-width*.17+Math.sin(i*2.4+p*4)*width*.12,py=top+height*.43-p*height*.48,r=3+p*12;ctx.globalAlpha=(1-p)*.38;const smoke=ctx.createRadialGradient(px,py,0,px,py,r);smoke.addColorStop(0,'#35404a');smoke.addColorStop(1,'#35404a00');ctx.fillStyle=smoke;ctx.fillRect(px-r,py-r,r*2,r*2);}ctx.restore();}
+    // Recolour the actual blue emissive pixels, preserving the original visor/core shape and shading.
+    if(ratio>0){
+     const cfg=towerConfigs[side],lighting=cfg.lighting||{},warning=ratio<(lighting.warning_hp??.5),pulse=.5+.5*Math.sin(phase*(warning?(lighting.warning_speed||6):(lighting.healthy_speed||2.8)));
+     const cacheKey=img.src+'|'+frame,cache=drawTower.lightCache||(drawTower.lightCache=new Map());
+     let entry=cache.get(cacheKey);
+     if(!entry){
+      const w=img.naturalWidth/(cfg.sheet_columns||1),h=img.naturalHeight/(cfg.sheet_rows||1),layer=document.createElement('canvas');layer.width=w;layer.height=h;const g=layer.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h,0,0,w,h);
+      try{const original=g.getImageData(0,0,w,h),mask=[];for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4,r=original.data[i],gg=original.data[i+1],b=original.data[i+2];if(original.data[i+3]>32&&b>r+25&&gg>r+14&&b>85){mask.push(i);}}entry={layer,g,original,mask,step:-1};cache.set(cacheKey,entry);}catch(err){entry=null;}
+     }
+     if(entry){
+      const step=Math.round(pulse*24)+(warning?25:0);if(step!==entry.step){const data=entry.g.createImageData(entry.layer.width,entry.layer.height),src=entry.original.data;for(const i of entry.mask){const lum=Math.max(src[i+1],src[i+2])/255,bright=.48+.52*pulse;if(warning){data.data[i]=Math.min(255,120+135*lum*bright);data.data[i+1]=Math.round((12+95*lum)*bright);data.data[i+2]=Math.round((18+62*lum)*bright);}else{data.data[i]=Math.min(255,src[i]*(.55+.65*pulse));data.data[i+1]=Math.min(255,src[i+1]*bright);data.data[i+2]=Math.min(255,src[i+2]*(.65+.35*pulse));}data.data[i+3]=src[i+3];}entry.g.putImageData(data,0,0);entry.step=step;}
+      ctx.drawImage(entry.layer,left,top,width,height);
+     }
+    }
 
    }
    ctx.restore();
