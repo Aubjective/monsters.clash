@@ -588,7 +588,7 @@ async function loadGameCatalog(){
   fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-rank-traps',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261129-moods',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  towerRegistry=towers;
@@ -1059,7 +1059,7 @@ state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.sk
 function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true){
  if(!Number.isFinite(amount)||amount<=0||u.hp<=0)return;
  // DEF and RES mitigate direct hits before existing map, passive and shield protection.
- if(damageType!=='true'){const magical=damageType==='magic'||damageType==='magical',stat=magical?u.m.stats?.res:u.m.stats?.def;amount*=100/(100+Math.max(0,(Number(stat)||0)*(u.defenceScale||1))*(1-Math.max(0,Math.min(100,penetration))/100));}
+ if(damageType!=='true'){const magical=damageType==='magic'||damageType==='magical',stat=magical?u.m.stats?.res:u.m.stats?.def;amount*=100/(100+Math.max(0,(Number(stat)||0)*(u.defenceScale||1)*(u.mood?.defence||1))*(1-Math.max(0,Math.min(100,penetration))/100));}
  const reduction=(u.mod.incoming_damage_reduction_pct||0);amount*=1-reduction;
  if(u.m.passive.id==='bark_shell'&&u.hp/u.maxhp>.5)amount*=.88;
  const shield=Math.min(u.shieldTime>0?u.shield:0,amount);
@@ -1070,7 +1070,7 @@ function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true){
 }
 function activateShield(u){
  const effect=u.m.skill?.effect;if(effect?.type!=='shield_self')return;
- u.shield=Math.max(u.shield,(Number(effect.amount)||0)*u.skillScale);
+ u.shield=Math.max(u.shield,(Number(effect.amount)||0)*u.skillScale*(u.mood?.skill_power||1));
  u.shieldTime=Math.max(0,Number(effect.duration_seconds)||0);
  u.shieldStart=.32;u.shieldImpact=0;u.natureShieldBreak=0;
  u.anim={type:'skill',duration:.55,remaining:.55};
@@ -1125,7 +1125,7 @@ function performCharge(u,dt){
   if(reached){
    if(!c.hit){
     const damage=Number(u.m.skill.effect.damage)||0;
-    const power=damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.skillScale*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
+    const power=damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.skillScale*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
     let landed=false;
     if(c.target&&c.target.hp>0&&unitDistance(u,c.target)<u.radius+c.target.radius+18*(u.skillArea||1)){
      dmg(c.target,power,u.m.skill.effect.damage_type||u.m.attack.damage_type);landed=true;
@@ -1257,6 +1257,32 @@ function step(dt){
  }
  for(const u of state.units){
   if(u.hp<=0)continue;
+  // Mood triggers are edge-based combat events, never per-frame random rolls.
+  const moodCfg=progression.moods;
+  if(moodCfg?.enabled&&(moodCfg.eligible_side!=='enemy'||u.side<0)&&moodCfg.eligible_ranks.includes(u.rank)){
+   const a=moodCfg.activation,types=moodCfg.types;
+   if(u.mood){u.moodRemaining=Math.max(0,u.moodRemaining-dt);if(u.moodRemaining<=0){u.mood=null;u.moodRecovery=moodCfg.recovery_seconds;}}
+   else u.moodRecovery=Math.max(0,(u.moodRecovery||0)-dt);
+   const foes=state.units.filter(v=>v.hp>0&&v.side!==u.side),near=foes.filter(v=>unitDistance(u,v)<=a.gank_radius);
+   const powerful=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.rank!=='normal'&&unitDistance(u,v)<=a.ally_radius).sort((x,y)=>(specialBosses.includes(y.m)?3:y.rank==='boss'?2:1)-(specialBosses.includes(x.m)?3:x.rank==='boss'?2:1))[0];
+   const allyRank=powerful?(specialBosses.includes(powerful.m)?'unique':powerful.rank):null;
+   const enemy=foes.sort((x,y)=>unitDistance(u,x)-unitDistance(u,y))[0];
+   const blocked=!!enemy&&unitDistance(u,enemy)>(u.m.attack.range||32)+u.radius+enemy.radius+10;
+   const conditions={raging:near.length>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:blocked&&!u.charge,ally:!!powerful};
+   const clocks=u.moodClocks||(u.moodClocks={}),latched=u.moodLatched||(u.moodLatched={});
+   for(const key of ['raging','determined','aggressive','ally']){
+    if(!conditions[key]){clocks[key]=0;latched[key]=false;continue;}
+    if(u.mood||u.moodRecovery>0){clocks[key]=0;continue;}
+    clocks[key]=(clocks[key]||0)+dt;
+    if(latched[key]||clocks[key]<(key==='aggressive'?a.blocked_seconds:a.qualify_seconds))continue;
+    latched[key]=true;
+    if(key==='determined')u.determinedUsed=true;
+    const chance=Math.min(a.max_pct,a.starting_pct+(run.battle-1)*a.per_stage_pct)/100;
+    if(Math.random()>=Math.min(1,chance*(key==='ally'?(a.ally_rank_chance_factor[allyRank]||1):1)))continue;
+    const kind=key==='ally'?(Math.random()<a.fear_probability[allyRank]?'fearful':'inspired'):key;
+    u.mood=types[kind];u.moodRemaining=u.mood.duration_seconds;break;
+   }
+  }
   const gait=u.m.ai.locomotion;
   u.phase+=dt*({gallop:14,dash:13,roll:12,walk:8,float:5,hop:11}[gait]||8);
   u.hit=Math.max(0,u.hit-dt);u.motion=Math.max(0,u.motion-dt);
@@ -1266,7 +1292,7 @@ function step(dt){
   if(u.shieldTime>0){u.shieldTime=Math.max(0,u.shieldTime-dt);if(u.shieldTime===0){if(u.shield>0)u.natureShieldBreak=.55;u.shield=0;}}
   const night=u.darkEvolved&&window.MonstersClashDayNight?.getPhase()==='night',dark=progression.dark_night_bonus_pct;
   if(!!night!==u.nightBoost){const factor=1+dark.hp/100,ratio=u.hp/u.maxhp;u.maxhp*=night?factor:1/factor;u.hp=u.maxhp*ratio;u.nightBoost=!!night;}
-  u.atk-=dt*(night?1+dark.attack_speed/100:1);u.skill-=dt;
+  u.atk-=dt*(night?1+dark.attack_speed/100:1)*(u.mood?.attack_speed||1);u.skill-=dt;
   if(u.rank==='elite'||u.rank==='boss'){
     updateRankParticles(u,dt,(u.m.id==='m001'?134:128)*u.visualScale);
   }
@@ -1293,7 +1319,7 @@ function step(dt){
     if(u.regrouping&&Math.abs(dx)<=10)u.regrouping=false;
     if(!u.regrouping){u.walking=false;u.facing=1;continue;}
     const agility=Number(u.m.stats.agi)||12,speed=(Number(u.m.stats.move_speed)||28)*(1+Math.max(-.08,Math.min(.24,(agility-12)*.008)));
-    const travel=Math.min(Math.max(0,Math.abs(dx)-10),speed*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
+    const travel=Math.min(Math.max(0,Math.abs(dx)-10),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
     u.walking=travel>0; if(travel>0){u.facing=dx>0?1:-1;u.x+=Math.sign(dx)*travel;}
     continue;
   }
@@ -1319,7 +1345,7 @@ function step(dt){
    const bonus=Math.max(-.08,Math.min(.24,(agility-12)*.008));
    const speed=(Number(u.m.stats.move_speed)||28)*(1+bonus);
    const forwardRoom=u.side>0&&dx>0?Math.max(0,advanceLimit-u.x)*distance/dx:Infinity;
-   const travel=Math.min(Math.max(0,distance-attackRange+5),speed*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1),forwardRoom);
+   const travel=Math.min(Math.max(0,distance-attackRange+5),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1),forwardRoom);
    if(distance>.01&&travel>0){
      u.x+=dx/distance*travel;
      u.y+=dy*1.45/distance*travel/1.45;
@@ -1328,7 +1354,7 @@ function step(dt){
    u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));
    u.y=Math.max(343,Math.min(429,u.y));
   }else if(u.atk<=0&&(target||slot.rank===0)){
-   const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
+   const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
    if(target)dmg(target,amount,u.m.attack.damage_type);else hitTower(u.side,amount,u.m.attack.damage_type);
    if(target)soundEffect('attack');
    u.atk=u.m.attack.interval_seconds/u.attackSpeed;
@@ -1592,6 +1618,7 @@ function draw(){
    if(ratio>0){const grad=ctx.createLinearGradient(0,barY,0,barY+hpH);grad.addColorStop(0,u.side>0?'#a2ecff':'#ffad99');grad.addColorStop(1,u.side>0?'#278ecb':'#bd343f');ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,barY,w*ratio,hpH,2);ctx.fill();}
    if(u.shield>0&&u.shieldTime>0){ctx.fillStyle='#a4f4cc';ctx.fillRect(x,barY+hpH+4,w*Math.min(1,u.shield/u.maxhp),2);}
    if(ranked){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.strokeText((u.nightBoost?'BOSS · DARK ↑':u.darkEvolved?'BOSS · DARK':u.rank.toUpperCase()),u.x,barY-25);ctx.fillStyle=edge;ctx.fillText((u.nightBoost?'BOSS · DARK ↑':u.darkEvolved?'BOSS · DARK':u.rank.toUpperCase()),u.x,barY-25);}
+   if(u.mood){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.fillStyle=u.mood.color;ctx.strokeText(u.mood.label,u.x,barY-(ranked?35:21));ctx.fillText(u.mood.label,u.x,barY-(ranked?35:21));}
    ctx.restore();window.MonstersClashEnvironment?.renderIndicators(ctx,u,barY);ctx.restore();
  }
  ctx.save();ctx.translate(towerLayout.x,0);ctx.scale(actorRatio,1);ctx.translate(-towerLayout.x,0);TowerUpgrades.renderHealth(ctx,towerLayout.x,towerLayout.hpY,state.allyBase,TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp,state.towerShield,hpBarImage);ctx.restore();
