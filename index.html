@@ -418,6 +418,15 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #equipment-loadout span{min-width:0;overflow-wrap:anywhere;font-size:11px;padding:5px 7px}
 @media(max-width:650px){#upgrades-screen .page-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}#upgrades-screen .page-head-actions{flex-direction:column-reverse;align-items:flex-end;gap:4px}#upgrades-screen .page-head .eyebrow{font-size:10px;letter-spacing:.1em}#upgrades-screen .page-sub{font-size:13px;line-height:1.45}#equipment-list .equipment-card{grid-template-columns:74px minmax(0,1fr)}#equipment-list .equipment-art{width:74px;height:74px}.equipment-tabs button{font-size:11px}}
 
+
+.lobby-options{grid-template-columns:repeat(6,minmax(0,1fr));max-width:880px}
+#team-options .equipment-card,#team-slots .equipment-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;padding:10px}
+#team-options .equipment-actions,#team-slots .equipment-actions{grid-column:1/-1;display:flex;gap:6px}
+#team-options .equipment-actions button,#team-slots .equipment-actions button{flex:1;min-width:0;padding:7px 4px}
+#team-slots,.loadout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.loadout-sections h3{margin:16px 0 6px}.loadout-grid{margin-top:6px}.loadout-grid .app-card{min-height:86px}.loadout-sections>.app-card{max-width:100%}
+@media(max-width:650px),(orientation:portrait) and (max-width:699px){#team-slots,.loadout-grid{grid-template-columns:minmax(0,1fr)}.lobby-options{grid-template-columns:repeat(3,minmax(0,1fr))}#team-options .equipment-card,#team-slots .equipment-card{grid-template-columns:64px minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -432,7 +441,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   </div>
   <div class="lobby-controls"><div id="startup-message" role="status" style="color:#fff1bb;text-align:center;font-weight:700">Loading game…</div>
    <button id="home-start" class="lobby-play" disabled><span class="play-mark">▶</span><span>BATTLE</span></button>
-   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>My Team</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⛨</span><span>Equipment</span></button><button id="nav-bestiary" class="lobby-option" disabled><span class="lobby-option-icon">▤</span><span>Bestiary</span></button><button id="nav-summoner" class="lobby-option" disabled><span class="lobby-option-icon">✧</span><span>Summoner</span></button><button id="nav-settings" class="lobby-option" disabled><span class="lobby-option-icon">⚙</span><span>Settings</span></button></nav>
+   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>My Team</span></button><button id="menu-monsters-home" class="lobby-option" disabled><span class="lobby-option-icon">♞</span><span>Monsters</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⛨</span><span>Equipment</span></button><button id="nav-bestiary" class="lobby-option" disabled><span class="lobby-option-icon">▤</span><span>Bestiary</span></button><button id="nav-summoner" class="lobby-option" disabled><span class="lobby-option-icon">✧</span><span>Summoner</span></button><button id="nav-settings" class="lobby-option" disabled><span class="lobby-option-icon">⚙</span><span>Settings</span></button></nav>
   </div>
  </div>
 </section>
@@ -468,12 +477,12 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 <section class="app-screen" id="team-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div class="eyebrow">Battle Preparation</div><h2>My Team</h2></div><button id="team-back">← Home</button></div>
-  <p class="page-sub">Choose monsters for your team. You start with eight team slots and can unlock more using Gold earned by clearing rounds.</p>
-  <div class="app-grid" id="team-options"></div>
-  <div class="team-slot-head"><strong id="team-slot-count">Team slots: 8</strong><span id="team-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="team-wallet-amount">0</span></span><button id="unlock-team-slot" type="button">Unlock slot</button></div><div class="team-slot-grid" id="team-slots"></div><p class="muted" id="team-message" aria-live="polite"></p>
+  <div id="team-loadout" class="loadout-sections"></div><h3>Monster Team</h3>
+  <div class="team-slot-head"><strong id="team-slot-count"></strong><span id="team-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="team-wallet-amount">0</span></span><button id="unlock-team-slot" type="button">Unlock slot</button></div><div class="team-slot-grid" id="team-slots"></div><p class="muted" id="team-message" aria-live="polite"></p>
   <div class="team-footer"><span class="muted">Battlefield selected automatically</span><button class="primary" id="start-game">Start Battle</button></div>
  </div>
 </section>
+<section class="app-screen" id="monsters-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Monster Collection</div><h2>Monsters</h2></div><button id="monsters-back">← Home</button></div><div class="team-slot-head"><strong id="monster-slot-count"></strong><button id="monsters-team">My Team</button></div><div class="app-grid" id="team-options"></div></div></section>
 <section class="app-screen" id="upgrades-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div class="eyebrow">Permanent Equipment</div><h2>Equipment</h2></div><div class="page-head-actions"><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> Gold <span id="upgrade-wallet">0</span></span><button id="upgrades-back" type="button">← Home</button></div></div>
@@ -958,7 +967,7 @@ function setAudioLevel(kind,value){
 }
 
 let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false;
-async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-summoner','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
+async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-monsters-home','menu-upgrades-home','nav-bestiary','nav-summoner','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
@@ -1672,11 +1681,11 @@ function openView(name,fromRoute=false){
    // Only the explicit pause-menu exit can leave a live match.
    return;
  }
- if(name==='summoner')renderSummonerPage();if(name==='inventory')renderInventory();if(name==='bestiary')renderBestiary();if(name==='settings')refreshSettings();if(name==='upgrades'){ $('equipment-message').textContent='';renderEquipment();}
+ if(name==='team'||name==='monsters')renderTeam();if(name==='summoner')renderSummonerPage();if(name==='inventory')renderInventory();if(name==='bestiary')renderBestiary();if(name==='settings')refreshSettings();if(name==='upgrades'){ $('equipment-message').textContent='';renderEquipment();}
  if(!fromRoute&&name!=='monster-profile')updateRoute(name,true);
  if(view==='battle'&&name!=='battle')run.active=false;
  view=name;battleMenuOpen=false;syncMusic();
- for(const id of ['home','summoner','inventory','team','upgrades','bestiary','monster-profile','settings','battle'])$(id+'-screen').hidden=id!==name;
+ for(const id of ['home','summoner','inventory','team','monsters','upgrades','bestiary','monster-profile','settings','battle'])$(id+'-screen').hidden=id!==name;
  $('battle-menu').hidden=true;$('stage-info-panel').hidden=true;$('stage-info-toggle').setAttribute('aria-expanded','false');
  $('battle-menu-toggle').setAttribute('aria-expanded','false');
  $('battle-menu-toggle').textContent='+';$('battle-menu-toggle').setAttribute('aria-label','Open battle menu');
@@ -1686,29 +1695,6 @@ function openView(name,fromRoute=false){
  if(name!=='battle'&&screen.orientation?.unlock){try{screen.orientation.unlock()}catch(e){}}
 }
 
-function cardFor(m,selectable){
- const node=document.createElement('button');
- node.className='app-card'+(team.includes(m.id)&&selectable?' sel':'');
- const ready=m.art?.status==='ready'&&!!m.art?.sheet,unlocked=owns(m.id);
- const art=ready&&unlocked?sheetPreview(m.id):document.createElement('span');
- if(!ready||!unlocked){art.className='unknown-icon';art.textContent='?'}
- const desc=document.createElement('span');
- desc.innerHTML='<strong></strong><br><small></small><br><em class="app-pending"></em>';
- desc.querySelector('strong').textContent=m.name;
- desc.querySelector('small').textContent=m.element+' · '+m.role+' · '+m.deployment.cooldown_seconds+'s Cooldown · '+summonPowerCost(m)+' SP · Max '+unitCap(m);
- desc.querySelector('em').textContent=!unlocked?'Locked':ready?(progression.testing_mode===true&&!profile.owned.includes(m.id)?'Testing · Battle Ready':'Owned · Battle Ready'):'Owned · Artwork Pending';
- node.append(art,desc);
- if(!selectable)node.disabled=true;
- else{
-  node.disabled=!ready||!unlocked;
-  node.onclick=()=>{
-   if(team.includes(m.id))team=team.filter(id=>id!==m.id);
-   else if(team.length<(progression.testing_mode===true?progression.team.max_slots:profile.teamSlots))team.push(m.id);
-   if(progression.testing_mode!==true){profile.team=team.slice();storeProfile();}renderTeam();
-  };
- }
- return node;
-}
 // Hash links are optional website deep links. Never rely on hashes inside hosts
 // such as Telegram Mini Apps, which may supply their own launch parameters.
 const allowBestiaryHash=(()=>{
@@ -1731,10 +1717,10 @@ function showMonsterProfile(id,fromRoute=false,rank='normal'){
  selectedMonsterId=id;
  // A profile opened from My Team must return to team preparation, not the Bestiary.
  // Deep links default to Bestiary unless the player came directly from My Team.
- profileReturnView=view==='team'?'team':'bestiary';
- $('profile-back').textContent=profileReturnView==='team'?'← My Team':'← Bestiary';
+ profileReturnView=!fromRoute&&['team','monsters'].includes(view)?view:'bestiary';
+ $('profile-back').textContent=profileReturnView==='team'?'← My Team':profileReturnView==='monsters'?'← Monsters':'← Bestiary';
  const known=encountered(id,rank),special=rank==='boss'&&specialBosses.includes(monster);
- if(view!=='team')bestiaryRank=rank;
+ if(!['team','monsters'].includes(view))bestiaryRank=rank;
  $('profile-name').textContent=known?(rank==='normal'||special?monster.name:(rank==='elite'?'Elite ':'Boss ')+monster.name):'??? · Undiscovered';
  const artwork=$('profile-art'),details=$('profile-info');
  artwork.replaceChildren();details.replaceChildren();
@@ -1782,7 +1768,7 @@ function readBestiaryRoute(){
  const match=hash.match(/^#\/bestiary\/(?:(elite|boss)\/)?([a-zA-Z0-9_-]+)$/);
  if(match&&!['elite','boss'].includes(match[2])){const rank=match[1]||'normal',id=decodeURIComponent(match[2]);if((rank==='boss'?[...catalog,...specialBosses]:catalog).some(m=>m.id===id))return showMonsterProfile(id,true,rank);}
  if(/^#\/bestiary(?:\/(elite|boss))?$/.test(hash)){bestiaryRank=hash.endsWith('/elite')?'elite':hash.endsWith('/boss')?'boss':'normal';openView('bestiary',true);}
- else if(view==='monster-profile'&&profileReturnView==='team'){renderTeam();openView('team',true)}
+ else if(view==='monster-profile'&&['team','monsters'].includes(profileReturnView)){openView(profileReturnView,true)}
  else if(view==='monster-profile'||view==='bestiary')openView('home',true);
 }
 function renderBestiary(){
@@ -1803,37 +1789,47 @@ function renderBestiary(){
  }));
 }
 function renderTeam(){
- $('team-options').replaceChildren(...catalog.map(m=>{
-  const wrapper=document.createElement('div');wrapper.className='team-entry';
-  const select=cardFor(m,true);
-  const profileButton=document.createElement('button');
-  profileButton.type='button';profileButton.className='team-profile-button';
-  profileButton.textContent='View Profile';
-  profileButton.setAttribute('aria-label','Open '+m.name+' profile');
-  profileButton.onclick=()=>showMonsterProfile(m.id);
-  wrapper.append(select,profileButton);
-  if(!owns(m.id)){const buy=document.createElement('button'),cost=Number(m.unlock_cost)||progression.defence.monster_unlock_cost;buy.textContent=m.art?.status==='ready'?'Unlock · '+cost+' Gold':'Artwork Pending';buy.disabled=m.art?.status!=='ready'||profile.coins<cost;buy.onclick=()=>{if(owns(m.id)||m.art?.status!=='ready'||profile.coins<cost)return;profile.coins-=cost;profile.owned.push(m.id);markEncounter(m.id);storeProfile();renderTeam();};wrapper.append(buy);}
-  return wrapper;
- }));
- $('team-slot-count').textContent='Team Slots: '+team.length+'/'+(progression.testing_mode===true?progression.team.max_slots:profile.teamSlots);
+ const capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots;
+ const count='Team slots: '+team.length+'/'+capacity;
+ $('team-slot-count').textContent=count;$('monster-slot-count').textContent=count;
  refreshCoinDisplays();
- const price=nextSlotPrice(),unlock=$('unlock-team-slot');
- unlock.hidden=price===null;
- unlock.replaceChildren();
- if(price===null){unlock.textContent='All Slots Unlocked'}
- else{
-  unlock.append(document.createTextNode('Unlock Slot · '));
-  const img=document.createElement('img');img.className='coin-icon';img.src='assets/ui/coin.svg';img.alt='';
-  unlock.append(img,document.createTextNode(' '+price.toLocaleString('en-US')+' Gold'));
- }
- unlock.disabled=price!==null&&profile.coins<price;
- const slots=Array.from({length:progression.testing_mode===true?progression.team.max_slots:profile.teamSlots},(_,i)=>{
-  const d=document.createElement('div');d.className='app-slot';
-  const m=roster.find(m=>m.id===team[i]);
-  d.textContent='Slot '+(i+1)+': '+(m?.name||'Empty');
-  return d;
- });
- $('team-slots').replaceChildren(...slots);
+ $('team-options').replaceChildren(...catalog.map(m=>{
+  const ready=m.art?.status==='ready'&&!!m.art?.sheet,owned=owns(m.id),selected=team.includes(m.id);
+  const card=document.createElement('article');card.className='equipment-card'+(selected?' equipped':'');
+  const art=ready&&owned?sheetPreview(m.id):document.createElement('span');if(!ready||!owned){art.className='unknown-icon';art.textContent='?';}
+  const copy=document.createElement('div');copy.className='equipment-copy';
+  const name=document.createElement('strong'),detail=document.createElement('small'),stats=document.createElement('small');
+  name.textContent=m.name;detail.textContent=[m.element,m.attack?.type,m.role,m.attack?.damage_type].filter(Boolean).join(' · ');
+  stats.textContent=summonPowerCost(m)+' SP · '+m.deployment.cooldown_seconds+'s cooldown · Max '+unitCap(m);copy.append(name,detail,stats);
+  const actions=document.createElement('div');actions.className='equipment-actions';
+  const select=document.createElement('button'),info=document.createElement('button');
+  const cost=Number(m.unlock_cost??progression.defence.monster_unlock_cost);
+  select.textContent=!ready?'Artwork Pending':!owned?'Unlock · '+cost+' Gold':selected?'✓ In Team · Remove':team.length>=capacity?'Team Full':'+ Add to Team';
+  select.disabled=!ready||(!owned&&profile.coins<cost)||(owned&&!selected&&team.length>=capacity);
+  select.onclick=()=>{if(!ready)return;if(!owns(m.id)){if(profile.coins<cost)return;profile.coins-=cost;profile.owned.push(m.id);markEncounter(m.id);storeProfile();}else{if(team.includes(m.id))team=team.filter(id=>id!==m.id);else if(team.length<capacity)team.push(m.id);if(progression.testing_mode!==true){profile.team=team.slice();storeProfile();}}renderTeam();};
+  info.textContent='View Info';info.onclick=()=>showMonsterProfile(m.id);
+  actions.append(select,info);card.append(art,copy,actions);return card;
+ }));
+ const price=nextSlotPrice(),unlock=$('unlock-team-slot');unlock.hidden=price===null;unlock.disabled=price!==null&&profile.coins<price;unlock.textContent=price===null?'All Slots Unlocked':'Unlock Slot · '+price.toLocaleString('en-US')+' Gold';
+ $('team-slots').replaceChildren(...Array.from({length:capacity},(_,i)=>{
+  const m=catalog.find(m=>m.id===team[i]),card=document.createElement('div');card.className='equipment-card'+(m?' equipped':'');
+  const art=m?sheetPreview(m.id):document.createElement('span');if(!m){art.className='unknown-icon';art.textContent='+';}
+  const copy=document.createElement('div');copy.className='equipment-copy';const title=document.createElement('strong'),sub=document.createElement('small');title.textContent=m?.name||'Empty Slot';sub.textContent='Slot '+(i+1)+(m?' · '+m.element+' · '+m.role:'');copy.append(title,sub);
+  const actions=document.createElement('div');actions.className='equipment-actions';const b=document.createElement('button');b.textContent=m?'Remove':'+ Add Monster';b.onclick=()=>{if(!m){openView('monsters');return;}team=team.filter(id=>id!==m.id);if(progression.testing_mode!==true){profile.team=team.slice();storeProfile();}renderTeam();};actions.append(b);
+  if(m){const info=document.createElement('button');info.textContent='View Info';info.onclick=()=>showMonsterProfile(m.id);actions.append(info);}
+  card.append(art,copy,actions);return card;
+ }));
+ const loadout=$('team-loadout');loadout.replaceChildren();
+ const character=progression.summoner.characters.find(c=>c.id===profile.summoner),stats=summonerStats();
+ const hero=document.createElement('button');hero.className='app-card';const heroArt=document.createElement('span');heroArt.className='summoner-list-art';if(character?.art?.sheet){heroArt.style.backgroundImage='url("'+character.art.sheet+'")';heroArt.style.backgroundSize=((character.art.columns||4)*100)+'% '+((character.art.rows||1)*100)+'%';}else heroArt.textContent='✧';const heroCopy=document.createElement('span');const heroName=document.createElement('strong'),heroStats=document.createElement('small');heroName.textContent=character?.name||'Summoner';heroStats.textContent='Level '+stats.level+' · '+stats.power+' SP';heroCopy.append(heroName,document.createElement('br'),heroStats);hero.append(heroArt,heroCopy);hero.onclick=()=>openView('summoner');loadout.append(hero);
+ const heading=document.createElement('h3');heading.textContent='Fortress Equipment';loadout.append(heading);const grid=document.createElement('div');grid.className='app-grid loadout-grid';
+ for(const [group,label] of [['towers','Fortress'],['shields','Shield'],['drones','Drone'],['generators','Generator']]){
+  const item=towerRegistry[group].find(x=>x.id===profile[group.slice(0,-1)]),b=document.createElement('button');b.className='app-card';const art=document.createElement('span');art.className='equipment-art';
+  if(item?.sheet){art.style.backgroundImage='url("'+item.sheet+'")';art.style.backgroundSize=((item.sheet_columns||4)*100)+'% '+((item.sheet_rows||1)*100)+'%';}else if(item?.sprite){art.style.backgroundImage='url("'+item.sprite+'")';art.style.backgroundSize='contain';art.style.backgroundPosition='center';}else if(item?.render_mode==='procedural'){const canvas=document.createElement('canvas');canvas.width=120;canvas.height=100;canvas.style.cssText='width:100%;height:100%;object-fit:contain';const g=canvas.getContext('2d'),cfg={shield_plate_min:item.plate_min,shield_plate_max:item.plate_max,shield_render_mode:item.render_mode},sh={hp:item.hp_per_level,max:item.hp_per_level,phase:Math.PI/2,flash:0,broken:0,hitAngle:0};TowerUpgrades.renderShield(g,sh,1,cfg,60,50,false);TowerUpgrades.renderShield(g,sh,1,cfg,60,50,true);art.append(canvas);}else art.textContent='◇';
+  const copy=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=item?.name||'Not selected';sub.textContent=label;copy.append(name,document.createElement('br'),sub);b.append(art,copy);b.onclick=()=>{equipmentTab=group;openView('upgrades');};grid.append(b);
+ }loadout.append(grid);
+ const eqHeading=document.createElement('h3');eqHeading.textContent='Summoner Equipment';loadout.append(eqHeading);const eq=document.createElement('div');eq.className='app-grid loadout-grid';
+ for(const slot of progression.summoner.equipment.slots){const b=document.createElement('button');b.className='app-card';const copy=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=slot[0].toUpperCase()+slot.slice(1);const id=profile.summonerEquipment?.[slot],item=profile.inventory.find(x=>x.id===id);sub.textContent=item?.name||item?.item_id||(id?String(id):'Empty');copy.append(name,document.createElement('br'),sub);b.append(copy);b.onclick=()=>openView('summoner');eq.append(b);}loadout.append(eq);
  $('start-game').disabled=team.length===0;
 }
 function launchLandscape(){
@@ -1867,10 +1863,10 @@ function bindMenu(){
  for(const button of document.querySelectorAll('[data-equipment]'))button.onclick=()=>{equipmentTab=button.dataset.equipment;$('equipment-message').textContent='';renderEquipment();};
  for(const kind of ['attack','shield','drone','generator','sp'])$('upgrade-'+kind).onclick=()=>buyUpgrade(kind);
  for(const kind of ['attack','shield','drone','generator','sp']){const b=$(kind==='sp'?'summoner-stats-toggle':'gear-'+kind);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','gear-detail');b.onclick=()=>toggleGearDetail(b,kind);}$('gear-close').onclick=()=>{const detail=$('gear-detail'),active=document.querySelector('.battle-sidebar [aria-controls="gear-detail"][aria-expanded="true"]');detail.hidden=true;if(active){active.setAttribute('aria-expanded','false');active.focus({preventScroll:true});}};
- $('profile-back').onclick=()=>{if(profileReturnView==='team'){renderTeam();openView('team')}else openView('bestiary')};
+ $('profile-back').onclick=()=>openView(profileReturnView);
  $('bgm-volume').oninput=e=>setAudioLevel('bgm',e.target.value);
  $('sfx-volume').oninput=e=>setAudioLevel('sfx',e.target.value);
- $('menu-team-home').onclick=()=>{renderTeam();openView('team')};
+ $('menu-team-home').onclick=()=>openView('team');$('menu-monsters-home').onclick=()=>openView('monsters');$('monsters-team').onclick=()=>openView('team');
  $('unlock-team-slot').onclick=purchaseSlot;
  $('home-start').onclick=()=>{if(team.length===0){renderTeam();openView('team');return}startRun()};
 
@@ -1880,7 +1876,7 @@ function bindMenu(){
  $('restart-run-result').onclick=restartRun;
 
 
- for(const id of ['team','bestiary','settings'])$(id+'-back').onclick=()=>openView('home');
+ for(const id of ['team','monsters','bestiary','settings'])$(id+'-back').onclick=()=>openView('home');
 
  $('nav-bestiary').onclick=()=>openView('bestiary');
  $('nav-settings').onclick=()=>openView('settings');
