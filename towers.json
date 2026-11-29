@@ -281,7 +281,7 @@
     {
       "id": "d001",
       "name": "Sentinel Drone",
-      "description": "Floating Sentinel combat drone with a forward firing port. Patrols ahead of the fortress.",
+      "description": "Floating Sentinel combat drone firing short blue laser bolts. Patrols ahead of the fortress.",
       "type": "projectile",
       "unlock_cost": 0,
       "deploy_cost": 80,
@@ -293,7 +293,6 @@
       "sheet_columns": 1,
       "series": "Sentinel",
       "ability": "Sentry Fire",
-      "projectile_sprite": "assets/weapons/w001/sentinel-arrow.png",
       "patrol": {
         "min_x": 270,
         "max_x": 525,
@@ -328,11 +327,13 @@
           "cost": 85
         }
       },
-      "weapon_id": "w001",
       "damage_type": "physical",
       "lighting": {
         "healthy_speed": 2.8
-      }
+      },
+      "projectile_type": "laser",
+      "projectile_length": 9,
+      "projectile_speed": 1300
     },
     {
       "id": "d002",
