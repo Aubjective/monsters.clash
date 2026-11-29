@@ -262,20 +262,12 @@
     ],
     "recovery_seconds": 12,
     "activation": {
-      "starting_pct": 5,
-      "per_stage_pct": 2.5,
-      "max_pct": 80,
       "qualify_seconds": 1.2,
       "blocked_seconds": 4,
       "gank_count": 3,
       "gank_radius": 105,
       "ally_radius": 180,
       "low_hp_ratio": 0.3,
-      "ally_rank_chance_factor": {
-        "elite": 1,
-        "boss": 1.25,
-        "unique": 1.5
-      },
       "fear_probability": {
         "elite": 0.35,
         "boss": 0.55,
