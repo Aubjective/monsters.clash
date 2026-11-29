@@ -100,8 +100,6 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  .battle-bottom{min-height:55px;max-height:58px}
 }
 @media(orientation:portrait){
- #site-navigation{position:fixed;top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left;pointer-events:none;z-index:70}
- #site-navigation .floating-plus,#site-navigation .pop-menu{position:absolute;pointer-events:auto}
 
  /* Browser orientation lock is not always granted. Rotate all game screens ourselves on narrow portrait phones. */
  html,body{overflow:hidden}
@@ -116,7 +114,6 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  .battle-bottom{height:58px;min-height:58px}
 }
 @media(orientation:portrait) and (min-width:700px){
- #site-navigation{transform:none;left:0;top:0;width:100vw;height:100dvh}
 
  .app-screen,#battle-screen{transform:none;top:0;left:0;width:100vw;height:100dvh}
 }
@@ -245,7 +242,6 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
    overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
    overscroll-behavior-y:auto
  }
- #site-navigation{inset:0;left:0;top:0;width:100dvw;height:100dvh;transform:none}
  #home-screen{overflow-y:auto!important}
  #home-screen .lobby{min-height:max(100%,560px);height:auto}
  #home-screen .lobby-world{min-height:185px}
@@ -373,6 +369,35 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 @media(max-height:500px){.lobby-header{padding:8px 12px;min-height:48px}.lobby-brand h1{font-size:clamp(20px,4.5vw,40px)}.lobby-kicker{font-size:8px}.lobby-utility{right:44px;top:8px}.lobby-utility .coin-wallet{font-size:10px;padding:4px}.lobby-brand{max-width:65%}}
 @media(orientation:portrait) and (max-width:699px){.lobby-world .lobby-monster{--size:19vw}.lobby-world .lobby-elite{--size:23vw}.lobby-world .lobby-boss{--size:27vw}.lobby-sentinel{width:20.4vw}.lobby-generator{bottom:34%}}
 @media(prefers-reduced-motion:reduce){.lobby-world .lobby-monster,.lobby-sentinel,.lobby-drone,.lobby-generator{animation:none}}
+
+/* Shared menu/list presentation; battlefield controllers keep their own layout. */
+.lobby-header{min-height:clamp(60px,11vh,110px);padding:12px 16px;}
+.lobby-utility{right:16px;top:12px;margin:0}
+.lobby-controls{min-height:0;flex-shrink:0;gap:14px;padding:12px 18px max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#081a29e8 25%,#081724 100%);backdrop-filter:none}
+.lobby-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:760px;margin:0 auto}
+.lobby-option{min-width:0;max-width:none;min-height:64px;flex-direction:column;gap:4px;letter-spacing:.02em;padding:9px 5px;border-radius:9px;background:linear-gradient(#244154,#142a3b);font-size:13px}
+.lobby-option-icon{font-size:23px;line-height:1.15}
+.lobby-play{min-width:min(310px,80vw);letter-spacing:.16em}
+#startup-message{font-size:10px;letter-spacing:.08em}
+.app-screen:not(#home-screen) .page-inner{width:min(1080px,100%);margin:auto}
+.app-screen:not(#home-screen) .page-head{border-bottom:1px solid #436078;padding-bottom:12px;margin-bottom:16px}
+.page-head h2{margin:4px 0 0}.page-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#team-options,#bestiary-grid,#equipment-list,#summoner-collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#team-options .app-card,#bestiary-grid .app-card,#summoner-collection .app-card,#equipment-list .equipment-card{min-height:106px;border-radius:10px;border:1px solid #456379;background:#172d43;color:var(--text);padding:12px;gap:12px;text-align:left;box-shadow:none}
+#team-options .app-card.sel,#summoner-collection .app-card.sel,#equipment-list .equipment-card.equipped{border-color:#d7b66d;background:#243b4d}
+#team-options .team-entry{display:flex;flex-direction:column;gap:5px;min-width:0}
+#team-options .team-entry>.app-card{flex:1;padding-bottom:12px}
+#team-options .team-profile-button{position:static;align-self:stretch;width:100%}
+#equipment-list .equipment-card{grid-template-columns:76px minmax(0,1fr);align-items:start}
+#equipment-list .equipment-card button{grid-column:1/-1}
+.summoner-detail{max-width:none;border:0;background:transparent;padding:0}
+.summoner-list-art{display:block;width:76px;height:76px;flex:none;background-repeat:no-repeat;background-position:0 0;font-size:32px;text-align:center}
+#summoner-collection .app-card.sel:disabled{opacity:1}
+.audio-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.settings-panel h3{margin:0}.settings-panel{gap:18px}
+@media(max-width:650px),(orientation:portrait) and (max-width:699px){#team-options,#bestiary-grid,#equipment-list,#summoner-collection{grid-template-columns:minmax(0,1fr)}.lobby-header{padding-top:44px}.lobby-utility{top:8px;right:12px}.lobby-options{gap:4px}.lobby-option{font-size:10px;min-height:52px;padding:6px 2px}.lobby-option-icon{font-size:19px}.lobby-controls{gap:8px;padding-inline:8px}.page-head-actions{gap:5px}.summoner-list-art{width:52px;height:52px}}
+@media(max-height:500px) and (orientation:landscape){.lobby-header{min-height:48px;padding:7px 12px}.lobby-controls{gap:6px;padding:4px 10px 8px}.lobby-option{min-height:42px;flex-direction:row;font-size:11px}.lobby-option-icon{font-size:16px}.lobby-utility{top:8px;right:12px}}
+
 </style>
 </head>
 <body>
@@ -386,8 +411,8 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
     <div class="lobby-monster lobby-cinder" role="img" aria-label="Cinderhorn, fire bruiser"></div><div class="lobby-sentinel"><canvas class="lobby-shield lobby-shield-rear" width="320" height="320" aria-hidden="true"></canvas><div class="lobby-fortress" role="img" aria-label="Sentinel Guardian"></div><canvas class="lobby-shield lobby-shield-front" width="320" height="320" aria-hidden="true"></canvas></div><div class="lobby-drone drone-a" role="img" aria-label="Sentinel Drone"></div><div class="lobby-drone drone-b" aria-hidden="true"></div><div class="lobby-drone drone-c" aria-hidden="true"></div><div class="lobby-generator" role="img" aria-label="Sentinel Generator"></div><div class="lobby-monster lobby-elite" role="img" aria-label="Elite Mossguard"></div><div class="lobby-monster lobby-boss" role="img" aria-label="Dark Cinderhorn"></div><div class="lobby-monster lobby-minion-one" role="img" aria-label="Enemy Mossguard minion"></div><div class="lobby-monster lobby-minion-two" role="img" aria-label="Enemy Cinderhorn minion"></div><div class="lobby-shadow sentinel"></div><div class="lobby-shadow moss"></div><div class="lobby-shadow cinder"></div><div class="lobby-shadow elite"></div><div class="lobby-shadow boss"></div><div class="lobby-shadow minion-one"></div><div class="lobby-shadow minion-two"></div><canvas class="lobby-atmosphere" id="lobby-atmosphere" aria-hidden="true"></canvas>
   </div>
   <div class="lobby-controls"><div id="startup-message" role="status" style="color:#fff1bb;text-align:center;font-weight:700">Loading game…</div>
-   <button id="home-start" class="lobby-play" disabled><span class="play-mark">▶</span><span>PLAY</span><small>START BATTLE</small></button>
-   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>MY TEAM</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⬆</span><span>UPGRADES</span></button></nav>
+   <button id="home-start" class="lobby-play" disabled><span class="play-mark">▶</span><span>BATTLE</span></button>
+   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>My Team</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⛨</span><span>Equipment</span></button><button id="nav-bestiary" class="lobby-option" disabled><span class="lobby-option-icon">▤</span><span>Bestiary</span></button><button id="nav-summoner" class="lobby-option" disabled><span class="lobby-option-icon">✧</span><span>Summoner</span></button><button id="nav-settings" class="lobby-option" disabled><span class="lobby-option-icon">⚙</span><span>Settings</span></button></nav>
   </div>
  </div>
 </section>
@@ -396,7 +421,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 <section class="app-screen" id="inventory-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Player Collection</div><h2>Inventory</h2></div><button id="inventory-back">← Summoner</button></div><p class="page-sub">Equipment and loot collection is not yet available.</p><h3>Rarity</h3><div id="inventory-rarities" class="inventory-rarities"></div><h3>Elements</h3><div id="inventory-elements" class="inventory-rarities"></div><div id="inventory-items" class="app-grid"></div></div></section>
 <section class="app-screen" id="bestiary-screen" hidden>
  <div class="page-inner">
-  <div class="page-head"><div><div class="eyebrow">Monster Collection</div><h2>Bestiary</h2></div></div>
+  <div class="page-head"><div><div class="eyebrow">Monster Collection</div><h2>Bestiary</h2></div><button id="bestiary-back">← Home</button></div>
   <nav class="equipment-tabs" aria-label="Bestiary categories"><button type="button" data-bestiary="normal" aria-pressed="true">Monsters</button><button type="button" data-bestiary="elite" aria-pressed="false">Elites</button><button type="button" data-bestiary="boss" aria-pressed="false">Bosses</button></nav><p class="page-sub" id="bestiary-progress"></p>
   <div class="app-grid" id="bestiary-grid"></div>
  </div>
@@ -412,8 +437,8 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </section>
 <section class="app-screen" id="settings-screen" hidden>
  <div class="page-inner">
-  <div class="page-head"><div><div class="eyebrow">Game Settings</div><h2>Settings</h2></div></div>
-  <div class="settings-panel">
+  <div class="page-head"><div><div class="eyebrow">Game Settings</div><h2>Settings</h2></div><button id="settings-back">← Home</button></div>
+  <div class="settings-panel"><h3>Audio</h3><div class="audio-switches"><button id="nav-music" type="button">Music: On</button><button id="nav-sfx" type="button">Sound Effects: On</button></div>
    <label class="setting-row"><span>Background Music <output id="bgm-volume-label">16%</output></span><input id="bgm-volume" type="range" min="0" max="100" value="16"></label>
    <label class="setting-row"><span>Sound Effects <output id="sfx-volume-label">42%</output></span><input id="sfx-volume" type="range" min="0" max="100" value="42"></label>
    <p class="page-sub">Settings and monster discoveries are saved in this browser.</p>
@@ -422,7 +447,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </section>
 <section class="app-screen" id="team-screen" hidden>
  <div class="page-inner">
-  <div class="page-head"><div><div class="eyebrow">Battle Preparation</div><h2>My Team</h2></div></div>
+  <div class="page-head"><div><div class="eyebrow">Battle Preparation</div><h2>My Team</h2></div><button id="team-back">← Home</button></div>
   <p class="page-sub">Choose monsters for your team. You start with eight team slots and can unlock more using Gold earned by clearing rounds.</p>
   <div class="app-grid" id="team-options"></div>
   <div class="team-slot-head"><strong id="team-slot-count">Team slots: 8</strong><span id="team-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="team-wallet-amount">0</span></span><button id="unlock-team-slot" type="button">Unlock slot</button></div><div class="team-slot-grid" id="team-slots"></div><p class="muted" id="team-message" aria-live="polite"></p>
@@ -431,7 +456,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </section>
 <section class="app-screen" id="upgrades-screen" hidden>
  <div class="page-inner">
-  <div class="page-head"><div><div class="eyebrow">Permanent Equipment</div><h2>Upgrades</h2></div><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> Gold <span id="upgrade-wallet">0</span></span></div>
+  <div class="page-head"><div><div class="eyebrow">Permanent Equipment</div><h2>Equipment</h2></div><div class="page-head-actions"><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> Gold <span id="upgrade-wallet">0</span></span><button id="upgrades-back" type="button">← Home</button></div></div>
   <p class="page-sub">Unlock equipment with Gold and choose your loadout before battle. Use Battle Points during a run to upgrade your fortress, shield, drone and generator. Monsters grow automatically each round.</p>
   <nav class="equipment-tabs" aria-label="Equipment categories">
    <button type="button" data-equipment="towers" aria-pressed="true">Fortresses</button><button type="button" data-equipment="shields" aria-pressed="false">Shields</button><button type="button" data-equipment="drones" aria-pressed="false">Drones</button><button type="button" data-equipment="generators" aria-pressed="false">Generators</button>
@@ -439,18 +464,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <div id="equipment-loadout" class="equipment-loadout"></div>
   <div id="equipment-list" class="app-grid"></div>
   <section id="equipment-info" class="monster-profile-info" hidden></section><p id="equipment-message" class="muted" aria-live="polite"></p>
-  <div class="team-footer"><button id="upgrades-back" type="button">Main Menu</button><button id="upgrades-play" class="primary" type="button">Start Battle</button></div>
+  <div class="team-footer"><button id="upgrades-play" class="primary" type="button">Start Battle</button></div>
  </div>
 </section>
-<div id="site-navigation"><button class="floating-plus" id="nav-toggle" aria-label="Expand menu" aria-expanded="false">+</button>
-<nav class="pop-menu" id="quick-nav" hidden aria-label="Navigation">
- <button id="nav-home">⌂ Main Menu</button>
- <button id="nav-summoner">Summoner</button><button id="nav-inventory">Inventory</button><button id="nav-bestiary">Bestiary</button>
- <button id="nav-settings">Settings</button>
- <button id="nav-team">My Team</button><button id="nav-upgrades">Upgrades</button>
- <button id="nav-music">Music: On</button>
- <button id="nav-sfx">Sound Effects: On</button>
-</nav></div>
 <main id="battle-screen" hidden>
  <div class="battle-top">
   <div class="battle-top-side battle-top-ally"><span class="battle-team-flag flag-blue" role="img" aria-label="Blue team">⚑</span><span class="battle-brand">⚔ Monsters Clash <small id="run-progress">Battle 1</small></span></div>
@@ -783,7 +799,7 @@ function renderSummonerPage(){
 
  $('summoner-power-breakdown').textContent='Maximum SP '+s.power+' · Regeneration '+c.power_regen_per_second+' SP/s · Equipment bonus +0 (Coming Soon)';
  $('summoner-skill-info').textContent='Active · +'+c.surge_speed_pct+'% summoning speed and +'+c.surge_regen_pct+'% SP regeneration for '+c.surge_duration+'s · '+c.surge_cooldown+'s cooldown · '+(progression.testing_mode===true?'Unlocked · Testing':s.level<c.surge_unlock_level?'Unlocks at Lv '+c.surge_unlock_level:'Unlocked');
- $('summoner-collection').replaceChildren(...c.characters.map(m=>{const b=document.createElement('button');b.className='app-card';b.textContent=m.name+' · '+(m.id===selected.id?'Selected':profile.summoners.includes(m.id)?'Owned':'Locked');b.disabled=m.id===selected.id||!m.available||!profile.summoners.includes(m.id);b.onclick=()=>{profile.summoner=m.id;storeProfile();renderSummonerPage();};return b;}));
+ $('summoner-collection').replaceChildren(...c.characters.map(m=>{const b=document.createElement('button');b.className='app-card'+(m.id===selected.id?' sel':'');const art=document.createElement('span');art.className='summoner-list-art';if(m.art?.sheet){art.style.backgroundImage='url("'+m.art.sheet+'")';art.style.backgroundSize=((m.art.columns||4)*100)+'% '+((m.art.rows||1)*100)+'%';}else art.textContent='✧';const copy=document.createElement('span'),name=document.createElement('strong'),status=document.createElement('small');name.textContent=m.name;status.textContent=m.id===selected.id?'Selected':profile.summoners.includes(m.id)?'Owned':'Locked';copy.append(name,document.createElement('br'),status);b.append(art,copy);b.disabled=m.id===selected.id||!m.available||!profile.summoners.includes(m.id);b.onclick=()=>{profile.summoner=m.id;storeProfile();renderSummonerPage();};return b;}));
  $('summoner-equipment').replaceChildren(...c.equipment.slots.map(slot=>{const d=document.createElement('div');d.className='summoner-slot';const title=document.createElement('strong');title.textContent=slot[0].toUpperCase()+slot.slice(1);const sub=document.createElement('small');sub.textContent='Empty · Coming Soon';d.append(title,sub);return d;}));
 }
 function renderInventory(){
@@ -905,7 +921,7 @@ function saveAudioPreferences(){
  }))}catch(e){}
 }
 function refreshSettings(){
- if(!audioConfig)return;
+ audioLabels();if(!audioConfig)return;
  for(const kind of ['bgm','sfx']){
   const value=Math.round((audioConfig[kind]?.volume||0)*100);
   $(kind+'-volume').value=String(value);
@@ -920,8 +936,8 @@ function setAudioLevel(kind,value){
  saveAudioPreferences();
 }
 
-let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false,navOpen=false;
-async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-upgrades-home'])$(id).disabled=false;requestAnimationFrame(frame)}
+let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false;
+async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-summoner','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
@@ -1638,13 +1654,12 @@ function openView(name,fromRoute=false){
  if(name==='summoner')renderSummonerPage();if(name==='inventory')renderInventory();if(name==='bestiary')renderBestiary();if(name==='settings')refreshSettings();if(name==='upgrades'){ $('equipment-message').textContent='';renderEquipment();}
  if(!fromRoute&&name!=='monster-profile')updateRoute(name,true);
  if(view==='battle'&&name!=='battle')run.active=false;
- view=name;battleMenuOpen=false;navOpen=false;syncMusic();
+ view=name;battleMenuOpen=false;syncMusic();
  for(const id of ['home','summoner','inventory','team','upgrades','bestiary','monster-profile','settings','battle'])$(id+'-screen').hidden=id!==name;
- $('battle-menu').hidden=true;$('quick-nav').hidden=true;$('stage-info-panel').hidden=true;$('stage-info-toggle').setAttribute('aria-expanded','false');
- $('battle-menu-toggle').setAttribute('aria-expanded','false');$('nav-toggle').setAttribute('aria-expanded','false');
+ $('battle-menu').hidden=true;$('stage-info-panel').hidden=true;$('stage-info-toggle').setAttribute('aria-expanded','false');
+ $('battle-menu-toggle').setAttribute('aria-expanded','false');
  $('battle-menu-toggle').textContent='+';$('battle-menu-toggle').setAttribute('aria-label','Open battle menu');
- $('nav-toggle').hidden=name==='battle';
- $('site-navigation').hidden=name==='battle';
+
  last=performance.now();
  if(name!=='battle'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  if(name!=='battle'&&screen.orientation?.unlock){try{screen.orientation.unlock()}catch(e){}}
@@ -1823,18 +1838,11 @@ function toggleBattleMenu(force){
  $('battle-menu-toggle').setAttribute('aria-expanded',String(battleMenuOpen));
  last=performance.now();syncMusic();
 }
-function toggleQuickNav(force){
- if(view==='battle')return;
- navOpen=typeof force==='boolean'?force:!navOpen;
- $('quick-nav').hidden=!navOpen;
- $('nav-toggle').textContent=navOpen?'×':'+';
- $('nav-toggle').setAttribute('aria-expanded',String(navOpen));
-}
 function bindMenu(){
- $('nav-summoner').onclick=()=>openView('summoner');$('nav-inventory').onclick=()=>openView('inventory');$('summoner-back').onclick=()=>openView('home');$('summoner-inventory').onclick=()=>openView('inventory');$('inventory-back').onclick=()=>openView('summoner');
+ $('nav-summoner').onclick=()=>openView('summoner');$('summoner-back').onclick=()=>openView('home');$('summoner-inventory').onclick=()=>openView('inventory');$('inventory-back').onclick=()=>openView('summoner');
  $('summoner-surge').onclick=()=>{const c=progression.summoner;if(view!=='battle'||!run.active||state?.ended||state?.preparing||battleMenuOpen||(progression.testing_mode!==true&&summonerStats().level<c.surge_unlock_level)||run.surgeCooldown>0)return;run.surgeTime=c.surge_duration;run.surgeCooldown=c.surge_cooldown;soundEffect('surge');state.heroPose='skill';state.heroPoseUntil=state.time+.95;refreshSummoner();};
  for(const b of document.querySelectorAll('[data-bestiary]'))b.onclick=()=>{bestiaryRank=b.dataset.bestiary;renderBestiary();updateRoute('bestiary',true);};
- $('menu-upgrades-home').onclick=()=>openView('upgrades');$('nav-upgrades').onclick=()=>openView('upgrades');$('upgrades-back').onclick=()=>openView('home');$('upgrades-play').onclick=startRun;
+ $('menu-upgrades-home').onclick=()=>openView('upgrades');$('upgrades-back').onclick=()=>openView('home');$('upgrades-play').onclick=startRun;
  for(const button of document.querySelectorAll('[data-equipment]'))button.onclick=()=>{equipmentTab=button.dataset.equipment;$('equipment-message').textContent='';renderEquipment();};
  for(const kind of ['attack','shield','drone','generator','sp'])$('upgrade-'+kind).onclick=()=>buyUpgrade(kind);
  for(const kind of ['attack','shield','drone','generator','sp']){const b=$(kind==='sp'?'summoner-stats-toggle':'gear-'+kind);b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','gear-detail');b.onclick=()=>toggleGearDetail(b,kind);}$('gear-close').onclick=()=>{const detail=$('gear-detail'),active=document.querySelector('.battle-sidebar [aria-controls="gear-detail"][aria-expanded="true"]');detail.hidden=true;if(active){active.setAttribute('aria-expanded','false');active.focus({preventScroll:true});}};
@@ -1850,9 +1858,9 @@ function bindMenu(){
 
  $('restart-run-result').onclick=restartRun;
 
- $('nav-toggle').onclick=()=>toggleQuickNav();
- $('nav-home').onclick=()=>openView('home');
- $('nav-team').onclick=()=>{renderTeam();openView('team')};
+
+ for(const id of ['team','bestiary','settings'])$(id+'-back').onclick=()=>openView('home');
+
  $('nav-bestiary').onclick=()=>openView('bestiary');
  $('nav-settings').onclick=()=>openView('settings');
  $('nav-music').onclick=toggleMusic;$('battle-music').onclick=toggleMusic;
