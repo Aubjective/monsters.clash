@@ -504,7 +504,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </main>
 <script src="modules/elements/environment.js?v=20261128-ice-status"></script>
 <script src="modules/day-night/engine.js?v=20261127-fixed-time"></script>
-<script src="modules/towers/upgrades.js?v=20261129-sentinel-tactics"></script>
+<script src="modules/towers/upgrades.js?v=20261129-drone-laser"></script>
 <script>
 const TowerUpgrades=window.MonstersClashTowerUpgrades;
 const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d'),W=960,H=480,ground=325;
@@ -585,7 +585,7 @@ let towerRegistry=null,towerConfigs={ally:null},equipmentTab='towers',equipmentC
 async function loadGameCatalog(){
  const [index,towers,rules,audio,progress]=await Promise.all([
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
-  fetch('towers.json?v=20261129-sentinel-tactics',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
+  fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
@@ -1224,7 +1224,7 @@ function stepTowerDefense(dt){
  const facing=target?(target.x<x?-1:1):Math.sin(phase)>=0?1:-1;
  const tilt=target?Math.max(-.42,Math.min(.42,Math.atan2(target.y-32-y,Math.max(1,Math.abs(target.x-x))))):0;
  aim.facing=facing;aim.tilt+=(tilt-aim.tilt)*Math.min(1,dt*12);
- if(target&&state.droneTimers[i]<=0){soundEffect('drone_shot');dmg(target,attack.droneDamage,attack.droneDamageType,attack.dronePenetration);const mx=16,my=2,ax=x+facing*(mx*Math.cos(aim.tilt)-my*Math.sin(aim.tilt)),ay=y+mx*Math.sin(aim.tilt)+my*Math.cos(aim.tilt);towerProjectiles.push({type:'arrow',drone:true,x:ax,y:ay,tx:target.x,ty:target.y-32,age:0,duration:.35});state.droneTimers[i]=attack.droneInterval;}
+ if(target&&state.droneTimers[i]<=0){soundEffect('drone_shot');dmg(target,attack.droneDamage,attack.droneDamageType,attack.dronePenetration);const mx=16,my=2,ax=x+facing*(mx*Math.cos(aim.tilt)-my*Math.sin(aim.tilt)),ay=y+mx*Math.sin(aim.tilt)+my*Math.cos(aim.tilt);const type=dc.drone_projectile_type||'arrow',tx=target.x,ty=target.y-32;towerProjectiles.push({type,drone:true,length:dc.drone_projectile_length,x:ax,y:ay,tx,ty,age:0,duration:type==='laser'?Math.max(.08,Math.hypot(tx-ax,ty-ay)/(dc.drone_projectile_speed||1300)):.35});state.droneTimers[i]=attack.droneInterval;}
  }
 }
 function step(dt){
@@ -1395,7 +1395,7 @@ function drawTowerAttacks(){
  for(const p of towerProjectiles){
   const progress=Math.min(1,p.age/p.duration);
   ctx.save();
-  if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(5,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(5,0);ctx.stroke();
+  if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
   }else if(p.type==='arrow'){
    const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;
    const angle=Math.atan2(p.ty-p.y,p.tx-p.x);
