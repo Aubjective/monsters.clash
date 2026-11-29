@@ -588,7 +588,7 @@ async function loadGameCatalog(){
   fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-mood-triggers',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261129-waiting-fix',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  towerRegistry=towers;
@@ -1117,7 +1117,7 @@ function performCharge(u,dt){
   if(delta>0&&distance>0){
    u.x+=dx/distance*delta;
    u.y+=dy/distance*delta;
-   u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(343,Math.min(429,u.y));
+   u.x=Math.max(u.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(343,Math.min(429,u.y));
    c.travel+=delta;
   }
   chargeEffects.push({x:u.x-u.facing*24*u.visualScale,y:u.y-20*u.visualScale,scale:u.visualScale,life:.24,maxLife:.24,side:u.side});
@@ -1129,7 +1129,7 @@ function performCharge(u,dt){
     let landed=false;
     if(c.target&&c.target.hp>0&&unitDistance(u,c.target)<u.radius+c.target.radius+18*(u.skillArea||1)){
      dmg(c.target,power,u.m.skill.effect.damage_type||u.m.attack.damage_type);landed=true;
-     const effect=u.m.skill.effect,push=(Number(effect.knockback_distance)||0)*(u.skillKnockback||1);if(push>0&&c.target.hp>0){const dx=c.target.x-u.x,dy=(c.target.y-u.y)*1.45,len=Math.hypot(dx,dy)||1;c.target.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,c.target.x+dx/len*push));c.target.y=Math.max(343,Math.min(429,c.target.y+dy/len*push/1.45));}
+     const effect=u.m.skill.effect,push=(Number(effect.knockback_distance)||0)*(u.skillKnockback||1);if(push>0&&c.target.hp>0){const dx=c.target.x-u.x,dy=(c.target.y-u.y)*1.45,len=Math.hypot(dx,dy)||1;c.target.x=Math.max(c.target.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,c.target.x+dx/len*push));c.target.y=Math.max(343,Math.min(429,c.target.y+dy/len*push/1.45));}
     }else if(!c.target&&unitDistance(u,c.destination)<18){
      hitTower(u.side,power,u.m.attack.damage_type);landed=true;
     }
@@ -1168,10 +1168,10 @@ function separateGroundUnits(){
       else{nx=dx/dist;ny=dy/dist}
       const ar=a.environmentStatus?.rootTime>0,br=b.environmentStatus?.rootTime>0;
       if(ar&&br)continue;
-      const push=minimum-Math.max(dist,.001);if(a.side===b.side&&a.waiting&&b.waiting&&push<3)continue;const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
+      const push=minimum-Math.max(dist,.001);if(a.side===b.side&&a.waiting&&b.waiting&&!a.regrouping&&!b.regrouping&&push<6)continue;const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
       a.x-=nx*ap;b.x+=nx*bp;
       a.y-=ny*ap/1.45;b.y+=ny*bp/1.45;
-      for(const u of [a,b]){u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(343,Math.min(429,u.y))}
+      for(const u of [a,b]){u.x=Math.max(u.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(343,Math.min(429,u.y))}
     }
   }
 }
@@ -1267,7 +1267,9 @@ function step(dt){
    const powerful=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.rank!=='normal'&&unitDistance(u,v)<=a.ally_radius).sort((x,y)=>(specialBosses.includes(y.m)?3:y.rank==='boss'?2:1)-(specialBosses.includes(x.m)?3:x.rank==='boss'?2:1))[0];
    const allyRank=powerful?(specialBosses.includes(powerful.m)?'unique':powerful.rank):null;
    const enemy=foes.sort((x,y)=>unitDistance(u,x)-unitDistance(u,y))[0];
-   const blocked=!!enemy&&unitDistance(u,enemy)>(u.m.attack.range||32)+u.radius+enemy.radius+10;
+   const gap=enemy?unitDistance(u,enemy):Infinity,engaged=!!enemy&&gap<=a.blocked_radius&&gap>(u.m.attack.range||32)+u.radius+enemy.radius+10&&!u.charge;
+   // Ordinary approach from the spawn edge is not frustration. Reset the stall timer whenever pursuit makes progress.
+   let blocked=false;if(!engaged||u.moodPursuitTarget!==enemy){u.moodPursuitTarget=engaged?enemy:null;u.moodPursuitGap=gap;}else if(gap<=u.moodPursuitGap-a.blocked_progress_distance){u.moodPursuitGap=gap;}else{blocked=true;}
    const conditions={raging:near.length>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:blocked&&!u.charge,ally:!!powerful};
    const clocks=u.moodClocks||(u.moodClocks={}),latched=u.moodLatched||(u.moodLatched={});
    for(const key of ['raging','determined','aggressive','ally']){
@@ -1306,19 +1308,14 @@ function step(dt){
   u.assaultTower=!target&&u.side<0;
   const advanceLimit=Math.min(cfg.fortress_goal_x-cfg.portal_clearance,towerLayout.x+cfg.ally_advance_distance);
   if(u.side>0&&!target){
-    // Regroup behind the moving forward boundary, then hold with hysteresis.
-    // Collision separation may nudge a waiting unit; do not chase every small displacement.
-    const waitingX=Math.max(TOWER_APPROACH.ally+1,advanceLimit-45);
-    const dx=waitingX-u.x;
+    // Hold world position after combat; only physically walk aside if the fortress approaches.
     u.motion=0;if(u.anim?.type==='attack')u.anim=null;
-    if(!u.waiting){u.waiting=true;u.regrouping=false;u.waitUntil=state.time+.3;}
-    if(rooted||state.time<u.waitUntil){u.walking=false;continue;}
-    if(!u.regrouping&&Math.abs(dx)>32)u.regrouping=true;
-    if(u.regrouping&&Math.abs(dx)<=10)u.regrouping=false;
-    if(!u.regrouping){u.walking=false;u.facing=1;continue;}
-    const agility=Number(u.m.stats.agi)||12,speed=(Number(u.m.stats.move_speed)||28)*(1+Math.max(-.08,Math.min(.24,(agility-12)*.008)));
-    const travel=Math.min(Math.max(0,Math.abs(dx)-10),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
-    u.walking=travel>0; if(travel>0){u.facing=dx>0?1:-1;u.x+=Math.sign(dx)*travel;}
+    if(!u.waiting){u.waiting=true;u.regrouping=false;}
+    const clearance=u.x-TOWER_APPROACH.ally;
+    if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
+    if(clearance>=cfg.ally_wait_resume_clearance)u.regrouping=false;
+    u.walking=false;u.facing=1;
+    if(!rooted&&u.regrouping){const agility=Number(u.m.stats.agi)||12,speed=(Number(u.m.stats.move_speed)||28)*(1+Math.max(-.08,Math.min(.24,(agility-12)*.008)));const travel=Math.min(Math.max(0,cfg.ally_wait_resume_clearance-clearance),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.x+=travel;u.walking=travel>0;}
     continue;
   }
   u.waiting=false;u.regrouping=false;
@@ -1349,7 +1346,7 @@ function step(dt){
      u.y+=dy*1.45/distance*travel/1.45;
    }
    // The towers occupy protected zones, never enter their physical footprints.
-   u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));
+   u.x=Math.max(u.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));
    u.y=Math.max(343,Math.min(429,u.y));
   }else if(u.atk<=0&&(target||slot.rank===0)){
    const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
@@ -1379,7 +1376,7 @@ function step(dt){
  const back=state.allyBase>0&&retreat&&threats.length>=retreat.minimum_enemies?Math.max(0,Math.min(retreat.speed*dt,retreat.max_distance-state.retreatUsed,towerLayout.x-cfg.fortress_start_x)):0;
  state.fortressMoving=state.allyBase>0&&!blocked&&towerLayout.x<stop;
  if(back>0){towerLayout.x-=back;state.retreatUsed+=back;TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;}
- else if(state.fortressMoving){towerLayout.x=Math.min(stop,towerLayout.x+cfg.fortress_move_speed*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;if(!state.portalUnlocked)for(const u of state.units)u.x=Math.max(TOWER_APPROACH.ally+1,u.x);}
+ else if(state.fortressMoving){towerLayout.x=Math.min(stop,towerLayout.x+cfg.fortress_move_speed*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;}
  if(state.portalUnlocked&&towerLayout.x>=goal){if(state.arrivalTime===null)state.arrivalTime=state.time;state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}
  if(state.allyBase<=0||state.portalExit>=1){
   state.victory=state.allyBase>0;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect(state.victory?'victory':'defeat');
