@@ -588,7 +588,7 @@ async function loadGameCatalog(){
   fetch('towers.json?v=20261129-drone-laser',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-waiting-fix',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261129-mood-cap',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  towerRegistry=towers;
@@ -1266,17 +1266,15 @@ function step(dt){
    const foes=state.units.filter(v=>v.hp>0&&v.side!==u.side),near=foes.filter(v=>unitDistance(u,v)<=a.gank_radius);
    const powerful=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.rank!=='normal'&&unitDistance(u,v)<=a.ally_radius).sort((x,y)=>(specialBosses.includes(y.m)?3:y.rank==='boss'?2:1)-(specialBosses.includes(x.m)?3:x.rank==='boss'?2:1))[0];
    const allyRank=powerful?(specialBosses.includes(powerful.m)?'unique':powerful.rank):null;
-   const enemy=foes.sort((x,y)=>unitDistance(u,x)-unitDistance(u,y))[0];
-   const gap=enemy?unitDistance(u,enemy):Infinity,engaged=!!enemy&&gap<=a.blocked_radius&&gap>(u.m.attack.range||32)+u.radius+enemy.radius+10&&!u.charge;
-   // Ordinary approach from the spawn edge is not frustration. Reset the stall timer whenever pursuit makes progress.
-   let blocked=false;if(!engaged||u.moodPursuitTarget!==enemy){u.moodPursuitTarget=engaged?enemy:null;u.moodPursuitGap=gap;}else if(gap<=u.moodPursuitGap-a.blocked_progress_distance){u.moodPursuitGap=gap;}else{blocked=true;}
-   const conditions={raging:near.length>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:blocked&&!u.charge,ally:!!powerful};
+   const ragingAllies=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.mood===types.raging&&v.moodRemaining>0&&unitDistance(u,v)<=a.raging_ally_radius).length;
+   const conditions={raging:near.length>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:ragingAllies>=a.raging_ally_count,ally:!!powerful};
    const clocks=u.moodClocks||(u.moodClocks={}),latched=u.moodLatched||(u.moodLatched={});
    for(const key of ['raging','determined','aggressive','ally']){
     if(!conditions[key]){clocks[key]=0;latched[key]=false;continue;}
     if(u.mood||u.moodRecovery>0){clocks[key]=0;continue;}
     clocks[key]=(clocks[key]||0)+dt;
-    if(latched[key]||clocks[key]<(key==='aggressive'?a.blocked_seconds:a.qualify_seconds))continue;
+    if(latched[key]||clocks[key]<a.qualify_seconds)continue;
+    if(state.units.filter(v=>v.hp>0&&v.mood&&v.moodRemaining>0).length>=moodCfg.max_active)continue;
     latched[key]=true;
     if(key==='determined')u.determinedUsed=true;
     const kind=key==='ally'?(Math.random()<a.fear_probability[allyRank]?'fearful':'inspired'):key;
