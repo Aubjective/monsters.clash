@@ -682,9 +682,9 @@ function monsterFrame(u){
   return 12+Math.floor(p*4);
  }
  if(u.anim&&u.anim.remaining>0){const elapsed=u.anim.duration-u.anim.remaining;const progress=Math.max(0,Math.min(.999,elapsed/u.anim.duration));return (u.anim.type==='skill'?12:8)+Math.floor(progress*4)}
- if(u.walking)return Math.floor((u.phase%(Math.PI*2))/(Math.PI*2)*4)%4;
+ if(u.walking)return Math.floor((u.walkDistance||0)/5)%4;
  if(u.hit>0)return 6;
- if(u.waiting&&!['fly','float'].includes(u.m.ai.locomotion))return 4;
+ if(!['fly','float'].includes(u.m.ai.locomotion))return 4;
  return 4+(Math.floor(state.time*1.4+u.phase)%2);
 }
 function sheetUrl(m){return m.art?.sheet||m.art?.battle_side}
@@ -1295,7 +1295,7 @@ function step(dt){
  }
  for(const u of state.units){
   if(u.hp<=0)continue;
-  u.stepStartX=u.x;u.stepStartY=u.y;
+  u.stepStartX=u.x;u.stepStartY=u.y;u.stepGoalX=null;u.stepGoalY=null;
   // Mood triggers are edge-based combat events, never per-frame random rolls.
   const moodCfg=progression.moods;
   if(moodCfg?.enabled&&(moodCfg.eligible_side!=='enemy'||u.side<0)&&moodCfg.eligible_ranks.includes(u.rank)){
@@ -1342,13 +1342,12 @@ function step(dt){
   }
   const validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&(u.m.attack.target_layers||['ground']).includes(['fly','float'].includes(t.m.ai.locomotion)?'air':'ground'));
   const target=validTargets
-      .sort((a,b)=>unitDistance(u,a)-unitDistance(u,b)).find(v=>u.side<0||unitDistance(u,v)<=Math.max(cfg.ally_engagement_distance||175,(u.m.attack.range||32)+u.radius+v.radius+25));
+      .sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
   if(u.side<0&&u.m.ai.target_drones&&run.drones>0){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.fortress_world_width-60,towerLayout.x-156+patrol.min_x+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase))),y:towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7)};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const sy=u.y-(u.m.ai.flight_height||145)-34*u.visualScale,dx=d.x-u.x,dist=Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;u.walking=dist>u.m.attack.range&&!rooted;if(u.walking){u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(cfg.fortress_goal_x-cfg.portal_clearance,u.x+Math.sign(dx)*Math.min(Math.abs(dx),u.m.stats.move_speed*dt)));}else if(u.atk<=0){const stats=TowerUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x,y:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});TowerUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=u.m.attack.interval_seconds/u.attackSpeed;u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
   u.assaultTower=!target&&u.side<0;
-  const advanceLimit=Math.min(cfg.fortress_goal_x-cfg.portal_clearance,towerLayout.x+cfg.ally_advance_distance);
   if(u.side>0&&!target){
-    // Hold position until a foe is actually close. Only move to clear an approaching fortress.
+    // Hold only when no attackable enemy exists. Clear an approaching fortress if necessary.
     u.waiting=true;u.walking=false;u.motion=0;u.facing=1;
     const clearance=u.x-TOWER_APPROACH.ally;
     if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
@@ -1368,8 +1367,7 @@ function step(dt){
   // A melee unit must reach the tower's near-side attack slot, not the visual center.
   const attackRange=target?(u.m.attack.range||32)+u.radius+target.radius:
     (u.side<0&&slot.rank===0?Math.max(12,Number(u.m.attack.range)||32):10);
-  const atTarget=distance<=attackRange;
-  if(u.side>0&&!atTarget&&dx>0&&u.x>=advanceLimit-.5){u.walking=false;u.waiting=true;continue;}
+  const atTarget=distance<=attackRange+.5;
   const effect=u.m.skill?.effect;
   if(atTarget&&target&&u.skill<=0&&effect?.type==='area_hit'){
    const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=validTargets.filter(v=>unitDistance(u,v)<=radius+v.radius);
@@ -1385,7 +1383,7 @@ function step(dt){
   }
   const canCharge=!rooted&&effect?.type==='dash_hit'&&u.skill<=0;
   const chargeReach=(Number(u.m.skill?.effect?.distance)||0)*(u.skillCharge||1)+(target?u.radius+target.radius+15:17)*(u.skillRange||1);
-  if(canCharge&&(target||slot.rank===0)&&distance<=chargeReach&&distance>20&&(u.side<0||dx<=0||point.x<=advanceLimit)){
+  if(canCharge&&(target||slot.rank===0)&&distance<=chargeReach&&distance>20){
     beginCharge(u,target,point);continue;
   }
   u.walking=!atTarget&&!rooted;
@@ -1393,8 +1391,8 @@ function step(dt){
    const agility=Number(u.m.stats.agi)||12;
    const bonus=Math.max(-.08,Math.min(.24,(agility-12)*.008));
    const speed=(Number(u.m.stats.move_speed)||28)*(1+bonus);
-   const forwardRoom=u.side>0&&dx>0?Math.max(0,advanceLimit-u.x)*distance/dx:Infinity;
-   const travel=Math.min(Math.max(0,distance-attackRange),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1),forwardRoom);
+   const travel=Math.min(Math.max(0,distance-attackRange),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
+   u.stepGoalX=point.x;u.stepGoalY=point.y;
    const beforeX=u.x,beforeY=u.y;
    if(distance>.01&&travel>0){
      u.x+=dx/distance*travel;
@@ -1421,7 +1419,15 @@ function step(dt){
 
  }
  separateGroundUnits();
- for(const u of state.units){if(u.walking&&!u.charge){const moved=Math.hypot(u.x-(u.stepStartX??u.x),u.y-(u.stepStartY??u.y));if(moved<.015){u.walking=false;if(u.side>0)u.waiting=true;}}}
+ for(const u of state.units){
+  if(!u.walking||u.charge)continue;
+  const x0=u.stepStartX??u.x,y0=u.stepStartY??u.y,dx=u.x-x0,dy=(u.y-y0)*1.45;
+  const moved=Math.hypot(dx,dy),gx=u.stepGoalX==null?1:u.stepGoalX-x0,gy=u.stepGoalY==null?0:(u.stepGoalY-y0)*1.45,len=Math.hypot(gx,gy)||1;
+  const forward=(dx*gx+dy*gy)/len;
+  // Collision pushes or tiny oscillations must never advance walking frames.
+  if(moved<Math.max(.015,dt*2)||forward<Math.max(.01,dt*1.5)){u.walking=false;if(u.side>0)u.waiting=true;}
+  else u.walkDistance=(u.walkDistance||0)+Math.max(0,forward);
+ }
  chargeEffects=chargeEffects.filter(p=>(p.life-=dt)>0);
  stepTowerDefense(dt);
  towerProjectiles=towerProjectiles.filter(p=>(p.age+=dt)<p.duration);
