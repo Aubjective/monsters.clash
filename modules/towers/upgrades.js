@@ -20,7 +20,7 @@ function quote(run,cfg,kind){
 function equipmentStats(run,cfg){
  const combatScale=Math.pow(1+cfg.equipment_round_growth_pct/100,Math.max(0,run.battle-1));
  const value=k=>{const q=quote(run,cfg,k);return q?q.statLevel*q.step:0;};
- return {combatScale,fortressDef:cfg.fortress_def+value('fortress_def'),fortressRes:cfg.fortress_res+value('fortress_res'),maxHp:Math.round((cfg.fortress_max_hp+value('fortress_hp'))*combatScale),shieldMax:Math.round(value('shield')*combatScale),shieldRegen:Math.round(value('shield_regen')*combatScale*100)/100,shieldDelay:Math.max(cfg.mechanical_limits.minimum_shield_recovery_seconds,(cfg.shield_recovery_delay??6)-value('shield_recovery')),shieldDef:cfg.shield_def+value('shield_def'),shieldRes:cfg.shield_res+value('shield_res'),shieldPhysical:run.shieldLevel>0?(cfg.shield_attack.physical_damage||0)*(1+value('shield_physical_damage'))*combatScale:0,shieldMagical:run.shieldLevel>0?(cfg.shield_attack.magical_damage||0)*(1+value('shield_magical_damage'))*combatScale:0,shieldInterval:Math.max(cfg.mechanical_limits.minimum_attack_interval_seconds,(cfg.shield_attack.interval_seconds||1)/(1+value('shield_speed'))),shieldRange:Math.min(cfg.mechanical_limits.maximum_shield_attack_range||180,(cfg.shield_attack.range||0)+value('shield_range')),shieldPenetration:Math.min(cfg.mechanical_limits.maximum_penetration_pct,(cfg.shield_attack.penetration_pct||0)+value('shield_penetration')),droneMaxHp:Math.round((cfg.drone_base_hp+value('drone_hp'))*combatScale),droneDef:cfg.drone_def,droneRes:cfg.drone_res,droneDamageType:cfg.drone_damage_type,droneDamage:cfg.drone_damage*(1+value('drone_damage'))*combatScale+(Number(cfg.droneWeapon?.damage_bonus)||0),droneInterval:Math.max(cfg.mechanical_limits.minimum_attack_interval_seconds,cfg.drone_interval/(1+value('drone_speed'))),droneRange:Math.min(cfg.tower_range_cap||425,cfg.drone_range+value('drone_range')),dronePenetration:Math.min(cfg.mechanical_limits.maximum_penetration_pct,value('drone_penetration')+(Number(cfg.droneWeapon?.penetration_bonus)||0)),generatorIncome:value('generator'),generatorInterval:Math.max(cfg.mechanical_limits.minimum_generator_interval_seconds,cfg.generator_interval/(1+value('generator_speed')))};
+ return {combatScale,fortressDef:cfg.fortress_def+value('fortress_def'),fortressRes:cfg.fortress_res+value('fortress_res'),maxHp:Math.round((cfg.fortress_max_hp+value('fortress_hp'))*combatScale),shieldMax:Math.round(value('shield')*combatScale),shieldRegen:Math.round(value('shield_regen')*combatScale*100)/100,shieldDelay:Math.max(cfg.mechanical_limits.minimum_shield_recovery_seconds,(cfg.shield_recovery_delay??6)-value('shield_recovery')),shieldHealing:Math.round(value('shield_healing')*combatScale*100)/100,shieldDef:cfg.shield_def+value('shield_def'),shieldRes:cfg.shield_res+value('shield_res'),shieldPhysical:run.shieldLevel>0?(cfg.shield_attack.physical_damage||0)*(1+value('shield_physical_damage'))*combatScale:0,shieldMagical:run.shieldLevel>0?(cfg.shield_attack.magical_damage||0)*(1+value('shield_magical_damage'))*combatScale:0,shieldInterval:Math.max(cfg.mechanical_limits.minimum_attack_interval_seconds,(cfg.shield_attack.interval_seconds||1)/(1+value('shield_speed'))),shieldRange:Math.min(cfg.mechanical_limits.maximum_shield_attack_range||180,(cfg.shield_attack.range||0)+value('shield_range')),shieldPenetration:Math.min(cfg.mechanical_limits.maximum_penetration_pct,(cfg.shield_attack.penetration_pct||0)+value('shield_penetration')),droneMaxHp:Math.round((cfg.drone_base_hp+value('drone_hp'))*combatScale),droneDef:cfg.drone_def,droneRes:cfg.drone_res,droneDamageType:cfg.drone_damage_type,droneDamage:cfg.drone_damage*(1+value('drone_damage'))*combatScale+(Number(cfg.droneWeapon?.damage_bonus)||0),droneInterval:Math.max(cfg.mechanical_limits.minimum_attack_interval_seconds,cfg.drone_interval/(1+value('drone_speed'))),droneRange:Math.min(cfg.tower_range_cap||425,cfg.drone_range+value('drone_range')),dronePenetration:Math.min(cfg.mechanical_limits.maximum_penetration_pct,value('drone_penetration')+(Number(cfg.droneWeapon?.penetration_bonus)||0)),generatorIncome:value('generator'),generatorInterval:Math.max(cfg.mechanical_limits.minimum_generator_interval_seconds,cfg.generator_interval/(1+value('generator_speed')))};
 }
 function createShield(run,cfg){const hp=equipmentStats(run,cfg).shieldMax;return {hp,max:hp,phase:0,flash:0,broken:0,hitAngle:0,recovery:0};}
 function purchase(run,shield,cfg,kind){
@@ -45,19 +45,19 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  const rx=cfg.shield_orbit?.rx||76,orbitY=cfg.shield_orbit?.ry||32.16,plateScale=cfg.shield_orbit?.plate_scale||1,flash=Math.max(0,Math.min(1,s.flash/.35));
  if(s.hp>0){
  const ratio=s.hp/Math.max(1,s.max),max=Math.min(cfg.shield_plate_max||6,(cfg.shield_plate_min||3)+Math.floor(Math.max(0,level-1)/3)),count=Math.max(1,Math.ceil(max*(.55+.45*ratio)));
- const dagger=cfg.shield_render_mode==='dagger';
+ const healing=cfg.shield_render_mode==='healing_cross';
  // Render the rear and front halves on their corresponding sides of the tower.
  ctx.save();
  const intensity=(.18+.035*level)*(.6+.4*ratio);
  ctx.globalAlpha=Math.min(.85,intensity*(front?1:.65)+flash*.30);
- ctx.strokeStyle=dagger?'#e4c994':flash>.2?'#dcfbff':'#64d9ff';
- ctx.shadowColor='#38cfff';ctx.shadowBlur=5+level*.65+flash*12;
+ ctx.strokeStyle=healing?'#8df5b2':flash>.2?'#dcfbff':'#64d9ff';
+ ctx.shadowColor=healing?'#4bfa8f':'#38cfff';ctx.shadowBlur=5+level*.65+flash*12;
  ctx.lineWidth=1.6+level*.12+flash*1.5;
  ctx.beginPath();ctx.ellipse(x,y,rx,orbitY,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();
  // Secondary fine energy line, kept transparent to preserve the tower silhouette.
  ctx.globalAlpha*=.55;ctx.lineWidth=.8;ctx.shadowBlur=2;
  ctx.beginPath();ctx.ellipse(x,y,rx+4,orbitY+3,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();
- if(flash>0){const expand=(1-flash)*12;ctx.globalAlpha=flash*.65;ctx.strokeStyle='#d7faff';ctx.lineWidth=2;ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(x,y,rx+expand,orbitY+expand*.45,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();}
+ if(flash>0){const expand=(1-flash)*12;ctx.globalAlpha=flash*.65;ctx.strokeStyle=healing?'#ddffcb':'#d7faff';ctx.lineWidth=2;ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(x,y,rx+expand,orbitY+expand*.45,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();}
  ctx.restore();
  for(let i=0;i<count;i++){
  const a=s.phase+i*Math.PI*2/count,depth=Math.sin(a);if((depth>=0)!==front)continue;
@@ -66,7 +66,13 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  const glow=Math.max(0,flash*Math.cos(a-s.hitAngle));
  ctx.save();ctx.translate(px,py);
  ctx.globalAlpha=(front?.98:.70)*(.8+.2*ratio);ctx.shadowColor='#72dfff';ctx.shadowBlur=6+level*.9+glow*18;
- if(dagger){ctx.scale(plateScale,plateScale);ctx.translate(0,-17);ctx.shadowColor='#f4d495';ctx.shadowBlur=glow>0?12:3;const blade=ctx.createLinearGradient(-8,0,8,0);blade.addColorStop(0,'#647c91');blade.addColorStop(.48,'#f7f7ed');blade.addColorStop(.53,'#9eb7ca');blade.addColorStop(1,'#e4edf2');ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(9,-9);ctx.lineTo(5,8);ctx.lineTo(-5,8);ctx.lineTo(-9,-9);ctx.closePath();ctx.fillStyle=blade;ctx.fill();ctx.strokeStyle='#344b60';ctx.lineWidth=1.2;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#f8f5df';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(0,7);ctx.stroke();ctx.fillStyle='#b89146';ctx.fillRect(-11,7,22,5);ctx.strokeStyle='#5a462e';ctx.strokeRect(-11,7,22,5);ctx.fillStyle='#364457';ctx.fillRect(-3,12,6,11);ctx.fillStyle='#d9b46a';ctx.fillRect(-5,22,10,4);ctx.restore();continue;}
+ if(healing){
+ ctx.scale(plateScale,plateScale);ctx.shadowColor='#54f7a2';ctx.shadowBlur=8+glow*12;
+ const emerald=ctx.createLinearGradient(-18,-22,18,22);emerald.addColorStop(0,'#d8ffb3');emerald.addColorStop(.28,'#54e49b');emerald.addColorStop(.57,'#168b62');emerald.addColorStop(1,'#0b503d');
+ ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(8,-15);ctx.lineTo(7,-7);ctx.lineTo(15,-8);ctx.lineTo(23,0);ctx.lineTo(15,8);ctx.lineTo(7,7);ctx.lineTo(8,15);ctx.lineTo(0,23);ctx.lineTo(-8,15);ctx.lineTo(-7,7);ctx.lineTo(-15,8);ctx.lineTo(-23,0);ctx.lineTo(-15,-8);ctx.lineTo(-7,-7);ctx.lineTo(-8,-15);ctx.closePath();ctx.fillStyle=emerald;ctx.fill();ctx.strokeStyle='#b2f6c5';ctx.lineWidth=2;ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle='#e3f7b1';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(0,18);ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.stroke();
+ ctx.fillStyle='#edffe3';ctx.shadowColor='#b5ffb2';ctx.shadowBlur=7;ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(5,0);ctx.lineTo(0,6);ctx.lineTo(-5,0);ctx.closePath();ctx.fill();ctx.restore();continue;
+ }
  if(cfg.shield_render_mode!=='procedural'&&cfg.shield_sprite){let img=shieldImages.get(cfg.shield_sprite);if(!img){img=new Image();img.src=cfg.shield_sprite;shieldImages.set(cfg.shield_sprite,img);}if(img.complete&&img.naturalWidth>0){const hh=height*2,ww=hh*img.naturalWidth/img.naturalHeight;ctx.drawImage(img,-ww/2,-hh/2,ww,hh);if(glow>.08){ctx.globalAlpha=glow*.8;ctx.strokeStyle='#d9faff';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,ww*.55+(1-flash)*8,hh*.52+(1-flash)*8,0,0,Math.PI*2);ctx.stroke();}ctx.restore();continue;}}
  const g=ctx.createLinearGradient(-width,-height,width,height);g.addColorStop(0,'rgba(219,250,255,.82)');g.addColorStop(.35,'rgba(77,160,218,.35)');g.addColorStop(.55,'rgba(186,239,255,.54)');g.addColorStop(1,'rgba(39,93,152,.68)');
  ctx.beginPath();ctx.moveTo(0,-height);ctx.lineTo(width,-height*.52);ctx.lineTo(width*.8,height*.47);ctx.lineTo(0,height);ctx.lineTo(-width*.8,height*.47);ctx.lineTo(-width,-height*.52);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=glow>.2?'#efffff':'#8adcf6';ctx.lineWidth=2.1+glow*2;ctx.stroke();ctx.shadowBlur=0;
@@ -75,7 +81,7 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  ctx.restore();
  }
  }
- if(front&&s.broken>0){const q=1-s.broken/.65;ctx.save();ctx.globalAlpha=1-q;ctx.fillStyle='#a9eaff';for(let i=0;i<22;i++){const a=i*2.399963+s.hitAngle;const px=x+Math.cos(a)*(rx+45*q),py=y+Math.sin(a)*(orbitY*.7+45*q);ctx.save();ctx.translate(px,py);ctx.rotate(a+q*5);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,1);ctx.lineTo(-3,5);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}
+ if(front&&s.broken>0){const q=1-s.broken/.65;ctx.save();ctx.globalAlpha=1-q;ctx.fillStyle=cfg.shield_render_mode==='healing_cross'?'#a6f8ba':'#a9eaff';for(let i=0;i<22;i++){const a=i*2.399963+s.hitAngle;const px=x+Math.cos(a)*(rx+45*q),py=y+Math.sin(a)*(orbitY*.7+45*q);ctx.save();ctx.translate(px,py);ctx.rotate(a+q*5);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,1);ctx.lineTo(-3,5);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}
 }
 function renderHealth(ctx,x,y,hp,maxHp,shield,art){
  const ratio=Math.max(0,Math.min(1,hp/Math.max(1,maxHp))),breached=hp<=0;
