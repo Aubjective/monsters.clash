@@ -45,11 +45,12 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  const rx=cfg.shield_orbit?.rx||76,orbitY=cfg.shield_orbit?.ry||32.16,plateScale=cfg.shield_orbit?.plate_scale||1,flash=Math.max(0,Math.min(1,s.flash/.35));
  if(s.hp>0){
  const ratio=s.hp/Math.max(1,s.max),max=Math.min(cfg.shield_plate_max||6,(cfg.shield_plate_min||3)+Math.floor(Math.max(0,level-1)/3)),count=Math.max(1,Math.ceil(max*(.55+.45*ratio)));
+ const dagger=cfg.shield_render_mode==='dagger';
  // Render the rear and front halves on their corresponding sides of the tower.
  ctx.save();
  const intensity=(.18+.035*level)*(.6+.4*ratio);
  ctx.globalAlpha=Math.min(.85,intensity*(front?1:.65)+flash*.30);
- ctx.strokeStyle=flash>.2?'#dcfbff':'#64d9ff';
+ ctx.strokeStyle=dagger?'#e4c994':flash>.2?'#dcfbff':'#64d9ff';
  ctx.shadowColor='#38cfff';ctx.shadowBlur=5+level*.65+flash*12;
  ctx.lineWidth=1.6+level*.12+flash*1.5;
  ctx.beginPath();ctx.ellipse(x,y,rx,orbitY,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke();
@@ -65,6 +66,7 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  const glow=Math.max(0,flash*Math.cos(a-s.hitAngle));
  ctx.save();ctx.translate(px,py);
  ctx.globalAlpha=(front?.98:.70)*(.8+.2*ratio);ctx.shadowColor='#72dfff';ctx.shadowBlur=6+level*.9+glow*18;
+ if(dagger){ctx.rotate(Math.atan2(Math.cos(a)*orbitY,-Math.sin(a)*rx));ctx.scale(depthScale*plateScale,depthScale*plateScale);ctx.shadowColor='#f4d495';ctx.shadowBlur=glow>0?12:3;const blade=ctx.createLinearGradient(-8,0,8,0);blade.addColorStop(0,'#647c91');blade.addColorStop(.48,'#f7f7ed');blade.addColorStop(.53,'#9eb7ca');blade.addColorStop(1,'#e4edf2');ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(9,-9);ctx.lineTo(5,8);ctx.lineTo(-5,8);ctx.lineTo(-9,-9);ctx.closePath();ctx.fillStyle=blade;ctx.fill();ctx.strokeStyle='#344b60';ctx.lineWidth=1.2;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#f8f5df';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(0,7);ctx.stroke();ctx.fillStyle='#b89146';ctx.fillRect(-11,7,22,5);ctx.strokeStyle='#5a462e';ctx.strokeRect(-11,7,22,5);ctx.fillStyle='#364457';ctx.fillRect(-3,12,6,11);ctx.fillStyle='#d9b46a';ctx.fillRect(-5,22,10,4);ctx.restore();continue;}
  if(cfg.shield_render_mode!=='procedural'&&cfg.shield_sprite){let img=shieldImages.get(cfg.shield_sprite);if(!img){img=new Image();img.src=cfg.shield_sprite;shieldImages.set(cfg.shield_sprite,img);}if(img.complete&&img.naturalWidth>0){const hh=height*2,ww=hh*img.naturalWidth/img.naturalHeight;ctx.drawImage(img,-ww/2,-hh/2,ww,hh);if(glow>.08){ctx.globalAlpha=glow*.8;ctx.strokeStyle='#d9faff';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,ww*.55+(1-flash)*8,hh*.52+(1-flash)*8,0,0,Math.PI*2);ctx.stroke();}ctx.restore();continue;}}
  const g=ctx.createLinearGradient(-width,-height,width,height);g.addColorStop(0,'rgba(219,250,255,.82)');g.addColorStop(.35,'rgba(77,160,218,.35)');g.addColorStop(.55,'rgba(186,239,255,.54)');g.addColorStop(1,'rgba(39,93,152,.68)');
  ctx.beginPath();ctx.moveTo(0,-height);ctx.lineTo(width,-height*.52);ctx.lineTo(width*.8,height*.47);ctx.lineTo(0,height);ctx.lineTo(-width*.8,height*.47);ctx.lineTo(-width,-height*.52);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=glow>.2?'#efffff':'#8adcf6';ctx.lineWidth=2.1+glow*2;ctx.stroke();ctx.shadowBlur=0;
