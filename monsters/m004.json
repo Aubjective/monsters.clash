@@ -66,9 +66,10 @@
       "type": "area_hit",
       "radius": 65,
       "damage": 40,
-      "stagger_seconds": 0.4,
+      "stagger_seconds": 1,
       "visual": "ground_thump",
-      "damage_type": "physical"
+      "damage_type": "physical",
+      "max_stagger_seconds": 1.5
     },
     "trigger": "automatic"
   },
