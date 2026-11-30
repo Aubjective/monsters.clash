@@ -2,7 +2,7 @@
   "id": "s002",
   "name": "Healing Cross Shield",
   "series": "Vitalis",
-  "description": "Orbiting emerald crosses protect the fortress and gradually restore its HP while the shield survives.",
+  "description": "Orbiting emerald crosses protect the fortress and heal injured allied monsters within a nearby aura while the shield survives.",
   "type": "healing",
   "ability": "Vital Renewal",
   "unlock_cost": 350,
@@ -42,9 +42,11 @@
       "cost": 75
     },
     "shield_healing": {
-      "label": "Fortress healing per second",
-      "step": 2,
+      "label": "Allied healing per second",
+      "step": 8,
       "cost": 85
     }
-  }
+  },
+  "healing_range": 220,
+  "healing_max_targets": 3
 }
