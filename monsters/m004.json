@@ -120,10 +120,11 @@
   "art": {
     "front": "assets/monsters/m004/front.svg",
     "battle_side": "assets/monsters/m004/side.svg",
-    "status": "pending",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m004/graniteback-sheet.png"
   },
-  "notes": "Combat configuration prepared; activate PNG mapping after graniteback-sheet.png is uploaded."
+  "notes": "Uploaded PNG mapped; live combat and artwork alignment pending verification."
 }
