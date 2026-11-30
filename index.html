@@ -684,6 +684,7 @@ function monsterFrame(u){
  if(u.anim&&u.anim.remaining>0){const elapsed=u.anim.duration-u.anim.remaining;const progress=Math.max(0,Math.min(.999,elapsed/u.anim.duration));return (u.anim.type==='skill'?12:8)+Math.floor(progress*4)}
  if(u.walking)return Math.floor((u.phase%(Math.PI*2))/(Math.PI*2)*4)%4;
  if(u.hit>0)return 6;
+ if(u.waiting&&!['fly','float'].includes(u.m.ai.locomotion))return 4;
  return 4+(Math.floor(state.time*1.4+u.phase)%2);
 }
 function sheetUrl(m){return m.art?.sheet||m.art?.battle_side}
@@ -1203,7 +1204,7 @@ function separateGroundUnits(){
       else{nx=dx/dist;ny=dy/dist}
       const ar=a.environmentStatus?.rootTime>0,br=b.environmentStatus?.rootTime>0;
       if(ar&&br)continue;
-      const push=minimum-Math.max(dist,.001);if(a.side===b.side&&a.waiting&&b.waiting&&!a.regrouping&&!b.regrouping&&push<6)continue;const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
+      const push=minimum-Math.max(dist,.001);if(a.side===b.side&&a.waiting&&b.waiting&&!a.regrouping&&!b.regrouping)continue;const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
       a.x-=nx*ap;b.x+=nx*bp;
       a.y-=ny*ap/1.45;b.y+=ny*bp/1.45;
       for(const u of [a,b]){u.x=Math.max(u.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(343,Math.min(429,u.y))}
@@ -1279,7 +1280,8 @@ function step(dt){
  run.surgeTime=Math.max(0,run.surgeTime-dt);run.surgeCooldown=Math.max(0,run.surgeCooldown-dt);
  for(const side of ['ally','enemy'])for(const k of Object.keys(cooldowns[side]))cooldowns[side][k]=Math.max(0,cooldowns[side][k]-(side==='ally'?allyTick:dt));
  refreshSummoner();
- enemyTimer-=dt;
+ const cfgPressure=progression.defence,pressure=state.finalPhase?1:Math.min(cfgPressure.enemy_pressure_max_multiplier||2.25,1+Math.max(0,teamCount(1)-1)*(cfgPressure.enemy_pressure_per_ally||.14));
+ enemyTimer-=dt*pressure;
  const cfg=progression.defence;
  const journeyProgress=(towerLayout.x-cfg.fortress_start_x)/(cfg.fortress_goal_x-cfg.fortress_start_x);
  if(!state.finalPhase&&cfg.fortress_goal_x-towerLayout.x<=cfg.final_encounter_distance){state.finalPhase=true;enemyTimer=0;const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
@@ -1288,7 +1290,7 @@ function step(dt){
    const rank=!state.finalPhase||state.finalMinionsRemaining>0?'normal':state.finalRank&&!state.finalSpawned?state.finalRank:null;
    if(rank){
      const m=rank==='normal'?state.enemyRoster[Math.floor(Math.random()*state.enemyRoster.length)]:state.finalMonster;
-     if(spawn(m,-1,rank)){state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}enemyTimer=Math.max(cfg.min_spawn_seconds,(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration);}
+     if(spawn(m,-1,rank)){state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}enemyTimer=Math.max(cfg.min_spawn_seconds*pressure,(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration);}
    }
  }
  for(const u of state.units){
@@ -1345,17 +1347,26 @@ function step(dt){
   u.assaultTower=!target&&u.side<0;
   const advanceLimit=Math.min(cfg.fortress_goal_x-cfg.portal_clearance,towerLayout.x+cfg.ally_advance_distance);
   if(u.side>0&&!target){
-    // Hold world position after combat; only physically walk aside if the fortress approaches.
     u.motion=0;if(u.anim?.type==='attack')u.anim=null;
-    if(!u.waiting){u.waiting=true;u.regrouping=false;}
-    const clearance=u.x-TOWER_APPROACH.ally;
-    if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
-    if(clearance>=cfg.ally_wait_resume_clearance)u.regrouping=false;
-    u.walking=false;u.facing=1;
-    if(!rooted&&u.regrouping){const agility=Number(u.m.stats.agi)||12,speed=(Number(u.m.stats.move_speed)||28)*(1+Math.max(-.08,Math.min(.24,(agility-12)*.008)));const travel=Math.min(Math.max(0,cfg.ally_wait_resume_clearance-clearance),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.x+=travel;u.walking=travel>0;}
+    const floor=TOWER_APPROACH.ally+cfg.ally_wait_resume_clearance;
+    if(!u.waiting){u.waiting=true;u.regrouping=false;u.patrolAnchor=u.x;u.patrolLeg='pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.35;}
+    u.walking=false;
+    if(u.x<TOWER_APPROACH.ally+cfg.ally_wait_clearance)u.regrouping=true;
+    if(u.regrouping&&u.x>=floor-.5){u.regrouping=false;u.patrolAnchor=u.x;u.patrolLeg='pause';u.patrolPause=cfg.idle_patrol_pause_seconds||2.4;u.facing=1;}
+    if(rooted)continue;
+    const speed=(Number(u.m.stats.move_speed)||28)*(cfg.idle_patrol_speed_factor||.45)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1);
+    if(u.regrouping){const travel=Math.min(Math.max(0,floor-u.x),speed*dt);u.x+=travel;u.walking=travel>.001;u.facing=1;continue;}
+    if(u.patrolLeg==='pause'){u.patrolPause-=dt;if(u.patrolPause>0)continue;u.patrolAnchor=Math.max(u.x,floor);u.patrolLeg='back';}
+    const goal=u.patrolLeg==='back'?Math.max(floor,u.patrolAnchor-(cfg.idle_patrol_distance||36)):u.patrolAnchor;
+    const delta=goal-u.x;
+    if(Math.abs(delta)<=.6){u.patrolLeg=u.patrolLeg==='back'?'forward':'pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.25;if(u.patrolLeg==='pause')u.facing=1;continue;}
+    const travel=Math.min(Math.abs(delta),speed*dt),direction=Math.sign(delta);
+    const blocked=state.units.some(v=>v!==u&&v.hp>0&&v.side===u.side&&(['fly','float'].includes(v.m.ai.locomotion)===['fly','float'].includes(u.m.ai.locomotion))&&Math.abs(v.y-u.y)<(u.radius+v.radius)*.55&&(v.x-u.x)*direction>0&&Math.abs(v.x-u.x)<u.radius+v.radius+travel+3);
+    if(blocked){u.patrolLeg='pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.3;u.facing=1;continue;}
+    u.x+=direction*travel;u.facing=direction;u.walking=travel>.001;
     continue;
   }
-  u.waiting=false;u.regrouping=false;
+  u.waiting=false;u.regrouping=false;u.patrolLeg=null;
   const slot=target?null:towerSlotFor(u);
   const point=target?{x:target.x,y:target.y}:slot;
   const dx=point.x-u.x,dy=point.y-u.y;
