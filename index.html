@@ -1295,6 +1295,7 @@ function step(dt){
  }
  for(const u of state.units){
   if(u.hp<=0)continue;
+  u.stepStartX=u.x;u.stepStartY=u.y;
   // Mood triggers are edge-based combat events, never per-frame random rolls.
   const moodCfg=progression.moods;
   if(moodCfg?.enabled&&(moodCfg.eligible_side!=='enemy'||u.side<0)&&moodCfg.eligible_ranks.includes(u.rank)){
@@ -1341,32 +1342,24 @@ function step(dt){
   }
   const validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&(u.m.attack.target_layers||['ground']).includes(['fly','float'].includes(t.m.ai.locomotion)?'air':'ground'));
   const target=validTargets
-      .sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
+      .sort((a,b)=>unitDistance(u,a)-unitDistance(u,b)).find(v=>u.side<0||unitDistance(u,v)<=Math.max(cfg.ally_engagement_distance||175,(u.m.attack.range||32)+u.radius+v.radius+25));
   if(u.side<0&&u.m.ai.target_drones&&run.drones>0){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.fortress_world_width-60,towerLayout.x-156+patrol.min_x+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase))),y:towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7)};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const sy=u.y-(u.m.ai.flight_height||145)-34*u.visualScale,dx=d.x-u.x,dist=Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;u.walking=dist>u.m.attack.range&&!rooted;if(u.walking){u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(cfg.fortress_goal_x-cfg.portal_clearance,u.x+Math.sign(dx)*Math.min(Math.abs(dx),u.m.stats.move_speed*dt)));}else if(u.atk<=0){const stats=TowerUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x,y:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});TowerUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=u.m.attack.interval_seconds/u.attackSpeed;u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
   u.assaultTower=!target&&u.side<0;
   const advanceLimit=Math.min(cfg.fortress_goal_x-cfg.portal_clearance,towerLayout.x+cfg.ally_advance_distance);
   if(u.side>0&&!target){
-    u.motion=0;if(u.anim?.type==='attack')u.anim=null;
-    const floor=TOWER_APPROACH.ally+cfg.ally_wait_resume_clearance;
-    if(!u.waiting){u.waiting=true;u.regrouping=false;u.patrolAnchor=u.x;u.patrolLeg='pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.35;}
-    u.walking=false;
-    if(u.x<TOWER_APPROACH.ally+cfg.ally_wait_clearance)u.regrouping=true;
-    if(u.regrouping&&u.x>=floor-.5){u.regrouping=false;u.patrolAnchor=u.x;u.patrolLeg='pause';u.patrolPause=cfg.idle_patrol_pause_seconds||2.4;u.facing=1;}
-    if(rooted)continue;
-    const speed=(Number(u.m.stats.move_speed)||28)*(cfg.idle_patrol_speed_factor||.45)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1);
-    if(u.regrouping){const travel=Math.min(Math.max(0,floor-u.x),speed*dt);u.x+=travel;u.walking=travel>.001;u.facing=1;continue;}
-    if(u.patrolLeg==='pause'){u.patrolPause-=dt;if(u.patrolPause>0)continue;u.patrolAnchor=Math.max(u.x,floor);u.patrolLeg='back';}
-    const goal=u.patrolLeg==='back'?Math.max(floor,u.patrolAnchor-(cfg.idle_patrol_distance||36)):u.patrolAnchor;
-    const delta=goal-u.x;
-    if(Math.abs(delta)<=.6){u.patrolLeg=u.patrolLeg==='back'?'forward':'pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.25;if(u.patrolLeg==='pause')u.facing=1;continue;}
-    const travel=Math.min(Math.abs(delta),speed*dt),direction=Math.sign(delta);
-    const blocked=state.units.some(v=>v!==u&&v.hp>0&&v.side===u.side&&(['fly','float'].includes(v.m.ai.locomotion)===['fly','float'].includes(u.m.ai.locomotion))&&Math.abs(v.y-u.y)<(u.radius+v.radius)*.55&&(v.x-u.x)*direction>0&&Math.abs(v.x-u.x)<u.radius+v.radius+travel+3);
-    if(blocked){u.patrolLeg='pause';u.patrolPause=(cfg.idle_patrol_pause_seconds||2.4)+(u.uid%5)*.3;u.facing=1;continue;}
-    u.x+=direction*travel;u.facing=direction;u.walking=travel>.001;
+    // Hold position until a foe is actually close. Only move to clear an approaching fortress.
+    u.waiting=true;u.walking=false;u.motion=0;u.facing=1;
+    const clearance=u.x-TOWER_APPROACH.ally;
+    if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
+    if(clearance>=cfg.ally_wait_resume_clearance-.5)u.regrouping=false;
+    if(!rooted&&u.regrouping){
+      const travel=Math.min(Math.max(0,cfg.ally_wait_resume_clearance-clearance),Math.min(Number(u.m.stats.move_speed)||28,Math.max(12,cfg.fortress_move_speed*1.5))*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
+      u.x+=travel;u.walking=travel>.001;
+    }
     continue;
   }
-  u.waiting=false;u.regrouping=false;u.patrolLeg=null;
+  u.waiting=false;u.regrouping=false;
   const slot=target?null:towerSlotFor(u);
   const point=target?{x:target.x,y:target.y}:slot;
   const dx=point.x-u.x,dy=point.y-u.y;
@@ -1376,7 +1369,7 @@ function step(dt){
   const attackRange=target?(u.m.attack.range||32)+u.radius+target.radius:
     (u.side<0&&slot.rank===0?Math.max(12,Number(u.m.attack.range)||32):10);
   const atTarget=distance<=attackRange;
-  if(u.side>0&&!atTarget&&dx>0&&u.x>=advanceLimit-.01){u.walking=false;continue;}
+  if(u.side>0&&!atTarget&&dx>0&&u.x>=advanceLimit-.5){u.walking=false;u.waiting=true;continue;}
   const effect=u.m.skill?.effect;
   if(atTarget&&target&&u.skill<=0&&effect?.type==='area_hit'){
    const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=validTargets.filter(v=>unitDistance(u,v)<=radius+v.radius);
@@ -1401,7 +1394,8 @@ function step(dt){
    const bonus=Math.max(-.08,Math.min(.24,(agility-12)*.008));
    const speed=(Number(u.m.stats.move_speed)||28)*(1+bonus);
    const forwardRoom=u.side>0&&dx>0?Math.max(0,advanceLimit-u.x)*distance/dx:Infinity;
-   const travel=Math.min(Math.max(0,distance-attackRange+5),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1),forwardRoom);
+   const travel=Math.min(Math.max(0,distance-attackRange),speed*dt*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1),forwardRoom);
+   const beforeX=u.x,beforeY=u.y;
    if(distance>.01&&travel>0){
      u.x+=dx/distance*travel;
      u.y+=dy*1.45/distance*travel/1.45;
@@ -1409,6 +1403,8 @@ function step(dt){
    // The towers occupy protected zones, never enter their physical footprints.
    u.x=Math.max(u.side>0?progression.defence.fortress_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.fortress_goal_x-progression.defence.portal_clearance,u.x));
    u.y=Math.max(343,Math.min(429,u.y));
+   u.walking=Math.hypot(u.x-beforeX,u.y-beforeY)>.01;
+   if(!u.walking&&u.side>0)u.waiting=true;
   }else if(u.atk<=0&&(target||slot.rank===0)){
    const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
    if(target)dmg(target,amount,u.m.attack.damage_type,0,true,true);else hitTower(u.side,amount,u.m.attack.damage_type);
@@ -1425,6 +1421,7 @@ function step(dt){
 
  }
  separateGroundUnits();
+ for(const u of state.units){if(u.walking&&!u.charge){const moved=Math.hypot(u.x-(u.stepStartX??u.x),u.y-(u.stepStartY??u.y));if(moved<.015){u.walking=false;if(u.side>0)u.waiting=true;}}}
  chargeEffects=chargeEffects.filter(p=>(p.life-=dt)>0);
  stepTowerDefense(dt);
  towerProjectiles=towerProjectiles.filter(p=>(p.age+=dt)<p.duration);
@@ -1734,7 +1731,7 @@ function draw(){
  for(const p of towerProjectiles){if(p.type==='shadow_claw'||p.type==='shadow_strike'){
  ctx.save();const q=Math.min(1,p.age/p.duration),s=Math.max(.75,p.scale||1),skill=p.type==='shadow_strike',r=(skill?33:23)*s,dir=p.tx>=p.x?1:-1;
  ctx.translate(p.tx??p.x,p.ty??p.y);ctx.scale(dir,1);ctx.rotate(-.34);ctx.globalAlpha=Math.min(1,(1-q)*2.2);ctx.lineCap='round';ctx.lineJoin='round';
- for(let i=-1;i<=1;i++){const offset=i*r*.40;ctx.beginPath();ctx.moveTo(-r*.54+offset,-r*.82);ctx.quadraticCurveTo(-r*.10+offset,-r*.22,r*.53+offset,r*.72);ctx.strokeStyle=skill?'#c99af7':'#d7b7f4';ctx.lineWidth=(skill?2.5:1.8)*Math.min(1.4,s);ctx.shadowColor='#a05de0';ctx.shadowBlur=skill?3:2;ctx.stroke();}
+ for(let i=-1;i<=1;i++){const offset=i*r*.40;ctx.beginPath();ctx.moveTo(-r*.54+offset,-r*.82);ctx.quadraticCurveTo(-r*.47+offset,r*.15,r*.53+offset,r*.72);ctx.strokeStyle=skill?'#c99af7':'#d7b7f4';ctx.lineWidth=(skill?1.9:1.25)*Math.min(1.3,s);ctx.shadowColor='#a05de0';ctx.shadowBlur=skill?3:2;ctx.stroke();}
  ctx.restore();continue;
  }if(p.type==='stone_crush'){
  ctx.save();const q=Math.min(1,p.age/p.duration),s=Math.max(.75,p.scale||1),dir=p.tx>=p.x?1:-1,r=(8+q*9)*s;
