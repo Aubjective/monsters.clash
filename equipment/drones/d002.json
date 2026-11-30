@@ -1,0 +1,65 @@
+{
+  "id": "d002",
+  "name": "Earthroot Youngling",
+  "description": "Ground support giant throws rocks at land and airborne enemies.",
+  "type": "projectile",
+  "unlock_cost": 250,
+  "deploy_cost": 80,
+  "max_active": 3,
+  "damage": 13,
+  "interval_seconds": 2.4,
+  "range": 300,
+  "sheet": "assets/drones/d002/earthroot-youngling-sheet.png",
+  "sheet_columns": 4,
+  "series": "Earthroot",
+  "ability": "Rock Throw",
+  "patrol": {
+    "min_x": 220,
+    "max_x": 335,
+    "period_seconds": 12,
+    "vertical_amplitude": 0
+  },
+  "sheet_rows": 4,
+  "upgrades": {
+    "drone": {
+      "label": "Deploy drone",
+      "step": 1,
+      "cost": 80
+    },
+    "drone_damage": {
+      "label": "Drone damage",
+      "step": 0.1,
+      "cost": 65
+    },
+    "drone_speed": {
+      "label": "Drone attack speed",
+      "step": 0.15,
+      "cost": 70
+    },
+    "drone_range": {
+      "label": "Drone range",
+      "step": 20,
+      "cost": 60
+    },
+    "drone_penetration": {
+      "label": "Drone penetration",
+      "step": 5,
+      "cost": 85
+    },
+    "drone_hp": {
+      "label": "Drone maximum HP",
+      "step": 20,
+      "cost": 80
+    }
+  },
+  "damage_type": "physical",
+  "projectile_type": "rock",
+  "projectile_length": 9,
+  "projectile_speed": 420,
+  "max_hp": 320,
+  "def": 12,
+  "res": 5,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "locomotion": "ground"
+}
