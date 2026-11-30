@@ -145,7 +145,9 @@
         "max_distance": 78,
         "reset_clear_seconds": 3,
         "retarget_margin": 35
-      }
+      },
+      "recovery_action": "Repair",
+      "recovery_hp_per_bp": 20
     }
   ],
   "default_shield": "s001",
@@ -182,7 +184,9 @@
           "step": 0.4,
           "cost": 75
         }
-      }
+      },
+      "recovery_action": "Repair",
+      "recovery_hp_per_bp": 20
     }
   ],
   "drones": [
@@ -233,6 +237,11 @@
           "label": "Drone penetration",
           "step": 5,
           "cost": 85
+        },
+        "drone_hp": {
+          "label": "Drone maximum HP",
+          "step": 20,
+          "cost": 80
         }
       },
       "damage_type": "physical",
@@ -241,7 +250,12 @@
       },
       "projectile_type": "laser",
       "projectile_length": 9,
-      "projectile_speed": 1300
+      "projectile_speed": 1300,
+      "max_hp": 240,
+      "def": 0,
+      "res": 0,
+      "recovery_action": "Repair",
+      "recovery_hp_per_bp": 20
     }
   ],
   "default_generator": "g001",
