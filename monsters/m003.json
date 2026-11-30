@@ -124,7 +124,7 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m003/duskpounce-sheet.svg"
+    "sheet": "assets/monsters/m003/duskpounce-sheet.png"
   },
-  "notes": "Initial procedural SVG sprite art and provisional combat balancing."
+  "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
 }
