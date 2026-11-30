@@ -14,10 +14,12 @@
   "series": "Earthroot",
   "ability": "Rock Throw",
   "patrol": {
-    "min_x": 220,
-    "max_x": 335,
+    "min_x": 325,
+    "max_x": 357,
     "period_seconds": 12,
-    "vertical_amplitude": 0
+    "vertical_amplitude": 0,
+    "formation_spacing": 91,
+    "lane_spacing": 28
   },
   "sheet_rows": 4,
   "upgrades": {
@@ -61,5 +63,6 @@
   "res": 5,
   "recovery_action": "Heal",
   "recovery_hp_per_bp": 20,
-  "locomotion": "ground"
+  "locomotion": "ground",
+  "visual_width": 104
 }
