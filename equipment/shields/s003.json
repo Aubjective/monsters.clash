@@ -2,7 +2,7 @@
   "id": "s003",
   "name": "Vanguard Shield",
   "series": "Vanguard",
-  "description": "A stationary honeycomb glass barrier in front of the fortress. High defensive capacity, no offensive or healing abilities.",
+  "description": "A fixed, forward-curving, side-view honeycomb glass barrier with reinforced energy rims.",
   "type": "front_plate",
   "ability": "Forward Bastion",
   "unlock_cost": 450,
