@@ -1,0 +1,25 @@
+{
+  "id": "g002",
+  "name": "Earthroot Lantern",
+  "series": "Earthroot",
+  "description": "The Titan's attached lantern lights up and generates BP when purchased.",
+  "ability": "BP Production",
+  "unlock_cost": 0,
+  "upgrade_cost": 100,
+  "income_per_level": 8,
+  "interval_seconds": 8,
+  "upgrades": {
+    "generator": {
+      "label": "BP production",
+      "step": 8,
+      "cost": 100
+    },
+    "generator_speed": {
+      "label": "Production speed",
+      "step": 0.12,
+      "cost": 90
+    }
+  },
+  "render_mode": "attached_lantern",
+  "required_tower": "f002"
+}
