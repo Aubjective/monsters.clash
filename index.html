@@ -128,7 +128,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 @media(prefers-reduced-motion:reduce){}
 
 /* Sprite sheet thumbnails: row 2 / column 1 is the neutral idle pose. */
-.sheet-preview{display:block;flex:none;width:76px;height:76px;background-repeat:no-repeat;background-size:400% 400%;background-position:0% 33.333%;image-rendering:auto}
+.sheet-preview{display:block;flex:none;width:76px;height:76px;background-repeat:no-repeat;background-size:400% 400%;background-position:0% 33.333%;image-rendering:auto}.sheet-preview.normal-idle{animation:monster-preview-idle 1.428571s steps(1,end) infinite}@keyframes monster-preview-idle{0%{background-position:0% 33.333%}50%{background-position:33.333333% 33.333%}100%{background-position:0% 33.333%}}@media(prefers-reduced-motion:reduce){.sheet-preview.normal-idle{animation:none}}
 .cards .sheet-preview{width:42px;height:42px}
 @media(max-width:650px){.app-card .sheet-preview{width:50px;height:50px}.cards .sheet-preview{width:34px;height:34px}}
 .journal-unknown{background:linear-gradient(145deg,#273546,#111c2d);border:1px solid #4c5865;opacity:.75;filter:grayscale(1)}
@@ -693,7 +693,8 @@ function sheetPreview(id,rank='normal',known=true){
   el.style.position='relative';
   const rankStyle=specialBosses.includes(m)?'normal':rank;
   if(!known)el.style.filter='brightness(0)';
-  else if(rank!=='normal'){
+  else if(rank==='normal')el.classList.add('normal-idle');
+  else{
    const canvas=document.createElement('canvas');canvas.width=240;canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');
    el.append(canvas);canvas.previewUnit={m,rank,rankStyle,rankParticles:[],rankEmit:0,phase:Math.random()*6};
    el.style.backgroundImage='none';
