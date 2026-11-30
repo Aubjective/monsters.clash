@@ -1485,26 +1485,26 @@ function drawTowerAttacks(target=ctx,flame=null){
  const seed=p.seed||1;
  const jitter=n=>{const x=Math.sin(seed*13.17+n*78.233)*43758.5453;return x-Math.floor(x)};
  // Keep the gameplay footprint readable, but subordinate it to the broken earth.
- ctx.globalAlpha=fade*.58;ctx.beginPath();ctx.ellipse(p.x,p.y,R,ry,0,0,Math.PI*2);ctx.fillStyle=side>0?'rgba(164,128,77,.11)':'rgba(153,77,58,.12)';ctx.fill();ctx.strokeStyle=side>0?'#c5ab7a':'#c38e78';ctx.lineWidth=1.2;ctx.globalAlpha=fade*.26;ctx.stroke();
+ ctx.globalAlpha=fade*.58;ctx.beginPath();ctx.ellipse(p.x,p.y,R,ry,0,0,Math.PI*2);ctx.fillStyle=side>0?'rgba(164,128,77,.11)':'rgba(153,77,58,.12)';ctx.fill();
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,1/1.45);ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.clip();
  // Compacted earth and irregular split slabs around the point of impact.
  const ox=side*R*.12,oy=R*.04,spread=Math.min(1,age/.34);
  ctx.globalAlpha=fade*.65;
  const soil=ctx.createRadialGradient(ox,oy,0,ox,oy,R*.56);soil.addColorStop(0,'rgba(44,34,27,.58)');soil.addColorStop(.45,'rgba(98,73,49,.32)');soil.addColorStop(1,'rgba(112,84,59,0)');ctx.fillStyle=soil;ctx.fillRect(-R,-R,R*2,R*2);
  for(let i=0;i<15;i++){
- const ang=i*2.399963+jitter(i)*.55,dist=R*(.19+jitter(i+20)*.65),xx=ox+Math.cos(ang)*dist,yy=oy+Math.sin(ang)*dist,r=R*(.045+jitter(i+40)*.065),local=Math.max(0,age-dist/R*.22);
+ const ang=i*2.399963+jitter(i)*.55,dist=R*(.19+jitter(i+20)*.65),xx=ox+Math.cos(ang)*dist,yy=oy+Math.sin(ang)*dist,r=R*(.075+jitter(i+40)*.085),local=Math.max(0,age-dist/R*.22);
  if(local<=0)continue;
- const shake=Math.exp(-local*4.2),rock=Math.sin(local*27+i*.8)*.23*shake,lift=Math.abs(Math.sin(local*17+i*.5))*r*.7*shake;
+ const shake=Math.exp(-local*4.2),rock=Math.sin(local*27+i*.8)*.33*shake,lift=Math.abs(Math.sin(local*17+i*.5))*r*.95*shake;
  ctx.save();ctx.translate(xx,yy);ctx.globalAlpha=fade*.32;ctx.fillStyle='#382d24';ctx.beginPath();ctx.ellipse(0,0,r*1.05,r*.65,0,0,Math.PI*2);ctx.fill();ctx.translate(0,-lift);ctx.rotate(ang+rock);ctx.globalAlpha=fade*.88;
  ctx.beginPath();ctx.moveTo(-r,-r*.38);ctx.lineTo(-r*.25,-r*.78);ctx.lineTo(r*.72,-r*.5);ctx.lineTo(r,.16*r);ctx.lineTo(r*.16,r*.74);ctx.lineTo(-r*.75,r*.39);ctx.closePath();ctx.fillStyle=i%3===0?'#776654':'#a08a69';ctx.fill();
- ctx.beginPath();ctx.moveTo(-r*.75,r*.39);ctx.lineTo(r*.16,r*.74);ctx.lineTo(r,.16*r);ctx.lineTo(r,.16*r+r*.36);ctx.lineTo(r*.16,r*1.10);ctx.lineTo(-r*.75,r*.75);ctx.closePath();ctx.fillStyle='#514337';ctx.fill();
+ ctx.beginPath();ctx.moveTo(-r*.75,r*.39);ctx.lineTo(r*.16,r*.74);ctx.lineTo(r,.16*r);ctx.lineTo(r,.16*r+r*.53);ctx.lineTo(r*.16,r*1.27);ctx.lineTo(-r*.75,r*.92);ctx.closePath();ctx.fillStyle='#514337';ctx.fill();
  ctx.beginPath();ctx.moveTo(-r,-r*.38);ctx.lineTo(-r*.25,-r*.78);ctx.lineTo(r*.72,-r*.5);ctx.lineTo(r*.08,-r*.13);ctx.closePath();ctx.fillStyle='#c0a98a';ctx.fill();ctx.restore();
  }
  // Broken ground: tapered polygon cavities and exposed bevel faces, never stroked rays.
  for(let i=0;i<7;i++){
  const ang=i*.8976+(jitter(i+80)-.5)*.72,L=R*(.45+jitter(i+90)*.49)*spread;
  ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);
- const edges=[];for(let k=0;k<=6;k++){const t=k/6,x=L*t,y=(jitter(i*17+k+110)-.5)*L*.26*Math.sin(t*Math.PI),w=(.7+jitter(i*13+k+180)*3.8)*Math.sin(Math.PI*(.12+.88*t))*Math.min(1.6,R/80);edges.push({x,y,w});}
+ const edges=[];for(let k=0;k<=6;k++){const t=k/6,x=L*t,y=(jitter(i*17+k+110)-.5)*L*.26*Math.sin(t*Math.PI),w=(1.3+jitter(i*13+k+180)*6.2)*Math.sin(Math.PI*(.12+.88*t))*Math.min(1.6,R/80);edges.push({x,y,w});}
  ctx.globalAlpha=fade*.87;ctx.beginPath();for(let k=0;k<edges.length;k++){const v=edges[k];if(k===0)ctx.moveTo(v.x,v.y-v.w);else ctx.lineTo(v.x,v.y-v.w);}for(let k=edges.length-1;k>=0;k--){const v=edges[k];ctx.lineTo(v.x,v.y+v.w);}ctx.closePath();ctx.fillStyle='#352a24';ctx.fill();
  ctx.beginPath();for(let k=0;k<edges.length;k++){const v=edges[k];if(k===0)ctx.moveTo(v.x,v.y-v.w);else ctx.lineTo(v.x,v.y-v.w);}for(let k=edges.length-1;k>=0;k--){const v=edges[k];ctx.lineTo(v.x,v.y-v.w*.18);}ctx.closePath();ctx.fillStyle='#78634d';ctx.fill();
  for(const k of [2,4]){const v=edges[k],d=jitter(i*11+k+190)>.5?1:-1,len=L*(.15+jitter(i+k+220)*.24);ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.x+len*.2,v.y+d*len*.44);ctx.lineTo(v.x+len*.64,v.y+d*len*.53);ctx.lineTo(v.x+len,v.y+d*len);ctx.lineTo(v.x+len*.60,v.y+d*len*.44);ctx.lineTo(v.x+len*.29,v.y+d*len*.31);ctx.closePath();ctx.fillStyle='#49392c';ctx.fill();}
@@ -1514,14 +1514,14 @@ function drawTowerAttacks(target=ctx,flame=null){
  // Ballistic fragments rise sharply and fall back toward their landing points.
  for(let i=0;i<17;i++){
  const delay=jitter(i+250)*.13,t=(age-delay)/(.48+jitter(i+270)*.28);if(t<=0||t>=1)continue;
- const ang=i*2.399963+jitter(i+290),dist=R*(.19+jitter(i+310)*.73),x=p.x+side*R*.12+Math.cos(ang)*dist*(.36+.64*t),ground=p.y+Math.sin(ang)*dist*(.36+.64*t)/1.45,up=4*t*(1-t)*(10+jitter(i+330)*32),r=1.5+jitter(i+350)*4.4;
+ const ang=i*2.399963+jitter(i+290),dist=R*(.19+jitter(i+310)*.73),x=p.x+side*R*.12+Math.cos(ang)*dist*(.36+.64*t),ground=p.y+Math.sin(ang)*dist*(.36+.64*t)/1.45,up=4*t*(1-t)*(16+jitter(i+330)*38),r=(2.5+jitter(i+350)*6.5)*Math.max(1,R/88);
  ctx.globalAlpha=fade*.24;ctx.fillStyle='#322820';ctx.beginPath();ctx.ellipse(x,ground,r*1.4,r*.4,0,0,Math.PI*2);ctx.fill();
  ctx.save();ctx.translate(x,ground-up);ctx.rotate(ang+t*(jitter(i+370)-.5)*5);ctx.globalAlpha=fade*Math.min(1,(1-t)*5);ctx.beginPath();ctx.moveTo(-r,-r*.4);ctx.lineTo(-r*.35,-r);ctx.lineTo(r*.55,-r*.74);ctx.lineTo(r,r*.36);ctx.lineTo(-r*.1,r*.85);ctx.closePath();ctx.fillStyle=i%3===0?'#756c60':'#a18b70';ctx.fill();ctx.strokeStyle='#514539';ctx.lineWidth=.75;ctx.stroke();ctx.beginPath();ctx.moveTo(-r*.35,-r);ctx.lineTo(r*.55,-r*.74);ctx.lineTo(r*.12,-r*.15);ctx.closePath();ctx.fillStyle='#c2ad90';ctx.fill();ctx.restore();
  }
  // Overlapping soft, low dust plumes; gradients feather naturally into the map.
  for(let i=0;i<24;i++){
  const delay=jitter(i+410)*.2,t=(age-delay)/(.72+jitter(i+440)*.45);if(t<=0||t>=1)continue;
- const ang=i*2.399963+jitter(i+470)*.85,dist=R*(.23+jitter(i+490)*.72)*(1-Math.pow(1-t,2)),x=p.x+Math.cos(ang)*dist,y=p.y+Math.sin(ang)*dist/1.45-t*(4+jitter(i+510)*9),r=(5+jitter(i+530)*8)*(1+t*1.8);
+ const ang=i*2.399963+jitter(i+470)*.85,dist=R*(.23+jitter(i+490)*.72)*(1-Math.pow(1-t,2)),x=p.x+Math.cos(ang)*dist,y=p.y+Math.sin(ang)*dist/1.45-t*(4+jitter(i+510)*9),r=(7+jitter(i+530)*10)*(1+t*1.8);
  ctx.save();ctx.translate(x,y);ctx.scale(1,.48+jitter(i+550)*.17);ctx.globalAlpha=fade*Math.min(1,t*8)*Math.pow(1-t,1.35)*(.38+jitter(i+570)*.22);
  const dust=ctx.createRadialGradient(-r*.2,-r*.2,0,0,0,r);dust.addColorStop(0,'rgba(190,168,136,.8)');dust.addColorStop(.48,'rgba(159,135,106,.5)');dust.addColorStop(1,'rgba(148,123,95,0)');ctx.fillStyle=dust;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
  }
