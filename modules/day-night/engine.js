@@ -20,8 +20,8 @@ function getState(){return {phase,remaining:fixed?null:remaining,indoor,mode,fix
 function matchesAffinity(monster){const m=monster?.m||monster;const e=String(m?.elemental?.primary||m?.element||'').toLowerCase();return (phase==='day'&&e==='light')||(phase==='night'&&e==='dark')}
 function updateLabel(node){if(!node)return;const text=fixed?(phase==='day'?'☀ Eternal Day':'☾ Eternal Night'):(phase==='day'?'☀ Day':'☾ Night')+' · '+Math.ceil(remaining)+'s';if(node.textContent!==text)node.textContent=text;}
 function render(ctx,x,y,w,h){if(indoor)return;ctx.save();
- const a=light;ctx.fillStyle='rgba(21,36,77,'+(.46*a)+')';ctx.fillRect(x,y,w,h);
- const sky=ctx.createLinearGradient(x,y,x,y+h);sky.addColorStop(0,'rgba(14,25,65,'+(.28*a)+')');sky.addColorStop(.62,'rgba(35,56,99,'+(.09*a)+')');sky.addColorStop(1,'rgba(35,56,99,0)');ctx.fillStyle=sky;ctx.fillRect(x,y,w,h);
+ const a=light;ctx.fillStyle='rgba(21,36,77,'+(.23*a)+')';ctx.fillRect(x,y,w,h);
+ const sky=ctx.createLinearGradient(x,y,x,y+h);sky.addColorStop(0,'rgba(14,25,65,'+(.14*a)+')');sky.addColorStop(.62,'rgba(35,56,99,'+(.05*a)+')');sky.addColorStop(1,'rgba(35,56,99,0)');ctx.fillStyle=sky;ctx.fillRect(x,y,w,h);
  if(a<1){ctx.fillStyle='rgba(255,223,170,'+(.065*(1-a))+')';ctx.fillRect(x,y,w,h);}
  ctx.restore();}
 global.MonstersClashDayNight=Object.freeze({configure,update,getPhase,getState,matchesAffinity,updateLabel,render});
