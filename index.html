@@ -688,9 +688,17 @@ function monsterFrame(u){
 function sheetUrl(m){return m.art?.sheet||m.art?.battle_side}
 function sheetPreview(id,rank='normal',known=true){
  const m=[...catalog,...specialBosses].find(item=>item.id===id),el=document.createElement('span');el.className='sheet-preview';
- if(m?.art?.sheet){el.style.backgroundImage='url("'+sheetUrl(m)+'")';const canvas=document.createElement('canvas');canvas.width=240;canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');el.style.position='relative';el.append(canvas);
- const img=images[id]||new Image();if(!images[id])img.src=sheetUrl(m);canvas.previewUnit={m,img,rank,rankStyle:specialBosses.includes(m)?'normal':rank,known,rankParticles:[],rankEmit:0,phase:Math.random()*6};if(known&&rank!=='normal')el.style.filter=rankFilter(canvas.previewUnit.rankStyle,0);
- if(!known)el.style.filter='brightness(0)';
+ if(m?.art?.sheet){
+  el.style.backgroundImage='url("'+sheetUrl(m)+'")';
+  el.style.position='relative';
+  const rankStyle=specialBosses.includes(m)?'normal':rank;
+  if(!known)el.style.filter='brightness(0)';
+  else if(rank!=='normal'){
+   const canvas=document.createElement('canvas');canvas.width=240;canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');
+   el.append(canvas);canvas.previewUnit={m,rank,rankStyle,rankParticles:[],rankEmit:0,phase:Math.random()*6};
+   el.style.backgroundImage='none';
+   const sprite=document.createElement('span');sprite.style.cssText='position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 400%;background-position:0% 33.333%;pointer-events:none';sprite.style.backgroundImage='url("'+sheetUrl(m)+'")';sprite.style.filter=rankFilter(rankStyle,0);el.prepend(sprite);canvas.previewUnit.sprite=sprite;
+  }
  }
  return el;
 }
@@ -1916,15 +1924,16 @@ function drawLobby(t){
 }
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(view==='battle'){if(!battleMenuOpen)step(dt);draw()}else if(view==='home')drawLobby(t);
  for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
-  const u=canvas.previewUnit;if(!u||!canvas.getClientRects().length||!readyImage(u.img))continue;
-  const clock=t/1000,still=reducedRankMotion?.matches,ranked=u.known&&u.rank!=='normal';
+  const u=canvas.previewUnit;if(!u||!canvas.getClientRects().length)continue;
+  const clock=t/1000,still=reducedRankMotion?.matches;
   if(u.paintedAt!=null&&(still||t-u.paintedAt<1000/24))continue;
   const elapsed=u.paintedAt==null?0:Math.min(.05,(t-u.paintedAt)/1000);u.paintedAt=t;
-  const g=canvas.getContext('2d'),size=(u.m.id==='m001'?134:128)*(u.rank==='elite'?progression.defence.elite_sprite_scale:u.rank==='boss'?progression.defence.boss_sprite_scale:progression.defence.normal_sprite_scale),scale=172/size;if(!g||!Number.isFinite(scale)||scale<=0)continue;const parent=canvas.parentElement;parent.style.backgroundImage='none';parent.style.filter='none';
-  g.clearRect(0,0,240,240);g.save();g.translate(120,188);g.scale(scale,scale);
-  if(ranked){updateRankParticles(u,elapsed,size);renderRankParticles(g,u,0,0,size,true);}
-  g.save();g.filter=u.known?rankFilter(u.rankStyle,still?0:clock+u.phase):'brightness(0)';spriteFrame(u.img,4+(still?0:Math.floor(clock*1.4+u.phase)%2),-size/2,-size*.82,size,size);g.restore();
-  if(ranked)renderRankParticles(g,u,0,0,size,false);g.restore();
+  u.sprite.style.filter=rankFilter(u.rankStyle,still?0:clock+u.phase);
+  u.sprite.style.backgroundPosition=(still?0:Math.floor(clock*1.4+u.phase)%2)*100/3+'% 33.333333%';
+  const g=canvas.getContext('2d'),size=(u.m.id==='m001'?134:128)*(u.rank==='elite'?progression.defence.elite_sprite_scale:progression.defence.boss_sprite_scale),scale=240/size;
+  if(!g||!Number.isFinite(scale)||scale<=0)continue;
+  g.clearRect(0,0,240,240);g.save();g.translate(120,196.8);g.scale(scale,scale);
+  updateRankParticles(u,elapsed,size);renderRankParticles(g,u,0,0,size,true);renderRankParticles(g,u,0,0,size,false);g.restore();
  }
  }init().catch(e=>{console.error('Monsters Clash startup failed',e);$('status').textContent='Loading failed: '+e.message;const msg=$('startup-message');msg.hidden=false;msg.textContent='Loading failed: '+e.message+' ';const retry=document.createElement('button');retry.textContent='Reload Game';retry.onclick=()=>location.reload();msg.append(retry);});
 </script></body></html>
