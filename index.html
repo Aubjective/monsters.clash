@@ -687,8 +687,11 @@ function monsterFrame(u){
 }
 function sheetUrl(m){return m.art?.sheet||m.art?.battle_side}
 function sheetPreview(id,rank='normal',known=true){
- const m=[...catalog,...specialBosses].find(item=>item.id===id),el=document.createElement('canvas');el.className='sheet-preview';el.width=240;el.height=240;
- if(m?.art?.sheet){const img=images[id]||new Image();if(!img.src)img.src=sheetUrl(m);el.previewUnit={m,img,rank,rankStyle:specialBosses.includes(m)?'normal':rank,known,rankParticles:[],rankEmit:0,phase:Math.random()*6};}
+ const m=[...catalog,...specialBosses].find(item=>item.id===id),el=document.createElement('span');el.className='sheet-preview';
+ if(m?.art?.sheet){el.style.backgroundImage='url("'+sheetUrl(m)+'")';const canvas=document.createElement('canvas');canvas.width=240;canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');el.style.position='relative';el.append(canvas);
+ const img=images[id]||new Image();if(!images[id])img.src=sheetUrl(m);canvas.previewUnit={m,img,rank,rankStyle:specialBosses.includes(m)?'normal':rank,known,rankParticles:[],rankEmit:0,phase:Math.random()*6};if(known&&rank!=='normal')el.style.filter=rankFilter(canvas.previewUnit.rankStyle,0);
+ if(!known)el.style.filter='brightness(0)';
+ }
  return el;
 }
 
@@ -1411,11 +1414,13 @@ function drawTower(side,x,hp){
  }
 
 }
-function drawTowerAttacks(){
- if(state.flameRemaining>0&&state.allyBase>0&&towerConfigs.ally?.skill){const pose=guardianPose(),s=TowerUpgrades.attackStats(towerConfigs.ally,run,equipmentConfig).skill,angle=state.guardianFlameAngle||0;ctx.save();
- // Dense tapered stream with overlapping hot core and orange outer tongues.
- for(let i=0;i<100;i++){const p=(state.time*2.8+i*.137)%1,edge=Math.sin(i*2.39996),a=angle+edge*s.cone_half_angle*.85,dist=p*s.range,px=pose.flame.x+Math.cos(a)*dist,py=pose.flame.y+Math.sin(a)*dist,r=5+20*p;ctx.globalAlpha=(1-p)*.78;const grad=ctx.createRadialGradient(px,py,0,px,py,r);grad.addColorStop(0,i%3===0?'#fffbd2':'#ffda69');grad.addColorStop(.32,'#ffac36');grad.addColorStop(.7,'#f45314b8');grad.addColorStop(1,'#db351000');ctx.fillStyle=grad;ctx.fillRect(px-r,py-r,r*2,r*2);}
+function drawTowerAttacks(target=ctx,flame=null){
+ const ctx=target;
+ if(flame||(state.flameRemaining>0&&state.allyBase>0&&towerConfigs.ally?.skill)){
+ const {origin,s,angle,time}=flame||{origin:guardianPose().flame,s:TowerUpgrades.attackStats(towerConfigs.ally,run,equipmentConfig).skill,angle:state.guardianFlameAngle||0,time:state.time};ctx.save();
+ for(let i=0;i<100;i++){const p=(time*2.8+i*.137)%1,edge=Math.sin(i*2.39996),a=angle+edge*s.cone_half_angle*.85,dist=p*s.range,px=origin.x+Math.cos(a)*dist,py=origin.y+Math.sin(a)*dist,r=5+20*p;ctx.globalAlpha=(1-p)*.78;const grad=ctx.createRadialGradient(px,py,0,px,py,r);grad.addColorStop(0,i%3===0?'#fffbd2':'#ffda69');grad.addColorStop(.32,'#ffac36');grad.addColorStop(.7,'#f45314b8');grad.addColorStop(1,'#db351000');ctx.fillStyle=grad;ctx.fillRect(px-r,py-r,r*2,r*2);}
  ctx.restore();}
+ if(flame)return;
  for(const p of towerProjectiles){
   const progress=Math.min(1,p.age/p.duration);
   ctx.save();
@@ -1437,7 +1442,8 @@ function drawTowerAttacks(){
 }
 // Root Guard is a spherical translucent barrier, not a collision/debug outline.
 // Back half goes behind the monster; the translucent reflective surface goes in front.
-function drawNatureShield(u,front){
+function drawNatureShield(u,front,target=ctx,time=state.time){
+ const ctx=target;
  const broken=Number(u.natureShieldBreak)||0;
  if(!(u.shield>0&&u.shieldTime>0)){
    if(front&&broken>0){ctx.save();ctx.translate(u.x,u.y);ctx.scale(u.visualScale,u.visualScale);const q=1-broken/.55;for(let i=0;i<20;i++){const a=i*2.399963+u.uid,x=Math.cos(a)*(58+q*34),y=-51+Math.sin(a)*(64+q*30);ctx.globalAlpha=(1-q)*.7;ctx.fillStyle=i%3===0?'#b3ce62':'#65a54a';ctx.beginPath();ctx.arc(x,y,1.3+Math.sin(i)**2,0,Math.PI*2);ctx.fill();}ctx.restore();}
@@ -1445,7 +1451,7 @@ function drawNatureShield(u,front){
  }
  const opacity=(1-Math.max(0,Math.min(1,(u.shieldStart||0)/.32)))*Math.min(1,u.shieldTime/.32);
  if(opacity<=0)return;
- const hit=Math.max(0,Math.min(1,(u.shieldImpact||0)/.32)),phase=state.time*.75+u.phase;
+ const hit=Math.max(0,Math.min(1,(u.shieldImpact||0)/.32)),phase=time*.75+u.phase;
  const rx=69*(1+.015*Math.sin(phase*3)),ry=72*(1+.015*Math.sin(phase*3));
  ctx.save();ctx.translate(u.x,u.y-51*u.visualScale);ctx.scale(rx*u.visualScale,ry*u.visualScale);
  ctx.globalAlpha=opacity;
@@ -1860,10 +1866,10 @@ function drawLobby(t){
  if(!towerRegistry||t-lobbyPaintAt<1000/24)return;
  const dt=Math.min(.05,Math.max(0,(t-lobbyPaintAt)/1000));lobbyPaintAt=t;const still=reducedRankMotion?.matches;
  if(!still)lobbyClock+=dt;
- const clock=still?0:lobbyClock,cycle=clock%8;
+ const clock=still?0:lobbyClock,cycle=clock%16;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const advance=cycle<2?smooth(cycle/2):cycle<6?1:1-smooth((cycle-6)/2);
- const fighting=cycle>=2&&cycle<6,walking=cycle<2||cycle>=6;
+ const advance=smooth(cycle/2);
+ const fighting=cycle>=2,walking=cycle<2;
  const actors=[['moss','m001',1,120],['cinder','m002',1,145],['elite','m001',-1,115],['boss','m002',-1,118],['minion-one','m001',-1,80],['minion-two','m002',-1,100]];
  for(const [i,[name,id,side,distance]] of actors.entries()){
   const el=world.querySelector('.lobby-'+name),shadow=world.querySelector('.lobby-shadow.'+name),rank=name==='elite'?'elite':name==='boss'?'boss':'normal';
@@ -1871,8 +1877,8 @@ function drawLobby(t){
   const strike=fighting?Math.max(0,Math.sin((cycle-2)*Math.PI*2/1.1+i*.8))*13:0;
   const dx=side*(distance*advance+strike),dy=walking&&!still?Math.sin(clock*12+i)*2:0;
   el.style.transform='translate('+dx+'px,'+dy+'px) scaleX('+side+')';shadow.style.transform='translateX('+dx+'px)';
-  const phase=(clock+i*.13)*4,action=(cycle-2+i*.16)%1.1;
-  const frame=still?4:walking?Math.floor(phase)%4:fighting?(cycle>=4&&action<.65?12+Math.min(3,Math.floor(action/.65*4)):8+Math.min(3,Math.floor(action/1.1*4))):4;
+  const phase=(clock+i*.13)*4,action=(cycle-2+i*.16)%1.1,skillPhase=(cycle-4+i*.45+8)%8,usingSkill=fighting&&cycle>=4&&skillPhase<1.1;
+  const frame=still?4:walking?Math.floor(phase)%4:usingSkill?12+Math.min(3,Math.floor(skillPhase/1.1*4)):fighting?8+Math.min(3,Math.floor(action/1.1*4)):4;
   el.style.backgroundPosition=(frame%4)*100/3+'% '+Math.floor(frame/4)*100/3+'%';
   el.style.filter=rankFilter(rank,clock)+' drop-shadow(0 7px 4px #132516a0)';
  }
@@ -1894,24 +1900,31 @@ function drawLobby(t){
   updateRankParticles(u,dt,size);g.save();g.translate(x,y);g.scale(el.offsetWidth/size,el.offsetWidth/size);renderRankParticles(g,u,0,0,size,true);renderRankParticles(g,u,0,0,size,false);g.restore();
  }
  if(fighting){
+  for(const [i,[name,id,side,distance]] of actors.entries()){
+   if(id!=='m001'||cycle<4)continue;const skillPhase=(cycle-4+i*.45+8)%8;if(skillPhase>=3)continue;
+   const el=world.querySelector('.lobby-'+name),strike=Math.max(0,Math.sin((cycle-2)*Math.PI*2/1.1+i*.8))*13;
+   const unit={x:el.offsetLeft+el.offsetWidth/2+side*(distance*advance+strike),y:el.offsetTop+el.offsetHeight*.82,visualScale:el.offsetWidth/134,shield:1,shieldTime:3-skillPhase,shieldStart:Math.max(0,.32-skillPhase),phase:i,side,facing:side};drawNatureShield(unit,true,g,clock);
+  }
   const target=world.querySelector('.lobby-elite'),tx=target.offsetLeft+target.offsetWidth*.42-115*advance,ty=target.offsetTop+target.offsetHeight*.65;
+  const flameActive=!!fortress.skill&&cycle>=5&&cycle<5+fortress.skill.duration_seconds;
+  if(flameActive){const origin={x:sentinel.offsetLeft+sentinel.offsetWidth*(fortress.muzzles?.flame?.[0]??.728),y:sentinel.offsetTop+sentinel.offsetHeight*(fortress.muzzles?.flame?.[1]??.48)-Math.sin(clock*2.2)*3};drawTowerAttacks(g,{origin,s:{...fortress.skill,range:Math.hypot(tx-origin.x,ty-origin.y)+45},angle:Math.atan2(ty-origin.y,tx-origin.x),time:clock});}
   for(const [i,source] of [sentinel,...world.querySelectorAll('.lobby-drone')].entries()){
-   const q=((cycle-2)*2.2+i*.23)%1;if(q>.72)continue;const progress=q/.72,sx=source.offsetLeft+source.offsetWidth*.66,sy=source.offsetTop+source.offsetHeight*.52;
+   if(i===0&&flameActive)continue;const q=((cycle-2)*2.2+i*.23)%1;if(q>.72)continue;const progress=q/.72,sx=source.offsetLeft+source.offsetWidth*.66,sy=source.offsetTop+source.offsetHeight*.52;
    g.save();g.translate(sx+(tx-sx)*progress,sy+(ty-sy)*progress);g.rotate(Math.atan2(ty-sy,tx-sx));g.strokeStyle='#6be9ff';g.shadowColor='#34c9ff';g.shadowBlur=7;g.lineWidth=i?2:3;g.beginPath();g.moveTo(-9,0);g.lineTo(5,0);g.stroke();g.strokeStyle='#e5ffff';g.lineWidth=1;g.beginPath();g.moveTo(-7,0);g.lineTo(5,0);g.stroke();g.restore();
   }
  }
 }
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(view==='battle'){if(!battleMenuOpen)step(dt);draw()}else if(view==='home')drawLobby(t);
- for(const canvas of document.querySelectorAll('canvas.sheet-preview')){
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(view==='battle'){if(!battleMenuOpen)step(dt);draw()}else if(view==='home')drawLobby(t);
+ for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
   const u=canvas.previewUnit;if(!u||!canvas.getClientRects().length||!readyImage(u.img))continue;
   const clock=t/1000,still=reducedRankMotion?.matches,ranked=u.known&&u.rank!=='normal';
   if(u.paintedAt!=null&&(still||t-u.paintedAt<1000/24))continue;
   const elapsed=u.paintedAt==null?0:Math.min(.05,(t-u.paintedAt)/1000);u.paintedAt=t;
-  const g=canvas.getContext('2d'),size=(u.m.id==='m001'?134:128)*(u.rank==='elite'?progression.defence.elite_sprite_scale:u.rank==='boss'?progression.defence.boss_sprite_scale:progression.defence.normal_sprite_scale),scale=172/size;
+  const g=canvas.getContext('2d'),size=(u.m.id==='m001'?134:128)*(u.rank==='elite'?progression.defence.elite_sprite_scale:u.rank==='boss'?progression.defence.boss_sprite_scale:progression.defence.normal_sprite_scale),scale=172/size;if(!g||!Number.isFinite(scale)||scale<=0)continue;const parent=canvas.parentElement;parent.style.backgroundImage='none';parent.style.filter='none';
   g.clearRect(0,0,240,240);g.save();g.translate(120,188);g.scale(scale,scale);
   if(ranked){updateRankParticles(u,elapsed,size);renderRankParticles(g,u,0,0,size,true);}
   g.save();g.filter=u.known?rankFilter(u.rankStyle,still?0:clock+u.phase):'brightness(0)';spriteFrame(u.img,4+(still?0:Math.floor(clock*1.4+u.phase)%2),-size/2,-size*.82,size,size);g.restore();
   if(ranked)renderRankParticles(g,u,0,0,size,false);g.restore();
  }
- requestAnimationFrame(frame)}init().catch(e=>{console.error('Monsters Clash startup failed',e);$('status').textContent='Loading failed: '+e.message;const msg=$('startup-message');msg.hidden=false;msg.textContent='Loading failed: '+e.message+' ';const retry=document.createElement('button');retry.textContent='Reload Game';retry.onclick=()=>location.reload();msg.append(retry);});
+ }init().catch(e=>{console.error('Monsters Clash startup failed',e);$('status').textContent='Loading failed: '+e.message;const msg=$('startup-message');msg.hidden=false;msg.textContent='Loading failed: '+e.message+' ';const retry=document.createElement('button');retry.textContent='Reload Game';retry.onclick=()=>location.reload();msg.append(retry);});
 </script></body></html>
