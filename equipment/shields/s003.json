@@ -1,0 +1,55 @@
+{
+  "id": "s003",
+  "name": "Vanguard Shield",
+  "series": "Vanguard",
+  "description": "Three stationary reinforced energy plates form a forward-facing barrier. High defensive capacity, no offensive or healing abilities.",
+  "type": "front_plate",
+  "ability": "Forward Bastion",
+  "unlock_cost": 450,
+  "upgrade_cost": 80,
+  "hp_per_level": 220,
+  "plate_min": 3,
+  "plate_max": 3,
+  "orbit_speed": 0,
+  "render_mode": "front_plate",
+  "def": 8,
+  "res": 4,
+  "recovery_delay_seconds": 7,
+  "recovery_action": "Repair",
+  "recovery_hp_per_bp": 20,
+  "attack": {
+    "behavior": "none",
+    "physical_damage": 0,
+    "magical_damage": 0,
+    "interval_seconds": 1,
+    "range": 0,
+    "penetration_pct": 0
+  },
+  "upgrades": {
+    "shield": {
+      "label": "Shield capacity",
+      "step": 220,
+      "cost": 80
+    },
+    "shield_regen": {
+      "label": "Shield regeneration",
+      "step": 2,
+      "cost": 85
+    },
+    "shield_recovery": {
+      "label": "Recovery delay reduction",
+      "step": 0.3,
+      "cost": 75
+    },
+    "shield_def": {
+      "label": "Physical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "shield_res": {
+      "label": "Magical defence",
+      "step": 1,
+      "cost": 80
+    }
+  }
+}
