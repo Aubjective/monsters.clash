@@ -57,11 +57,10 @@
     "portal_activation_seconds": 1,
     "ally_wait_clearance": 18,
     "ally_wait_resume_clearance": 45,
-    "idle_patrol_distance": 36,
-    "idle_patrol_pause_seconds": 2.4,
-    "idle_patrol_speed_factor": 0.45,
+    "idle_patrol_distance": 0,
     "enemy_pressure_per_ally": 0.14,
-    "enemy_pressure_max_multiplier": 2.25
+    "enemy_pressure_max_multiplier": 2.25,
+    "ally_engagement_distance": 175
   },
   "rank_bonus_pct": {
     "normal": {
