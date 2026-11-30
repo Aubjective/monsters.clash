@@ -21,5 +21,14 @@
     }
   },
   "render_mode": "attached_lantern",
-  "required_tower": "f002"
+  "required_tower": "f002",
+  "sheet": "assets/fortresses/f002/earthroot-titan-sheet.png",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "preview_crop": [
+    0.08,
+    0.02,
+    0.31,
+    0.44
+  ]
 }
