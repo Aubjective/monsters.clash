@@ -599,7 +599,7 @@ async function loadGameCatalog(){
  if(audio?.bgm)audioConfig=audio;
  loadAudioPreferences();audioLabels();refreshSettings();
  const ids=Array.isArray(index.ids)?index.ids:[];
- catalog=(await Promise.all(ids.map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json?v=20261130-png-monsters',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
+ catalog=(await Promise.all(ids.map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json?v=20261130-air-combat',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
  specialBosses=(await Promise.all((index.special_boss_ids||[]).map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)))).filter(Boolean);
  roster=catalog.filter(m=>m.art?.status==='ready'&&m.art?.sheet);
  loadProfile((index.default_deck||[]).filter(id=>roster.some(m=>m.id===id)));
@@ -1230,15 +1230,15 @@ function stepTowerDefense(dt){
  const visible=state.units.filter(u=>u.hp>0&&u.side<0&&u.x>=camera&&u.x<=camera+W*.75&&Math.abs(u.x-towerLayout.x)<=range).sort((a,b)=>Math.hypot(a.x-towerLayout.x,a.y-335)-Math.hypot(b.x-towerLayout.x,b.y-335));
  const nearest=visible[0],previous=state.guardianTarget,margin=towerConfigs.ally.retreat?.retarget_margin??35;const target=visible.includes(previous)&&Math.hypot(previous.x-towerLayout.x,previous.y-335)<=Math.hypot(nearest.x-towerLayout.x,nearest.y-335)+margin?previous:nearest;state.guardianTarget=target||null;
  if(target&&Math.abs(target.x-towerLayout.x)>12)state.guardianFacing=target.x>=towerLayout.x?1:-1;
- let pose=guardianPose();const maxTilt=towerConfigs.ally.aim.max_tilt_degrees*Math.PI/180,desired=target?state.guardianFacing*Math.max(-maxTilt,Math.min(maxTilt,Math.atan2(target.y-34-pose.laser.y,Math.max(1,Math.abs(target.x-pose.laser.x)/Math.max(.01,pose.actorRatio))))):0;
+ let pose=guardianPose();const maxTilt=towerConfigs.ally.aim.max_tilt_degrees*Math.PI/180,desired=target?state.guardianFacing*Math.max(-maxTilt,Math.min(maxTilt,Math.atan2(target.y-(target.m.ai.flight_height||0)-34-pose.laser.y,Math.max(1,Math.abs(target.x-pose.laser.x)/Math.max(.01,pose.actorRatio))))):0;
  state.guardianTilt+=(desired-state.guardianTilt)*(1-Math.exp(-dt*towerConfigs.ally.aim.tracking_speed));pose=guardianPose();
- if(target&&towerCooldowns.ally<=0){state.guardianRecoil=Math.min(9,(state.guardianRecoil||0)+5.5);pose=guardianPose();soundEffect('guardian_laser');dmg(target,damage,attack.damageType,attack.penetration,false);towerProjectiles.push({type:'laser',x:pose.laser.x,y:pose.laser.y,tx:target.x,ty:target.y-34,age:0,duration:Math.max(.13,Math.hypot(target.x-pose.laser.x,target.y-34-pose.laser.y)/1500)});towerCooldowns.ally+=attack.interval;}
+ if(target&&towerCooldowns.ally<=0){state.guardianRecoil=Math.min(9,(state.guardianRecoil||0)+5.5);pose=guardianPose();soundEffect('guardian_laser');dmg(target,damage,attack.damageType,attack.penetration,false);towerProjectiles.push({type:'laser',x:pose.laser.x,y:pose.laser.y,tx:target.x,ty:target.y-(target.m.ai.flight_height||0)-34,age:0,duration:Math.max(.13,Math.hypot(target.x-pose.laser.x,target.y-(target.m.ai.flight_height||0)-34-pose.laser.y)/1500)});towerCooldowns.ally+=attack.interval;}
  state.flameCooldown=Math.max(0,(state.flameCooldown||0)-dt);
- const nearby=state.units.filter(u=>u.hp>0&&u.side<0&&(u.x-pose.flame.x)*state.guardianFacing>=0&&Math.hypot(u.x-pose.flame.x,u.y-34-pose.flame.y)<=skill.range);
- const angles=nearby.map(u=>({u,a:Math.atan2(u.y-34-pose.flame.y,u.x-pose.flame.x)}));let flameTarget=null,best=-1;for(const candidate of angles){const score=angles.reduce((n,v)=>n+(Math.abs(Math.atan2(Math.sin(v.a-candidate.a),Math.cos(v.a-candidate.a)))<=skill.cone_half_angle?1:0),0)+(candidate.u.rank==='boss'||candidate.u.rank==='elite'?.25:0);if(score>best){best=score;flameTarget=candidate.u;}}
- const aim=flameTarget?Math.atan2(flameTarget.y-34-pose.flame.y,flameTarget.x-pose.flame.x):state.guardianFacing<0?Math.PI:0;
+ const nearby=state.units.filter(u=>u.hp>0&&u.side<0&&(u.x-pose.flame.x)*state.guardianFacing>=0&&Math.hypot(u.x-pose.flame.x,u.y-(u.m.ai.flight_height||0)-34-pose.flame.y)<=skill.range);
+ const angles=nearby.map(u=>({u,a:Math.atan2(u.y-(u.m.ai.flight_height||0)-34-pose.flame.y,u.x-pose.flame.x)}));let flameTarget=null,best=-1;for(const candidate of angles){const score=angles.reduce((n,v)=>n+(Math.abs(Math.atan2(Math.sin(v.a-candidate.a),Math.cos(v.a-candidate.a)))<=skill.cone_half_angle?1:0),0)+(candidate.u.rank==='boss'||candidate.u.rank==='elite'?.25:0);if(score>best){best=score;flameTarget=candidate.u;}}
+ const aim=flameTarget?Math.atan2(flameTarget.y-(flameTarget.m.ai.flight_height||0)-34-pose.flame.y,flameTarget.x-pose.flame.x):state.guardianFacing<0?Math.PI:0;
  state.guardianFlameAngle+=Math.atan2(Math.sin(aim-state.guardianFlameAngle),Math.cos(aim-state.guardianFlameAngle))*(1-Math.exp(-dt*10));
- const victims=nearby.filter(u=>Math.abs(Math.atan2(Math.sin(Math.atan2(u.y-34-pose.flame.y,u.x-pose.flame.x)-state.guardianFlameAngle),Math.cos(Math.atan2(u.y-34-pose.flame.y,u.x-pose.flame.x)-state.guardianFlameAngle)))<=skill.cone_half_angle);
+ const victims=nearby.filter(u=>Math.abs(Math.atan2(Math.sin(Math.atan2(u.y-(u.m.ai.flight_height||0)-34-pose.flame.y,u.x-pose.flame.x)-state.guardianFlameAngle),Math.cos(Math.atan2(u.y-(u.m.ai.flight_height||0)-34-pose.flame.y,u.x-pose.flame.x)-state.guardianFlameAngle)))<=skill.cone_half_angle);
  if(state.flameRemaining<=0&&state.flameCooldown<=0&&victims.length&&(victims.length>=2||victims.some(u=>u.rank==='elite'||u.rank==='boss'))){state.flameRemaining=skill.duration_seconds;state.flameCooldown=skill.cooldown_seconds;if(run.active&&progression.testing_mode!==true){profile.records.flames++;storeProfile();}state.flameTick=0;}
  if(state.flameRemaining>0){soundEffect('guardian_flame');const span=Math.min(dt,state.flameRemaining);state.flameRemaining-=span;state.flameTick+=span;if(state.flameTick>=.2||state.flameRemaining<=0){const tick=state.flameTick;state.flameTick=0;for(const u of victims){dmg(u,skill.damage_per_second*tick,skill.damage_type,0,false);u.guardianBurn=skill.burn_duration_seconds;u.guardianBurnDps=skill.burn_damage_per_second;}}}
  for(const u of state.units){if(u.hp>0&&u.guardianBurn>0){const span=Math.min(dt,u.guardianBurn);u.guardianBurn-=span;u.guardianBurnTick=(u.guardianBurnTick||0)+span;if(u.guardianBurnTick>=.5||u.guardianBurn<=0){dmg(u,u.guardianBurnDps*u.guardianBurnTick,'magical',0,false);u.guardianBurnTick=0;}}}
@@ -1248,7 +1248,7 @@ function stepTowerDefense(dt){
   for(const u of foes){dmg(u,damage,attack.damageType,attack.penetration);if(attack.stun>0){u.environmentStatus=u.environmentStatus||{slowTime:0,slowPct:0,freezeTime:0};u.environmentStatus.staggerTime=Math.max(u.environmentStatus.staggerTime||0,attack.stun);}}
   towerProjectiles.push({type:'electric_pulse',x:towerLayout.x-3,y:towerLayout.ground-towerLayout.height+42,age:0,duration:.6,range,width:attack.waveWidth});
  }else{
- const count=attack.arrows;for(let i=0;i<Math.min(count,foes.length);i++){const target=foes[i];dmg(target,damage,attack.damageType,attack.penetration);towerProjectiles.push({type:'arrow',x:towerLayout.x+20,y:towerLayout.ground-towerLayout.height+74-12+Math.sin(state.time*2.2)*3,tx:target.x,ty:target.y-34,age:0,duration:.45});}
+ const count=attack.arrows;for(let i=0;i<Math.min(count,foes.length);i++){const target=foes[i];dmg(target,damage,attack.damageType,attack.penetration);towerProjectiles.push({type:'arrow',x:towerLayout.x+20,y:towerLayout.ground-towerLayout.height+74-12+Math.sin(state.time*2.2)*3,tx:target.x,ty:target.y-(target.m.ai.flight_height||0)-34,age:0,duration:.45});}
  }
  towerCooldowns.ally=attack.interval;
  }
@@ -1259,9 +1259,9 @@ function stepTowerDefense(dt){
  const target=state.units.filter(u=>u.hp>0&&u.side<0&&Math.abs(u.x-x)<=attack.droneRange).sort((a,b)=>Math.hypot(a.x-x,a.y-32-y)-Math.hypot(b.x-x,b.y-32-y))[0];
  const aim=state.droneAim[i]||(state.droneAim[i]={facing:1,tilt:0});
  const facing=target?(target.x<x?-1:1):Math.sin(phase)>=0?1:-1;
- const tilt=target?Math.max(-.42,Math.min(.42,Math.atan2(target.y-32-y,Math.max(1,Math.abs(target.x-x))))):0;
+ const tilt=target?Math.max(-.42,Math.min(.42,Math.atan2(target.y-(target.m.ai.flight_height||0)-32-y,Math.max(1,Math.abs(target.x-x))))):0;
  aim.facing=facing;aim.tilt+=(tilt-aim.tilt)*Math.min(1,dt*12);
- if(target&&state.droneTimers[i]<=0){soundEffect('drone_shot');dmg(target,attack.droneDamage,attack.droneDamageType,attack.dronePenetration);const mx=16,my=2,ax=x+facing*(mx*Math.cos(aim.tilt)-my*Math.sin(aim.tilt)),ay=y+mx*Math.sin(aim.tilt)+my*Math.cos(aim.tilt);const type=dc.drone_projectile_type||'arrow',tx=target.x,ty=target.y-32;towerProjectiles.push({type,drone:true,length:dc.drone_projectile_length,x:ax,y:ay,tx,ty,age:0,duration:type==='laser'?Math.max(.08,Math.hypot(tx-ax,ty-ay)/(dc.drone_projectile_speed||1300)):.35});state.droneTimers[i]=attack.droneInterval;}
+ if(target&&state.droneTimers[i]<=0){soundEffect('drone_shot');dmg(target,attack.droneDamage,attack.droneDamageType,attack.dronePenetration);const mx=16,my=2,ax=x+facing*(mx*Math.cos(aim.tilt)-my*Math.sin(aim.tilt)),ay=y+mx*Math.sin(aim.tilt)+my*Math.cos(aim.tilt);const type=dc.drone_projectile_type||'arrow',tx=target.x,ty=target.y-(target.m.ai.flight_height||0)-32;towerProjectiles.push({type,drone:true,length:dc.drone_projectile_length,x:ax,y:ay,tx,ty,age:0,duration:type==='laser'?Math.max(.08,Math.hypot(tx-ax,ty-ay)/(dc.drone_projectile_speed||1300)):.35});state.droneTimers[i]=attack.droneInterval;}
  }
 }
 function step(dt){
@@ -1340,6 +1340,8 @@ function step(dt){
   const validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&(u.m.attack.target_layers||['ground']).includes(['fly','float'].includes(t.m.ai.locomotion)?'air':'ground'));
   const target=validTargets
       .sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
+  if(u.side<0&&u.m.ai.target_drones&&run.drones>0){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.fortress_world_width-60,towerLayout.x-156+patrol.min_x+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase))),y:towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7)};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const sy=u.y-(u.m.ai.flight_height||145)-34*u.visualScale,dx=d.x-u.x,dist=Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;u.walking=dist>u.m.attack.range&&!rooted;if(u.walking){u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(cfg.fortress_goal_x-cfg.portal_clearance,u.x+Math.sign(dx)*Math.min(Math.abs(dx),u.m.stats.move_speed*dt)));}else if(u.atk<=0){const stats=TowerUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(u.m.mood?.damage||u.mood?.damage||1)*100/(100+Math.max(0,def));towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x,y:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});TowerUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=u.m.attack.interval_seconds/u.attackSpeed;u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
+
   u.assaultTower=!target&&u.side<0;
   const advanceLimit=Math.min(cfg.fortress_goal_x-cfg.portal_clearance,towerLayout.x+cfg.ally_advance_distance);
   if(u.side>0&&!target){
@@ -1368,7 +1370,7 @@ function step(dt){
   if(atTarget&&target&&u.skill<=0&&['single_hit','chain_hit'].includes(effect?.type)){
    const eligible=validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius);let victim=effect.type==='single_hit'?eligible.sort((a,b)=>a.hp-b.hp)[0]:target;
    const struck=new Set();let source=u;const count=effect.type==='chain_hit'?effect.max_targets:1;
-   for(let i=0;i<count&&victim;i++){const amount=(effect.damage??u.m.attack.base_damage*(effect.damage_multiplier||1))*u.skillScale*(u.mood?.skill_power||1)*Math.pow(effect.falloff??1,i);const sy=source.y-(source.m.ai.locomotion==='fly'?90:34)*source.visualScale,ty=victim.y-(victim.m.ai.locomotion==='fly'?90:34)*victim.visualScale;towerProjectiles.push({type:effect.visual,x:source.x,y:sy,tx:victim.x,ty,age:0,duration:.48,scale:u.visualScale});dmg(victim,amount,effect.damage_type||u.m.attack.damage_type);struck.add(victim);source=victim;victim=validTargets.filter(v=>v.hp>0&&!struck.has(v)&&unitDistance(source,v)<=effect.jump_range*(u.skillRange||1)).sort((a,b)=>unitDistance(source,a)-unitDistance(source,b))[0];}
+   for(let i=0;i<count&&victim;i++){const amount=(effect.damage??u.m.attack.base_damage*(effect.damage_multiplier||1))*u.skillScale*(u.mood?.skill_power||1)*Math.pow(effect.falloff??1,i);const sy=source.y-(source.m.ai.flight_height||0)-34*source.visualScale,ty=victim.y-(victim.m.ai.flight_height||0)-34*victim.visualScale;towerProjectiles.push({type:effect.visual,x:source.x,y:sy,tx:victim.x,ty,age:0,duration:.65,scale:u.visualScale});dmg(victim,amount,effect.damage_type||u.m.attack.damage_type);struck.add(victim);source=victim;victim=validTargets.filter(v=>v.hp>0&&!struck.has(v)&&unitDistance(source,v)<=effect.jump_range*(u.skillRange||1)).sort((a,b)=>unitDistance(source,a)-unitDistance(source,b))[0];}
    const duration=(u.m.animation.skill?.duration_ms||480)/1000;u.anim={type:'skill',duration,remaining:duration};u.skill=u.skillCD;u.atk=Math.max(u.atk,duration);u.walking=false;soundEffect(effect.type==='chain_hit'?'lightning':'attack');continue;
   }
   const canCharge=!rooted&&effect?.type==='dash_hit'&&u.skill<=0;
@@ -1393,7 +1395,7 @@ function step(dt){
   }else if(u.atk<=0&&(target||slot.rank===0)){
    const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
    if(target)dmg(target,amount,u.m.attack.damage_type,0,true,true);else hitTower(u.side,amount,u.m.attack.damage_type);
-   if(u.m.attack.visual){const sy=u.y-(u.m.ai.locomotion==='fly'?90:34)*u.visualScale,ty=target?target.y-(target.m.ai.locomotion==='fly'?90:34)*target.visualScale:335;towerProjectiles.push({type:u.m.attack.visual,x:u.x,y:sy,tx:target?.x??towerLayout.x,ty,age:0,duration:.26,scale:u.visualScale});}
+   if(u.m.attack.visual){const sy=u.y-(u.m.ai.flight_height||0)-34*u.visualScale,ty=target?target.y-(target.m.ai.flight_height||0)-34*target.visualScale:335;towerProjectiles.push({type:u.m.attack.visual,x:u.x,y:sy,tx:target?.x??towerLayout.x,ty,age:0,duration:.36,scale:u.visualScale});}
    if(target)soundEffect('attack');
    u.atk=u.m.attack.interval_seconds/u.attackSpeed;
    // Mossguard uses a short shell/body lunge; Cinderhorn uses a horn-first thrust.
@@ -1462,7 +1464,7 @@ function drawTowerAttacks(target=ctx,flame=null){
  for(const p of towerProjectiles){
   const progress=Math.min(1,p.age/p.duration);
   ctx.save();
-  if(['lightning','chain_lightning'].includes(p.type)){ctx.globalAlpha=1-progress;ctx.strokeStyle='#62c9ff';ctx.shadowColor='#4c8aff';ctx.shadowBlur=12;ctx.lineWidth=p.type==='chain_lightning'?4:2.5;ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<8;i++){const q=i/8;ctx.lineTo(p.x+(p.tx-p.x)*q,p.y+(p.ty-p.y)*q+Math.sin(i*8+p.age*70)*10*Math.sin(q*Math.PI));}ctx.lineTo(p.tx,p.ty);ctx.stroke();ctx.strokeStyle='#e7faff';ctx.lineWidth=1;ctx.stroke();}else if(['shadow_claw','shadow_strike','shadow_dodge'].includes(p.type)){ctx.translate(p.tx??p.x,p.ty??p.y);ctx.globalAlpha=1-progress;ctx.strokeStyle=p.type==='shadow_dodge'?'#bbc1f7':'#b986ff';ctx.shadowColor='#7927de';ctx.shadowBlur=10;ctx.lineWidth=p.type==='shadow_strike'?4:2;const r=(p.type==='shadow_strike'?25:16)*(p.scale||1);for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-r+i*7,-r*.7);ctx.quadraticCurveTo(0+i*7,0,r*.7+i*7,r*.7);ctx.stroke();}}else if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
+  if(['lightning','chain_lightning'].includes(p.type)){ctx.globalAlpha=1-progress;ctx.strokeStyle='#62c9ff';ctx.shadowColor='#4c8aff';ctx.shadowBlur=12;ctx.lineWidth=p.type==='chain_lightning'?7:4;ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<8;i++){const q=i/8;ctx.lineTo(p.x+(p.tx-p.x)*q,p.y+(p.ty-p.y)*q+Math.sin(i*8+p.age*70)*10*Math.sin(q*Math.PI));}ctx.lineTo(p.tx,p.ty);ctx.stroke();ctx.strokeStyle='#e7faff';ctx.lineWidth=1;ctx.stroke();}else if(['shadow_claw','shadow_strike','shadow_dodge'].includes(p.type)){ctx.translate(p.tx??p.x,p.ty??p.y);ctx.globalAlpha=1-progress;ctx.strokeStyle=p.type==='shadow_dodge'?'#bbc1f7':'#b986ff';ctx.shadowColor='#7927de';ctx.shadowBlur=10;ctx.lineWidth=p.type==='shadow_strike'?8:5;const r=(p.type==='shadow_strike'?34:22)*(p.scale||1);for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-r+i*7,-r*.7);ctx.quadraticCurveTo(0+i*7,0,r*.7+i*7,r*.7);ctx.stroke();}}else if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
   }else if(p.type==='arrow'){
    const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;
    const angle=Math.atan2(p.ty-p.y,p.tx-p.x);
@@ -1615,7 +1617,7 @@ function draw(){
  for(const u of [...state.units].sort((a,b)=>a.y-b.y)){
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
    const img=images[u.m.id],kind=u.m.ai.locomotion||'walk',flying=kind==='fly'||kind==='float';
-   const hover=flying?65+Math.sin(u.phase)*6:0;
+   const hover=flying?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0;
    const size=(u.m.id==='m001'?134:128)*u.visualScale;
    ctx.save();const shadowSize=flying?Math.max(.55,.78-hover*.009):1;ctx.globalAlpha=shadowOpacity*(flying?.75:1);ctx.fillStyle='#192b22';ctx.beginPath();ctx.ellipse(u.x,u.y-3,size*.28*shadowSize,6*u.visualScale*shadowSize,0,0,Math.PI*2);ctx.fill();ctx.restore();
    if(u.rank==='boss'){
@@ -1652,7 +1654,7 @@ function draw(){
  // Draw health UI in a separate pass so foreground sprites never hide another unit's bar.
  for(const u of [...state.units].sort((a,b)=>a.y-b.y)){
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
-   const size=(u.m.id==='m001'?134:128)*u.visualScale,hover=['fly','float'].includes(u.m.ai.locomotion)?65+Math.sin(u.phase)*6:0;
+   const size=(u.m.id==='m001'?134:128)*u.visualScale,hover=['fly','float'].includes(u.m.ai.locomotion)?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0;
    const ranked=u.rank==='elite'||u.rank==='boss',w=ranked?Math.min(108,64*u.visualScale):64,hpH=ranked?9:7;
    const barY=u.y-size*.82-12-hover,x=u.x-w/2,ratio=Math.max(0,Math.min(1,u.hp/u.maxhp));
    const teamColor=u.side>0?'#55c8ff':'#f36b6b',edge=u.rank==='boss'?'#c9c9ce':u.rank==='elite'?'#ffd37a':teamColor;
