@@ -2,7 +2,7 @@
   "id": "s003",
   "name": "Vanguard Shield",
   "series": "Vanguard",
-  "description": "Three stationary reinforced energy plates form a forward-facing barrier. High defensive capacity, no offensive or healing abilities.",
+  "description": "A stationary honeycomb glass barrier in front of the fortress. High defensive capacity, no offensive or healing abilities.",
   "type": "front_plate",
   "ability": "Forward Bastion",
   "unlock_cost": 450,
