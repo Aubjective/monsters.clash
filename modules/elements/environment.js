@@ -476,8 +476,13 @@ function renderStatus(ctx,u){
    ctx.restore();
  }
  if(s.staggerTime>0){
-   ctx.save();const f=Math.min(1,s.staggerTime/.2);ctx.globalAlpha=f;ctx.strokeStyle='#ffe0a4';ctx.fillStyle='#e6bd83';ctx.lineWidth=2;
-   for(let i=0;i<5;i++){const a=elapsed*4+i*Math.PI*2/5,x=u.x+Math.cos(a)*22,y=u.y-62+Math.sin(a)*6;ctx.beginPath();for(let j=0;j<10;j++){const ang=j*Math.PI/5-Math.PI/2,rr=j%2?1.7:4.5,px=x+Math.cos(ang)*rr,py=y+Math.sin(ang)*rr;if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();const q=(elapsed*1.8+i*.2)%1;ctx.globalAlpha=f*(1-q)*.6;ctx.beginPath();ctx.ellipse(u.x+(i-2)*10,u.y-q*9,5+q*5,2+q*2,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=f;}
+   ctx.save();const f=Math.min(1,s.staggerTime/.18),size=128*(u.visualScale||.7),cy=u.y-size*.74;
+   ctx.globalAlpha=f;
+   for(let i=0;i<3;i++){
+     const t=elapsed*3+i*2.1,xx=u.x+(i-1)*size*.17+Math.sin(t)*3,yy=cy-5+Math.cos(t)*4,r=(i===1?5:3.5)*Math.max(.8,(u.visualScale||.7));
+     ctx.save();ctx.translate(xx,yy);ctx.rotate(Math.sin(t)*.28);ctx.fillStyle='#ffe5a0';ctx.shadowColor='#e4b45f';ctx.shadowBlur=3;
+     ctx.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4-Math.PI/2,rr=j%2?r*.28:r;const px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.restore();
+   }
    ctx.restore();
  }
  if(s.rootTime>0||s.rootRelease>0){
