@@ -1,20 +1,20 @@
 {
   "schema_version": "1.0.0",
   "id": "m005",
-  "name": "Thornhopper",
+  "name": "Stormwing",
   "family": "monster",
-  "description": "A spring-legged insect that strikes through thorns.",
+  "description": "An airborne azure wyvern that discharges electricity and chains lightning between nearby foes.",
   "rarity": "common",
-  "element": "nature",
+  "element": "lightning",
   "elemental": {
-    "primary": "nature",
+    "primary": "lightning",
     "secondary": null,
     "resistances": {},
     "status_immunities": [],
     "stage_affinity_enabled": true
   },
-  "combat_position": "melee",
-  "role": "skirmisher",
+  "combat_position": "ranged",
+  "role": "flying_attacker",
   "unlock": {
     "method": "stage_reward",
     "initially_unlocked": false
@@ -27,61 +27,69 @@
     "defense_per_level_pct": 0.02
   },
   "stats": {
-    "hp": 270,
-    "str": 28,
-    "agi": 32,
-    "int": 6,
-    "vit": 14,
-    "def": 11,
-    "res": 8,
-    "move_speed": 76
+    "hp": 230,
+    "str": 9,
+    "agi": 24,
+    "int": 32,
+    "vit": 12,
+    "def": 7,
+    "res": 14,
+    "move_speed": 65
   },
   "deployment": {
-    "cooldown_seconds": 9,
-    "max_active_copies": 4,
-    "summon_power_cost": 10
+    "cooldown_seconds": 10,
+    "max_active_copies": 2,
+    "summon_power_cost": 14
   },
   "attack": {
-    "type": "melee",
-    "damage_type": "physical",
-    "base_damage": 30,
-    "range": 35,
-    "interval_seconds": 0.95,
+    "type": "ranged",
+    "damage_type": "magical",
+    "base_damage": 29,
+    "range": 155,
+    "interval_seconds": 1.35,
     "targeting": "nearest_enemy",
+    "target_layers": [
+      "ground",
+      "air"
+    ],
     "area_radius": 0,
-    "projectile_speed": null
+    "projectile_speed": null,
+    "visual": "lightning"
   },
   "passive": {
-    "id": "springstep",
-    "type": "bonus_damage_after_movement",
-    "value": 0.18
+    "id": "airborne",
+    "type": "airborne"
   },
   "skill": {
-    "id": "thorn_leap",
+    "id": "chain_lightning",
     "cooldown_seconds": 9,
     "effect": {
-      "type": "dash_hit",
-      "distance": 80,
-      "damage": 39
+      "type": "chain_hit",
+      "damage": 44,
+      "damage_type": "magical",
+      "max_targets": 3,
+      "jump_range": 115,
+      "falloff": 0.75,
+      "visual": "chain_lightning"
     },
     "trigger": "automatic"
   },
   "ai": {
-    "locomotion": "hop",
+    "locomotion": "fly",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
     "can_attack_base": true
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
     },
     "move": {
-      "motion": "hop",
-      "cycle_ms": 850
+      "motion": "flap",
+      "cycle_ms": 650
     },
     "attack": {
       "motion": "lunge",
@@ -99,15 +107,26 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "skill": {
+      "motion": "chain_lightning",
+      "duration_ms": 650
     }
   },
   "art": {
     "front": "assets/monsters/m005/front.svg",
     "battle_side": "assets/monsters/m005/side.svg",
-    "status": "pending",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m005/stormwing-sheet.svg"
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Initial procedural SVG sprite art and provisional combat balancing."
 }
