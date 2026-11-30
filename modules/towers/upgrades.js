@@ -35,7 +35,7 @@ function attackStats(tower,run,cfg){
  const s=tower.skill,skill=s?{...s,range:Math.min(s.maximum_range,s.range+value('fortress_skill_range')),cooldown_seconds:Math.max(s.minimum_cooldown_seconds,s.cooldown_seconds-value('fortress_skill_cooldown')),damage_per_second:s.damage_per_second*(1+value('fortress_skill_damage'))*stats.combatScale,burn_damage_per_second:s.burn_damage_per_second*(1+value('fortress_skill_damage'))*stats.combatScale}:null;
  return {skill,type:a.type,damageType:a.damage_type,range:Math.min(a.maximum_range||cfg.tower_range_cap||425,(Number(a.range)||190)+value('fortress_range')),damage:(Number(a.damage)||15)*(1+value('attack'))*stats.combatScale+(Number(cfg.towerWeapon?.damage_bonus)||0),interval:Math.max(a.minimum_interval_seconds||cfg.mechanical_limits.minimum_attack_interval_seconds,a.cooldown_seconds/(1+value('fortress_speed'))),arrows:Math.min(cfg.mechanical_limits.maximum_fortress_projectiles,1+value('fortress_projectiles')),penetration:Math.min(cfg.mechanical_limits.maximum_penetration_pct,value('fortress_penetration')+(Number(cfg.towerWeapon?.penetration_bonus)||0)),stun:Math.min(cfg.mechanical_limits.maximum_stun_seconds,value('fortress_stun')),waveWidth:5+value('fortress_range')*.04,...stats};
 }
-function update(shield,dt,cfg,run){shield.phase=(shield.phase+dt*(cfg.shield_orbit_speed||.85))%(Math.PI*2);shield.flash=Math.max(0,shield.flash-dt);shield.broken=Math.max(0,shield.broken-dt);if(run){const stats=equipmentStats(run,cfg);shield.recovery=Math.max(0,(shield.recovery||0)-dt);if(shield.hp>0&&shield.recovery<=0)shield.hp=Math.min(shield.max,shield.hp+stats.shieldRegen*dt);}}
+function update(shield,dt,cfg,run){shield.phase=(shield.phase+dt*(cfg.shield_orbit_speed??.85))%(Math.PI*2);shield.flash=Math.max(0,shield.flash-dt);shield.broken=Math.max(0,shield.broken-dt);if(run){const stats=equipmentStats(run,cfg);shield.recovery=Math.max(0,(shield.recovery||0)-dt);if(shield.hp>0&&shield.recovery<=0)shield.hp=Math.min(shield.max,shield.hp+stats.shieldRegen*dt);}}
 function absorb(shield,damage,delay=6,run,defence=0){const factor=100/(100+Math.max(0,defence));const used=Math.min(shield.hp,Math.max(0,damage)*factor);shield.hp-=used;if(used){shield.recovery=delay;shield.flash=.35;shield.hitAngle=shield.phase;if(shield.hp===0){shield.broken=.65;shield.max=0;if(run)run.shieldLevel=0;}}return Math.max(0,damage-used/factor);}
 function damageDrone(run,index,damage){if(!run.droneHp||index<0||index>=run.droneHp.length)return;run.droneHp[index]=Math.max(0,run.droneHp[index]-Math.max(0,damage));if(run.droneHp[index]===0){run.droneHp.splice(index,1);run.drones=run.droneHp.length;if(!run.drones){run.droneLevel=0;run.droneStatLevel=0;run.dronePending='grow';}}}
 const shieldImages=new Map();
@@ -43,6 +43,20 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  if(!s)return;
  level=Math.min(10,Math.max(0,level));
  const rx=cfg.shield_orbit?.rx||76,orbitY=cfg.shield_orbit?.ry||32.16,plateScale=cfg.shield_orbit?.plate_scale||1,flash=Math.max(0,Math.min(1,s.flash/.35));
+ if(cfg.shield_render_mode==='front_plate'){
+ if(!front)return;
+ const facing=cfg.shield_facing===-1?-1:1,ratio=Math.max(0,Math.min(1,s.hp/Math.max(1,s.max)));
+ ctx.save();ctx.translate(x,y);ctx.scale(facing,1);
+ if(s.hp>0){
+ const distance=rx*.93,spacing=39,scale=plateScale;
+ for(let i=-1;i<=1;i++){ctx.save();ctx.translate(distance-Math.abs(i)*12,i*spacing);ctx.scale(scale,scale);ctx.globalAlpha=.72+.23*ratio;ctx.shadowColor='#9ebcff';ctx.shadowBlur=6+flash*15;
+ const g=ctx.createLinearGradient(-16,-23,16,23);g.addColorStop(0,'#dae9ff');g.addColorStop(.25,'#7896ba');g.addColorStop(.52,'#314e79');g.addColorStop(.78,'#567eb0');g.addColorStop(1,'#b6d5ff');
+ ctx.beginPath();ctx.moveTo(-13,-21);ctx.lineTo(8,-21);ctx.lineTo(17,-10);ctx.lineTo(17,10);ctx.lineTo(8,21);ctx.lineTo(-13,21);ctx.lineTo(-17,12);ctx.lineTo(-17,-12);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=flash>.2?'#ffffff':'#adcfff';ctx.lineWidth=2.3;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.moveTo(-10,-15);ctx.lineTo(5,-15);ctx.lineTo(11,-7);ctx.lineTo(11,7);ctx.lineTo(5,15);ctx.lineTo(-10,15);ctx.closePath();ctx.fillStyle='rgba(18,40,66,.52)';ctx.fill();ctx.strokeStyle='#81b9e8';ctx.lineWidth=1;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-6,-8);ctx.lineTo(4,0);ctx.lineTo(-6,8);ctx.strokeStyle='#d8f4ff';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+ }else if(s.broken>0){const q=1-s.broken/.65;ctx.globalAlpha=1-q;ctx.fillStyle='#a9caff';for(let i=0;i<18;i++){const a=i*2.399963;ctx.save();ctx.translate(rx*.93+Math.cos(a)*q*42,(i%3-1)*39+Math.sin(a)*q*35);ctx.rotate(a+q*4);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,3);ctx.lineTo(-4,3);ctx.closePath();ctx.fill();ctx.restore();}}
+ ctx.restore();return;
+ }
  if(s.hp>0){
  const ratio=s.hp/Math.max(1,s.max),max=Math.min(cfg.shield_plate_max||6,(cfg.shield_plate_min||3)+Math.floor(Math.max(0,level-1)/3)),count=Math.max(1,Math.ceil(max*(.55+.45*ratio)));
  const healing=cfg.shield_render_mode==='healing_cross';
