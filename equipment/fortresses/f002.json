@@ -6,13 +6,16 @@
   "abilities": [],
   "basic_attack": {
     "type": "axe_smash",
-    "range": 145,
-    "maximum_range": 190,
+    "range": 235,
+    "maximum_range": 300,
     "damage": 34,
     "cooldown_seconds": 1.8,
     "minimum_interval_seconds": 0.85,
     "damage_type": "physical",
-    "animation_seconds": 0.64
+    "animation_seconds": 0.64,
+    "impact_fraction": 0.75,
+    "air_reach": 190,
+    "impact_visual_scale": 2.1
   },
   "sheet_columns": 4,
   "sheet_rows": 4,
@@ -172,5 +175,7 @@
       0.13,
       0.29
     ]
-  ]
+  ],
+  "move_speed": 12,
+  "walk_frame_distance": 2.6
 }
