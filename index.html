@@ -503,7 +503,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </main>
 <script src="modules/elements/environment.js?v=20261129-rank-traps"></script>
 <script src="modules/day-night/engine.js?v=20261127-fixed-time"></script>
-<script src="modules/towers/upgrades.js?v=20261130-healing-cross"></script>
+<script src="modules/towers/upgrades.js?v=20261130-vanguard"></script>
 <script>
 const TowerUpgrades=window.MonstersClashTowerUpgrades;
 const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d'),W=960,H=480,ground=325;
@@ -584,13 +584,13 @@ let towerRegistry=null,towerConfigs={ally:null},equipmentTab='towers',equipmentC
 async function loadGameCatalog(){
  const [index,towers,rules,audio,progress]=await Promise.all([
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
-  fetch('towers.json?v=20261130-healing-cross',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
+  fetch('towers.json?v=20261130-vanguard',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
   fetch('progression.json?v=20261129-mood-cap',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.summoner)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
- towers.shields=await Promise.all(towers.shields.map(async item=>{if(!item.file)return item;const r=await fetch(item.file+'?v=20261130-healing-cross',{cache:'no-store'});if(!r.ok)throw Error('Shield catalog HTTP '+r.status);const data=await r.json();if(data.id!==item.id)throw Error('Shield ID mismatch');return data;}));
+ towers.shields=await Promise.all(towers.shields.map(async item=>{if(!item.file)return item;const r=await fetch(item.file+'?v=20261130-vanguard',{cache:'no-store'});if(!r.ok)throw Error('Shield catalog HTTP '+r.status);const data=await r.json();if(data.id!==item.id)throw Error('Shield ID mismatch');return data;}));
  towerRegistry=towers;
  if(!towerRegistry?.mechanical_limits)throw Error('Equipment mechanical limits missing. Reload the page.');
  if(!TowerUpgrades?.selectEquipment)throw Error('Tower upgrade engine is outdated. Reload the page.');
@@ -868,7 +868,7 @@ function renderEquipment(){
  const pending=item.available===false,owned=profile[group].includes(item.id)||progression.testing_mode===true,equipped=!pending&&profile[key]===item.id;
  const card=document.createElement('article');card.className='equipment-card'+(equipped?' equipped':'');
  const art=document.createElement('span');art.className='equipment-art';art.setAttribute('aria-hidden','true');
- if(['procedural','healing_cross'].includes(item?.render_mode)){
+ if(['procedural','healing_cross','front_plate'].includes(item?.render_mode)){
  const preview=document.createElement('canvas');preview.width=240;preview.height=240;preview.style.cssText='width:100%;height:100%;object-fit:contain';const g=preview.getContext('2d'),cfg={shield_plate_min:item.plate_min,shield_plate_max:item.plate_max,shield_render_mode:item.render_mode,shield_orbit:towerConfigs.ally?.shield_orbit},sh={hp:item.hp_per_level,max:item.hp_per_level,phase:Math.PI/2,flash:0,broken:0,hitAngle:0};g.save();g.translate(120,120);g.scale(1.08,1.08);TowerUpgrades.renderShield(g,sh,1,cfg,0,0,false);TowerUpgrades.renderShield(g,sh,1,cfg,0,0,true);g.restore();art.append(preview);
  }else if(item?.sheet||item?.sprite){
  const cols=item.sheet?(item.sheet_columns||1):1,rows=item.sheet?(item.sheet_rows||1):1,path=item.sheet||item.sprite;
@@ -1558,7 +1558,7 @@ function draw(){
  for(let i=0;i<2;i++){const p=(state.time*.72+i*.5)%1;ctx.strokeStyle='rgba(95,211,255,'+(.28*(1-p))+')';ctx.lineWidth=1.15;ctx.beginPath();ctx.ellipse(0,towerLayout.ground-2,20+25*p,4+5*p,0,0,Math.PI*2);ctx.stroke();}
  ctx.restore();}
 
- for(const [kind,img,cols] of [['attack',towerImages.ally,towerConfigs.ally?.sheet_columns||4],['drone',droneImage,equipmentConfig.drone_sheet_columns],['generator',generatorImage,1]]){const c=$('gear-art-'+kind);if(readyImage(img)&&c.dataset.src!==img.src){c.dataset.src=img.src;const g=c.getContext('2d'),sw=img.naturalWidth/cols,sh=img.naturalHeight,k=Math.min(88/sw,68/sh);g.clearRect(0,0,88,68);g.drawImage(img,0,0,sw,sh,(88-sw*k)/2,(68-sh*k)/2,sw*k,sh*k);}}const sc=$('gear-art-shield');if(sc.dataset.ready!==profile.shield+'|'+profile.tower){sc.dataset.ready=profile.shield+'|'+profile.tower;const g=sc.getContext('2d');g.clearRect(0,0,sc.width,sc.height);g.save();g.translate(44,34);g.scale(.45,.45);const shield={hp:160,max:160,phase:1.57,flash:0,broken:0,hitAngle:0};TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,false);TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,true);g.restore();}
+ for(const [kind,img,cols] of [['attack',towerImages.ally,towerConfigs.ally?.sheet_columns||4],['drone',droneImage,equipmentConfig.drone_sheet_columns],['generator',generatorImage,1]]){const c=$('gear-art-'+kind);if(readyImage(img)&&c.dataset.src!==img.src){c.dataset.src=img.src;const g=c.getContext('2d'),sw=img.naturalWidth/cols,sh=img.naturalHeight,k=Math.min(88/sw,68/sh);g.clearRect(0,0,88,68);g.drawImage(img,0,0,sw,sh,(88-sw*k)/2,(68-sh*k)/2,sw*k,sh*k);}}const sc=$('gear-art-shield');if(sc.dataset.ready!==profile.shield+'|'+profile.tower){sc.dataset.ready=profile.shield+'|'+profile.tower;const g=sc.getContext('2d');g.clearRect(0,0,sc.width,sc.height);g.save();g.translate(44,34);g.scale(.45,.45);const shield={hp:equipmentConfig.shield_hp,max:equipmentConfig.shield_hp,phase:1.57,flash:0,broken:0,hitAngle:0};TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,false);TowerUpgrades.renderShield(g,shield,1,equipmentConfig,0,0,true);g.restore();}
  const hero=progression.summoner.characters.find(c=>c.id===profile.summoner)||progression.summoner.characters[0],art=hero?.art,heroCanvas=$('battle-hero');
  if(art?.sheet&&battleHeroSource!==art.sheet){battleHeroSource=art.sheet;battleHeroBounds=null;battleHeroFrame=-1;battleHeroImage.src=art.sheet;$('battle-hero-name').textContent=hero.name;}
  if(readyImage(battleHeroImage)&&art){
@@ -1818,7 +1818,7 @@ function renderTeam(){
  const heading=document.createElement('h3');heading.textContent='Fortress Equipment';loadout.append(heading);const grid=document.createElement('div');grid.className='app-grid loadout-grid';
  for(const [group,label] of [['towers','Fortress'],['shields','Shield'],['drones','Drone'],['generators','Generator']]){
   const item=towerRegistry[group].find(x=>x.id===profile[group.slice(0,-1)]),b=document.createElement('button');b.className='app-card';const art=document.createElement('span');art.className='equipment-art';
- if(['procedural','healing_cross'].includes(item?.render_mode)){
+ if(['procedural','healing_cross','front_plate'].includes(item?.render_mode)){
  const preview=document.createElement('canvas');preview.width=240;preview.height=240;preview.style.cssText='width:100%;height:100%;object-fit:contain';const g=preview.getContext('2d'),cfg={shield_plate_min:item.plate_min,shield_plate_max:item.plate_max,shield_render_mode:item.render_mode,shield_orbit:towerConfigs.ally?.shield_orbit},sh={hp:item.hp_per_level,max:item.hp_per_level,phase:Math.PI/2,flash:0,broken:0,hitAngle:0};g.save();g.translate(120,120);g.scale(1.08,1.08);TowerUpgrades.renderShield(g,sh,1,cfg,0,0,false);TowerUpgrades.renderShield(g,sh,1,cfg,0,0,true);g.restore();art.append(preview);
  }else if(item?.sheet||item?.sprite){
  const cols=item.sheet?(item.sheet_columns||1):1,rows=item.sheet?(item.sheet_rows||1):1,path=item.sheet||item.sprite;
@@ -1922,7 +1922,7 @@ function drawLobby(t){
  const sentinel=world.querySelector('.lobby-sentinel');sentinel.style.transform='translateY('+(-Math.sin(clock*2.2)*3)+'px)';
  for(const [i,el] of Array.from(world.querySelectorAll('.lobby-drone')).entries())el.style.transform='translate('+Math.sin(clock*1.2+i*2)*18+'px,'+Math.sin(clock*2+i)*7+'px)';
  world.querySelector('.lobby-generator').style.transform='translateY('+Math.sin(clock*2)*5+'px)';
- const cfg={shield_plate_min:shield.plate_min,shield_plate_max:shield.plate_max,shield_render_mode:shield.render_mode,shield_sprite:shield.sprite,shield_orbit:fortress.shield_orbit},s={hp:shield.hp_per_level,max:shield.hp_per_level,phase:clock*(shield.orbit_speed||.85),flash:0,broken:0,hitAngle:0};
+ const cfg={shield_plate_min:shield.plate_min,shield_plate_max:shield.plate_max,shield_render_mode:shield.render_mode,shield_sprite:shield.sprite,shield_orbit:fortress.shield_orbit},s={hp:shield.hp_per_level,max:shield.hp_per_level,phase:clock*(shield.orbit_speed??.85),flash:0,broken:0,hitAngle:0};
  for(const front of [false,true]){const canvas=world.querySelector(front?'.lobby-shield-front':'.lobby-shield-rear'),g=canvas.getContext('2d');g.clearRect(0,0,320,320);g.save();g.translate(150,172);g.scale(1.45,1.45);TowerUpgrades.renderShield(g,s,1,cfg,0,0,front);g.restore();}
  const canvas=$('lobby-atmosphere'),w=world.clientWidth,h=world.clientHeight;if(!w||!h)return;
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
