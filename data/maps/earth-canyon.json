@@ -10,9 +10,9 @@
   "layout": "standard_landscape_v2",
   "description": "A sandstone canyon where sudden tremors stagger and knock back non-Earth monsters.",
   "modifier": {
-    "outgoing_damage_bonus_pct": 0.1,
-    "incoming_damage_reduction_pct": 0.05,
-    "max_hp_bonus_pct": 0
+    "outgoing_damage_bonus_pct": 0.15,
+    "incoming_damage_reduction_pct": 0.1,
+    "max_hp_bonus_pct": 0.15
   },
   "ambient": {
     "enabled": true,
