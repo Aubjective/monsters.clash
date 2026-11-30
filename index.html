@@ -1381,7 +1381,7 @@ function step(dt){
   if(atTarget&&target&&u.skill<=0&&effect?.type==='area_hit'){
    const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=validTargets.filter(v=>unitDistance(u,v)<=radius+v.radius);
    for(const v of victims){dmg(v,effect.damage*u.skillScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1),effect.damage_type||u.m.attack.damage_type);if(v.hp>0&&effect.stagger_seconds>0){v.environmentStatus=v.environmentStatus||{slowTime:0,slowPct:0,freezeTime:0};v.environmentStatus.staggerTime=Math.max(v.environmentStatus.staggerTime||0,Math.min(effect.max_stagger_seconds??Infinity,effect.stagger_seconds*(u.skillControl||1)));}}
-   towerProjectiles.push({type:effect.visual,x:u.x,y:u.y,range:radius,age:0,duration:1.15,scale:u.visualScale,side:u.side,hits:victims.map(v=>({x:v.x,y:v.y,radius:v.radius}))});
+   towerProjectiles.push({type:effect.visual,x:u.x,y:u.y,range:radius,age:0,duration:1.35,scale:u.visualScale,side:u.side,seed:Math.random()*1000,hits:victims.map(v=>({x:v.x,y:v.y,radius:v.radius}))});
    const duration=(u.m.animation.skill?.duration_ms||720)/1000;u.anim={type:'skill',duration,remaining:duration};u.skill=u.skillCD;u.atk=Math.max(u.atk,duration);u.walking=false;soundEffect('impact');continue;
   }
   if(atTarget&&target&&u.skill<=0&&['single_hit','chain_hit'].includes(effect?.type)){
@@ -1482,16 +1482,52 @@ function drawTowerAttacks(target=ctx,flame=null){
   const progress=Math.min(1,p.age/p.duration);
   ctx.save();
   if(p.type==='ground_thump'){
- const fade=1-progress,R=p.range,ry=R/1.45,tone=p.side>0?'#ffd18a':'#ff9d79';
- ctx.globalAlpha=fade;ctx.beginPath();ctx.ellipse(p.x,p.y,R,ry,0,0,Math.PI*2);ctx.fillStyle=p.side>0?'rgba(213,157,70,.14)':'rgba(235,101,61,.14)';ctx.fill();ctx.strokeStyle=tone;ctx.lineWidth=1.7;ctx.stroke();
+ // Stable per-impact geometry: no per-frame random flicker.
+ const R=p.range,ry=R/1.45,age=p.age,fade=Math.min(1,Math.max(0,(p.duration-age)/.42)),side=p.side||1;
+ const seed=p.seed||1;
+ const jitter=n=>{const x=Math.sin(seed*13.17+n*78.233)*43758.5453;return x-Math.floor(x)};
+ // Keep the gameplay footprint readable, but subordinate it to the broken earth.
+ ctx.globalAlpha=fade*.58;ctx.beginPath();ctx.ellipse(p.x,p.y,R,ry,0,0,Math.PI*2);ctx.fillStyle=side>0?'rgba(164,128,77,.11)':'rgba(153,77,58,.12)';ctx.fill();ctx.strokeStyle=side>0?'#c5ab7a':'#c38e78';ctx.lineWidth=1.2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,1/1.45);ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.clip();
- const flash=Math.max(0,1-p.age/.16);if(flash){ctx.globalAlpha=flash*.38;ctx.fillStyle='#fff0b5';ctx.fillRect(-R,-R,R*2,R*2);}
- for(let k=0;k<3;k++){const q=Math.max(0,Math.min(1,(p.age-k*.10)/.65));if(q<=0||q>=1)continue;ctx.globalAlpha=(1-q)*fade;ctx.strokeStyle=k===0?'#fff0be':'#e7ad63';ctx.lineWidth=(k===0?5:2.5)*(1-q)+1;ctx.shadowColor='#e9a74d';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(0,0,R*q,0,Math.PI*2);ctx.stroke();}
- ctx.shadowBlur=0;const reach=Math.min(1,p.age/.32)*R;
- for(let i=0;i<9;i++){const angle=i*2.399963;ctx.save();ctx.rotate(angle);ctx.globalAlpha=fade*.9;ctx.beginPath();ctx.moveTo(4,0);for(let k=1;k<=6;k++)ctx.lineTo(reach*k/6,Math.sin(k*2.7+i)*reach*.075*Math.sin(k*Math.PI/6));ctx.strokeStyle='#473427';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#e5b36e';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
+ // Compacted earth and irregular split slabs around the point of impact.
+ const ox=side*R*.12,oy=R*.04,spread=Math.min(1,age/.34);
+ ctx.globalAlpha=fade*.65;
+ const soil=ctx.createRadialGradient(ox,oy,0,ox,oy,R*.56);soil.addColorStop(0,'rgba(44,34,27,.58)');soil.addColorStop(.45,'rgba(98,73,49,.32)');soil.addColorStop(1,'rgba(112,84,59,0)');ctx.fillStyle=soil;ctx.fillRect(-R,-R,R*2,R*2);
+ for(let i=0;i<11;i++){
+ const ang=i*2.399963+jitter(i)*.55,dist=R*(.12+jitter(i+20)*.32)*spread,xx=ox+Math.cos(ang)*dist,yy=oy+Math.sin(ang)*dist,r=R*(.025+jitter(i+40)*.065);
+ ctx.save();ctx.translate(xx,yy);ctx.rotate(ang);ctx.globalAlpha=fade*(.28+jitter(i+60)*.25);ctx.beginPath();ctx.moveTo(-r,-r*.38);ctx.lineTo(-r*.25,-r*.78);ctx.lineTo(r*.72,-r*.5);ctx.lineTo(r,.16*r);ctx.lineTo(r*.16,r*.74);ctx.lineTo(-r*.75,r*.39);ctx.closePath();ctx.fillStyle=i%3===0?'#705b48':'#a08a69';ctx.fill();ctx.strokeStyle='#44392e';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+ }
+ // Uneven branching fissures grow outward, with dark cavities and worn soil edges.
+ for(let i=0;i<6;i++){
+ const ang=i*1.0472+(jitter(i+80)-.5)*.88,L=R*(.51+jitter(i+90)*.48)*spread,steps=7;
+ ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);
+ const points=[[0,0]];for(let k=1;k<=steps;k++)points.push([L*k/steps,(jitter(i*17+k+110)-.5)*L*.22*Math.sin(k*Math.PI/(steps+1))]);
+ ctx.globalAlpha=fade*.87;ctx.lineJoin='round';ctx.lineCap='round';
+ for(let k=1;k<points.length;k++){
+ const [x0,y0]=points[k-1],[x1,y1]=points[k],w=(3.8*(1-k/9)+.65)*Math.min(1,R/70);
+ ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle='#ae9877';ctx.lineWidth=w+1.8;ctx.stroke();ctx.strokeStyle='#40342c';ctx.lineWidth=w;ctx.stroke();
+ if(k===2||k===4){const direction=jitter(i*11+k+190)>.5?1:-1,len=L*(.13+jitter(i+k+220)*.18);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1+len*.35,y1+direction*len*.55);ctx.lineTo(x1+len*.72,y1+direction*len*.7);ctx.lineTo(x1+len,y1+direction*len);ctx.strokeStyle='#504034';ctx.lineWidth=1.3;ctx.stroke();}
+ }
  ctx.restore();
- for(let i=0;i<18;i++){const angle=i*2.399963,dist=R*(.25+.65*((i*7%19)/19)),q=Math.max(0,Math.min(1,(p.age-(i%4)*.025)/.8));if(q<=0||q>=1)continue;const x=p.x+Math.cos(angle)*dist*(.65+.35*q),y=p.y+Math.sin(angle)*dist/1.45-Math.sin(q*Math.PI)*(12+(i%5)*5);ctx.save();ctx.translate(x,y);ctx.rotate(angle+q*2);ctx.globalAlpha=(1-q)*.9;ctx.fillStyle=i%2?'#ae8a60':'#716052';ctx.strokeStyle='#e4c293';ctx.lineWidth=.8;const r=2+i%4;ctx.beginPath();ctx.moveTo(-r,-r*.6);ctx.lineTo(r*.3,-r);ctx.lineTo(r,r*.4);ctx.lineTo(-r*.3,r);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
- for(let i=0;i<8;i++){const angle=i*2.399963,q=Math.min(1,p.age/.95),x=p.x+Math.cos(angle)*R*q*.8,y=p.y+Math.sin(angle)*ry*q*.8;ctx.globalAlpha=Math.sin(q*Math.PI)*.16;ctx.fillStyle='#d5b58b';ctx.beginPath();ctx.ellipse(x,y,5+q*13,3+q*7,0,0,Math.PI*2);ctx.fill();}
+ }
+ // Only a soft pressure front, not a glowing magical ring.
+ const q=Math.min(1,age/.49);
+ if(q>0&&q<1){ctx.globalAlpha=Math.sin(q*Math.PI)*.17;ctx.strokeStyle='#b8a084';ctx.lineWidth=5*(1-q)+1;ctx.beginPath();ctx.arc(ox,oy,R*q,0,Math.PI*2);ctx.stroke();}
+ ctx.restore();
+ // Ballistic fragments rise sharply and fall back toward their landing points.
+ for(let i=0;i<17;i++){
+ const delay=jitter(i+250)*.13,t=(age-delay)/(.48+jitter(i+270)*.28);if(t<=0||t>=1)continue;
+ const ang=i*2.399963+jitter(i+290),dist=R*(.19+jitter(i+310)*.73),x=p.x+side*R*.12+Math.cos(ang)*dist*(.36+.64*t),ground=p.y+Math.sin(ang)*dist*(.36+.64*t)/1.45,up=4*t*(1-t)*(10+jitter(i+330)*32),r=1.5+jitter(i+350)*4.4;
+ ctx.globalAlpha=fade*.24;ctx.fillStyle='#322820';ctx.beginPath();ctx.ellipse(x,ground,r*1.4,r*.4,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(x,ground-up);ctx.rotate(ang+t*(jitter(i+370)-.5)*5);ctx.globalAlpha=fade*Math.min(1,(1-t)*5);ctx.beginPath();ctx.moveTo(-r,-r*.4);ctx.lineTo(-r*.35,-r);ctx.lineTo(r*.55,-r*.74);ctx.lineTo(r,r*.36);ctx.lineTo(-r*.1,r*.85);ctx.closePath();ctx.fillStyle=i%3===0?'#756c60':'#a18b70';ctx.fill();ctx.strokeStyle='#514539';ctx.lineWidth=.75;ctx.stroke();ctx.beginPath();ctx.moveTo(-r*.35,-r);ctx.lineTo(r*.55,-r*.74);ctx.lineTo(r*.12,-r*.15);ctx.closePath();ctx.fillStyle='#c2ad90';ctx.fill();ctx.restore();
+ }
+ // Overlapping soft, low dust plumes; gradients feather naturally into the map.
+ for(let i=0;i<24;i++){
+ const delay=jitter(i+410)*.2,t=(age-delay)/(.72+jitter(i+440)*.45);if(t<=0||t>=1)continue;
+ const ang=i*2.399963+jitter(i+470)*.85,dist=R*(.23+jitter(i+490)*.72)*(1-Math.pow(1-t,2)),x=p.x+Math.cos(ang)*dist,y=p.y+Math.sin(ang)*dist/1.45-t*(4+jitter(i+510)*9),r=(5+jitter(i+530)*8)*(1+t*1.8);
+ ctx.save();ctx.translate(x,y);ctx.scale(1,.48+jitter(i+550)*.17);ctx.globalAlpha=fade*Math.min(1,t*8)*Math.pow(1-t,1.35)*(.38+jitter(i+570)*.22);
+ const dust=ctx.createRadialGradient(-r*.2,-r*.2,0,0,0,r);dust.addColorStop(0,'rgba(190,168,136,.8)');dust.addColorStop(.48,'rgba(159,135,106,.5)');dust.addColorStop(1,'rgba(148,123,95,0)');ctx.fillStyle=dust;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
+ }
  }else if(p.type==='stone_crush'){ctx.translate(p.tx,p.ty);ctx.globalAlpha=1-progress;ctx.strokeStyle='#e8c68f';ctx.lineWidth=4;for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5);ctx.lineTo(Math.cos(a)*(10+progress*23),Math.sin(a)*(10+progress*23));ctx.stroke();}}else if(['lightning','chain_lightning'].includes(p.type)){ctx.globalAlpha=1-progress;ctx.strokeStyle='#62c9ff';ctx.shadowColor='#4c8aff';ctx.shadowBlur=12;ctx.lineWidth=p.type==='chain_lightning'?7:4;ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<8;i++){const q=i/8;ctx.lineTo(p.x+(p.tx-p.x)*q,p.y+(p.ty-p.y)*q+Math.sin(i*8+p.age*70)*10*Math.sin(q*Math.PI));}ctx.lineTo(p.tx,p.ty);ctx.stroke();ctx.strokeStyle='#e7faff';ctx.lineWidth=1;ctx.stroke();}else if(['shadow_claw','shadow_strike','shadow_dodge'].includes(p.type)){ctx.translate(p.tx??p.x,p.ty??p.y);ctx.globalAlpha=1-progress;ctx.strokeStyle=p.type==='shadow_dodge'?'#bbc1f7':'#b986ff';ctx.shadowColor='#7927de';ctx.shadowBlur=10;ctx.lineWidth=p.type==='shadow_strike'?8:5;const r=(p.type==='shadow_strike'?34:22)*(p.scale||1);for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-r+i*7,-r*.7);ctx.quadraticCurveTo(0+i*7,0,r*.7+i*7,r*.7);ctx.stroke();}}else if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
   }else if(p.type==='arrow'){
    const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;
