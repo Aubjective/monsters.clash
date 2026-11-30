@@ -1,0 +1,176 @@
+{
+  "id": "f002",
+  "name": "Earthroot Titan",
+  "sheet": "assets/fortresses/f002/earthroot-titan-sheet.png",
+  "max_hp": 2600,
+  "abilities": [],
+  "basic_attack": {
+    "type": "axe_smash",
+    "range": 145,
+    "maximum_range": 190,
+    "damage": 34,
+    "cooldown_seconds": 1.8,
+    "minimum_interval_seconds": 0.85,
+    "damage_type": "physical",
+    "animation_seconds": 0.64
+  },
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "unlock_cost": 500,
+  "series": "Earthroot",
+  "description": "Grounded stone giant with close-range axe attacks against ground and air and a wide ground-only Titan Stomp.",
+  "ability": "Titan Stomp",
+  "hp_bar": "assets/fortresses/f002/earthroot-hp-bar.png",
+  "movement": "walk",
+  "upgrades": {
+    "attack": {
+      "label": "Axe damage",
+      "step": 0.1,
+      "cost": 75
+    },
+    "fortress_hp": {
+      "label": "Maximum HP",
+      "step": 150,
+      "cost": 80
+    },
+    "fortress_speed": {
+      "label": "Attack speed",
+      "step": 0.16,
+      "cost": 65
+    },
+    "fortress_penetration": {
+      "label": "Armour penetration",
+      "step": 5,
+      "cost": 90
+    },
+    "fortress_def": {
+      "label": "Physical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "fortress_res": {
+      "label": "Magical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "fortress_skill_damage": {
+      "label": "Stomp damage",
+      "step": 0.14,
+      "cost": 90
+    },
+    "fortress_skill_cooldown": {
+      "label": "Skill cooldown reduction",
+      "step": 0.5,
+      "cost": 100
+    },
+    "fortress_skill_range": {
+      "label": "Stomp radius",
+      "step": 5,
+      "cost": 80
+    },
+    "fortress_range": {
+      "label": "Axe reach",
+      "step": 4,
+      "cost": 80
+    }
+  },
+  "def": 24,
+  "res": 12,
+  "render_mode": "walker",
+  "skill": {
+    "name": "Titan Stomp",
+    "type": "ground_thump",
+    "damage_type": "physical",
+    "damage": 95,
+    "duration_seconds": 0.85,
+    "cooldown_seconds": 16,
+    "minimum_cooldown_seconds": 8,
+    "range": 170,
+    "maximum_range": 260,
+    "stun_seconds": 1
+  },
+  "visual_scale": 1.08,
+  "shield_orbit": {
+    "rx": 100,
+    "ry": 44,
+    "plate_scale": 0.8
+  },
+  "shield_center": [
+    0.47,
+    0.55
+  ],
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "hp_bar_fill": [
+    0.235,
+    0.4,
+    0.92,
+    0.62
+  ],
+  "lantern_anchors": [
+    [
+      0.18,
+      0.28
+    ],
+    [
+      0.17,
+      0.27
+    ],
+    [
+      0.14,
+      0.27
+    ],
+    [
+      0.14,
+      0.27
+    ],
+    [
+      0.19,
+      0.26
+    ],
+    [
+      0.17,
+      0.26
+    ],
+    [
+      0.16,
+      0.26
+    ],
+    [
+      0.14,
+      0.26
+    ],
+    [
+      0.18,
+      0.28
+    ],
+    [
+      0.17,
+      0.28
+    ],
+    [
+      0.13,
+      0.28
+    ],
+    [
+      0.14,
+      0.28
+    ],
+    [
+      0.17,
+      0.29
+    ],
+    [
+      0.16,
+      0.29
+    ],
+    [
+      0.14,
+      0.29
+    ],
+    [
+      0.13,
+      0.29
+    ]
+  ]
+}
