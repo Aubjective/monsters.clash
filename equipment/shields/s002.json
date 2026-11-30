@@ -1,0 +1,65 @@
+{
+  "id": "s002",
+  "name": "Dagger Shield",
+  "series": "Blade",
+  "description": "A ring of spinning steel daggers intercepts incoming damage and cuts nearby enemies.",
+  "type": "dagger",
+  "ability": "Blade Orbit",
+  "unlock_cost": 350,
+  "upgrade_cost": 65,
+  "hp_per_level": 110,
+  "plate_min": 4,
+  "plate_max": 6,
+  "orbit_speed": 2.7,
+  "render_mode": "dagger",
+  "def": 0,
+  "res": 0,
+  "recovery_delay_seconds": 6,
+  "recovery_action": "Repair",
+  "recovery_hp_per_bp": 20,
+  "attack": {
+    "behavior": "contact",
+    "physical_damage": 12,
+    "magical_damage": 0,
+    "interval_seconds": 1.1,
+    "range": 110,
+    "penetration_pct": 5
+  },
+  "upgrades": {
+    "shield": {
+      "label": "Shield capacity",
+      "step": 110,
+      "cost": 65
+    },
+    "shield_regen": {
+      "label": "Regeneration",
+      "step": 1.5,
+      "cost": 85
+    },
+    "shield_recovery": {
+      "label": "Recovery delay",
+      "step": 0.25,
+      "cost": 75
+    },
+    "shield_physical_damage": {
+      "label": "Physical damage",
+      "step": 0.14,
+      "cost": 80
+    },
+    "shield_speed": {
+      "label": "Attack speed",
+      "step": 0.08,
+      "cost": 80
+    },
+    "shield_range": {
+      "label": "Range",
+      "step": 3,
+      "cost": 75
+    },
+    "shield_penetration": {
+      "label": "Penetration",
+      "step": 1,
+      "cost": 85
+    }
+  }
+}
