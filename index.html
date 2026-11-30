@@ -380,7 +380,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 .lobby-atmosphere{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .lobby-controls{position:relative;z-index:5;flex:0 0 142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 24px 14px;background:linear-gradient(180deg,transparent,#081a29e8 25%,#081724 100%)}
 #startup-message{font-size:11px;letter-spacing:.08em}.lobby-play{display:flex;align-items:center;justify-content:center;gap:12px;width:390px;height:48px;flex:none;font-size:24px;font-weight:900;letter-spacing:.16em;color:#172337;background:linear-gradient(160deg,#ffe39b,#e0a54e 55%,#b76c30);border:2px solid #fff1bf;border-radius:12px;box-shadow:0 4px 0 #87562b;text-shadow:0 1px #fff6d7}.lobby-play:hover:not(:disabled){background:linear-gradient(160deg,#fff0be,#f0bd6f 55%,#ca7b42)}
-.lobby-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%;max-width:1120px;margin:0 auto}.lobby-option{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:7px 5px;font-size:15px;font-weight:800;color:#e9e7da;background:linear-gradient(#244154,#142a3b);border:1px solid #657d84;border-bottom:3px solid #7c6851;border-radius:9px}.lobby-option-icon{font-size:22px;color:#f3cf81}
+.lobby-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:1120px;margin:0 auto}.lobby-option{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:7px 5px;font-size:15px;font-weight:800;color:#e9e7da;background:linear-gradient(#244154,#142a3b);border:1px solid #657d84;border-bottom:3px solid #7c6851;border-radius:9px}.lobby-option-icon{font-size:22px;color:#f3cf81}
 </style>
 </head>
 <body>
@@ -389,13 +389,13 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <div class="lobby-header">
    <div class="lobby-brand"><span class="lobby-emblem">⚔</span><div><div class="lobby-kicker">ELEMENTAL BATTLES</div><h1>MONSTERS <span>CLASH</span></h1></div></div><div class="lobby-utility"><span class="coin-wallet" id="coin-wallet" aria-label="Gold balance"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="wallet-amount">0</span></span></div>
   </div>
-  <div class="lobby-world" aria-label="Sentinel defenders facing elite Mossguard, dark Cinderhorn and minions">
+  <div class="lobby-world" aria-label="Sentinel defenders facing Elite Graniteback, Dark Duskpounce and Stormwing">
     <div class="lobby-monster lobby-moss" role="img" aria-label="Mossguard, nature guardian"></div>
-    <div class="lobby-monster lobby-cinder" role="img" aria-label="Cinderhorn, fire bruiser"></div><div class="lobby-sentinel"><canvas class="lobby-shield lobby-shield-rear" width="320" height="320" aria-hidden="true"></canvas><div class="lobby-fortress" role="img" aria-label="Sentinel Guardian"></div><canvas class="lobby-shield lobby-shield-front" width="320" height="320" aria-hidden="true"></canvas></div><div class="lobby-drone drone-a" role="img" aria-label="Sentinel Drone"></div><div class="lobby-drone drone-b" aria-hidden="true"></div><div class="lobby-drone drone-c" aria-hidden="true"></div><div class="lobby-generator" role="img" aria-label="Sentinel Generator"></div><div class="lobby-monster lobby-elite" role="img" aria-label="Elite Mossguard"></div><div class="lobby-monster lobby-boss" role="img" aria-label="Dark Cinderhorn"></div><div class="lobby-monster lobby-minion-one" role="img" aria-label="Enemy Mossguard minion"></div><div class="lobby-monster lobby-minion-two" role="img" aria-label="Enemy Cinderhorn minion"></div><div class="lobby-shadow sentinel"></div><div class="lobby-shadow moss"></div><div class="lobby-shadow cinder"></div><div class="lobby-shadow elite"></div><div class="lobby-shadow boss"></div><div class="lobby-shadow minion-one"></div><div class="lobby-shadow minion-two"></div><canvas class="lobby-atmosphere" id="lobby-atmosphere" aria-hidden="true"></canvas>
+    <div class="lobby-monster lobby-cinder" role="img" aria-label="Cinderhorn, fire bruiser"></div><div class="lobby-sentinel"><canvas class="lobby-shield lobby-shield-rear" width="320" height="320" aria-hidden="true"></canvas><div class="lobby-fortress" role="img" aria-label="Sentinel Guardian"></div><canvas class="lobby-shield lobby-shield-front" width="320" height="320" aria-hidden="true"></canvas></div><div class="lobby-drone drone-a" role="img" aria-label="Sentinel Drone"></div><div class="lobby-drone drone-b" aria-hidden="true"></div><div class="lobby-drone drone-c" aria-hidden="true"></div><div class="lobby-generator" role="img" aria-label="Sentinel Generator"></div><div class="lobby-monster lobby-elite" role="img" aria-label="Elite Graniteback"></div><div class="lobby-monster lobby-boss" role="img" aria-label="Dark Duskpounce"></div><div class="lobby-monster lobby-minion-one" role="img" aria-label="Enemy Stormwing"></div><div class="lobby-shadow sentinel"></div><div class="lobby-shadow moss"></div><div class="lobby-shadow cinder"></div><div class="lobby-shadow elite"></div><div class="lobby-shadow boss"></div><div class="lobby-shadow minion-one"></div><canvas class="lobby-atmosphere" id="lobby-atmosphere" aria-hidden="true"></canvas>
   </div>
   <div class="lobby-controls"><div id="startup-message" role="status" style="color:#fff1bb;text-align:center;font-weight:700">Loading game…</div>
    <button id="home-start" class="lobby-play" disabled><span class="play-mark">▶</span><span>BATTLE</span></button>
-   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>My Team</span></button><button id="menu-monsters-home" class="lobby-option" disabled><span class="lobby-option-icon">♞</span><span>Monsters</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⛨</span><span>Equipment</span></button><button id="nav-bestiary" class="lobby-option" disabled><span class="lobby-option-icon">▤</span><span>Bestiary</span></button><button id="nav-summoner" class="lobby-option" disabled><span class="lobby-option-icon">✧</span><span>Player</span></button><button id="nav-settings" class="lobby-option" disabled><span class="lobby-option-icon">⚙</span><span>Settings</span></button></nav>
+   <nav class="lobby-options" aria-label="Main game menu"><button id="menu-team-home" class="lobby-option" disabled><span class="lobby-option-icon">⚔</span><span>My Team</span></button><button id="menu-upgrades-home" class="lobby-option" disabled><span class="lobby-option-icon">⛨</span><span>Equipment</span></button><button id="nav-bestiary" class="lobby-option" disabled><span class="lobby-option-icon">▤</span><span>Bestiary</span></button><button id="nav-summoner" class="lobby-option" disabled><span class="lobby-option-icon">✧</span><span>Player</span></button><button id="nav-settings" class="lobby-option" disabled><span class="lobby-option-icon">⚙</span><span>Settings</span></button></nav>
   </div>
  </div>
 </section>
@@ -607,7 +607,7 @@ async function loadGameCatalog(){
  if(team.length===0)team=roster.slice(0,progression.testing_mode===true?progression.team.max_slots:profile.teamSlots).filter(m=>owns(m.id)).map(m=>m.id);
  if(progression.testing_mode!==true){profile.team=team.slice();storeProfile();}refreshCoinDisplays();
  selectEquipment();
- for(const [id,selector] of [['m001','.lobby-moss'],['m002','.lobby-cinder'],['m001','.lobby-elite'],['m002','.lobby-boss'],['m001','.lobby-minion-one'],['m002','.lobby-minion-two']]){
+ for(const [id,selector] of [['m001','.lobby-moss'],['m002','.lobby-cinder'],['m004','.lobby-elite'],['m003','.lobby-boss'],['m005','.lobby-minion-one']]){
   const m=catalog.find(entry=>entry.id===id);
   const el=document.querySelector(selector);
   if(el&&m?.art?.sheet)el.style.backgroundImage='url("'+m.art.sheet+'")';
@@ -956,7 +956,7 @@ function setAudioLevel(kind,value){
 }
 
 let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false;
-async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-monsters-home','menu-upgrades-home','nav-bestiary','nav-summoner','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
+async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;const btn=document.createElement('button');btn.id='card_'+m.id;btn.append(sheetPreview(m.id));const txt=document.createElement('span');txt.innerHTML=m.name+'<br><small id="cooldown_'+m.id+'">Ready</small>';btn.append(txt);btn.onclick=()=>spawn(m,1);$('cards').append(btn)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Unlock restrictions bypassed';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-summoner','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
@@ -1895,7 +1895,7 @@ function bindMenu(){
  $('profile-back').onclick=()=>openView(profileReturnView);
  $('bgm-volume').oninput=e=>setAudioLevel('bgm',e.target.value);
  $('sfx-volume').oninput=e=>setAudioLevel('sfx',e.target.value);
- $('menu-team-home').onclick=()=>openView('team');$('menu-monsters-home').onclick=()=>openView('monsters');$('monsters-team').onclick=()=>openView('team');
+ $('menu-team-home').onclick=()=>openView('team');$('monsters-team').onclick=()=>openView('team');
  $('unlock-team-slot').onclick=purchaseSlot;
  $('home-start').onclick=()=>{if(team.length===0){renderTeam();openView('team');return}startRun()};
 
@@ -1935,19 +1935,19 @@ function drawLobby(t){
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  const advance=smooth(cycle/2);
  const fighting=cycle>=2,walking=cycle<2;
- const actors=[['moss','m001',1,120],['cinder','m002',1,145],['elite','m001',-1,115],['boss','m002',-1,118],['minion-one','m001',-1,80],['minion-two','m002',-1,100]];
+ const actors=[['moss','m001',1,120],['cinder','m002',1,145],['elite','m004',-1,115],['boss','m003',-1,118],['minion-one','m005',-1,80]];
  for(const [i,[name,id,side,distance]] of actors.entries()){
   const el=world.querySelector('.lobby-'+name),shadow=world.querySelector('.lobby-shadow.'+name),rank=name==='elite'?'elite':name==='boss'?'boss':'normal';
   const m=catalog.find(x=>x.id===id);if(m?.art?.sheet&&el.dataset.sheet!==m.art.sheet){el.dataset.sheet=m.art.sheet;el.style.backgroundImage='url("'+m.art.sheet+'")';}
   const strike=fighting?Math.max(0,Math.sin((cycle-2)*Math.PI*2/1.1+i*.8))*13:0;
-  const dx=side*(distance*advance+strike),dy=walking&&!still?Math.sin(clock*12+i)*2:0;
+  const dx=side*(distance*advance+strike),dy=(id==='m005'?-105+Math.sin(clock*3)*5:0)+(walking&&!still?Math.sin(clock*12+i)*2:0);
   el.style.transform='translate('+dx+'px,'+dy+'px) scaleX('+side+')';shadow.style.transform='translateX('+dx+'px)';
   const phase=(clock+i*.13)*4,action=(cycle-2+i*.16)%1.1,skillPhase=(cycle-4+i*.45+8)%8,usingSkill=fighting&&cycle>=4&&skillPhase<1.1;
   const frame=still?4:walking?Math.floor(phase)%4:usingSkill?12+Math.min(3,Math.floor(skillPhase/1.1*4)):fighting?8+Math.min(3,Math.floor(action/1.1*4)):4;
   el.style.backgroundPosition=(frame%4)*100/3+'% '+Math.floor(frame/4)*100/3+'%';
   el.style.filter=rankFilter(rank,clock)+' drop-shadow(0 7px 4px #132516a0)';
  }
- const fortress=towerRegistry.towers.find(x=>x.id===profile.tower)||towerRegistry.towers[0],shield=towerRegistry.shields.find(x=>x.id===profile.shield)||towerRegistry.shields[0],drone=towerRegistry.drones.find(x=>x.id===profile.drone)||towerRegistry.drones[0],generator=towerRegistry.generators.find(x=>x.id===profile.generator)||towerRegistry.generators[0];
+ const fortress=towerRegistry.towers.find(x=>x.id===profile.tower)||towerRegistry.towers[0],shield=towerRegistry.shields.find(x=>x.id==='s001')||towerRegistry.shields[0],drone=towerRegistry.drones.find(x=>x.id===profile.drone)||towerRegistry.drones[0],generator=towerRegistry.generators.find(x=>x.id===profile.generator)||towerRegistry.generators[0];
  for(const [el,path] of [[world.querySelector('.lobby-fortress'),fortress.sheet],[world.querySelector('.lobby-generator'),generator.sprite],...Array.from(world.querySelectorAll('.lobby-drone'),el=>[el,drone.sheet])])if(path&&el.dataset.sheet!==path){el.dataset.sheet=path;el.style.backgroundImage='url("'+path+'")';}
  const sentinel=world.querySelector('.lobby-sentinel');sentinel.style.transform='translateY('+(-Math.sin(clock*2.2)*3)+'px)';
  for(const [i,el] of Array.from(world.querySelectorAll('.lobby-drone')).entries())el.style.transform='translate('+Math.sin(clock*1.2+i*2)*18+'px,'+Math.sin(clock*2+i)*7+'px)';
