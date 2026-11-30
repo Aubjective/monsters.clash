@@ -599,7 +599,7 @@ async function loadGameCatalog(){
  if(audio?.bgm)audioConfig=audio;
  loadAudioPreferences();audioLabels();refreshSettings();
  const ids=Array.isArray(index.ids)?index.ids:[];
- catalog=(await Promise.all(ids.map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json?v=20261130-new-monsters',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
+ catalog=(await Promise.all(ids.map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json?v=20261130-png-monsters',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
  specialBosses=(await Promise.all((index.special_boss_ids||[]).map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)))).filter(Boolean);
  roster=catalog.filter(m=>m.art?.status==='ready'&&m.art?.sheet);
  loadProfile((index.default_deck||[]).filter(id=>roster.some(m=>m.id===id)));
