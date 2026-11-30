@@ -49,7 +49,11 @@
     "interval_seconds": 0.62,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": null
+    "projectile_speed": null,
+    "target_layers": [
+      "ground"
+    ],
+    "visual": "shadow_claw"
   },
   "passive": {
     "id": "evasive_steps",
@@ -58,12 +62,13 @@
     "value": 0.15
   },
   "skill": {
-    "id": "backstab",
+    "id": "shadow_strike",
     "cooldown_seconds": 8,
     "effect": {
       "type": "single_hit",
       "damage_multiplier": 2,
-      "target": "lowest_hp_enemy"
+      "target": "lowest_hp_enemy",
+      "visual": "shadow_strike"
     },
     "trigger": "automatic"
   },
@@ -75,7 +80,7 @@
     "can_attack_base": true
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
@@ -100,15 +105,26 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "skill": {
+      "motion": "shadow_strike",
+      "duration_ms": 480
     }
   },
   "art": {
     "front": "assets/monsters/m003/front.svg",
     "battle_side": "assets/monsters/m003/side.svg",
-    "status": "pending",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m003/duskpounce-sheet.svg"
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Initial procedural SVG sprite art and provisional combat balancing."
 }
