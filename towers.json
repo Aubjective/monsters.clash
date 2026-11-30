@@ -186,7 +186,18 @@
         }
       },
       "recovery_action": "Repair",
-      "recovery_hp_per_bp": 20
+      "recovery_hp_per_bp": 20,
+      "def": 0,
+      "res": 0,
+      "attack": {
+        "behavior": "none",
+        "physical_damage": 0,
+        "magical_damage": 0,
+        "interval_seconds": 1,
+        "range": 0,
+        "penetration_pct": 0
+      },
+      "recovery_delay_seconds": 6
     }
   ],
   "drones": [
@@ -304,6 +315,7 @@
     "maximum_fortress_projectiles": 5,
     "maximum_stun_seconds": 1,
     "minimum_shield_recovery_seconds": 2,
-    "minimum_generator_interval_seconds": 2
+    "minimum_generator_interval_seconds": 2,
+    "maximum_shield_attack_range": 180
   }
 }
