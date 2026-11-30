@@ -1736,8 +1736,9 @@ function draw(){
  ctx.save();ctx.translate(towerLayout.x,0);ctx.scale(actorRatio,1);ctx.translate(-towerLayout.x,0);TowerUpgrades.renderHealth(ctx,towerLayout.x,towerLayout.hpY,state.allyBase,TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp,state.towerShield,hpBarImage);ctx.restore();
  for(const p of towerProjectiles){if(p.type==='shadow_claw'||p.type==='shadow_strike'){
  ctx.save();const q=Math.min(1,p.age/p.duration),s=Math.max(.75,p.scale||1),skill=p.type==='shadow_strike',r=(skill?33:23)*s,dir=p.tx>=p.x?1:-1;
- ctx.translate(p.tx??p.x,p.ty??p.y);ctx.scale(dir,1);ctx.rotate(-.34);ctx.globalAlpha=Math.min(1,(1-q)*2.2);ctx.lineCap='round';ctx.lineJoin='round';
- for(let i=-1;i<=1;i++){const offset=i*r*.40;ctx.beginPath();ctx.moveTo(-r*.54+offset,-r*.82);ctx.quadraticCurveTo(-r*.47+offset,r*.15,r*.53+offset,r*.72);ctx.strokeStyle=skill?'#c99af7':'#d7b7f4';ctx.lineWidth=(skill?1.9:1.25)*Math.min(1.3,s);ctx.shadowColor='#a05de0';ctx.shadowBlur=skill?3:2;ctx.stroke();}
+ ctx.translate(p.tx??p.x,p.ty??p.y);ctx.scale(dir,1);ctx.globalAlpha=Math.min(1,(1-q)*2.2);ctx.lineCap='round';ctx.lineJoin='round';
+ // Paw reaches forward, then hooks inward toward its owner. Mirror the entire swipe for opposite facing.
+ for(let i=-1;i<=1;i++){const offset=i*r*.40;ctx.beginPath();ctx.moveTo(r*.12+offset,-r*.82);ctx.bezierCurveTo(r*.69+offset,-r*.40,r*.65+offset,r*.24,-r*.52+offset,r*.72);ctx.strokeStyle=skill?'#c99af7':'#d7b7f4';ctx.lineWidth=(skill?1.9:1.25)*Math.min(1.3,s);ctx.shadowColor='#a05de0';ctx.shadowBlur=skill?3:2;ctx.stroke();}
  ctx.restore();continue;
  }if(p.type==='stone_crush'){
  ctx.save();const q=Math.min(1,p.age/p.duration),s=Math.max(.75,p.scale||1),dir=p.tx>=p.x?1:-1,r=(8+q*9)*s;
