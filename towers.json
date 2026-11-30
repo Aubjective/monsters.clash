@@ -148,6 +148,10 @@
       },
       "recovery_action": "Repair",
       "recovery_hp_per_bp": 20
+    },
+    {
+      "id": "f002",
+      "file": "equipment/fortresses/f002.json"
     }
   ],
   "default_shield": "s001",
@@ -275,6 +279,10 @@
       "res": 0,
       "recovery_action": "Repair",
       "recovery_hp_per_bp": 20
+    },
+    {
+      "id": "d002",
+      "file": "equipment/drones/d002.json"
     }
   ],
   "default_generator": "g001",
@@ -305,6 +313,10 @@
       "lighting": {
         "healthy_speed": 2.8
       }
+    },
+    {
+      "id": "g002",
+      "file": "equipment/generators/g002.json"
     }
   ],
   "weapons": [
