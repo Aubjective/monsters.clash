@@ -79,7 +79,9 @@
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "flight_height": 145,
+    "target_drones": true
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
