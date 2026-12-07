@@ -64,5 +64,11 @@
   "recovery_action": "Heal",
   "recovery_hp_per_bp": 20,
   "locomotion": "ground",
-  "visual_width": 104
+  "visual_width": 104,
+  "attributes": {
+    "con": 8,
+    "str": 6,
+    "agi": 4,
+    "int": 2
+  }
 }
