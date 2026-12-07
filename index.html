@@ -443,7 +443,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <nav class="equipment-tabs" aria-label="Equipment categories">
    <button type="button" data-equipment="towers" aria-pressed="true">Character</button><button type="button" data-equipment="shields" aria-pressed="false">Shield</button>
   </nav>
-  <div id="equipment-loadout" class="equipment-loadout"></div>
+  <div id="equipment-loadout" class="equipment-loadout"></div><h3>Primary Attributes</h3><div id="character-attributes" class="profile-stats"></div><h3>Combat Attributes</h3><div id="character-combat" class="profile-stats"></div>
   <div id="equipment-list" class="app-grid"></div>
   <section id="equipment-info" class="monster-profile-info" hidden></section><p id="equipment-message" class="muted" aria-live="polite"></p>
   <div class="team-footer"><button id="upgrades-play" class="primary" type="button">Start Battle</button></div>
@@ -502,7 +502,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </main>
 <script src="modules/elements/environment.js?v=20261130-dazed-stars"></script>
 <script src="modules/day-night/engine.js?v=20261127-fixed-time"></script>
-<script src="modules/towers/upgrades.js?v=20261130-earthroot"></script>
+<script src="modules/towers/upgrades.js?v=20261207-csai"></script>
 <script>
 const TowerUpgrades=window.MonstersClashTowerUpgrades;
 const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d'),W=960,H=480,ground=325;
@@ -582,10 +582,10 @@ let towerRegistry=null,towerConfigs={ally:null},equipmentTab='towers',equipmentC
 async function loadGameCatalog(){
  const [index,towers,rules,audio,progress]=await Promise.all([
   fetch('roster.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('roster.json missing');return r.json()}),
-  fetch('towers.json?v=20261130-ally-healing',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
+  fetch('towers.json?v=20261207-csai',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);return r.json()}),
   fetch('battle_rules.json?v=20261129-guardian-orbit',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Battle rules HTTP '+r.status);return r.json()}),
   fetch('audio.json?v=20261129-laser-recoil',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('progression.json?v=20261129-mood-cap',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
+  fetch('progression.json?v=20261207-csai',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Progression HTTP '+r.status);return r.json()})
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.player)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;
  for(const group of ['towers','shields','drones','generators'])towers[group]=await Promise.all(towers[group].map(async item=>{if(!item.file)return item;const r=await fetch(item.file,{cache:'no-store'});if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);const data=await r.json();if(data.id!==item.id)throw Error('Equipment ID mismatch');return data;}));
@@ -758,6 +758,7 @@ function loadProfile(defaults){
   encountered:[...new Set([...defaults,...(Array.isArray(saved?.encountered)?saved.encountered:[])])],
   eliteEncountered:Array.isArray(saved?.eliteEncountered)?[...new Set(saved.eliteEncountered)]:[],bossEncountered:Array.isArray(saved?.bossEncountered)?[...new Set(saved.bossEncountered)]:[],
   xp:Math.max(0,Math.min(progression.player.max_level*100000,Math.floor(Number(saved?.xp)||0))),
+  allocatedAttributes:Object.fromEntries(progression.character_attributes.primary.map(k=>[k,Math.max(0,Math.floor(Number(saved?.allocatedAttributes?.[k])||0))])),
   inventory:Array.isArray(saved?.inventory)?saved.inventory.filter(i=>i&&typeof i.id==='string'&&typeof i.item_id==='string'):[],
 
   records:{...Object.fromEntries(['normal','elite','boss','summoned','started','won','lost','abandoned','highestRound','flames','seconds','goldEarned'].map(k=>[k,Math.max(0,Number(saved?.records?.[k])||0)])),monsters:Object.fromEntries(Object.entries(saved?.records?.monsters||{}).filter(([id,v])=>/^[a-zA-Z0-9_-]+$/.test(id)&&v&&typeof v==='object').map(([id,v])=>[id,Object.fromEntries(['normal','elite','boss'].map(k=>[k,Math.max(0,Math.floor(Number(v[k])||0))]))]))},
@@ -785,7 +786,7 @@ const battlePower=s.power+(run.active?(run.spLevel||0)*c.run_sp_per_level:0),ava
 function renderPlayerPage(){
  const s=playerStats(),c=progression.player,r=profile.records,fmt=n=>Math.floor(n||0).toLocaleString('en-US');
  $('player-level').textContent='Level '+s.level;$('player-exp-bar').value=s.max?1:s.xp/s.required;$('player-exp').textContent=s.max?'Maximum level':fmt(s.xp)+' / '+fmt(s.required)+' EXP';
- for(const [id,rows] of [['player-attributes',[['Maximum Summon Power',Number((s.power).toFixed(2))+' SP'],['SP regeneration',Number((c.power_regen_per_second).toFixed(2))+' SP/s'],['Total EXP',fmt(profile.xp)],['Gold',fmt(profile.coins)]]],['player-records',[['Enemies defeated',fmt(r.normal+r.elite+r.boss)],['Normal defeated',fmt(r.normal)],['Elite defeated',fmt(r.elite)],['Dark / Boss defeated',fmt(r.boss)],['Monsters summoned',fmt(r.summoned)],['Battles started',fmt(r.started)],['Battles won',fmt(r.won)],['Battles lost',fmt(r.lost)],['Battles abandoned',fmt(r.abandoned)],['Highest cleared round',fmt(r.highestRound)],['Character skills',fmt(r.flames)],['Active battle minutes',fmt(r.seconds/60)],['Gold earned',fmt(r.goldEarned)]]]]){
+ for(const [id,rows] of [['player-attributes',[['Maximum Summon Power',Number((s.power).toFixed(2))+' SP'],['SP regeneration',Number((c.power_regen_per_second).toFixed(2))+' SP/s'],['Available AP',Math.max(0,(s.level-1)*progression.character_attributes.points_per_player_level-Object.values(profile.allocatedAttributes).reduce((a,b)=>a+b,0))],['Total EXP',fmt(profile.xp)],['Gold',fmt(profile.coins)]]],['player-records',[['Enemies defeated',fmt(r.normal+r.elite+r.boss)],['Normal defeated',fmt(r.normal)],['Elite defeated',fmt(r.elite)],['Dark / Boss defeated',fmt(r.boss)],['Monsters summoned',fmt(r.summoned)],['Battles started',fmt(r.started)],['Battles won',fmt(r.won)],['Battles lost',fmt(r.lost)],['Battles abandoned',fmt(r.abandoned)],['Highest cleared round',fmt(r.highestRound)],['Character skills',fmt(r.flames)],['Active battle minutes',fmt(r.seconds/60)],['Gold earned',fmt(r.goldEarned)]]]]){
   $(id).replaceChildren(...rows.map(([label,value])=>{const card=document.createElement('div');card.className='profile-stat';const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=value;small.textContent=label;card.append(strong,small);return card;}));
  }
  $('player-record-note').textContent='Records begin with this update. '+(progression.testing_mode===true?'Test mode is active: lifetime records are paused.':'Only actual battles count.');
@@ -822,8 +823,8 @@ function settleBattle(){
  if(state.victory){run.wins++;const c=progression.coins;const battleBonus=c.round_clear_battle_base+(run.battle-1)*c.round_clear_battle_growth,menuBonus=c.round_clear_menu_base+(run.battle-1)*c.round_clear_menu_growth;run.wallet+=battleBonus;run.coins+=battleBonus;state.roundCoins+=battleBonus;profile.coins+=menuBonus;if(progression.testing_mode!==true)profile.records.goldEarned+=menuBonus;profile.xp+=progression.player.xp_round;run.menuEarned+=menuBonus;state.menuReward=menuBonus;storeProfile();refreshCoinDisplays();}
 }
 function selectEquipment(){
- const selectionProfile=false?{...profile,...Object.fromEntries(['towers','shields','drones','generators'].map(group=>[group,towerRegistry[group].filter(x=>x.available!==false).map(x=>x.id)]))}:profile;
- const selected=TowerUpgrades.selectEquipment(towerRegistry,selectionProfile,{...progression.defence,equipment_round_growth_pct:progression.round_growth_pct.equipment});
+ const selectionProfile=profile;
+ const selected=TowerUpgrades.selectEquipment(towerRegistry,selectionProfile,{...progression.defence,equipment_round_growth_pct:progression.round_growth_pct.equipment,character_attributes:progression.character_attributes,allocated_attributes:profile.allocatedAttributes});
  for(const [key,item] of Object.entries({tower:selected.tower,shield:selected.shield,drone:selected.drone,generator:selected.generator}))profile[key]=item.id;
  towerConfigs.ally=selected.tower;equipmentConfig=selected.config;
  if(selected.tower.sheet)towerImages.ally.src=selected.tower.sheet+'?v=20261127-low-hover-v2';
@@ -836,6 +837,10 @@ function renderEquipment(){
  for(const button of document.querySelectorAll('[data-equipment]'))button.setAttribute('aria-pressed',String(button.dataset.equipment===equipmentTab));
  const names=[['towers','tower'],['shields','shield'],['drones','drone']].map(([group,key])=>{const item=towerRegistry[group].find(x=>x.id===profile[key]);const el=document.createElement('span');el.textContent=({tower:'Character',shield:'Shield',drone:'Companion',generator:'Generator'}[key])+': '+(item?.name||'Not selected');return el;});
  $('equipment-loadout').replaceChildren(...names);
+ const rules=progression.character_attributes,spent=Object.values(profile.allocatedAttributes).reduce((a,b)=>a+b,0),available=Math.max(0,(playerStats().level-1)*rules.points_per_player_level-spent);
+ const attrs=$('character-attributes');attrs.replaceChildren();const points=document.createElement('p');points.textContent='Available AP: '+available;attrs.append(points);
+ for(const key of rules.primary){const card=document.createElement('div');card.className='profile-stat';const label=document.createElement('strong'),detail=document.createElement('small'),plus=document.createElement('button');label.textContent=key.toUpperCase()+' '+equipmentConfig.primary[key];detail.textContent='Base '+towerConfigs.ally.attributes[key]+' · Allocated +'+profile.allocatedAttributes[key];plus.textContent='+1';plus.disabled=available<1;plus.onclick=()=>{if(view!=='upgrades'||(playerStats().level-1)*rules.points_per_player_level<=Object.values(profile.allocatedAttributes).reduce((a,b)=>a+b,0))return;profile.allocatedAttributes[key]++;selectEquipment();renderEquipment();};card.append(label,detail,plus);attrs.append(card);}
+ const combat=TowerUpgrades.attackStats(towerConfigs.ally,{battle:1,attackLevel:0,droneLevel:0,shieldLevel:0},equipmentConfig);$('character-combat').replaceChildren(...[['Maximum HP',combat.maxHp],['Physical ATK',combat.damageType==='physical'?combat.damage:equipmentConfig.physicalBonus],['Magical ATK',combat.damageType==='magical'?combat.damage:equipmentConfig.magicalBonus],['Physical DEF',combat.fortressDef],['Magical DEF',combat.fortressRes],['Attack Speed',1/combat.interval],['Movement Speed',equipmentConfig.moveSpeed],['Range',combat.range]].map(([name,value])=>{const card=document.createElement('div');card.className='profile-stat';const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=Number(value.toFixed(2));small.textContent=name;card.append(strong,small);return card;}));
  const group=equipmentTab,key=group.slice(0,-1);
  $('equipment-list').replaceChildren(...towerRegistry[group].map(item=>{
  const pending=item.available===false||(group==='generators'&&((item.required_tower&&item.required_tower!==profile.tower)||(!item.required_tower&&profile.tower==='f002'))),owned=profile[group].includes(item.id),equipped=!pending&&profile[key]===item.id;
@@ -868,7 +873,7 @@ function toggleGearDetail(button,kind){
  document.querySelectorAll('.battle-sidebar [aria-controls="gear-detail"]').forEach(b=>b.setAttribute('aria-expanded','false'));
  if(closing){detail.hidden=true;return;}
  detail.dataset.kind=kind;button.setAttribute('aria-expanded','true');
- if(kind.startsWith('item:')){const items=$('battle-items'),buttons=Array.from(items.querySelectorAll('button[aria-controls="gear-detail"]')),rowEnd=buttons[Math.min(buttons.length-1,Math.floor(buttons.indexOf(button)/3)*3+2)];rowEnd.after(detail);}else button.after(detail);
+ button.after(detail);
  detail.hidden=false;renderUpgrades();
 }
 function renderUpgrades(){
@@ -1246,7 +1251,7 @@ function stepTowerDefense(dt){
 function step(dt){
  if(state.ended)return;
  if(state.preparing){const img=mapBackground(stageBackgroundPath(stage())),ready=readyImage(img),failed=img?.complete&&!ready;const prepArt=$('prep-banner-art');if(img&&prepArt.src!==img.src)prepArt.src=img.src;const btn=$('next-battle');if(state.countdown>0){state.countdown=Math.max(0,state.countdown-dt);btn.disabled=true;btn.textContent='Start Battle';$('prep-status').textContent='Battle starting…';if(state.countdown<=0){state.preparing=false;if(run.active&&progression.testing_mode!==true){profile.records.started++;storeProfile();}$('run-results').classList.remove('preparing');$('run-results').hidden=true;$('prep-panel').hidden=true;$('status').textContent='Deploy monsters when ready.';} }else{btn.disabled=!ready&&!failed;btn.textContent=failed?'Retry Map':'Start Battle';$('prep-status').textContent=ready?'Battlefield ready':failed?'Map failed to load. Retry to continue.':'Preparing battlefield…';}return;}
- if(state.portalUnlocked){const cfg=progression.defence;state.guardianRecoil=(state.guardianRecoil||0)*Math.exp(-dt*9);state.guardianTilt=(state.guardianTilt||0)*Math.exp(-dt*7);state.time+=dt;state.portalAge+=dt;state.fortressMoving=false;const goal=cfg.fortress_goal_x;if(state.portalAge>=cfg.portal_activation_seconds){state.fortressMoving=towerLayout.x<goal;towerLayout.x=Math.min(goal,towerLayout.x+Math.max(towerConfigs.ally?.move_speed||cfg.fortress_move_speed,(goal-state.portalStartX)/3)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;if(towerLayout.x>=goal){state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}}if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';run.fortressDamage=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp-state.allyBase;run.shieldDamage=state.towerShield.max-state.towerShield.hp;run.previousDroneMax=TowerUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.battle+=1;reset();toggleBattleMenu(false);}return;}
+ if(state.portalUnlocked){const cfg=progression.defence;state.guardianRecoil=(state.guardianRecoil||0)*Math.exp(-dt*9);state.guardianTilt=(state.guardianTilt||0)*Math.exp(-dt*7);state.time+=dt;state.portalAge+=dt;state.fortressMoving=false;const goal=cfg.fortress_goal_x;if(state.portalAge>=cfg.portal_activation_seconds){state.fortressMoving=towerLayout.x<goal;towerLayout.x=Math.min(goal,towerLayout.x+Math.max(equipmentConfig.moveSpeed||cfg.fortress_move_speed,(goal-state.portalStartX)/3)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;if(towerLayout.x>=goal){state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}}if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';run.fortressDamage=TowerUpgrades.equipmentStats(run,equipmentConfig).maxHp-state.allyBase;run.shieldDamage=state.towerShield.max-state.towerShield.hp;run.previousDroneMax=TowerUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.battle+=1;reset();toggleBattleMenu(false);}return;}
  const gearStats=TowerUpgrades.equipmentStats(run,equipmentConfig);state.time+=dt;state.generatorPulse=Math.max(0,state.generatorPulse-dt);if(run.generatorLevel>0&&state.allyBase>0){run.generatorElapsed+=dt;while(run.generatorElapsed>=gearStats.generatorInterval){run.generatorElapsed-=gearStats.generatorInterval;state.generatorPulse=.85;const coins=gearStats.generatorIncome;run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.earnings.push({x:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.x-(state.guardianFacing||1)*towerLayout.height*.42:towerLayout.generatorX,y:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.ground-towerLayout.height*.85:towerLayout.generatorY-towerLayout.generatorHeight/2-5,value:coins,life:1.35});refreshCoinDisplays();}}state.earnings=state.earnings.filter(f=>(f.life-=dt)>0);TowerUpgrades.update(state.towerShield,dt,equipmentConfig,run);if(state.towerShield.hp>0&&gearStats.shieldHealing>0&&state.allyBase>0){const injured=state.units.filter(u=>u.side>0&&u.hp>0&&u.hp<u.maxhp&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.ground)*.6)<=gearStats.shieldHealingRange).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp).slice(0,gearStats.shieldHealingTargets);for(const u of injured){u.hp=Math.min(u.maxhp,u.hp+gearStats.shieldHealing*dt);u.shieldHealVisual=state.time+.35;}}
  window.MonstersClashDayNight?.update(dt);
  window.MonstersClashDayNight?.updateLabel($('day-night-label'));
@@ -1330,7 +1335,7 @@ function step(dt){
     if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
     if(clearance>=cfg.ally_wait_resume_clearance-.5)u.regrouping=false;
     if(!rooted&&u.regrouping){
-      const travel=Math.min(Math.max(0,cfg.ally_wait_resume_clearance-clearance),Math.min(Number(u.m.stats.move_speed)||28,Math.max(12,(towerConfigs.ally?.move_speed||cfg.fortress_move_speed)*1.5))*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
+      const travel=Math.min(Math.max(0,cfg.ally_wait_resume_clearance-clearance),Math.min(Number(u.m.stats.move_speed)||28,Math.max(12,(equipmentConfig.moveSpeed||cfg.fortress_move_speed)*1.5))*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
       u.x+=travel;u.walking=travel>.001;
     }
     continue;
@@ -1418,7 +1423,7 @@ function step(dt){
  const back=state.allyBase>0&&retreat&&threats.length>=retreat.minimum_enemies?Math.max(0,Math.min(retreat.speed*dt,retreat.max_distance-state.retreatUsed,towerLayout.x-cfg.fortress_start_x)):0;
  state.fortressMoving=state.allyBase>0&&!blocked&&!state.titanAnim&&towerLayout.x<stop;
  if(back>0){towerLayout.x-=back;state.retreatUsed+=back;TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;}
- else if(state.fortressMoving){towerLayout.x=Math.min(stop,towerLayout.x+(towerConfigs.ally?.move_speed||cfg.fortress_move_speed)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;}
+ else if(state.fortressMoving){towerLayout.x=Math.min(stop,towerLayout.x+(equipmentConfig.moveSpeed||cfg.fortress_move_speed)*dt);TOWER_APPROACH.ally=towerLayout.x+79;towerLayout.generatorX=towerLayout.x-78;}
  if(state.portalUnlocked&&towerLayout.x>=goal){if(state.arrivalTime===null)state.arrivalTime=state.time;state.portalExit=Math.min(1,state.portalExit+dt/cfg.portal_exit_seconds);}
  if(state.allyBase<=0||state.portalExit>=1){
   state.victory=state.allyBase>0;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect(state.victory?'victory':'defeat');
