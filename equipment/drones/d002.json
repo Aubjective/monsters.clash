@@ -7,7 +7,7 @@
   "max_active": 3,
   "damage": 13,
   "interval_seconds": 2.4,
-  "range": 300,
+  "range": 425,
   "sheet": "assets/characters/c001/small-giant.png",
   "sheet_columns": 4,
   "series": "Earthroot",
@@ -19,7 +19,7 @@
     "vertical_amplitude": 0,
     "formation_spacing": 78,
     "lane_spacing": 28,
-    "follow_gap": 100
+    "follow_gap": 92
   },
   "sheet_rows": 5,
   "damage_type": "physical",
