@@ -765,7 +765,7 @@ function loadProfile(defaults){
   coins:Math.max(0,Math.floor(Number(saved?.coins)||0)),
   teamSlots:Math.min(progression.team.max_slots,Math.max(progression.team.starting_slots,Math.floor(Number(saved?.teamSlots)||progression.team.starting_slots))),
   team:Array.isArray(saved?.team)?[...new Set(saved.team)]:defaults.slice(),
-  characters:[...new Set(['f002',...(Array.isArray(saved?.characters)?saved.characters:[])])],character:typeof saved?.character==='string'?saved.tower:'f002',
+  characters:[...new Set(['f002',...(Array.isArray(saved?.characters??saved?.towers)?(saved.characters??saved.towers):[])])],character:typeof (saved?.character??saved?.tower)==='string'?(saved.character??saved.tower):'f002',
   shields:[...new Set([characterRegistry.default_shield,...(Array.isArray(saved?.shields)?saved.shields:[])])],shield:typeof saved?.shield==='string'?saved.shield:characterRegistry.default_shield,
   drones:[...new Set([characterRegistry.default_drone,...(Array.isArray(saved?.drones)?saved.drones:[])])],drone:typeof saved?.drone==='string'?saved.drone:characterRegistry.default_drone,
  generators:[...new Set([characterRegistry.default_generator,...(Array.isArray(saved?.generators)?saved.generators:[])])],generator:typeof saved?.generator==='string'?saved.generator:characterRegistry.default_generator
