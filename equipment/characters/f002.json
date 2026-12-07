@@ -1,7 +1,7 @@
 {
   "id": "f002",
   "name": "Giant",
-  "sheet": "assets/characters/f002/earthroot-titan-sheet.png",
+  "sheet": "assets/characters/c001/giant.png",
   "max_hp": 2600,
   "abilities": [],
   "basic_attack": {
@@ -18,7 +18,7 @@
     "impact_visual_scale": 2.1
   },
   "sheet_columns": 4,
-  "sheet_rows": 4,
+  "sheet_rows": 5,
   "unlock_cost": 0,
   "series": "Earthroot",
   "description": "Grounded stone giant with close-range axe attacks against ground and air and a wide ground-only Titan Stomp.",
@@ -183,5 +183,55 @@
     "str": 16,
     "agi": 5,
     "int": 3
+  },
+  "effects_sheet": "assets/characters/c001/giant-effects.png",
+  "frames": {
+    "idle": 2,
+    "walk": [
+      4,
+      5
+    ],
+    "basic": [
+      8,
+      9
+    ],
+    "ability1": [
+      14,
+      15
+    ],
+    "ability2": [
+      16,
+      17
+    ],
+    "ability3": [
+      18,
+      19
+    ]
+  },
+  "effect_frames": {
+    "basic": [
+      8,
+      9
+    ],
+    "passive1": [
+      10,
+      11
+    ],
+    "passive2": [
+      12,
+      13
+    ],
+    "ability1": [
+      14,
+      15
+    ],
+    "ability2": [
+      16,
+      17
+    ],
+    "ability3": [
+      18,
+      19
+    ]
   }
 }

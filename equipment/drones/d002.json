@@ -9,7 +9,7 @@
   "damage": 13,
   "interval_seconds": 2.4,
   "range": 300,
-  "sheet": "assets/drones/d002/earthroot-youngling-sheet.png",
+  "sheet": "assets/characters/c001/small-giant.png",
   "sheet_columns": 4,
   "series": "Earthroot",
   "ability": "Rock Throw",
@@ -21,7 +21,7 @@
     "formation_spacing": 65,
     "lane_spacing": 28
   },
-  "sheet_rows": 4,
+  "sheet_rows": 5,
   "upgrades": {
     "drone": {
       "label": "Upgrade companions",
@@ -70,5 +70,29 @@
     "str": 6,
     "agi": 4,
     "int": 2
-  }
+  },
+  "frames": {
+    "idle": 2,
+    "walk": [
+      4,
+      5
+    ],
+    "basic": [
+      8,
+      9
+    ]
+  },
+  "projectile_sprite": "assets/characters/c001/rock-projectile.png",
+  "projectile_frames": {
+    "flight": [
+      0,
+      1
+    ],
+    "impact": [
+      3,
+      4
+    ]
+  },
+  "projectile_columns": 4,
+  "projectile_rows": 5
 }
