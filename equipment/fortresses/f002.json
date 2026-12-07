@@ -1,6 +1,6 @@
 {
   "id": "f002",
-  "name": "Earthroot Titan",
+  "name": "Giant",
   "sheet": "assets/fortresses/f002/earthroot-titan-sheet.png",
   "max_hp": 2600,
   "abilities": [],
@@ -19,7 +19,7 @@
   },
   "sheet_columns": 4,
   "sheet_rows": 4,
-  "unlock_cost": 500,
+  "unlock_cost": 0,
   "series": "Earthroot",
   "description": "Grounded stone giant with close-range axe attacks against ground and air and a wide ground-only Titan Stomp.",
   "ability": "Titan Stomp",
