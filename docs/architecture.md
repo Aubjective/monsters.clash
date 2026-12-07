@@ -3,7 +3,7 @@
 Each system has one authoritative module. No override layers, duplicate engines or temporary compatibility logic that becomes permanent. Preserve the working `index.html` while migrating one feature at a time.
 
 ## Modules
-battle, monsters, elements, collection, leveling, evolution, team, deployment, towers, disasters, guardians, economy, progression, save, animation, day-night (reserved).
+battle, monsters, elements, collection, leveling, evolution, team, deployment, characters, disasters, guardians, economy, progression, save, animation, day-night (reserved).
 
 ## Current engine status
 - `modules/elements/environment.js`: **active**, directly loaded by `index.html`. Owns weather particles and environmental hazard statuses.

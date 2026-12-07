@@ -17,7 +17,7 @@
       4.5
     ]
   },
-  "towers": {
+  "characters": {
     "common_passive": {
       "id": "fortified_foundation",
       "direct_damage_reduction_pct": 0.1

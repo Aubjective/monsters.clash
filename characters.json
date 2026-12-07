@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "default_towers": {
+  "default_characters": {
     "ally": "f002"
   },
-  "towers": [
+  "characters": [
     {
       "id": "f001",
       "name": "Sentinel Guardian",
-      "sheet": "assets/fortresses/f001/sentinel-guardian.png",
+      "sheet": "assets/characters/f001/sentinel-guardian.png",
       "max_hp": 1900,
       "abilities": [],
       "basic_attack": {
@@ -25,7 +25,7 @@
       "series": "Sentinel",
       "description": "Floating assault guardian with a rapid laser and five-second flame cone.",
       "ability": "Flamethrower",
-      "hp_bar": "assets/fortresses/f001/sentinel-hp-bar.png",
+      "hp_bar": "assets/characters/f001/sentinel-hp-bar.png",
       "movement": "low_hover",
       "upgrades": {
         "attack": {
@@ -33,42 +33,42 @@
           "step": 0.1,
           "cost": 75
         },
-        "fortress_hp": {
+        "character_hp": {
           "label": "Maximum HP",
           "step": 150,
           "cost": 80
         },
-        "fortress_speed": {
+        "character_speed": {
           "label": "Attack speed",
           "step": 0.16,
           "cost": 65
         },
-        "fortress_penetration": {
+        "character_penetration": {
           "label": "Armour penetration",
           "step": 5,
           "cost": 90
         },
-        "fortress_def": {
+        "character_def": {
           "label": "Physical defence",
           "step": 2,
           "cost": 80
         },
-        "fortress_res": {
+        "character_res": {
           "label": "Magical defence",
           "step": 2,
           "cost": 80
         },
-        "fortress_skill_damage": {
+        "character_skill_damage": {
           "label": "Flame and burn damage",
           "step": 0.14,
           "cost": 90
         },
-        "fortress_skill_cooldown": {
+        "character_skill_cooldown": {
           "label": "Skill cooldown reduction",
           "step": 0.5,
           "cost": 100
         },
-        "fortress_skill_range": {
+        "character_skill_range": {
           "label": "Flame range",
           "step": 5,
           "cost": 80
@@ -157,7 +157,7 @@
     },
     {
       "id": "f002",
-      "file": "equipment/fortresses/f002.json"
+      "file": "equipment/characters/f002.json"
     }
   ],
   "default_shield": "s001",
@@ -166,7 +166,7 @@
     {
       "id": "s001",
       "name": "Sentinel Shield",
-      "description": "Orbiting translucent blue energy plates absorb damage to the fortress.",
+      "description": "Orbiting translucent blue energy plates absorb damage to the character.",
       "type": "mirror",
       "unlock_cost": 0,
       "upgrade_cost": 60,
@@ -222,7 +222,7 @@
     {
       "id": "d001",
       "name": "Sentinel Drone",
-      "description": "Floating Sentinel combat drone firing short blue laser bolts. Patrols ahead of the fortress.",
+      "description": "Floating Sentinel combat drone firing short blue laser bolts. Patrols ahead of the character.",
       "type": "projectile",
       "unlock_cost": 0,
       "deploy_cost": 80,
@@ -344,7 +344,7 @@
   "mechanical_limits": {
     "minimum_attack_interval_seconds": 0.35,
     "maximum_penetration_pct": 50,
-    "maximum_fortress_projectiles": 5,
+    "maximum_character_projectiles": 5,
     "maximum_stun_seconds": 1,
     "minimum_shield_recovery_seconds": 2,
     "minimum_generator_interval_seconds": 2,
