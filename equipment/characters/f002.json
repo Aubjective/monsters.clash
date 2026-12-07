@@ -287,5 +287,9 @@
       "cooldown": 40,
       "implemented": false
     }
-  ]
+  ],
+  "effect_visual_scale": {
+    "basic": 1.18,
+    "ability1": 1.2
+  }
 }
