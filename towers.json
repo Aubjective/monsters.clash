@@ -147,7 +147,13 @@
         "retarget_margin": 35
       },
       "recovery_action": "Repair",
-      "recovery_hp_per_bp": 20
+      "recovery_hp_per_bp": 20,
+      "attributes": {
+        "con": 10,
+        "str": 10,
+        "agi": 15,
+        "int": 5
+      }
     },
     {
       "id": "f002",
@@ -278,7 +284,13 @@
       "def": 0,
       "res": 0,
       "recovery_action": "Repair",
-      "recovery_hp_per_bp": 20
+      "recovery_hp_per_bp": 20,
+      "attributes": {
+        "con": 5,
+        "str": 5,
+        "agi": 8,
+        "int": 2
+      }
     },
     {
       "id": "d002",
