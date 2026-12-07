@@ -1,9 +1,9 @@
 {
   "id": "d002",
-  "name": "Earthroot Youngling",
+  "name": "Small Giant",
   "description": "Ground support giant throws rocks at land and airborne enemies.",
   "type": "projectile",
-  "unlock_cost": 250,
+  "unlock_cost": 0,
   "deploy_cost": 80,
   "max_active": 3,
   "damage": 13,
@@ -14,42 +14,42 @@
   "series": "Earthroot",
   "ability": "Rock Throw",
   "patrol": {
-    "min_x": 325,
-    "max_x": 357,
+    "min_x": 65,
+    "max_x": 95,
     "period_seconds": 12,
     "vertical_amplitude": 0,
-    "formation_spacing": 91,
+    "formation_spacing": 65,
     "lane_spacing": 28
   },
   "sheet_rows": 4,
   "upgrades": {
     "drone": {
-      "label": "Deploy drone",
+      "label": "Upgrade companions",
       "step": 1,
       "cost": 80
     },
     "drone_damage": {
-      "label": "Drone damage",
+      "label": "Companion damage",
       "step": 0.1,
       "cost": 65
     },
     "drone_speed": {
-      "label": "Drone attack speed",
+      "label": "Companion attack speed",
       "step": 0.15,
       "cost": 70
     },
     "drone_range": {
-      "label": "Drone range",
+      "label": "Companion range",
       "step": 20,
       "cost": 60
     },
     "drone_penetration": {
-      "label": "Drone penetration",
+      "label": "Companion penetration",
       "step": 5,
       "cost": 85
     },
     "drone_hp": {
-      "label": "Drone maximum HP",
+      "label": "Companion maximum HP",
       "step": 20,
       "cost": 80
     }
