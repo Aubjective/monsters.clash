@@ -5,6 +5,10 @@
   },
   "characters": [
     {
+      "id": "f002",
+      "file": "equipment/characters/f002.json"
+    },
+    {
       "id": "f001",
       "name": "Sentinel Guardian",
       "sheet": "assets/characters/f001/sentinel-guardian.png",
@@ -154,10 +158,6 @@
         "agi": 15,
         "int": 5
       }
-    },
-    {
-      "id": "f002",
-      "file": "equipment/characters/f002.json"
     }
   ],
   "default_shield": "s001",
