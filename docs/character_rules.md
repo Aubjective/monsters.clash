@@ -1,0 +1,73 @@
+# Character, Trait, Skill and Sprite Rules
+
+Status: agreed design standard for the next implementation and artwork pass. This document does not imply that legacy runtime mechanics have already been migrated. Numerical balance and exact artwork frame indices remain configurable.
+
+## 1. Character structure
+
+- Character is the main playable unit. Giant is the free starter, listed first. Preserve existing IDs and saves.
+- Each Character has one innate Trait, one basic attack, two passives and three active abilities (the third may be an ultimate).
+- Trait, basic attack, Passive 1 and Ability 1 are available immediately. Initial unlock schedule: Ability 2 at Player Level 5, Passive 2 at Level 10, Ability 3 at Level 15. Use Player Level until independent Character progression is implemented.
+- Combat is automatic. Each active ability has its own cooldown, target rules and activation conditions. Basic attacks use attack speed.
+- Shields are skill effects, not separately selectable equipment. Remove legacy shield selection, purchase and upgrades during implementation, retaining a single shared temporary shield absorption/rendering mechanic.
+- Primary attributes are Constitution (CON), Strength (STR), Agility (AGI), Intelligence (INT). Derived combat stats include HP, physical/magical attack and defence, attack speed, movement speed and range; advanced stats may be enabled through skills/items. Sensitive rates must remain capped.
+- SP and SP regeneration belong to the Player, not the Character or INT. Monster summoning remains independent of Traits.
+
+## 2. Targeting
+
+- Attacks specify ground, air, all or self targeting as appropriate. Movement type (ground, flying, floating) is independent of targeting.
+- Melee may hit flying targets within its configured vertical reach. Ground shockwaves and stomps do not hit aerial enemies merely because they share horizontal coordinates.
+- Every Character must have reliable anti-air capability from the start through a basic attack, default skill or Trait.
+- Projectile attacks may target ground and air when configured. Validate targets at actual hit/impact.
+
+## 3. Trait companions
+
+- A companion is an optional Trait mechanic, not mandatory for every Character.
+- Giant Kinship supplies three Small Giants automatically. They are permanent, undying companions, not undead-element monsters by implication.
+- No HP, HP bars, defence, targetability, damage, crowd control, hazard damage, death, revival, healing, independent AP, equipment, BP upgrades, summoning or deployment cost.
+- Always exist while their Character is active; follow across maps and continue fighting during the main Character's ultimate.
+- Derive applicable combat stats from the main Character using Trait-specific inheritance. No independent levelling or primary attribute pool. Initial Small Giant inheritance: PATK 40%, attack speed 100%, movement speed target 120% for catch-up; critical and penetration inherit when those mechanics are supported. Range and attack animation are independent. No shield duplication. Temporary buffs inherit only if explicitly configured.
+- Rock Throw is their only offensive action; its frequency follows the main Character's attack speed (respect animation and mechanical caps). Physical projectile, ground and air. No separate ability cooldown.
+- Use one authoritative Character/Trait configuration and existing owning battle modules; no parallel overrides.
+
+## 4. Giant skill design
+
+| Slot | Skill | Unlock | Target / effect |
+| --- | --- | --- | --- |
+| Trait | Giant Kinship | Default | Three permanent Small Giants |
+| Basic | Heavy Axe | Default | Physical melee; ground and air within vertical reach |
+| Passive 1 | Stone Skin | Default | Increases physical and magical defence |
+| Passive 2 | Mountain Blood | Level 10 | Recovery and damage resistance at low HP |
+| Ability 1 | Titan Stomp | Default | Ground AoE physical damage and stun |
+| Ability 2 | Earth Barrier | Level 5 | Temporary self shield scaled by max HP |
+| Ability 3 | Colossal Impact | Level 15 | Jump high, hit reachable aerial enemies and land with a ground AoE shockwave |
+
+Colossal Impact: use engine-driven upward/downward motion and landing impact. Aerial and ground hit phases are separate; do not hit enemies outside their respective reach. Small Giants stay on the ground. Damage values, cooldowns, durations and radii are tuning parameters, not fixed artwork requirements.
+
+## 5. Universal sprite action contract
+
+**Normal → Skill Ready → Skill Execute → Normal**
+
+- Normal uses the existing idle/walk/default combat poses. Skill Ready is a temporary preparation pose. Skill Execute is the release/impact pose. Return directly to Normal after execution; no mandatory extra recovery pose.
+- Default requirement is two dedicated skill poses per AoE or projectile ability: Ready and Execute. Reuse Normal poses. Additional frames only if explicitly needed for a particular action.
+- Permanent equipment such as Giant's axe may be visible in Normal. Temporary objects such as rocks, summoned energy or shields must not be present in idle/walk poses.
+- At release, remove the held projectile from the sprite and render a separate projectile. Projectile damage resolves at contact; direct AoE damage resolves at the configured impact. Prevent duplicate impacts.
+- Sprite artwork depicts the unit and its pose only. Engine draws projectiles, shields, shockwaves, dust, debris, hit effects, shadows and jump displacement independently. Do not bake large AoE effects into unit artwork.
+- Align poses to a consistent ground anchor, canvas size, body scale, facing and proportions. Keep entire character and permanent equipment within its cell, with transparent padding. Do not resize a body between ready and execute frames.
+- Existing animation logic must be migrated alongside any new sheet mapping. No assumption that an old row index corresponds to a new skill.
+- Sprite sheets should use equal cells, transparent backgrounds and no labels, grid borders or decorative panels. Keep filenames and exact row/column mappings explicit in the owning Character definition when artwork is finalized.
+
+## 6. Artwork checklist
+
+| Unit / action | Normal | Skill Ready | Skill Execute |
+| --- | --- | --- | --- |
+| Giant / Heavy Axe | Axe held naturally | Axe pulled back | Axe swung |
+| Giant / Titan Stomp | Normal | Foot raised | Foot strikes ground |
+| Giant / Earth Barrier | Normal | Body braced | Barrier activation pose; shield drawn by engine |
+| Giant / Colossal Impact | Normal | Crouch preparing jump | Downward landing impact pose; jump motion drawn by engine |
+| Small Giant / Rock Throw | Empty hands, including walk | Rock held ready to throw | Throwing arm extended, empty hands |
+
+Passives and Trait do not require dedicated casting poses unless a future design explicitly calls for them. Normal idle/walk assets are shared by all skills. The next artwork pass will determine exact sheet packing; do not regenerate gameplay effects as part of sprite sheets.
+
+## 7. Implementation and verification
+
+Update original modules/configurations only; keep a restore point, preserve progress and avoid duplicate layers/helpers. Before declaring gameplay complete, verify default unlocks, ability cooldown independence, ground/air targeting, permanent companion count, inheritance, shield skill duration/absorption, and animation return to Normal. Verify that the Small Giants never carry rocks outside preparation, and that the ultimate returns the Giant to its original ground anchor.
