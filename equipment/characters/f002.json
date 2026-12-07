@@ -233,5 +233,59 @@
       18,
       19
     ]
-  }
+  },
+  "trait": {
+    "name": "Giant Kinship",
+    "description": "Three permanent Small Giants accompany Giant and throw rocks at ground and airborne enemies.",
+    "companion_id": "d002",
+    "count": 3,
+    "unlock_level": 1
+  },
+  "skill_catalog": [
+    {
+      "category": "Normal Attack",
+      "name": "Heavy Axe",
+      "unlock_level": 1,
+      "description": "Physical melee attack against ground and aerial enemies within reach.",
+      "implemented": true
+    },
+    {
+      "category": "Passive 1",
+      "name": "Stone Skin",
+      "unlock_level": 1,
+      "description": "+15% physical defence and +10% magical defence.",
+      "implemented": false
+    },
+    {
+      "category": "Passive 2",
+      "name": "Mountain Blood",
+      "unlock_level": 10,
+      "description": "Below 30% HP: recover 2% maximum HP per second and gain 15% damage reduction.",
+      "implemented": false
+    },
+    {
+      "category": "Ability 1",
+      "name": "Titan Stomp",
+      "unlock_level": 1,
+      "description": "Ground area physical damage and 1-second stun.",
+      "cooldown": 16,
+      "implemented": true
+    },
+    {
+      "category": "Ability 2",
+      "name": "Earth Barrier",
+      "unlock_level": 5,
+      "description": "Temporary shield absorbing 15% of maximum HP for 6 seconds.",
+      "cooldown": 25,
+      "implemented": false
+    },
+    {
+      "category": "Ability 3",
+      "name": "Colossal Impact",
+      "unlock_level": 15,
+      "description": "Leap, strike airborne enemies, then land with a powerful ground shockwave.",
+      "cooldown": 40,
+      "implemented": false
+    }
+  ]
 }
