@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "default_towers": {
-    "ally": "f001"
+    "ally": "f002"
   },
   "towers": [
     {
@@ -21,7 +21,7 @@
       },
       "sheet_columns": 1,
       "sheet_rows": 1,
-      "unlock_cost": 0,
+      "unlock_cost": 500,
       "series": "Sentinel",
       "description": "Floating assault guardian with a rapid laser and five-second flame cone.",
       "ability": "Flamethrower",
@@ -155,7 +155,7 @@
     }
   ],
   "default_shield": "s001",
-  "default_drone": "d001",
+  "default_drone": "d002",
   "shields": [
     {
       "id": "s001",
