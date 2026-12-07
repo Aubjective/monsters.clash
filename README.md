@@ -11,3 +11,6 @@ An adventure auto-battle RPG. Select a Character, travel with automatic companio
 - `monsters/`: summonable and enemy monster definitions.
 
 Player AP is shared across Characters. Existing character IDs are preserved for save compatibility. Giant is the default Character; its Small Giants accompany it automatically.
+
+## Design standards
+- [Character, Trait, Skill and Sprite Rules](docs/character_rules.md): agreed design for the next gameplay and artwork migration.
