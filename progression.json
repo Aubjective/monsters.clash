@@ -110,140 +110,6 @@
     "damage": 15,
     "attack_speed": 10
   },
-  "summoner": {
-    "max_level": 100,
-    "base_power": 40,
-    "power_per_level": 0.5,
-    "xp_base": 100,
-    "xp_growth": 20,
-    "xp_normal": 10,
-    "xp_elite": 30,
-    "xp_boss": 80,
-    "xp_round": 50,
-    "elite_unlock_level": 10,
-    "boss_unlock_level": 20,
-    "surge_unlock_level": 5,
-    "surge_speed_pct": 30,
-    "surge_duration": 8,
-    "surge_cooldown": 60,
-    "characters": [
-      {
-        "id": "s001",
-        "name": "Aether Voss",
-        "passive": "summoner_power",
-        "active": "summoning_surge",
-        "available": true,
-        "element": "neutral",
-        "art": {
-          "sheet": "assets/characters/s001/aether-voss-sheet.png",
-          "columns": 4,
-          "rows": 1,
-          "frames": {
-            "ready": 0,
-            "idle": 1,
-            "summon": 2,
-            "skill": 3
-          }
-        }
-      }
-    ],
-    "equipment": {
-      "slots": [
-        "headgear",
-        "amulet",
-        "weapon",
-        "armour",
-        "ring",
-        "relic"
-      ],
-      "rarities": [
-        {
-          "id": "common",
-          "name": "Common",
-          "color": "#929292"
-        },
-        {
-          "id": "uncommon",
-          "name": "Uncommon",
-          "color": "#40b85c"
-        },
-        {
-          "id": "rare",
-          "name": "Rare",
-          "color": "#408de0"
-        },
-        {
-          "id": "epic",
-          "name": "Epic",
-          "color": "#e53935"
-        },
-        {
-          "id": "legendary",
-          "name": "Legendary",
-          "color": "#e5b539"
-        }
-      ],
-      "attributes": [
-        "summoner_power",
-        "skill_power_pct",
-        "skill_cooldown_reduction_pct",
-        "summoned_damage_pct",
-        "curse_max_hp_pct_per_second",
-        "curse_resistance_pct",
-        "dark_damage_resistance_pct",
-        "night_damage_bonus_pct"
-      ],
-      "items": [],
-      "loot_enabled": false,
-      "elements": [
-        "neutral",
-        "nature",
-        "fire",
-        "water",
-        "earth",
-        "metal",
-        "lightning",
-        "light",
-        "dark"
-      ],
-      "specializations": {
-        "water": [
-          "ice"
-        ]
-      },
-      "item_fields": [
-        "id",
-        "name",
-        "slot",
-        "level",
-        "rarity",
-        "element",
-        "attributes",
-        "sell_gold",
-        "sprite"
-      ],
-      "attribute_limits": {
-        "curse_resistance_pct": [
-          0,
-          100
-        ],
-        "dark_damage_resistance_pct": [
-          0,
-          100
-        ],
-        "skill_cooldown_reduction_pct": [
-          0,
-          100
-        ]
-      },
-      "effects_enabled": false
-    },
-    "power_regen_per_second": 1,
-    "surge_regen_pct": 25,
-    "run_sp_per_level": 3,
-    "run_sp_upgrade_cost": 70,
-    "run_sp_max_level": 10
-  },
   "testing_mode": true,
   "trap_growth": {
     "damage_pct": 12,
@@ -331,5 +197,112 @@
       }
     },
     "max_active": 4
+  },
+  "player": {
+    "max_level": 100,
+    "base_power": 40,
+    "power_per_level": 0.5,
+    "xp_base": 100,
+    "xp_growth": 20,
+    "xp_normal": 10,
+    "xp_elite": 30,
+    "xp_boss": 80,
+    "xp_round": 50,
+    "elite_unlock_level": 10,
+    "boss_unlock_level": 20,
+    "equipment": {
+      "slots": [
+        "headgear",
+        "amulet",
+        "weapon",
+        "armour",
+        "ring",
+        "relic"
+      ],
+      "rarities": [
+        {
+          "id": "common",
+          "name": "Common",
+          "color": "#929292"
+        },
+        {
+          "id": "uncommon",
+          "name": "Uncommon",
+          "color": "#40b85c"
+        },
+        {
+          "id": "rare",
+          "name": "Rare",
+          "color": "#408de0"
+        },
+        {
+          "id": "epic",
+          "name": "Epic",
+          "color": "#e53935"
+        },
+        {
+          "id": "legendary",
+          "name": "Legendary",
+          "color": "#e5b539"
+        }
+      ],
+      "attributes": [
+        "skill_power_pct",
+        "skill_cooldown_reduction_pct",
+        "summoned_damage_pct",
+        "curse_max_hp_pct_per_second",
+        "curse_resistance_pct",
+        "dark_damage_resistance_pct",
+        "night_damage_bonus_pct"
+      ],
+      "items": [],
+      "loot_enabled": false,
+      "elements": [
+        "neutral",
+        "nature",
+        "fire",
+        "water",
+        "earth",
+        "metal",
+        "lightning",
+        "light",
+        "dark"
+      ],
+      "specializations": {
+        "water": [
+          "ice"
+        ]
+      },
+      "item_fields": [
+        "id",
+        "name",
+        "slot",
+        "level",
+        "rarity",
+        "element",
+        "attributes",
+        "sell_gold",
+        "sprite"
+      ],
+      "attribute_limits": {
+        "curse_resistance_pct": [
+          0,
+          100
+        ],
+        "dark_damage_resistance_pct": [
+          0,
+          100
+        ],
+        "skill_cooldown_reduction_pct": [
+          0,
+          100
+        ]
+      },
+      "effects_enabled": false
+    },
+    "power_regen_per_second": 1,
+    "run_sp_per_level": 3,
+    "run_sp_upgrade_cost": 70,
+    "run_sp_max_level": 10
   }
 }
