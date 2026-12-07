@@ -4,7 +4,6 @@
   "description": "Ground support giant throws rocks at land and airborne enemies.",
   "type": "projectile",
   "unlock_cost": 0,
-  "deploy_cost": 80,
   "max_active": 3,
   "damage": 13,
   "interval_seconds": 2.4,
@@ -18,53 +17,17 @@
     "max_x": 95,
     "period_seconds": 12,
     "vertical_amplitude": 0,
-    "formation_spacing": 65,
-    "lane_spacing": 28
+    "formation_spacing": 78,
+    "lane_spacing": 28,
+    "follow_gap": 100
   },
   "sheet_rows": 5,
-  "upgrades": {
-    "drone": {
-      "label": "Upgrade companions",
-      "step": 1,
-      "cost": 80
-    },
-    "drone_damage": {
-      "label": "Companion damage",
-      "step": 0.1,
-      "cost": 65
-    },
-    "drone_speed": {
-      "label": "Companion attack speed",
-      "step": 0.15,
-      "cost": 70
-    },
-    "drone_range": {
-      "label": "Companion range",
-      "step": 20,
-      "cost": 60
-    },
-    "drone_penetration": {
-      "label": "Companion penetration",
-      "step": 5,
-      "cost": 85
-    },
-    "drone_hp": {
-      "label": "Companion maximum HP",
-      "step": 20,
-      "cost": 80
-    }
-  },
   "damage_type": "physical",
   "projectile_type": "rock",
   "projectile_length": 9,
   "projectile_speed": 420,
-  "max_hp": 320,
-  "def": 12,
-  "res": 5,
-  "recovery_action": "Heal",
-  "recovery_hp_per_bp": 20,
   "locomotion": "ground",
-  "visual_width": 104,
+  "visual_width": 90,
   "attributes": {
     "con": 8,
     "str": 6,
@@ -94,5 +57,9 @@
     ]
   },
   "projectile_columns": 4,
-  "projectile_rows": 5
+  "projectile_rows": 5,
+  "permanent": true,
+  "targetable": false,
+  "damage_inheritance": 0.4,
+  "attack_speed_inheritance": 1
 }
