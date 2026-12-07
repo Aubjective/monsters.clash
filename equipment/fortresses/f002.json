@@ -177,5 +177,11 @@
     ]
   ],
   "move_speed": 12,
-  "walk_frame_distance": 2.6
+  "walk_frame_distance": 2.6,
+  "attributes": {
+    "con": 16,
+    "str": 16,
+    "agi": 5,
+    "int": 3
+  }
 }
