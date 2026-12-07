@@ -304,5 +304,29 @@
     "run_sp_per_level": 3,
     "run_sp_upgrade_cost": 70,
     "run_sp_max_level": 10
+  },
+  "character_attributes": {
+    "points_per_player_level": 5,
+    "primary": [
+      "con",
+      "str",
+      "agi",
+      "int"
+    ],
+    "conversion": {
+      "hp_per_con": 20,
+      "physical_attack_per_str": 2,
+      "magical_attack_per_int": 2,
+      "physical_defence_per_con": 0.5,
+      "physical_defence_per_str": 0.25,
+      "magical_defence_per_con": 0.25,
+      "magical_defence_per_int": 0.5,
+      "attack_speed_pct_per_agi": 1,
+      "movement_speed_pct_per_agi": 0.5
+    },
+    "limits": {
+      "movement_bonus_pct": 50
+    },
+    "companion_inheritance": 0.5
   }
 }
