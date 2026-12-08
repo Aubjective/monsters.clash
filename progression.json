@@ -39,7 +39,7 @@
     "first_elite_round": 3,
     "first_boss_round": 10,
     "normal_sprite_scale": 0.7,
-    "character_start_x": 340,
+    "character_start_x": 400,
     "character_goal_x": 1705,
     "character_move_speed": 8,
     "character_stop_distance": 185,
