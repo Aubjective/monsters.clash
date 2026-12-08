@@ -14,3 +14,5 @@ Player AP is shared across Characters. Existing character IDs are preserved for 
 
 ## Design standards
 - [Character, Trait, Skill and Sprite Rules](docs/character_rules.md): agreed design for the next gameplay and artwork migration.
+
+- [Game Concept & Design Standards v2.0 (MSS)](docs/game_concept.md): current overarching design specification; supersedes conflicting older rules.
