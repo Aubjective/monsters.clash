@@ -236,7 +236,7 @@
   },
   "trait": {
     "name": "Giant Kinship",
-    "description": "Three permanent Small Giants accompany Giant and throw rocks at ground and airborne enemies.",
+    "description": "Slim Giant (Rock Throw and Leaping Slam), Tough Giant (Rock Throw and Bulldozer), and Chubby Giant (Triple Rock Throw) accompany Giant permanently. They have no independent HP.",
     "companion_id": "d002",
     "count": 3,
     "unlock_level": 1

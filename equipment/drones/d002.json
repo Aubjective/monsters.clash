@@ -8,7 +8,6 @@
   "damage": 13,
   "interval_seconds": 2.4,
   "range": 425,
-  "sheet": "assets/characters/c001/small-giant.png",
   "sheet_columns": 4,
   "series": "Earthroot",
   "ability": "Rock Throw",
@@ -61,5 +60,55 @@
   "permanent": true,
   "targetable": false,
   "damage_inheritance": 0.4,
-  "attack_speed_inheritance": 1
+  "attack_speed_inheritance": 1,
+  "variants": [
+    {
+      "id": "slim",
+      "name": "Slim Giant",
+      "sheet": "assets/characters/c001/small-giant-slim.png",
+      "damage_inheritance": 0.3,
+      "projectiles": 1,
+      "ability": {
+        "name": "Leaping Slam",
+        "type": "leap",
+        "cooldown": 12,
+        "duration": 1,
+        "damage_inheritance": 0.6,
+        "radius": 55,
+        "height": 115,
+        "frames": [
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "tough",
+      "name": "Tough Giant",
+      "sheet": "assets/characters/c001/small-giant-tough.png",
+      "damage_inheritance": 0.3,
+      "projectiles": 1,
+      "ability": {
+        "name": "Bulldozer",
+        "type": "charge",
+        "cooldown": 16,
+        "duration": 2,
+        "damage_inheritance": 0.5,
+        "range": 180,
+        "knockback": 35,
+        "frames": [
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "chubby",
+      "name": "Chubby Giant",
+      "sheet": "assets/characters/c001/small-giant-chubby.png",
+      "damage_inheritance": 0.15,
+      "projectiles": 3,
+      "impact_radius": 25
+    }
+  ]
 }
