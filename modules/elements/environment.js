@@ -63,7 +63,7 @@ function status(u){
 }
 function movementMultiplier(u){const s=u?.environmentStatus;return (s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0)?0:(s?.slowTime>0?1-s.slowPct:1)}
 function canAct(u){return !(u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0)}
-function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925){
+function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
  if(!stage||!enabled)return;
  dt=Math.max(0,Math.min(.06,Number(dt)||0));if(!dt)return;
  elapsed+=dt;gustClock+=dt;
@@ -144,7 +144,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925){
        const impact=(hazard.type==='earth_tremor'||hazard.type==='piercing_spikes')&&!zone.impacted;
        if(impact)zone.impacted=true;
        for(const u of units){
-         if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0))continue;
+         if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0)||u.environmentLift>12)continue;
          const dx=(u.x-zone.x)/zone.radius,dy=(u.y-zone.y)/(zone.radius*.48);
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='piercing_spikes'){
@@ -159,8 +159,8 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925){
              st.staggerTime=Math.max(st.staggerTime||0,Number(hazard.stagger_duration_seconds)||.8);
              u.charge=null;u.walking=false;if(u.anim)u.anim=null;
              const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=Math.max(0,Number(hazard.knockback_distance)||20);
-             u.x=Math.max(frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
-             u.y=Math.max(343,Math.min(429,u.y+(len>.001?vy/len:0)*push/1.45));
+             u.x=Math.max(u.environmentMinX??frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
+             u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0),'true');
            }else if(hazard.type==='entangling_roots'){
              if(!zone.caught.has(u)){zone.caught.add(u);const st=status(u);st.rootTime=Math.max(st.rootTime||0,Number(hazard.root_duration_seconds)||1.8);st.rootRelease=0;}
@@ -185,9 +185,9 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925){
    for(let i=0;i<count;i++){
      const radius=Math.max(25,Math.min(180,Number(hazard.zone_radius)||73));
      // Positions stay on the continuous battle floor, away from both towers.
-     const right=Math.min(worldRight-75,frontline+614),left=Math.min(right,Math.max(300,frontline+35)),span=right-left;
+     const right=Math.min(worldRight-75,frontline+614),leader=units.find(u=>u.environmentRole==='character'),left=Math.min(right,Math.max(75,leader?leader.x-160:frontline+35)),span=right-left;
      const x=count===1?rand(left,right):i===0?rand(left,left+span*.35):rand(left+span*.65,right);
-     hazardZones.push({x,y:rand(362,408),radius,warning:Math.max(.3,Number(hazard.warning_seconds)||1),
+     hazardZones.push({x,y:rand(groundMin,groundMax),radius,warning:Math.max(.3,Number(hazard.warning_seconds)||1),
        remaining:Math.max(.5,Number(hazard.active_seconds)||4),phase:rand(0,6),caught:new Set(),impacted:false});
    }
  }

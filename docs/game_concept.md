@@ -162,3 +162,5 @@ Adventure auto-battle RPG; Character-centric combat; permanent Player progressio
 
 ## Asset mapping update
 Per-entity JSON defines actual sheet rows, columns, source rectangles, source anchors and reference height. Uniform pixel dimensions are not mandatory. Frame semantics are configured independently of sheet layout. Giant Kinship now supplies exactly one permanent Young Giant with Triple Rock Throw and Leaping Slam; the former three companion variants are retired. Giant movement is 4×1 and combat 4×3; Young Giant movement is 4×1 and combat 2×2. Existing effect/projectile sheets retain their own mapping.
+
+Map hazards affect all battlefield actors including the main Character and permanent companions. Main Character takes configured hazard damage; immortal companions ignore HP damage but receive slow, freeze, root, stagger and visual statuses. Ground hazards use actual ground positions and do not hit airborne companions while elevated. Movement restrictions apply to formation recovery and normal travel; frozen or staggered actors cannot initiate attacks. Map affinity remains data-driven.
