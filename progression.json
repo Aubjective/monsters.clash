@@ -59,7 +59,15 @@
     "enemy_pressure_per_ally": 0.14,
     "enemy_pressure_max_multiplier": 2.25,
     "ground_min_y": 366,
-    "ground_max_y": 410
+    "ground_max_y": 410,
+    "preferred_lane_tolerance": 16,
+    "companion_pass_clearance": 54,
+    "shadow": {
+      "day_opacity": 0.42,
+      "night_opacity": 0.16,
+      "air_fade_height": 160,
+      "minimum_air_scale": 0.55
+    }
   },
   "rank_bonus_pct": {
     "normal": {

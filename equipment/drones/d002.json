@@ -91,7 +91,10 @@
         "return_speed": 24,
         "recovery_seconds": 0.18,
         "return_walk_frame_distance": 6,
-        "return_steps_before_attack": 2
+        "return_steps_before_attack": 2,
+        "landing_clearance": 38,
+        "knockback": 48,
+        "impact_stagger_seconds": 0.35
       },
       "visual_scale": 0.65,
       "combat_sheet": "assets/characters/c001/small-giant-slim-combat.png",
@@ -111,7 +114,7 @@
         ]
       },
       "formation_offset": -100,
-      "formation_depth": -12
+      "formation_depth": -30
     },
     {
       "id": "tough",
@@ -134,7 +137,9 @@
         "return_speed": 24,
         "recovery_seconds": 0.18,
         "return_walk_frame_distance": 6,
-        "return_steps_before_attack": 2
+        "return_steps_before_attack": 2,
+        "landing_clearance": 38,
+        "impact_stagger_seconds": 0.35
       },
       "visual_scale": 0.6,
       "combat_sheet": "assets/characters/c001/small-giant-tough-combat.png",
@@ -154,7 +159,7 @@
         ]
       },
       "formation_offset": 85,
-      "formation_depth": -12
+      "formation_depth": -30
     },
     {
       "id": "chubby",
@@ -181,7 +186,7 @@
         ]
       },
       "formation_offset": -175,
-      "formation_depth": 10,
+      "formation_depth": 8,
       "range_multiplier": 1.25
     }
   ],
