@@ -89,7 +89,9 @@
     "minimum_cooldown_seconds": 8,
     "range": 170,
     "maximum_range": 260,
-    "stun_seconds": 1
+    "stun_seconds": 1,
+    "direction": "forward",
+    "front_offset_ratio": 0.5
   },
   "visual_scale": 1.08,
   "shield_orbit": {
@@ -198,7 +200,7 @@
       "category": "Ability 1",
       "name": "Titan Stomp",
       "unlock_level": 1,
-      "description": "Ground area physical damage and 1-second stun.",
+      "description": "Physical damage and 1-second stun to ground enemies in the forward area.",
       "cooldown": 16,
       "implemented": true
     },

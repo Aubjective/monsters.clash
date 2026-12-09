@@ -87,7 +87,10 @@
         "frames": [
           7,
           8
-        ]
+        ],
+        "return_speed": 180,
+        "recovery_seconds": 0.18,
+        "return_walk_frame_distance": 12
       },
       "visual_scale": 0.65,
       "combat_sheet": "assets/characters/c001/small-giant-slim-combat.png",
@@ -124,7 +127,10 @@
         "frames": [
           8,
           9
-        ]
+        ],
+        "return_speed": 180,
+        "recovery_seconds": 0.18,
+        "return_walk_frame_distance": 12
       },
       "visual_scale": 0.6,
       "combat_sheet": "assets/characters/c001/small-giant-tough-combat.png",
