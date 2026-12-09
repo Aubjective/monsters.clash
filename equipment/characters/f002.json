@@ -223,7 +223,8 @@
         "return_mode": "walk_with_attacks",
         "return_speed": 18,
         "steps_before_attack": 2,
-        "landing_recovery_seconds": 0.35
+        "landing_recovery_seconds": 0.18,
+        "return_animation": "normal_movement_and_basic_attack_only"
       }
     }
   ],

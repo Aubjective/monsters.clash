@@ -89,7 +89,7 @@
           8
         ],
         "return_speed": 24,
-        "recovery_seconds": 0.35,
+        "recovery_seconds": 0.18,
         "return_walk_frame_distance": 6,
         "return_steps_before_attack": 2
       },
@@ -110,7 +110,7 @@
           2
         ]
       },
-      "formation_offset": -65,
+      "formation_offset": -100,
       "formation_depth": -12
     },
     {
@@ -132,7 +132,7 @@
           9
         ],
         "return_speed": 24,
-        "recovery_seconds": 0.35,
+        "recovery_seconds": 0.18,
         "return_walk_frame_distance": 6,
         "return_steps_before_attack": 2
       },
@@ -180,8 +180,9 @@
           3
         ]
       },
-      "formation_offset": -100,
-      "formation_depth": 10
+      "formation_offset": -175,
+      "formation_depth": 10,
+      "range_multiplier": 1.25
     }
   ],
   "combat_columns": 4,
