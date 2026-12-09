@@ -158,3 +158,7 @@ Modify original modules directly; no unnecessary layers, helpers or overrides. S
 
 ## 22. Specification status
 Adventure auto-battle RPG; Character-centric combat; permanent Player progression; CSAI; individual BP upgrades; Trait companions; skill-based shields; collectible Monsters; Normal/Elite/Boss ranks; MSS; independent JSON; consistent fantasy art; direct modular data-driven development. This specification supersedes earlier combined body sheets and conflicting variable dimensions. The separated sheet engine migration and unimplemented mechanics are outstanding until verified. Generic schema and folder examples are proposed implementation standards.
+
+
+## Asset mapping update
+Per-entity JSON defines actual sheet rows, columns, source rectangles, source anchors and reference height. Uniform pixel dimensions are not mandatory. Frame semantics are configured independently of sheet layout. Giant Kinship now supplies exactly one permanent Young Giant with Triple Rock Throw and Leaping Slam; the former three companion variants are retired. Giant movement is 4×1 and combat 4×3; Young Giant movement is 4×1 and combat 2×2. Existing effect/projectile sheets retain their own mapping.

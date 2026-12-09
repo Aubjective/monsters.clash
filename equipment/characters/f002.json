@@ -21,7 +21,7 @@
   "sheet_rows": 1,
   "unlock_cost": 0,
   "series": "Earthroot",
-  "description": "Massive humanoid Giant with Heavy Axe attacks against ground and air, Titan Stomp and three permanent Small Giant companions.",
+  "description": "Tall forest Giant wielding a heavy stone axe against ground and air, with Titan Stomp and a permanent Young Giant companion.",
   "ability": "Titan Stomp",
   "movement": "walk",
   "upgrades": {
@@ -129,16 +129,16 @@
       3
     ],
     "ability1": [
-      8,
-      9
+      4,
+      5
     ],
     "ability2": [
-      10,
-      11
+      6,
+      7
     ],
     "ability3": [
-      12,
-      13
+      8,
+      9
     ]
   },
   "effect_frames": {
@@ -169,9 +169,9 @@
   },
   "trait": {
     "name": "Giant Kinship",
-    "description": "Slim Giant (Rock Throw and Leaping Slam), Tough Giant (Rock Throw and Bulldozer), and Chubby Giant (Triple Rock Throw) accompany Giant permanently. They have no independent HP.",
+    "description": "One permanent Young Giant companion follows Giant, throws three rocks and performs Leaping Slam. It has no independent HP and cannot be targeted.",
     "companion_id": "d002",
-    "count": 3,
+    "count": 1,
     "unlock_level": 1
   },
   "skill_catalog": [
@@ -234,7 +234,113 @@
   },
   "combat_sheet": "assets/characters/c001/giant-combat.png",
   "combat_columns": 4,
-  "combat_rows": 4,
+  "combat_rows": 3,
   "effects_columns": 4,
-  "effects_rows": 4
+  "effects_rows": 4,
+  "movement_art": {
+    "reference_height": 690,
+    "frames": [
+      [
+        40,
+        0,
+        415,
+        712,
+        247,
+        701
+      ],
+      [
+        511,
+        3,
+        500,
+        710,
+        760,
+        702
+      ],
+      [
+        1066,
+        6,
+        586,
+        706,
+        1354,
+        701
+      ],
+      [
+        1715,
+        0,
+        414,
+        712,
+        1921,
+        701
+      ]
+    ]
+  },
+  "combat_art": {
+    "reference_height": 320,
+    "frames": {
+      "2": [
+        775,
+        0,
+        327,
+        352,
+        939,
+        345
+      ],
+      "3": [
+        1130,
+        47,
+        406,
+        305,
+        1280,
+        344
+      ],
+      "4": [
+        61,
+        356,
+        314,
+        341,
+        210,
+        689
+      ],
+      "5": [
+        406,
+        404,
+        339,
+        294,
+        574,
+        691
+      ],
+      "6": [
+        798,
+        357,
+        303,
+        340,
+        949,
+        690
+      ],
+      "7": [
+        1150,
+        361,
+        360,
+        337,
+        1315,
+        690
+      ],
+      "8": [
+        46,
+        691,
+        277,
+        333,
+        185,
+        1014
+      ],
+      "9": [
+        414,
+        714,
+        324,
+        310,
+        570,
+        1014
+      ]
+    }
+  }
 }

@@ -1,16 +1,16 @@
 {
   "id": "d002",
-  "name": "Small Giant",
-  "description": "Ground support giant throws rocks at land and airborne enemies.",
+  "name": "Young Giant",
+  "description": "Permanent rear companion with Triple Rock Throw and Leaping Slam; no independent HP.",
   "type": "projectile",
   "unlock_cost": 0,
-  "max_active": 3,
+  "max_active": 1,
   "damage": 13,
   "interval_seconds": 2.4,
   "range": 425,
   "sheet_columns": 4,
   "series": "Earthroot",
-  "ability": "Rock Throw",
+  "ability": "Triple Rock Throw",
   "patrol": {
     "min_x": 65,
     "max_x": 95,
@@ -44,8 +44,8 @@
       2
     ],
     "basic": [
-      2,
-      3
+      0,
+      1
     ]
   },
   "projectile_sprite": "assets/characters/c001/rock-projectile.png",
@@ -71,11 +71,11 @@
   "attack_speed_inheritance": 1,
   "variants": [
     {
-      "id": "slim",
-      "name": "Slim Giant",
-      "sheet": "assets/characters/c001/small-giant-slim-movement.png",
-      "damage_inheritance": 0.3,
-      "projectiles": 1,
+      "id": "young",
+      "name": "Young Giant",
+      "sheet": "assets/characters/c001/young-giant-movement.png",
+      "damage_inheritance": 0.15,
+      "projectiles": 3,
       "ability": {
         "name": "Leaping Slam",
         "type": "leap",
@@ -85,8 +85,8 @@
         "radius": 55,
         "height": 115,
         "frames": [
-          7,
-          8
+          2,
+          3
         ],
         "return_speed": 24,
         "recovery_seconds": 0.18,
@@ -97,7 +97,7 @@
         "impact_stagger_seconds": 0.35
       },
       "visual_scale": 0.65,
-      "combat_sheet": "assets/characters/c001/small-giant-slim-combat.png",
+      "combat_sheet": "assets/characters/c001/young-giant-combat.png",
       "frames": {
         "idle": 0,
         "idle_loop": [
@@ -109,88 +109,167 @@
           2
         ],
         "basic": [
-          1,
-          2
-        ]
-      },
-      "formation_offset": -100,
-      "formation_depth": -30
-    },
-    {
-      "id": "tough",
-      "name": "Tough Giant",
-      "sheet": "assets/characters/c001/small-giant-tough-movement.png",
-      "damage_inheritance": 0.3,
-      "projectiles": 1,
-      "ability": {
-        "name": "Bulldozer",
-        "type": "charge",
-        "cooldown": 16,
-        "duration": 2,
-        "damage_inheritance": 0.5,
-        "range": 180,
-        "knockback": 35,
-        "frames": [
-          8,
-          9
-        ],
-        "return_speed": 24,
-        "recovery_seconds": 0.18,
-        "return_walk_frame_distance": 6,
-        "return_steps_before_attack": 2,
-        "landing_clearance": 38,
-        "impact_stagger_seconds": 0.35
-      },
-      "visual_scale": 0.6,
-      "combat_sheet": "assets/characters/c001/small-giant-tough-combat.png",
-      "frames": {
-        "idle": 0,
-        "idle_loop": [
           0,
-          3
-        ],
-        "walk": [
-          1,
-          2
-        ],
-        "basic": [
-          2,
-          3
+          1
         ]
       },
-      "formation_offset": 85,
-      "formation_depth": -30
-    },
-    {
-      "id": "chubby",
-      "name": "Chubby Giant",
-      "sheet": "assets/characters/c001/small-giant-chubby-movement.png",
-      "damage_inheritance": 0.15,
-      "projectiles": 3,
+      "formation_offset": -125,
+      "formation_depth": -30,
       "impact_radius": 25,
-      "visual_scale": 0.55,
-      "combat_sheet": "assets/characters/c001/small-giant-chubby-combat.png",
-      "frames": {
-        "idle": 0,
-        "idle_loop": [
-          0,
-          3
-        ],
-        "walk": [
-          1,
-          2
-        ],
-        "basic": [
-          2,
-          3
+      "range_multiplier": 1.25,
+      "combat_columns": 2,
+      "combat_rows": 2,
+      "movement_art": {
+        "reference_height": 580,
+        "frames": [
+          [
+            29,
+            64,
+            426,
+            600,
+            242,
+            654
+          ],
+          [
+            547,
+            69,
+            460,
+            600,
+            780,
+            659
+          ],
+          [
+            1095,
+            67,
+            465,
+            597,
+            1328,
+            654
+          ],
+          [
+            1670,
+            65,
+            427,
+            599,
+            1884,
+            654
+          ]
         ]
       },
-      "formation_offset": -175,
-      "formation_depth": 8,
-      "range_multiplier": 1.25
+      "combat_art": {
+        "reference_height": 565,
+        "frames": [
+          [
+            86,
+            16,
+            528,
+            585,
+            350,
+            591
+          ],
+          [
+            626,
+            40,
+            618,
+            557,
+            870,
+            587
+          ],
+          [
+            51,
+            739,
+            535,
+            464,
+            313,
+            1193
+          ],
+          [
+            680,
+            606,
+            552,
+            571,
+            956,
+            1167
+          ]
+        ]
+      }
     }
   ],
-  "combat_columns": 4,
-  "combat_rows": 4,
-  "sheet": "assets/characters/c001/small-giant-slim-movement.png"
+  "combat_columns": 2,
+  "combat_rows": 2,
+  "sheet": "assets/characters/c001/young-giant-movement.png",
+  "movement_art": {
+    "reference_height": 580,
+    "frames": [
+      [
+        29,
+        64,
+        426,
+        600,
+        242,
+        654
+      ],
+      [
+        547,
+        69,
+        460,
+        600,
+        780,
+        659
+      ],
+      [
+        1095,
+        67,
+        465,
+        597,
+        1328,
+        654
+      ],
+      [
+        1670,
+        65,
+        427,
+        599,
+        1884,
+        654
+      ]
+    ]
+  },
+  "combat_art": {
+    "reference_height": 565,
+    "frames": [
+      [
+        86,
+        16,
+        528,
+        585,
+        350,
+        591
+      ],
+      [
+        626,
+        40,
+        618,
+        557,
+        870,
+        587
+      ],
+      [
+        51,
+        739,
+        535,
+        464,
+        313,
+        1193
+      ],
+      [
+        680,
+        606,
+        552,
+        571,
+        956,
+        1167
+      ]
+    ]
+  }
 }
