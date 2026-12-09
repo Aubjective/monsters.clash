@@ -154,7 +154,16 @@
             1884,
             654
           ]
-        ]
+        ],
+        "sheet_size": [
+          2172,
+          724
+        ],
+        "hair_motion": {
+          "amplitude": 1.1,
+          "frequency": 2.6,
+          "top_fraction": 0.2
+        }
       },
       "combat_art": {
         "reference_height": 565,
@@ -191,13 +200,19 @@
             956,
             1167
           ]
-        ]
+        ],
+        "hair_motion": {
+          "amplitude": 0.65,
+          "frequency": 3,
+          "top_fraction": 0.15
+        }
       },
       "throw_origin": {
         "x": 0.33,
         "y": -0.57
       },
-      "throw_arc_height": 55
+      "throw_arc_height": 55,
+      "lobby_height": 115
     }
   ],
   "combat_columns": 2,
@@ -238,7 +253,16 @@
         1884,
         654
       ]
-    ]
+    ],
+    "sheet_size": [
+      2172,
+      724
+    ],
+    "hair_motion": {
+      "amplitude": 1.1,
+      "frequency": 2.6,
+      "top_fraction": 0.2
+    }
   },
   "combat_art": {
     "reference_height": 565,
@@ -275,6 +299,11 @@
         956,
         1167
       ]
-    ]
+    ],
+    "hair_motion": {
+      "amplitude": 0.65,
+      "frequency": 3,
+      "top_fraction": 0.15
+    }
   }
 }

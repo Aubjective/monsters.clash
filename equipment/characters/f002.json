@@ -272,7 +272,16 @@
         1921,
         701
       ]
-    ]
+    ],
+    "sheet_size": [
+      2172,
+      724
+    ],
+    "hair_motion": {
+      "amplitude": 1.6,
+      "frequency": 2.1,
+      "top_fraction": 0.24
+    }
   },
   "combat_art": {
     "reference_height": 320,
@@ -341,6 +350,12 @@
         570,
         1014
       ]
+    },
+    "hair_motion": {
+      "amplitude": 0.8,
+      "frequency": 3,
+      "top_fraction": 0.18
     }
-  }
+  },
+  "lobby_height": 185
 }
