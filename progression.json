@@ -57,7 +57,9 @@
     "ally_wait_clearance": 18,
     "ally_wait_resume_clearance": 45,
     "enemy_pressure_per_ally": 0.14,
-    "enemy_pressure_max_multiplier": 2.25
+    "enemy_pressure_max_multiplier": 2.25,
+    "ground_min_y": 366,
+    "ground_max_y": 410
   },
   "rank_bonus_pct": {
     "normal": {

@@ -105,8 +105,8 @@
   ],
   "recovery_action": "Heal",
   "recovery_hp_per_bp": 20,
-  "move_speed": 12,
-  "walk_frame_distance": 2.6,
+  "move_speed": 9,
+  "walk_frame_distance": 4,
   "attributes": {
     "con": 16,
     "str": 16,
@@ -218,7 +218,13 @@
       "unlock_level": 15,
       "description": "Leap, strike airborne enemies, then land with a powerful ground shockwave.",
       "cooldown": 40,
-      "implemented": false
+      "implemented": false,
+      "recovery": {
+        "return_mode": "walk_with_attacks",
+        "return_speed": 18,
+        "steps_before_attack": 2,
+        "landing_recovery_seconds": 0.35
+      }
     }
   ],
   "effect_visual_scale": {

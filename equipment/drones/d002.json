@@ -16,9 +16,9 @@
     "max_x": 95,
     "period_seconds": 12,
     "vertical_amplitude": 0,
-    "formation_spacing": 110,
-    "lane_spacing": 28,
-    "follow_gap": 115
+    "formation_spacing": 50,
+    "lane_spacing": 14,
+    "follow_gap": 65
   },
   "sheet_rows": 1,
   "damage_type": "physical",
@@ -88,9 +88,10 @@
           7,
           8
         ],
-        "return_speed": 180,
-        "recovery_seconds": 0.18,
-        "return_walk_frame_distance": 12
+        "return_speed": 24,
+        "recovery_seconds": 0.35,
+        "return_walk_frame_distance": 6,
+        "return_steps_before_attack": 2
       },
       "visual_scale": 0.65,
       "combat_sheet": "assets/characters/c001/small-giant-slim-combat.png",
@@ -108,7 +109,9 @@
           1,
           2
         ]
-      }
+      },
+      "formation_offset": -65,
+      "formation_depth": -12
     },
     {
       "id": "tough",
@@ -128,9 +131,10 @@
           8,
           9
         ],
-        "return_speed": 180,
-        "recovery_seconds": 0.18,
-        "return_walk_frame_distance": 12
+        "return_speed": 24,
+        "recovery_seconds": 0.35,
+        "return_walk_frame_distance": 6,
+        "return_steps_before_attack": 2
       },
       "visual_scale": 0.6,
       "combat_sheet": "assets/characters/c001/small-giant-tough-combat.png",
@@ -148,7 +152,9 @@
           2,
           3
         ]
-      }
+      },
+      "formation_offset": 85,
+      "formation_depth": -12
     },
     {
       "id": "chubby",
@@ -173,7 +179,9 @@
           2,
           3
         ]
-      }
+      },
+      "formation_offset": -100,
+      "formation_depth": 10
     }
   ],
   "combat_columns": 4,
