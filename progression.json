@@ -313,7 +313,8 @@
     "power_regen_per_second": 1,
     "run_sp_per_level": 3,
     "run_sp_upgrade_cost": 70,
-    "run_sp_max_level": 10
+    "run_sp_max_level": 10,
+    "starting_power": 1
   },
   "character_attributes": {
     "points_per_player_level": 5,

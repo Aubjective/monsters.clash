@@ -1033,7 +1033,7 @@ function reset(){
  towerLayout.height=160*(characterConfigs.ally?.visual_scale||1);towerLayout.x=progression.defence.character_start_x;TOWER_APPROACH.ally=towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;
  chooseRandomStage();
  const cfg=progression.defence;
- state={preparing:true,countdown:0,characterMoving:false,availablePower:playerStats().power+(run.spLevel||0)*progression.player.run_sp_per_level,units:[],allyBase:CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,towerShield:CharacterUpgrades.createShield(run,equipmentConfig),shieldAttackTimer:0,time:0,ended:false,victory:false,rewarded:false,roundCoins:0,kills:0,spawned:0,finalRank:run.battle>=cfg.first_elite_round?(run.battle>=cfg.first_boss_round&&run.battle%cfg.boss_every===0?'boss':'elite'):null,finalSpawned:false,portalUnlocked:false,portalAge:0,portalExit:0,finalPhase:false,finalMinionsRemaining:run.battle>=cfg.character_extended_stage?cfg.final_minions_extended:cfg.final_minions_short,arrivalTime:null,breakLeft:cfg.round_break_seconds,droneTimers:[],droneAim:[],earnings:[],generatorPulse:0};
+ state={preparing:true,countdown:0,characterMoving:false,availablePower:Math.min(progression.player.starting_power,playerStats().power+(run.spLevel||0)*progression.player.run_sp_per_level),units:[],allyBase:CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,towerShield:CharacterUpgrades.createShield(run,equipmentConfig),shieldAttackTimer:0,time:0,ended:false,victory:false,rewarded:false,roundCoins:0,kills:0,spawned:0,finalRank:run.battle>=cfg.first_elite_round?(run.battle>=cfg.first_boss_round&&run.battle%cfg.boss_every===0?'boss':'elite'):null,finalSpawned:false,portalUnlocked:false,portalAge:0,portalExit:0,finalPhase:false,finalMinionsRemaining:run.battle>=cfg.character_extended_stage?cfg.final_minions_extended:cfg.final_minions_short,arrivalTime:null,breakLeft:cfg.round_break_seconds,droneTimers:[],droneAim:[],earnings:[],generatorPulse:0};
  state.allyBase=Math.max(1,state.allyBase-(run.characterDamage||0));if(state.towerShield.max>0)state.towerShield.hp=Math.max(1,state.towerShield.max-(run.shieldDamage||0));if(characterConfigs.ally.trait?.companion_id){run.drones=characterConfigs.ally.trait.count;run.droneHp=[];}else if(run.previousDroneMax){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.droneHp=run.droneHp.map(h=>Math.max(1,Math.min(max,h+max-run.previousDroneMax)));}if(!characterConfigs.ally.trait?.companion_id&&!run.previousDroneMax){run.drones=equipmentConfig.drone_max;run.droneHp=Array(run.drones).fill(CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp);}refreshCoinDisplays();
  cooldowns={ally:{},enemy:{}};enemyTimer=2;
  towerCooldowns.ally=1;
@@ -1050,20 +1050,13 @@ function reset(){
  renderUpgrades();$('status').textContent='Prepare for battle.';
 }
 function teamCount(side){return state.units.filter(u=>u.hp>0&&u.side===side).length}
-function maxTeamUnits(){return Math.max(1,Number(battleRules.summoning?.max_active_per_team)||10)}
-function unitCap(m){
- const limits=battleRules.summoning?.tier_caps||{};
- const tier=String(m.deployment?.summon_tier||m.tier||m.rarity||'common').toLowerCase();
- const tierLimit=Number(limits[tier]||battleRules.summoning?.default_max_active_per_monster||3);
- const explicit=Number(m.deployment?.max_active_copies)||tierLimit;
- return Math.max(1,Math.min(tierLimit,explicit));
-}
+function maxTeamUnits(){return Math.max(1,Number(battleRules.summoning?.max_active_per_team)||progression.team.starting_slots)}
 function accompanyingCount(side,id){return state.units.filter(u=>u.hp>0&&u.side===side&&u.m.id===id).length}
 function summonPowerCost(m){return Math.max(1,Number(m.deployment?.summon_power_cost)||10);}
 function canSummon(m,side){
  if(side<0)return !state.ended&&teamCount(side)<maxTeamUnits();
  if(view!=='battle'||battleMenuOpen||state.portalUnlocked||state.preparing||!team.includes(m.id))return false;
- return !state.ended&&state.availablePower>=summonPowerCost(m)&&teamCount(side)<maxTeamUnits()&&accompanyingCount(side,m.id)<unitCap(m)&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0);
+ return !state.ended&&state.availablePower>=summonPowerCost(m)&&teamCount(side)<maxTeamUnits()&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0);
 }
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
 
@@ -1765,9 +1758,9 @@ function draw(){
  for(const m of roster){
   const btn=$('card_'+m.id);if(!btn)continue;
   btn.style.display=team.includes(m.id)?'flex':'none';
-  const remaining=(cooldowns.ally[m.id]||0),active=accompanyingCount(1,m.id),cap=unitCap(m);
+  const remaining=(cooldowns.ally[m.id]||0),active=accompanyingCount(1,m.id);
   const info=$('cooldown_'+m.id);
-  if(info)info.textContent=remaining>0?remaining.toFixed(1)+'s':active>=cap?active+'/'+cap+' Deployed':teamCount(1)>=maxTeamUnits()?'Battlefield Full':state.availablePower<summonPowerCost(m)?'Need '+summonPowerCost(m)+' SP':active+'/'+cap+' · '+summonPowerCost(m)+' SP';
+  if(info)info.textContent=teamCount(1)>=maxTeamUnits()?'Battlefield Full':remaining>0?remaining.toFixed(1)+'s':state.availablePower<summonPowerCost(m)?'Need '+summonPowerCost(m)+' SP':active+' active · '+summonPowerCost(m)+' SP';
   btn.disabled=!canSummon(m,1);
  }
 }
@@ -1896,7 +1889,7 @@ function renderTeam(){
   const copy=document.createElement('div');copy.className='equipment-copy';
   const name=document.createElement('strong'),detail=document.createElement('small'),stats=document.createElement('small');
   name.textContent=m.name;detail.textContent=[m.element,m.attack?.type,m.role,m.attack?.damage_type].filter(Boolean).join(' · ');
-  stats.textContent=summonPowerCost(m)+' SP · '+Number((m.deployment.cooldown_seconds).toFixed(2))+'s cooldown · Max '+unitCap(m);copy.append(name,detail,stats);
+  stats.textContent=summonPowerCost(m)+' SP · '+Number((m.deployment.cooldown_seconds).toFixed(2))+'s cooldown';copy.append(name,detail,stats);
   const actions=document.createElement('div');actions.className='equipment-actions';
   const select=document.createElement('button'),info=document.createElement('button');
   const cost=Number(m.unlock_cost??progression.defence.monster_unlock_cost);
