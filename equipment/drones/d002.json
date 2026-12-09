@@ -94,7 +94,12 @@
         "return_steps_before_attack": 2,
         "landing_clearance": 38,
         "knockback": 48,
-        "impact_stagger_seconds": 0.35
+        "impact_stagger_seconds": 0.35,
+        "return_mode": "jump",
+        "return_jump_height": 85,
+        "return_jump_speed": 220,
+        "return_jump_min_seconds": 0.65,
+        "return_jump_prepare": 0.18
       },
       "visual_scale": 0.65,
       "combat_sheet": "assets/characters/c001/young-giant-combat.png",
