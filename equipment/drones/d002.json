@@ -20,7 +20,7 @@
     "lane_spacing": 28,
     "follow_gap": 115
   },
-  "sheet_rows": 5,
+  "sheet_rows": 1,
   "damage_type": "physical",
   "projectile_type": "rock",
   "projectile_length": 9,
@@ -34,29 +34,37 @@
     "int": 2
   },
   "frames": {
-    "idle": 2,
+    "idle": 0,
+    "idle_loop": [
+      0,
+      3
+    ],
     "walk": [
-      4,
-      5
+      1,
+      2
     ],
     "basic": [
-      8,
-      9
+      2,
+      3
     ]
   },
   "projectile_sprite": "assets/characters/c001/rock-projectile.png",
   "projectile_frames": {
     "flight": [
       0,
-      1
+      1,
+      2,
+      3
     ],
     "impact": [
-      3,
-      4
+      4,
+      5,
+      6,
+      7
     ]
   },
   "projectile_columns": 4,
-  "projectile_rows": 5,
+  "projectile_rows": 4,
   "permanent": true,
   "targetable": false,
   "damage_inheritance": 0.4,
@@ -65,7 +73,7 @@
     {
       "id": "slim",
       "name": "Slim Giant",
-      "sheet": "assets/characters/c001/small-giant-slim.png",
+      "sheet": "assets/characters/c001/small-giant-slim-movement.png",
       "damage_inheritance": 0.3,
       "projectiles": 1,
       "ability": {
@@ -77,16 +85,32 @@
         "radius": 55,
         "height": 115,
         "frames": [
-          14,
-          15
+          7,
+          8
         ]
       },
-      "visual_scale": 0.65
+      "visual_scale": 0.65,
+      "combat_sheet": "assets/characters/c001/small-giant-slim-combat.png",
+      "frames": {
+        "idle": 0,
+        "idle_loop": [
+          0,
+          3
+        ],
+        "walk": [
+          1,
+          2
+        ],
+        "basic": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "tough",
       "name": "Tough Giant",
-      "sheet": "assets/characters/c001/small-giant-tough.png",
+      "sheet": "assets/characters/c001/small-giant-tough-movement.png",
       "damage_inheritance": 0.3,
       "projectiles": 1,
       "ability": {
@@ -98,20 +122,55 @@
         "range": 180,
         "knockback": 35,
         "frames": [
-          14,
-          15
+          8,
+          9
         ]
       },
-      "visual_scale": 0.6
+      "visual_scale": 0.6,
+      "combat_sheet": "assets/characters/c001/small-giant-tough-combat.png",
+      "frames": {
+        "idle": 0,
+        "idle_loop": [
+          0,
+          3
+        ],
+        "walk": [
+          1,
+          2
+        ],
+        "basic": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "chubby",
       "name": "Chubby Giant",
-      "sheet": "assets/characters/c001/small-giant-chubby.png",
+      "sheet": "assets/characters/c001/small-giant-chubby-movement.png",
       "damage_inheritance": 0.15,
       "projectiles": 3,
       "impact_radius": 25,
-      "visual_scale": 0.55
+      "visual_scale": 0.55,
+      "combat_sheet": "assets/characters/c001/small-giant-chubby-combat.png",
+      "frames": {
+        "idle": 0,
+        "idle_loop": [
+          0,
+          3
+        ],
+        "walk": [
+          1,
+          2
+        ],
+        "basic": [
+          2,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "combat_columns": 4,
+  "combat_rows": 4,
+  "sheet": "assets/characters/c001/small-giant-slim-movement.png"
 }

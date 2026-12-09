@@ -1,7 +1,7 @@
 {
   "id": "f002",
   "name": "Giant",
-  "sheet": "assets/characters/c001/giant.png",
+  "sheet": "assets/characters/c001/giant-movement.png",
   "max_hp": 2600,
   "abilities": [],
   "basic_attack": {
@@ -18,12 +18,11 @@
     "impact_visual_scale": 2.1
   },
   "sheet_columns": 4,
-  "sheet_rows": 5,
+  "sheet_rows": 1,
   "unlock_cost": 0,
   "series": "Earthroot",
-  "description": "Grounded stone giant with close-range axe attacks against ground and air and a wide ground-only Titan Stomp.",
+  "description": "Massive humanoid Giant with Heavy Axe attacks against ground and air, Titan Stomp and three permanent Small Giant companions.",
   "ability": "Titan Stomp",
-  "hp_bar": "assets/characters/f002/earthroot-hp-bar.png",
   "movement": "walk",
   "upgrades": {
     "attack": {
@@ -104,78 +103,6 @@
   ],
   "recovery_action": "Heal",
   "recovery_hp_per_bp": 20,
-  "hp_bar_fill": [
-    0.235,
-    0.4,
-    0.92,
-    0.62
-  ],
-  "lantern_anchors": [
-    [
-      0.18,
-      0.28
-    ],
-    [
-      0.17,
-      0.27
-    ],
-    [
-      0.14,
-      0.27
-    ],
-    [
-      0.14,
-      0.27
-    ],
-    [
-      0.19,
-      0.26
-    ],
-    [
-      0.17,
-      0.26
-    ],
-    [
-      0.16,
-      0.26
-    ],
-    [
-      0.14,
-      0.26
-    ],
-    [
-      0.18,
-      0.28
-    ],
-    [
-      0.17,
-      0.28
-    ],
-    [
-      0.13,
-      0.28
-    ],
-    [
-      0.14,
-      0.28
-    ],
-    [
-      0.17,
-      0.29
-    ],
-    [
-      0.16,
-      0.29
-    ],
-    [
-      0.14,
-      0.29
-    ],
-    [
-      0.13,
-      0.29
-    ]
-  ],
   "move_speed": 12,
   "walk_frame_distance": 2.6,
   "attributes": {
@@ -186,52 +113,56 @@
   },
   "effects_sheet": "assets/characters/c001/giant-effects.png",
   "frames": {
-    "idle": 2,
+    "idle": 0,
+    "idle_loop": [
+      0,
+      3
+    ],
     "walk": [
-      4,
-      5
+      1,
+      2
     ],
     "basic": [
+      2,
+      3
+    ],
+    "ability1": [
       8,
       9
     ],
-    "ability1": [
-      14,
-      15
-    ],
     "ability2": [
-      16,
-      17
+      10,
+      11
     ],
     "ability3": [
-      18,
-      19
+      12,
+      13
     ]
   },
   "effect_frames": {
     "basic": [
+      2,
+      3
+    ],
+    "passive1": [
+      4,
+      5
+    ],
+    "passive2": [
+      6,
+      7
+    ],
+    "ability1": [
       8,
       9
     ],
-    "passive1": [
+    "ability2": [
       10,
       11
     ],
-    "passive2": [
+    "ability3": [
       12,
       13
-    ],
-    "ability1": [
-      14,
-      15
-    ],
-    "ability2": [
-      16,
-      17
-    ],
-    "ability3": [
-      18,
-      19
     ]
   },
   "trait": {
@@ -291,5 +222,10 @@
   "effect_visual_scale": {
     "basic": 1.18,
     "ability1": 1.2
-  }
+  },
+  "combat_sheet": "assets/characters/c001/giant-combat.png",
+  "combat_columns": 4,
+  "combat_rows": 4,
+  "effects_columns": 4,
+  "effects_rows": 4
 }

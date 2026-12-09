@@ -7,157 +7,6 @@
     {
       "id": "f002",
       "file": "equipment/characters/f002.json"
-    },
-    {
-      "id": "f001",
-      "name": "Sentinel Guardian",
-      "sheet": "assets/characters/f001/sentinel-guardian.png",
-      "max_hp": 1900,
-      "abilities": [],
-      "basic_attack": {
-        "type": "laser",
-        "range": 720,
-        "damage": 9,
-        "cooldown_seconds": 0.8,
-        "minimum_interval_seconds": 0.18,
-        "damage_type": "physical",
-        "maximum_range": 720
-      },
-      "sheet_columns": 1,
-      "sheet_rows": 1,
-      "unlock_cost": 500,
-      "series": "Sentinel",
-      "description": "Floating assault guardian with a rapid laser and five-second flame cone.",
-      "ability": "Flamethrower",
-      "hp_bar": "assets/characters/f001/sentinel-hp-bar.png",
-      "movement": "low_hover",
-      "upgrades": {
-        "attack": {
-          "label": "Laser damage",
-          "step": 0.1,
-          "cost": 75
-        },
-        "character_hp": {
-          "label": "Maximum HP",
-          "step": 150,
-          "cost": 80
-        },
-        "character_speed": {
-          "label": "Attack speed",
-          "step": 0.16,
-          "cost": 65
-        },
-        "character_penetration": {
-          "label": "Armour penetration",
-          "step": 5,
-          "cost": 90
-        },
-        "character_def": {
-          "label": "Physical defence",
-          "step": 2,
-          "cost": 80
-        },
-        "character_res": {
-          "label": "Magical defence",
-          "step": 2,
-          "cost": 80
-        },
-        "character_skill_damage": {
-          "label": "Flame and burn damage",
-          "step": 0.14,
-          "cost": 90
-        },
-        "character_skill_cooldown": {
-          "label": "Skill cooldown reduction",
-          "step": 0.5,
-          "cost": 100
-        },
-        "character_skill_range": {
-          "label": "Flame range",
-          "step": 5,
-          "cost": 80
-        }
-      },
-      "def": 10,
-      "res": 5,
-      "render_mode": "guardian",
-      "muzzles": {
-        "laser": [
-          0.475,
-          0.71
-        ],
-        "flame": [
-          0.728,
-          0.48
-        ]
-      },
-      "lights": {
-        "visor": [
-          0.522,
-          0.302,
-          0.057,
-          0.024
-        ],
-        "core": [
-          0.491,
-          0.528,
-          0.038,
-          0.06
-        ]
-      },
-      "skill": {
-        "name": "Flamethrower",
-        "damage_type": "magical",
-        "duration_seconds": 5,
-        "cooldown_seconds": 16,
-        "minimum_cooldown_seconds": 8,
-        "range": 336,
-        "maximum_range": 432,
-        "cone_half_angle": 0.48,
-        "damage_per_second": 12,
-        "burn_duration_seconds": 3,
-        "burn_damage_per_second": 3
-      },
-      "visual_scale": 0.85,
-      "aim": {
-        "max_tilt_degrees": 25,
-        "tracking_speed": 9
-      },
-      "shield_orbit": {
-        "rx": 84,
-        "ry": 43,
-        "plate_scale": 0.7
-      },
-      "shield_center": [
-        0.47,
-        0.55
-      ],
-      "hover_anchor": [
-        0.43,
-        0.55
-      ],
-      "lighting": {
-        "warning_hp": 0.5,
-        "smoke_hp": 0.1,
-        "healthy_speed": 2.8,
-        "warning_speed": 6
-      },
-      "retreat": {
-        "trigger_distance": 155,
-        "minimum_enemies": 2,
-        "speed": 12,
-        "max_distance": 78,
-        "reset_clear_seconds": 3,
-        "retarget_margin": 35
-      },
-      "recovery_action": "Repair",
-      "recovery_hp_per_bp": 20,
-      "attributes": {
-        "con": 10,
-        "str": 10,
-        "agi": 15,
-        "int": 5
-      }
     }
   ],
   "default_shield": "s001",
@@ -176,7 +25,6 @@
       "orbit_speed": 0.85,
       "series": "Sentinel",
       "ability": "Mirror Barrier",
-      "sprite": "assets/shields/s001/sentinel-shield.png",
       "render_mode": "procedural",
       "upgrades": {
         "shield": {
@@ -220,79 +68,6 @@
   ],
   "drones": [
     {
-      "id": "d001",
-      "name": "Sentinel Drone",
-      "description": "Floating Sentinel combat drone firing short blue laser bolts. Patrols ahead of the character.",
-      "type": "projectile",
-      "unlock_cost": 0,
-      "deploy_cost": 80,
-      "max_active": 3,
-      "damage": 7,
-      "interval_seconds": 1.8,
-      "range": 320,
-      "sheet": "assets/drones/d001/sentinel-drone-sheet.png",
-      "sheet_columns": 1,
-      "series": "Sentinel",
-      "ability": "Sentry Fire",
-      "patrol": {
-        "min_x": 270,
-        "max_x": 525,
-        "period_seconds": 9,
-        "vertical_amplitude": 7
-      },
-      "sheet_rows": 1,
-      "upgrades": {
-        "drone": {
-          "label": "Deploy drone",
-          "step": 1,
-          "cost": 80
-        },
-        "drone_damage": {
-          "label": "Drone damage",
-          "step": 0.1,
-          "cost": 65
-        },
-        "drone_speed": {
-          "label": "Drone attack speed",
-          "step": 0.15,
-          "cost": 70
-        },
-        "drone_range": {
-          "label": "Drone range",
-          "step": 20,
-          "cost": 60
-        },
-        "drone_penetration": {
-          "label": "Drone penetration",
-          "step": 5,
-          "cost": 85
-        },
-        "drone_hp": {
-          "label": "Drone maximum HP",
-          "step": 20,
-          "cost": 80
-        }
-      },
-      "damage_type": "physical",
-      "lighting": {
-        "healthy_speed": 2.8
-      },
-      "projectile_type": "laser",
-      "projectile_length": 9,
-      "projectile_speed": 1300,
-      "max_hp": 240,
-      "def": 0,
-      "res": 0,
-      "recovery_action": "Repair",
-      "recovery_hp_per_bp": 20,
-      "attributes": {
-        "con": 5,
-        "str": 5,
-        "agi": 8,
-        "int": 2
-      }
-    },
-    {
       "id": "d002",
       "file": "equipment/drones/d002.json"
     }
@@ -305,7 +80,6 @@
       "series": "Sentinel",
       "description": "Small protected floating generator producing Battle Points. Cannot be attacked.",
       "ability": "BP Production",
-      "sprite": "assets/generators/g001/sentinel-generator.png",
       "unlock_cost": 0,
       "upgrade_cost": 100,
       "income_per_level": 8,
@@ -325,10 +99,6 @@
       "lighting": {
         "healthy_speed": 2.8
       }
-    },
-    {
-      "id": "g002",
-      "file": "equipment/generators/g002.json"
     }
   ],
   "weapons": [
@@ -337,8 +107,7 @@
       "name": "Sentinel Arrow",
       "damage_type": "physical",
       "damage_bonus": 0,
-      "penetration_bonus": 0,
-      "sprite": "assets/weapons/w001/sentinel-arrow.png"
+      "penetration_bonus": 0
     }
   ],
   "mechanical_limits": {
