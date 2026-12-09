@@ -88,9 +88,9 @@
           2,
           3
         ],
-        "return_speed": 24,
+        "return_speed": 13,
         "recovery_seconds": 0.18,
-        "return_walk_frame_distance": 6,
+        "return_walk_frame_distance": 5,
         "return_steps_before_attack": 2,
         "landing_clearance": 38,
         "knockback": 48,
@@ -192,7 +192,12 @@
             1167
           ]
         ]
-      }
+      },
+      "throw_origin": {
+        "x": 0.33,
+        "y": -0.57
+      },
+      "throw_arc_height": 55
     }
   ],
   "combat_columns": 2,
