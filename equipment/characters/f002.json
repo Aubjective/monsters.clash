@@ -55,21 +55,6 @@
       "step": 2,
       "cost": 80
     },
-    "character_skill_damage": {
-      "label": "Stomp damage",
-      "step": 0.14,
-      "cost": 90
-    },
-    "character_skill_cooldown": {
-      "label": "Skill cooldown reduction",
-      "step": 0.5,
-      "cost": 100
-    },
-    "character_skill_range": {
-      "label": "Stomp radius",
-      "step": 5,
-      "cost": 80
-    },
     "character_range": {
       "label": "Axe reach",
       "step": 4,
@@ -399,7 +384,11 @@
       "ratio": 0.15,
       "ratio_per_level": 0.01,
       "ratio_cap": 0.65,
-      "duration": 6
+      "duration": 6,
+      "duration_per_level": 0.1,
+      "max_duration": 10,
+      "cooldown_reduction_per_level": 0.15,
+      "minimum_cooldown": 15
     },
     "ultimate": {
       "cooldown": 40,
@@ -407,7 +396,15 @@
       "radius": 115,
       "damage_multiplier": 3.2,
       "duration": 1.1,
-      "height": 100
+      "height": 100,
+      "radius_per_level": 1,
+      "maximum_radius": 175,
+      "cooldown_reduction_per_level": 0.2,
+      "minimum_cooldown": 24
+    },
+    "stomp": {
+      "range_per_level": 2,
+      "cooldown_reduction_per_level": 0.15
     }
   }
 }
