@@ -69,35 +69,36 @@
     "type": "ground_thump",
     "damage_type": "physical",
     "damage": 95,
-    "duration_seconds": 1.15,
+    "duration_seconds": 2.1,
     "cooldown_seconds": 16,
     "minimum_cooldown_seconds": 8,
     "range": 170,
     "maximum_range": 260,
     "stun_seconds": 1,
     "direction": "forward",
-    "impact_fraction": 0.45,
     "recovery_seconds": 0.7,
-    "effect_duration": 1.35,
+    "effect_duration": 0.5,
     "effect_scale": 1.2,
-    "zone_radius_ratio": 0.4,
+    "zone_radius_ratio": 0.36,
     "impact_zones": [
       {
-        "offset_ratio": 0.4,
+        "offset_ratio": 0.25,
         "damage_multiplier": 1
       },
       {
-        "offset_ratio": 0.5,
+        "offset_ratio": 0.55,
         "damage_multiplier": 0.5
       },
       {
-        "offset_ratio": 0.6,
+        "offset_ratio": 0.85,
         "damage_multiplier": 0.25
       }
     ],
     "knockback_distance": 48,
     "knockback_min_hits": 2,
-    "stun_min_hits": 3
+    "stun_min_hits": 3,
+    "first_impact_seconds": 0.45,
+    "impact_interval_seconds": 0.55
   },
   "visual_scale": 1.08,
   "shield_orbit": {
@@ -217,7 +218,7 @@
       "category": "Ability 1",
       "name": "Titan Stomp",
       "unlock_level": 1,
-      "description": "Stomp forward with three overlapping ground impacts dealing 100%, 50% and 25% physical damage. Two hits knock back; three hits also stun for 1 second.",
+      "description": "Three sequential forward stomps, each farther than the last, dealing 100%, 50% and 25% physical damage. Two hits knock back; three hits also stun for 1 second.",
       "cooldown": 16,
       "implemented": true,
       "id": "stomp",
@@ -243,7 +244,7 @@
       "category": "Ability 3",
       "name": "Colossal Impact",
       "unlock_level": 15,
-      "description": "Aim ahead of Giant and strike the selected battlefield area with a circular shockwave.",
+      "description": "Aim anywhere within a wide circular cast range and strike the selected battlefield area with a circular shockwave.",
       "cooldown": 40,
       "implemented": true,
       "recovery": {
@@ -425,7 +426,7 @@
     },
     "ultimate": {
       "cooldown": 40,
-      "range": 300,
+      "range": 450,
       "radius": 115,
       "damage_multiplier": 3.2,
       "duration": 1.1,
@@ -434,8 +435,7 @@
       "maximum_radius": 175,
       "cooldown_reduction_per_level": 0.2,
       "minimum_cooldown": 24,
-      "recovery_seconds": 0.65,
-      "targeting_angle": 180
+      "recovery_seconds": 0.65
     },
     "stomp": {
       "range_per_level": 2,
