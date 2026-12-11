@@ -257,16 +257,14 @@
         }
       ],
       "attributes": [
-        "skill_power_pct",
-        "skill_cooldown_reduction_pct",
-        "summoned_damage_pct",
-        "curse_max_hp_pct_per_second",
-        "curse_resistance_pct",
-        "dark_damage_resistance_pct",
-        "night_damage_bonus_pct"
+        "max_hp",
+        "physical_attack",
+        "magical_attack",
+        "physical_defence",
+        "magical_defence",
+        "attack_speed_pct",
+        "movement_speed_pct"
       ],
-      "items": [],
-      "loot_enabled": false,
       "elements": [
         "neutral",
         "nature",
@@ -295,20 +293,15 @@
         "sprite"
       ],
       "attribute_limits": {
-        "curse_resistance_pct": [
+        "attack_speed_pct": [
           0,
           100
         ],
-        "dark_damage_resistance_pct": [
+        "movement_speed_pct": [
           0,
-          100
-        ],
-        "skill_cooldown_reduction_pct": [
-          0,
-          100
+          50
         ]
-      },
-      "effects_enabled": false
+      }
     },
     "power_regen_per_second": 1,
     "run_sp_per_level": 3,
