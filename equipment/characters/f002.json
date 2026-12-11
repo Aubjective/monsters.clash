@@ -72,17 +72,17 @@
     "duration_seconds": 2.1,
     "cooldown_seconds": 16,
     "minimum_cooldown_seconds": 8,
-    "range": 170,
-    "maximum_range": 260,
+    "range": 340,
+    "maximum_range": 430,
     "stun_seconds": 1,
     "direction": "forward",
     "recovery_seconds": 0.7,
     "effect_duration": 0.5,
     "effect_scale": 1.2,
-    "zone_radius_ratio": 0.36,
+    "zone_radius_ratio": 0.35,
     "impact_zones": [
       {
-        "offset_ratio": 0.25,
+        "offset_ratio": 0.22,
         "damage_multiplier": 1
       },
       {
@@ -90,7 +90,7 @@
         "damage_multiplier": 0.5
       },
       {
-        "offset_ratio": 0.85,
+        "offset_ratio": 0.88,
         "damage_multiplier": 0.25
       }
     ],
