@@ -63,26 +63,24 @@
         "interval_ms": 145
       },
       "impact": {
+        "gain": 0.65,
+        "interval_ms": 65,
+        "priority": 2,
         "layers": [
           {
-            "frequency": 115,
-            "end": 48,
-            "duration": 0.21,
-            "level": 0.85,
-            "delay": 0,
-            "wave": "sine"
+            "wave": "sine",
+            "frequency": 105,
+            "end": 35,
+            "duration": 0.38,
+            "level": 0.9
           },
           {
             "noise": true,
-            "cutoff": 480,
-            "duration": 0.13,
-            "level": 0.5,
-            "delay": 0,
-            "band": 100
+            "cutoff": 450,
+            "duration": 0.24700000000000003,
+            "level": 0.65
           }
-        ],
-        "gain": 0.18,
-        "interval_ms": 130
+        ]
       },
       "collapse": {
         "layers": [
@@ -260,26 +258,24 @@
         "priority": 2
       },
       "tower_hit": {
+        "gain": 0.7,
+        "interval_ms": 120,
+        "priority": 2,
         "layers": [
           {
-            "frequency": 75,
+            "wave": "sine",
+            "frequency": 95,
             "end": 35,
-            "duration": 0.33,
-            "level": 0.9,
-            "delay": 0,
-            "wave": "sine"
+            "duration": 0.42,
+            "level": 0.9
           },
           {
             "noise": true,
-            "cutoff": 330,
-            "duration": 0.2,
-            "level": 0.65,
-            "delay": 0,
-            "band": 100
+            "cutoff": 450,
+            "duration": 0.273,
+            "level": 0.65
           }
-        ],
-        "gain": 0.65,
-        "interval_ms": 100
+        ]
       },
       "arrow": {
         "layers": [
@@ -1028,6 +1024,66 @@
             "duration": 0.17,
             "delay": 0.07,
             "level": 0.4
+          }
+        ]
+      },
+      "giant_stomp": {
+        "gain": 0.95,
+        "interval_ms": 120,
+        "priority": 2,
+        "layers": [
+          {
+            "wave": "sine",
+            "frequency": 80,
+            "end": 35,
+            "duration": 0.75,
+            "level": 0.9
+          },
+          {
+            "noise": true,
+            "cutoff": 450,
+            "duration": 0.48750000000000004,
+            "level": 0.65
+          }
+        ]
+      },
+      "giant_ultimate": {
+        "gain": 1.25,
+        "interval_ms": 120,
+        "priority": 3,
+        "layers": [
+          {
+            "wave": "sine",
+            "frequency": 65,
+            "end": 35,
+            "duration": 1.1,
+            "level": 0.9
+          },
+          {
+            "noise": true,
+            "cutoff": 450,
+            "duration": 0.7150000000000001,
+            "level": 0.65
+          }
+        ]
+      },
+      "giant_barrier": {
+        "gain": 0.5,
+        "interval_ms": 120,
+        "priority": 2,
+        "layers": [
+          {
+            "wave": "sine",
+            "frequency": 120,
+            "end": 35,
+            "duration": 0.5,
+            "level": 0.9
+          },
+          {
+            "noise": true,
+            "cutoff": 450,
+            "duration": 0.325,
+            "level": 0.65
           }
         ]
       }

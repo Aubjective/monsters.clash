@@ -120,7 +120,7 @@
     "damage": 15,
     "attack_speed": 10
   },
-  "testing_mode": true,
+  "testing_mode": false,
   "trap_growth": {
     "damage_pct": 12,
     "radius_pct": 1.5,
@@ -339,5 +339,147 @@
       "movement_bonus_pct": 50
     },
     "companion_inheritance": 0.5
+  },
+  "monster_progression": {
+    "max_level": 100,
+    "unlock_fragments": 20,
+    "upgrade_base": 5,
+    "upgrade_step": 2,
+    "upgrade_interval": 5,
+    "hp_per_level": 0.025,
+    "attack_per_level": 0.025,
+    "defence_per_level": 0.015,
+    "fragment_drops": {
+      "normal": {
+        "chance": 0.1,
+        "min": 1,
+        "max": 1
+      },
+      "elite": {
+        "chance": 0.35,
+        "min": 1,
+        "max": 3
+      },
+      "boss": {
+        "chance": 1,
+        "min": 3,
+        "max": 5
+      }
+    }
+  },
+  "loot": {
+    "chance": {
+      "normal": 0.18,
+      "elite": 0.65,
+      "boss": 1
+    },
+    "types": [
+      {
+        "id": "hp",
+        "label": "HP",
+        "color": "#ef6868",
+        "amount": 0.12
+      },
+      {
+        "id": "sp",
+        "label": "SP",
+        "color": "#54aaff",
+        "amount": 5
+      },
+      {
+        "id": "regen",
+        "label": "Regen",
+        "color": "#65db92",
+        "amount": 0.01,
+        "duration": 10
+      },
+      {
+        "id": "barrier",
+        "label": "Barrier",
+        "color": "#ffd46b",
+        "amount": 0.08
+      },
+      {
+        "id": "cooldown",
+        "label": "Cooldown",
+        "color": "#ba91ff",
+        "amount": 3
+      },
+      {
+        "id": "bp",
+        "label": "BP",
+        "color": "#ffe19b",
+        "amount": 20
+      }
+    ],
+    "collect_range": 100,
+    "magnet_range": 180,
+    "magnet_speed": 260
+  },
+  "stage_rewards": {
+    "free": [
+      {
+        "id": "heal",
+        "label": "Heal 20%",
+        "value": 0.2
+      },
+      {
+        "id": "sp",
+        "label": "Start with +5 SP",
+        "value": 5
+      },
+      {
+        "id": "barrier",
+        "label": "3 barrier charges",
+        "value": 3
+      },
+      {
+        "id": "immune",
+        "label": "First 3 hits immune",
+        "value": 3
+      },
+      {
+        "id": "regen",
+        "label": "Regenerate 1% HP/s for 15s",
+        "value": 15
+      },
+      {
+        "id": "coins",
+        "label": "+15% kill BP",
+        "value": 0.15
+      }
+    ],
+    "paid": [
+      {
+        "id": "heal",
+        "label": "Full heal",
+        "value": 1,
+        "cost": 100
+      },
+      {
+        "id": "sp_ratio",
+        "label": "Start with 50% SP",
+        "value": 0.5,
+        "cost": 120
+      },
+      {
+        "id": "shield",
+        "label": "Shield 35% HP",
+        "value": 0.35,
+        "cost": 110
+      },
+      {
+        "id": "immune",
+        "label": "First 10 hits immune",
+        "value": 10,
+        "cost": 130
+      },
+      {
+        "id": "coins",
+        "label": "+50% kill BP",
+        "value": 0.5,
+        "cost": 100
+      }
+    ]
   }
 }
