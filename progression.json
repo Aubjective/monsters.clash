@@ -542,5 +542,16 @@
       "color": "#80613c",
       "path": "M8 6V4a4 4 0 018 0v2M5 7h14l2 14H3zM7 12h10v5H7z"
     }
+  },
+  "diamonds": {
+    "gold_exchange_cost": 10000,
+    "exchange_amount": 10,
+    "purchases_enabled": false
+  },
+  "rendering": {
+    "max_pixel_ratio": 1.5,
+    "ui_refresh_hz": 10,
+    "preview_refresh_hz": 12,
+    "hair_strip_pixels": 9
   }
 }
