@@ -415,7 +415,11 @@
     ],
     "collect_range": 100,
     "magnet_range": 180,
-    "magnet_speed": 260
+    "magnet_speed": 260,
+    "float_height": 5,
+    "breath_seconds": 2.4,
+    "fade_seconds": 0.65,
+    "offscreen_margin": 18
   },
   "stage_rewards": {
     "free": [
@@ -431,7 +435,7 @@
       },
       {
         "id": "barrier",
-        "label": "3 barrier charges",
+        "label": "3 barrier charges · each absorbs 8% max HP",
         "value": 3
       },
       {
@@ -498,6 +502,7 @@
         "value": 1,
         "cost": 180
       }
-    ]
+    ],
+    "barrier_charge_ratio": 0.08
   }
 }
