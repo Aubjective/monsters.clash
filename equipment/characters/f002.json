@@ -158,7 +158,8 @@
     "description": "One permanent Young Giant companion follows Giant, throws three rocks and performs Leaping Slam. It has no independent HP and cannot be targeted.",
     "companion_id": "d002",
     "count": 1,
-    "unlock_level": 1
+    "unlock_level": 1,
+    "icon": "companion"
   },
   "skill_catalog": [
     {
@@ -166,7 +167,8 @@
       "name": "Heavy Axe",
       "unlock_level": 1,
       "description": "Physical melee attack against ground and aerial enemies within reach.",
-      "implemented": true
+      "implemented": true,
+      "icon": "physical"
     },
     {
       "category": "Passive 1",
@@ -176,7 +178,8 @@
       "implemented": true,
       "id": "stone_skin",
       "max_level": 100,
-      "default_level": 1
+      "default_level": 1,
+      "icon": "defence"
     },
     {
       "category": "Passive 2",
@@ -186,7 +189,8 @@
       "implemented": true,
       "id": "mountain_blood",
       "max_level": 100,
-      "default_level": 0
+      "default_level": 0,
+      "icon": "recovery"
     },
     {
       "category": "Ability 1",
@@ -197,7 +201,9 @@
       "implemented": true,
       "id": "stomp",
       "max_level": 100,
-      "default_level": 1
+      "default_level": 1,
+      "icon": "area",
+      "cast": "instant"
     },
     {
       "category": "Ability 2",
@@ -208,13 +214,15 @@
       "implemented": true,
       "id": "barrier",
       "max_level": 100,
-      "default_level": 0
+      "default_level": 0,
+      "icon": "defence",
+      "cast": "instant"
     },
     {
       "category": "Ability 3",
       "name": "Colossal Impact",
       "unlock_level": 15,
-      "description": "Leap, strike airborne enemies, then land with a powerful ground shockwave.",
+      "description": "Target a battlefield area and strike enemies with a powerful shockwave.",
       "cooldown": 40,
       "implemented": true,
       "recovery": {
@@ -226,7 +234,9 @@
       },
       "id": "ultimate",
       "max_level": 100,
-      "default_level": 0
+      "default_level": 0,
+      "icon": "ultimate",
+      "cast": "targeted"
     }
   ],
   "effect_visual_scale": {

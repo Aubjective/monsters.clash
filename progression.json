@@ -504,5 +504,43 @@
       }
     ],
     "barrier_charge_ratio": 0.08
+  },
+  "skill_icons": {
+    "physical": {
+      "color": "#a45d3c",
+      "path": "M4 20L20 4M14 4h6v6M4 14v6h6M5 5l14 14M5 11V5h6"
+    },
+    "magic": {
+      "color": "#7854ad",
+      "path": "M5 19L16 8M14 5l5 5M19 2v4M17 4h4M7 3v6M4 6h6"
+    },
+    "defence": {
+      "color": "#416eaa",
+      "path": "M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"
+    },
+    "ultimate": {
+      "color": "#a78138",
+      "path": "M13 2L5 14h7l-1 8 9-13h-8z"
+    },
+    "recovery": {
+      "color": "#39865e",
+      "path": "M12 21S2 15 2 8a5 5 0 019-3l1 2 1-2a5 5 0 019 3c0 7-10 13-10 13M6 12h3l2-4 3 8 2-4h3"
+    },
+    "area": {
+      "color": "#8a6b44",
+      "path": "M2 19L9 6l5 8 3-5 5 10zM7 10l2-4 3 5"
+    },
+    "companion": {
+      "color": "#72864a",
+      "path": "M5 10a2 3 0 110-6 2 3 0 010 6M11 7a2 3 0 110-6 2 3 0 010 6M17 10a2 3 0 110-6 2 3 0 010 6M5 18c0-7 14-7 14 0 0 4-5 2-7 2s-7 2-7-2z"
+    },
+    "skill": {
+      "color": "#576b9e",
+      "path": "M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"
+    },
+    "bag": {
+      "color": "#80613c",
+      "path": "M8 6V4a4 4 0 018 0v2M5 7h14l2 14H3zM7 12h10v5H7z"
+    }
   }
 }
