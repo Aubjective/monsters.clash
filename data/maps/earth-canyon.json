@@ -59,7 +59,12 @@
     "stagger_duration_seconds": 0.8,
     "knockback_distance": 20,
     "damage_max_hp_pct": 0.02,
-    "minimum_spawn_age_seconds": 2
+    "minimum_spawn_age_seconds": 2,
+    "vertical_reach": {
+      "ground_height": 10,
+      "air_height": 10,
+      "air_factor": 0
+    }
   },
   "visual_design": {
     "base_art": "neutral_sky",

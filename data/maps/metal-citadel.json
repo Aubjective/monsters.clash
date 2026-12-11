@@ -45,7 +45,12 @@
     "damage_max_hp_pct": 0.03,
     "bleed_max_hp_pct_per_second": 0.01,
     "bleed_duration_seconds": 4,
-    "minimum_spawn_age_seconds": 2
+    "minimum_spawn_age_seconds": 2,
+    "vertical_reach": {
+      "ground_height": 10,
+      "air_height": 28,
+      "air_factor": 0.35
+    }
   },
   "visual_design": {
     "base_art": "indoor_neutral",

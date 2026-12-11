@@ -44,7 +44,12 @@
     "active_seconds": 4,
     "damage_max_hp_pct_per_second": 0.01,
     "minimum_spawn_age_seconds": 2,
-    "burn_visual_seconds": 8
+    "burn_visual_seconds": 8,
+    "vertical_reach": {
+      "ground_height": 10,
+      "air_height": 36,
+      "air_factor": 0.25
+    }
   },
   "visual_design": {
     "base_art": "neutral_sky",

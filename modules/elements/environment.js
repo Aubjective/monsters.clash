@@ -144,15 +144,19 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
        const impact=(hazard.type==='earth_tremor'||hazard.type==='piercing_spikes')&&!zone.impacted;
        if(impact)zone.impacted=true;
        for(const u of units){
-         if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0)||u.environmentLift>12)continue;
+         if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0) )continue;
+         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0);
+         const reach=hazard.vertical_reach||{},ground=reach.ground_height??10,upper=reach.air_height??ground;
+         const factor=height<=ground?1:height<=upper?Math.max(0,Math.min(1,reach.air_factor??0)):0;
+         if(factor<=0)continue;
          const dx=(u.x-zone.x)/zone.radius,dy=(u.y-zone.y)/(zone.radius*.48);
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='piercing_spikes'){
              if(!impact||zone.caught.has(u))continue;
              zone.caught.add(u);const st=status(u);
+             st.bleedRate=Math.max(st.bleedTime>0?st.bleedRate||0:0,Math.max(0,Number(hazard.bleed_max_hp_pct_per_second)||0)*factor);
              st.bleedTime=Math.max(st.bleedTime||0,Number(hazard.bleed_duration_seconds)||4);
-             st.bleedRate=Math.max(0,Number(hazard.bleed_max_hp_pct_per_second)||0);
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0),'true');
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true');
            }else if(hazard.type==='earth_tremor'){
              if(!impact||zone.caught.has(u))continue;
              zone.caught.add(u);const st=status(u);
@@ -161,10 +165,10 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
              const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=Math.max(0,Number(hazard.knockback_distance)||20);
              u.x=Math.max(u.environmentMinX??frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
              u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0),'true');
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true');
            }else if(hazard.type==='entangling_roots'){
              if(!zone.caught.has(u)){zone.caught.add(u);const st=status(u);st.rootTime=Math.max(st.rootTime||0,Number(hazard.root_duration_seconds)||1.8);st.rootRelease=0;}
-           }else if(typeof applyDamage==='function'){status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt,'true');}
+           }else if(typeof applyDamage==='function'){status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt*factor,'true');}
          }
        }
      }
