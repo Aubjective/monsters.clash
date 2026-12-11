@@ -314,7 +314,8 @@
     "run_sp_per_level": 3,
     "run_sp_upgrade_cost": 70,
     "run_sp_max_level": 10,
-    "starting_power": 1
+    "starting_power": 1,
+    "skill_points_per_level": 1
   },
   "character_attributes": {
     "points_per_player_level": 5,
@@ -447,6 +448,11 @@
         "id": "coins",
         "label": "+15% kill BP",
         "value": 0.15
+      },
+      {
+        "id": "cooldown",
+        "label": "Reduce initial cooldowns 20%",
+        "value": 0.2
       }
     ],
     "paid": [
@@ -479,6 +485,18 @@
         "label": "+50% kill BP",
         "value": 0.5,
         "cost": 100
+      },
+      {
+        "id": "ultimate",
+        "label": "Ultimate ready",
+        "value": 1,
+        "cost": 150
+      },
+      {
+        "id": "all_ready",
+        "label": "All active skills ready",
+        "value": 1,
+        "cost": 180
       }
     ]
   }

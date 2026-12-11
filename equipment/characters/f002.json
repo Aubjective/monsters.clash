@@ -188,14 +188,20 @@
       "name": "Stone Skin",
       "unlock_level": 1,
       "description": "+15% physical defence and +10% magical defence.",
-      "implemented": false
+      "implemented": true,
+      "id": "stone_skin",
+      "max_level": 100,
+      "default_level": 1
     },
     {
       "category": "Passive 2",
       "name": "Mountain Blood",
       "unlock_level": 10,
       "description": "Below 30% HP: recover 2% maximum HP per second and gain 15% damage reduction.",
-      "implemented": false
+      "implemented": true,
+      "id": "mountain_blood",
+      "max_level": 100,
+      "default_level": 0
     },
     {
       "category": "Ability 1",
@@ -203,7 +209,10 @@
       "unlock_level": 1,
       "description": "Physical damage and 1-second stun to ground enemies in the forward area.",
       "cooldown": 16,
-      "implemented": true
+      "implemented": true,
+      "id": "stomp",
+      "max_level": 100,
+      "default_level": 1
     },
     {
       "category": "Ability 2",
@@ -211,7 +220,10 @@
       "unlock_level": 5,
       "description": "Temporary shield absorbing 15% of maximum HP for 6 seconds.",
       "cooldown": 25,
-      "implemented": false
+      "implemented": true,
+      "id": "barrier",
+      "max_level": 100,
+      "default_level": 0
     },
     {
       "category": "Ability 3",
@@ -219,14 +231,17 @@
       "unlock_level": 15,
       "description": "Leap, strike airborne enemies, then land with a powerful ground shockwave.",
       "cooldown": 40,
-      "implemented": false,
+      "implemented": true,
       "recovery": {
         "return_mode": "walk_with_attacks",
         "return_speed": 18,
         "steps_before_attack": 2,
         "landing_recovery_seconds": 0.18,
         "return_animation": "normal_movement_and_basic_attack_only"
-      }
+      },
+      "id": "ultimate",
+      "max_level": 100,
+      "default_level": 0
     }
   ],
   "effect_visual_scale": {
@@ -361,5 +376,38 @@
       "top_fraction": 0.18
     }
   },
-  "lobby_height": 185
+  "lobby_height": 185,
+  "skill_progression": {
+    "damage_per_level": 0.12,
+    "stone_skin": {
+      "physical": 0.15,
+      "magical": 0.1,
+      "per_level": 0.005,
+      "cap": 0.5
+    },
+    "mountain_blood": {
+      "threshold": 0.3,
+      "regen": 0.02,
+      "regen_per_level": 0.001,
+      "regen_cap": 0.05,
+      "reduction": 0.15,
+      "reduction_per_level": 0.005,
+      "reduction_cap": 0.4
+    },
+    "barrier": {
+      "cooldown": 25,
+      "ratio": 0.15,
+      "ratio_per_level": 0.01,
+      "ratio_cap": 0.65,
+      "duration": 6
+    },
+    "ultimate": {
+      "cooldown": 40,
+      "range": 300,
+      "radius": 115,
+      "damage_multiplier": 3.2,
+      "duration": 1.1,
+      "height": 100
+    }
+  }
 }
