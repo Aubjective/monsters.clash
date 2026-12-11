@@ -69,14 +69,18 @@
     "type": "ground_thump",
     "damage_type": "physical",
     "damage": 95,
-    "duration_seconds": 0.85,
+    "duration_seconds": 1.15,
     "cooldown_seconds": 16,
     "minimum_cooldown_seconds": 8,
     "range": 170,
     "maximum_range": 260,
     "stun_seconds": 1,
     "direction": "forward",
-    "front_offset_ratio": 0.5
+    "front_offset_ratio": 0.5,
+    "impact_fraction": 0.45,
+    "recovery_seconds": 0.7,
+    "effect_duration": 1.35,
+    "effect_scale": 1.2
   },
   "visual_scale": 1.08,
   "shield_orbit": {
@@ -398,7 +402,9 @@
       "duration_per_level": 0.1,
       "max_duration": 10,
       "cooldown_reduction_per_level": 0.15,
-      "minimum_cooldown": 15
+      "minimum_cooldown": 15,
+      "cast_duration": 0.8,
+      "recovery_seconds": 0.35
     },
     "ultimate": {
       "cooldown": 40,
@@ -410,7 +416,8 @@
       "radius_per_level": 1,
       "maximum_radius": 175,
       "cooldown_reduction_per_level": 0.2,
-      "minimum_cooldown": 24
+      "minimum_cooldown": 24,
+      "recovery_seconds": 0.65
     },
     "stomp": {
       "range_per_level": 2,
