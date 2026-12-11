@@ -118,7 +118,7 @@
     "idle": 0,
     "idle_loop": [
       0,
-      3
+      0
     ],
     "walk": [
       1,
@@ -139,7 +139,8 @@
     "ability3": [
       8,
       9
-    ]
+    ],
+    "affected": 3
   },
   "effect_frames": {
     "basic": [
@@ -238,39 +239,39 @@
   "effects_columns": 4,
   "effects_rows": 4,
   "movement_art": {
-    "reference_height": 690,
+    "reference_height": 623,
     "frames": [
       [
-        40,
-        0,
-        415,
-        712,
-        247,
-        701
+        35,
+        33,
+        426,
+        643,
+        266,
+        665
       ],
       [
-        511,
-        3,
-        500,
-        710,
-        760,
-        702
+        567,
+        33,
+        485,
+        643,
+        807,
+        665
       ],
       [
-        1066,
-        6,
-        586,
-        706,
-        1354,
-        701
+        1117,
+        35,
+        425,
+        649,
+        1344,
+        665
       ],
       [
-        1715,
-        0,
-        414,
-        712,
-        1921,
-        701
+        1696,
+        69,
+        406,
+        604,
+        1903,
+        660
       ]
     ],
     "sheet_size": [
@@ -278,9 +279,12 @@
       724
     ],
     "hair_motion": {
-      "amplitude": 1.6,
-      "frequency": 2.1,
-      "top_fraction": 0.24
+      "amplitude": 3.2,
+      "frequency": 2.2,
+      "top_fraction": 0.28
+    },
+    "frame_scales": {
+      "3": 0.96
     }
   },
   "combat_art": {
@@ -352,8 +356,8 @@
       ]
     },
     "hair_motion": {
-      "amplitude": 0.8,
-      "frequency": 3,
+      "amplitude": 1.6,
+      "frequency": 2.8,
       "top_fraction": 0.18
     }
   },

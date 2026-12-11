@@ -165,8 +165,8 @@
           724
         ],
         "hair_motion": {
-          "amplitude": 1.1,
-          "frequency": 2.6,
+          "amplitude": 1.7,
+          "frequency": 2.5,
           "top_fraction": 0.2
         }
       },
@@ -207,8 +207,8 @@
           ]
         ],
         "hair_motion": {
-          "amplitude": 0.65,
-          "frequency": 3,
+          "amplitude": 1.05,
+          "frequency": 2.8,
           "top_fraction": 0.15
         }
       },
@@ -264,8 +264,8 @@
       724
     ],
     "hair_motion": {
-      "amplitude": 1.1,
-      "frequency": 2.6,
+      "amplitude": 1.7,
+      "frequency": 2.5,
       "top_fraction": 0.2
     }
   },
@@ -306,8 +306,8 @@
       ]
     ],
     "hair_motion": {
-      "amplitude": 0.65,
-      "frequency": 3,
+      "amplitude": 1.05,
+      "frequency": 2.8,
       "top_fraction": 0.15
     }
   }
