@@ -1087,6 +1087,8 @@ function toggleStageInfo(force){
  if(open){renderStageInfo();$('stage-info-panel').scrollTop=0;if(battleMenuOpen)toggleBattleMenu(false);}
 }
 function reset(){
+ // The initial preview is built before an adventure starts; initialise its lineup too.
+ if(!run.active)run.team=team.slice();
  // Select journey dimensions once per stage; all combat and camera bounds share these values.
  const extended=run.battle>=progression.defence.character_extended_stage;
  progression.defence.character_world_width=extended?progression.defence.character_extended_world_width:2*W;
