@@ -1119,7 +1119,7 @@ function reset(){
   $('prep-team-count').textContent=run.team.length+'/'+capacity;
   teamPanel.replaceChildren();
   for(let i=0;i<capacity;i++){
-   const m=roster.find(x=>x.id===run.team[i]),card=document.createElement('button');card.type='button';card.className='prep-enemy';card.setAttribute('aria-label',m?'Change slot '+(i+1)+': '+m.name:'Add monster to slot '+(i+1));card.setAttribute('aria-pressed',String(activeSlot===i));card.title=m?m.name:'Add Monster';card.disabled=!canEdit();
+   const m=roster.find(x=>x.id===run.team[i]),card=document.createElement('button');card.type='button';card.className='prep-enemy';card.setAttribute('aria-label',m?'Change slot '+(i+1)+': '+m.name:'Add monster to slot '+(i+1));card.setAttribute('aria-pressed',String(activeSlot===i));card.title=m?m.name:'Add Monster';card.disabled=!!(state.countdown>0);
    const label=document.createElement('small');if(m){card.append(sheetPreview(m.id));label.textContent=summonPowerCost(m)+' SP';}else{const art=document.createElement('span');art.className='prep-empty-art';art.textContent='+';card.append(art);label.textContent='Add';}card.append(label);card.onclick=()=>{if(!canEdit())return;activeSlot=activeSlot===i?-1:i;paintTeam();};teamPanel.append(card);
   }
   picker.hidden=activeSlot<0||!canEdit();optionsPanel.replaceChildren();if(picker.hidden)return;
