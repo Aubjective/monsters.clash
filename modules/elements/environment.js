@@ -120,7 +120,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    if(s.bleedTime>0){
      if(!hazardsEnabled||hazard?.type!=='piercing_spikes'){s.bleedTime=0;s.bleedTick=0;}
      else{const span=Math.min(dt,s.bleedTime);s.bleedTime=Math.max(0,s.bleedTime-span);s.bleedTick=(s.bleedTick||0)+span;
-       if(s.bleedTick>=.5||s.bleedTime<=0){if(typeof applyDamage==='function')applyDamage(u,u.maxhp*s.bleedRate*s.bleedTick,'true');s.bleedTick=0;}
+       if(s.bleedTick>=.5||s.bleedTime<=0){if(typeof applyDamage==='function')applyDamage(u,u.maxhp*s.bleedRate*s.bleedTick,'true','metal');s.bleedTick=0;}
      }
    }
    const wasRooted=s.rootTime>0;
@@ -156,7 +156,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
              zone.caught.add(u);const st=status(u);
              st.bleedRate=Math.max(st.bleedTime>0?st.bleedRate||0:0,Math.max(0,Number(hazard.bleed_max_hp_pct_per_second)||0)*factor);
              st.bleedTime=Math.max(st.bleedTime||0,Number(hazard.bleed_duration_seconds)||4);
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true');
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true','metal');
            }else if(hazard.type==='earth_tremor'){
              if(!impact||zone.caught.has(u))continue;
              zone.caught.add(u);const st=status(u);
@@ -165,10 +165,10 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
              const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=Math.max(0,Number(hazard.knockback_distance)||20);
              u.x=Math.max(u.environmentMinX??frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
              u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true');
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true','earth');
            }else if(hazard.type==='entangling_roots'){
              if(!zone.caught.has(u)){zone.caught.add(u);const st=status(u);st.rootTime=Math.max(st.rootTime||0,Number(hazard.root_duration_seconds)||1.8);st.rootRelease=0;}
-           }else if(typeof applyDamage==='function'){status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt*factor,'true');}
+           }else if(typeof applyDamage==='function'){status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt*factor,'true','fire');}
          }
        }
      }
@@ -208,7 +208,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
      if(!isRain&&Math.random()<Math.min(1,Math.max(0,Number(hazard.freeze_chance)||0)))
        s.freezeTime=Math.max(s.freezeTime,Number(hazard.freeze_duration_seconds)||.6);
    }else if(hazard.type==='instant_damage'&&typeof applyDamage==='function'){
-     applyDamage(u,Math.max(0,Number(hazard.damage)||0),'true');
+     applyDamage(u,Math.max(0,Number(hazard.damage)||0),'true',hazard.element||'');
    }
  }
 }
