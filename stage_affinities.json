@@ -16,5 +16,8 @@
   },
   {
     "source": "data/maps/metal-citadel.json"
+  },
+  {
+    "source": "data/maps/wind-meadow.json"
   }
 ]
