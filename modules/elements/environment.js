@@ -723,5 +723,51 @@ function renderVegetation(ctx,img,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,setEnabled,setHazardsEnabled});
+// Water highlights stay within authored open-water regions, in tile coordinates.
+function renderWater(ctx,x,y,w,h){
+ const cfg=stage?.water_animation;
+ if(!enabled||!cfg?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const t=elapsed*(cfg.speed||1),night=global.MonstersClashDayNight?.getState()?.nightBlend||0;
+ ctx.save();
+ for(const [j,r] of (cfg.regions||[]).entries()){
+  ctx.save();ctx.beginPath();ctx.rect(x+r.x*w,y+r.y*h,r.width*w,r.height*h);ctx.clip();
+  for(let i=0;i<12;i++){
+   const q=(i*.173+t*.12+j*.27)%1, v=(i*.618+j*.13)%1;
+   const px=x+w*(r.x+r.width*q),py=y+h*(r.y+r.height*v);
+   const len=w*(.012+.025*(.5+.5*Math.sin(i*3)));
+   const alpha=.17*Math.sin(Math.PI*q)*(1-.5*night);
+   ctx.strokeStyle='rgba(190,245,255,'+alpha+')';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(px-len,py);ctx.quadraticCurveTo(px,py+Math.sin(t+i)*1.4,px+len,py);ctx.stroke();
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+// Map-authored fixtures illuminate only as the independent night phase fades in.
+function renderNightLights(ctx,x,y,w,h){
+ const cfg=stage?.night_lighting,night=global.MonstersClashDayNight?.getState()?.nightBlend||0;
+ if(!enabled||!cfg?.enabled||night<=0)return;
+ const reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ ctx.save();
+ for(const [i,p] of (cfg.sources||[]).entries()){
+  const px=x+p.x*w,py=y+p.y*h,s=p.size*w;
+  const t=reduced?0:elapsed*7+i*2.17, flicker=.9+.07*Math.sin(t)+.03*Math.sin(t*2.3);
+  const alpha=night*flicker, radius=s*3.7;
+  const glow=ctx.createRadialGradient(px,py,0,px,py,radius);
+  glow.addColorStop(0,'rgba(255,186,76,'+(.36*alpha)+')');glow.addColorStop(.35,'rgba(255,153,48,'+(.18*alpha)+')');glow.addColorStop(1,'rgba(255,145,30,0)');
+  ctx.fillStyle=glow;ctx.fillRect(px-radius,py-radius,radius*2,radius*2);
+  ctx.save();ctx.translate(px,py);ctx.globalAlpha=alpha;
+  if(p.type==='lantern'){
+   const lamp=ctx.createRadialGradient(0,0,0,0,0,s*.65);lamp.addColorStop(0,'#fff4b8');lamp.addColorStop(.5,'rgba(255,183,66,.85)');lamp.addColorStop(1,'rgba(255,165,30,0)');ctx.fillStyle=lamp;ctx.fillRect(-s,-s,s*2,s*2);
+  }else{
+   const fw=s*(p.type==='brazier'?.7:.38),fh=s*(p.type==='brazier'?1.2:1.45),lean=Math.sin(t*.8)*fw*.35;
+   const flame=ctx.createLinearGradient(0,0,0,-fh);flame.addColorStop(0,'#fff1a0');flame.addColorStop(.4,'#ffb332');flame.addColorStop(1,'rgba(255,89,12,.75)');ctx.fillStyle=flame;
+   ctx.beginPath();ctx.moveTo(-fw,0);ctx.bezierCurveTo(-fw*1.3,-fh*.4,lean-fw*.2,-fh*.72,lean,-fh*flicker);ctx.bezierCurveTo(lean+fw*.25,-fh*.5,fw*1.2,-fh*.3,fw,0);ctx.quadraticCurveTo(0,fw*.25,-fw,0);ctx.fill();
+   ctx.fillStyle='#fff6c7';ctx.beginPath();ctx.ellipse(0,-fh*.18,fw*.36,fh*.24,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,setEnabled,setHazardsEnabled});
 })(window);
