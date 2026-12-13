@@ -635,10 +635,13 @@ function renderVegetation(ctx,img,x,y,w,h){
  ctx.save();
  for(const [i,p] of (config.regions||[]).entries()){
   const {left,top,width,height}=p;
+  if(!Array.isArray(p.outline)||p.outline.length<3)continue;
   const bands=12,shift=(p.amplitude||.004)*w;
   const dx=x+left*w,dy=y+top*h,dw=width*w,dh=height*h;
   const pulse=.55*Math.sin(t*1.7+i*.65)+.3*Math.sin(t*2.6+i*.3)+.15*Math.sin(t*.75);
-  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();
+  ctx.save();ctx.beginPath();
+  for(const [j,point] of p.outline.entries()){const px=x+point[0]*w,py=y+point[1]*h;if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+  ctx.closePath();ctx.clip();
   for(let row=0;row<bands;row++){
    const v=row/bands,sv=(1-v)**1.5*Math.min(1,v*8);
    const offset=pulse*shift*sv;
