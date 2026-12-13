@@ -32,7 +32,6 @@
     "boss_every": 5,
     "round_break_seconds": 8,
     "attack_cost": 75,
-    "monster_unlock_cost": 250,
     "elite_sprite_scale": 1.05,
     "tower_range_cap": 425,
     "boss_sprite_scale": 1.4,
@@ -336,7 +335,6 @@
   },
   "monster_progression": {
     "max_level": 100,
-    "unlock_fragments": 20,
     "upgrade_base": 5,
     "upgrade_step": 2,
     "upgrade_interval": 5,
