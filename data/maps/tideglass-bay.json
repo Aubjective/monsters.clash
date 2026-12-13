@@ -18,7 +18,7 @@
     "enabled": true,
     "type": "rain",
     "count": 42,
-    "heavy_count": 96,
+    "heavy_count": 150,
     "speed": 165,
     "drift": -35,
     "opacity": 0.36,
@@ -61,7 +61,7 @@
   },
   "water_animation": {
     "enabled": true,
-    "speed": 0.7,
+    "speed": 1,
     "regions": [
       {
         "x": 0.32,
@@ -87,6 +87,7 @@
         "width": 0.18,
         "height": 0.065
       }
-    ]
+    ],
+    "heavy_multiplier": 1.8
   }
 }
