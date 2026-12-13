@@ -8,7 +8,7 @@
   "environment_theme": "highland_meadow",
   "background": "assets/backgrounds/whisper-meadow.webp",
   "layout": "standard_landscape_v2",
-  "description": "A windswept highland meadow with swaying trees, grasses and wildflowers.",
+  "description": "A windswept highland meadow where tornadoes lift non-Wind units, deal damage and leave them dizzy after landing.",
   "modifier": {
     "outgoing_damage_bonus_pct": 0.15,
     "incoming_damage_reduction_pct": 0.1,
@@ -373,8 +373,33 @@
     ]
   },
   "hazard": {
-    "enabled": false,
-    "type": "tornado"
+    "enabled": true,
+    "type": "tornado",
+    "interval_seconds": [
+      15,
+      22
+    ],
+    "first_trigger_seconds": 10,
+    "target": "monsters_inside_zones",
+    "affects": "both_teams",
+    "matching_element_immune": true,
+    "zone_count": [
+      1,
+      1
+    ],
+    "zone_radius": 95,
+    "warning_seconds": 1,
+    "active_seconds": 3,
+    "damage_max_hp_pct": 0.04,
+    "airborne_seconds": 1.4,
+    "lift_height": 75,
+    "dizzy_seconds": 1,
+    "minimum_spawn_age_seconds": 2,
+    "vertical_reach": {
+      "ground_height": 10,
+      "air_height": 160,
+      "air_factor": 1
+    }
   },
   "visual_design": {
     "base_art": "neutral_sky",
