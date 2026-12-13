@@ -16,8 +16,10 @@
   "combat_position": "ranged",
   "role": "mage",
   "unlock": {
-    "method": "stage_reward",
-    "initially_unlocked": false
+    "method": "purchase",
+    "initially_unlocked": false,
+    "gold_cost": 300,
+    "diamond_cost": 1
   },
   "growth": {
     "level": 1,
