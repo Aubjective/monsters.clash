@@ -5,10 +5,10 @@
   "enabled": true,
   "element": "metal",
   "affinity": "metal",
-  "environment_theme": "indoor_fortress",
+  "environment_theme": "outdoor_fortress",
   "background": "assets/backgrounds/iron-citadel.webp",
   "layout": "standard_landscape_v2",
-  "description": "An indoor metallic fortress with concealed floor traps that erupt into piercing spikes and cause Bleeding.",
+  "description": "An outdoor metallic fortress courtyard with concealed floor traps that erupt into piercing spikes and cause Bleeding.",
   "modifier": {
     "outgoing_damage_bonus_pct": 0.15,
     "incoming_damage_reduction_pct": 0.1,
@@ -53,7 +53,7 @@
     }
   },
   "visual_design": {
-    "base_art": "indoor_neutral",
+    "base_art": "neutral_sky",
     "celestial_objects_baked": false,
     "baked_weather": false,
     "time_of_day_independent": true,
@@ -62,7 +62,7 @@
     "approved_asset_status": "uploaded"
   },
   "time_of_day": {
-    "mode": "indoor_fixed",
+    "mode": "outdoor_dynamic",
     "supported_phases": [
       "day",
       "night"
