@@ -585,10 +585,18 @@ function renderLava(ctx,img,x,y,w,h){
    const data=mc.getImageData(0,0,mask.width,mask.height),p=data.data;
    for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
-    const heat=Math.min(1,Math.max(0,(r-185)/50),Math.max(0,(g-65)/65),Math.max(0,(g-b-36)/55),Math.max(0,(r-b-90)/65));
+    const heat=Math.min(1,Math.max(0,(r-205)/40),Math.max(0,(g-95)/65),Math.max(0,(g-b-55)/55),Math.max(0,(r-b-90)/65));
     p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=Math.round(p[i+3]*heat);
    }
-   mc.putImageData(data,0,0);lavaMask=mask;lavaSurface=document.createElement('canvas');lavaSurface.width=mask.width;lavaSurface.height=mask.height;
+   mc.putImageData(data,0,0);
+   // Restrict the cached mask to authored molten areas; never animate the sky.
+   const regions=stage.lava_animation.regions;
+   if(Array.isArray(regions)&&regions.length){
+    mc.save();mc.globalCompositeOperation='destination-in';mc.fillStyle='#fff';mc.beginPath();
+    for(const r of regions)mc.rect(r.x*mask.width,r.y*mask.height,r.width*mask.width,r.height*mask.height);
+    mc.fill();mc.restore();
+   }
+   lavaMask=mask;lavaSurface=document.createElement('canvas');lavaSurface.width=mask.width;lavaSurface.height=mask.height;
   }catch(err){return;}
  }
  if(!lavaMask||!lavaSurface)return;
@@ -615,18 +623,19 @@ function renderSmoke(ctx,x,y,w,h){
  if(!enabled||!stage?.smoke_animation?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  ctx.save();
  for(const [j,p] of stage.smoke_animation.plumes.entries()){
-  for(let i=0;i<8;i++){
-   const q=(elapsed*.14+i/8+j*.23)%1;
-   const px=x+w*(p.x+q*.055+Math.sin(q*5+j+i)*p.width*.22),py=y+h*(p.y-q*p.height);
-   const rx=w*p.width*(.32+q*.85),ry=h*p.height*(.10+q*.20),alpha=.24*Math.sin(Math.PI*q);
+  for(let i=0;i<10;i++){
+   const q=(elapsed*.12+i/10+j*.23)%1;
+   const px=x+w*(p.x+q*.06+Math.sin(q*4+j+i)*p.width*.14),py=y+h*(p.y-q*p.height);
+   const rx=w*p.width*(.34+q*.95),ry=h*p.height*(.12+q*.24),alpha=.34*Math.sin(Math.PI*q);
    ctx.save();ctx.translate(px,py);ctx.scale(rx,ry);
    const g=ctx.createRadialGradient(0,0,.08,0,0,1);
-   g.addColorStop(0,'rgba(64,48,51,'+alpha+')');g.addColorStop(.55,'rgba(76,60,63,'+(alpha*.62)+')');g.addColorStop(1,'rgba(76,60,63,0)');
+   g.addColorStop(0,'rgba(34,31,34,'+alpha+')');g.addColorStop(.45,'rgba(52,47,50,'+(alpha*.72)+')');g.addColorStop(.8,'rgba(70,64,66,'+(alpha*.34)+')');g.addColorStop(1,'rgba(70,64,66,0)');
    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
   }
  }
  ctx.restore();
 }
+
 // Local scenery deformation using source artwork, with fixed roots and feathered edges.
 function renderVegetation(ctx,img,x,y,w,h){
  const config=stage?.vegetation_animation;
