@@ -508,7 +508,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button id="battle-menu-home">Main Menu</button>
  </nav>
 </main>
-<script src="modules/elements/environment.js?v=20261211-height-hazards"></script>
+<script src="modules/elements/environment.js?v=20261213-wind-scenery"></script>
 <script src="modules/day-night/engine.js?v=20261127-fixed-time"></script>
 <script src="modules/characters/upgrades.js?v=20261211-inventory"></script>
 <script>
@@ -675,6 +675,7 @@ function drawMapBackground(img,x,y,w,h){
  // Mirrored adjacent tiles share edge colours; overlap prevents fractional-pixel seams.
  const overlap=1/Math.max(.001,Math.abs(ctx.getTransform().a));
  ctx.drawImage(img,x-overlap,y,w+overlap*2,h);
+ window.MonstersClashEnvironment?.renderVegetation(ctx,img,x,y,w,h);
  window.MonstersClashEnvironment?.renderLava(ctx,img,x,y,w,h);
  window.MonstersClashEnvironment?.renderSmoke(ctx,x,y,w,h);
 }
