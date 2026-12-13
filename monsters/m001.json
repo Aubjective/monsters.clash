@@ -16,8 +16,10 @@
   "combat_position": "melee",
   "role": "tank",
   "unlock": {
-    "method": "stage_reward",
-    "initially_unlocked": true
+    "method": "starter",
+    "initially_unlocked": true,
+    "gold_cost": 0,
+    "diamond_cost": 0
   },
   "growth": {
     "level": 1,
