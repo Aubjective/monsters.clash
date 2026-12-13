@@ -685,17 +685,26 @@ function renderSmoke(ctx,x,y,w,h){
  ctx.save();
  for(const [j,p] of stage.smoke_animation.plumes.entries()){
   const t=reduced?0:elapsed, density=p.density??.65;
-  // Persistent feathered crater cap: opaque core hides fixed artwork marks.
-  if(p.cover){
-   const c=p.cover;ctx.save();ctx.translate(x+w*c.x,y+h*c.y);ctx.scale(w*c.width,h*c.height);
-   const g=ctx.createRadialGradient(0,0,0,0,0,1);
-   g.addColorStop(0,'#36343b');g.addColorStop(.65,'#36343b');g.addColorStop(1,'rgba(55,51,59,0)');
-   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  // Overlapping, softly billowing smoke at the vent; no opaque oval.
+  // Keep the lowest puffs anchored so the small artwork marks stay obscured.
+  const base=p.base;
+  if(base){
+   for(let i=0;i<9;i++){
+    const k=i*2.399963+j,band=i%3,offset=(Math.floor(i/3)-1);
+    const px=x+w*(base.x+offset*base.width*.38+Math.sin(k+t*.9)*base.width*.10);
+    const py=y+h*(base.y+(band-1)*base.height*.35+Math.cos(k+t*.7)*base.height*.12);
+    const rx=w*base.width*(.53+.10*Math.sin(k+t*.5)),ry=h*base.height*(.55+.12*Math.cos(k+t*.6));
+    ctx.save();ctx.translate(px,py);ctx.scale(rx,ry);
+    const g=ctx.createRadialGradient(-.12,-.18,0,0,0,1);
+    g.addColorStop(0,'rgba(43,40,47,.88)');g.addColorStop(.34,'rgba(52,48,56,.80)');
+    g.addColorStop(.66,'rgba(63,58,66,.40)');g.addColorStop(1,'rgba(76,70,79,0)');
+    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+   }
   }
   for(let i=0;i<15;i++){
    const q=(t*.22+i/15+j*.23)%1;
    const px=x+w*(p.x+q*.025+Math.sin(q*5+j+i+t*.6)*p.width*.13),py=y+h*(p.y-q*p.height);
-   const rx=w*p.width*(.40+q*.70),ry=h*p.height*(.15+q*.24),alpha=density*Math.sin(Math.PI*q);
+   const rx=w*p.width*(.40+q*.70),ry=h*p.height*(.15+q*.24),alpha=density*Math.sin(Math.PI*q)**.8;
    ctx.save();ctx.translate(px,py);ctx.scale(rx,ry);
    const g=ctx.createRadialGradient(0,0,.08,0,0,1);
    g.addColorStop(0,'rgba(35,32,39,'+alpha+')');g.addColorStop(.48,'rgba(53,49,58,'+(alpha*.75)+')');g.addColorStop(.82,'rgba(70,65,73,'+(alpha*.32)+')');g.addColorStop(1,'rgba(70,65,73,0)');
