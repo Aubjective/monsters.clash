@@ -58,5 +58,35 @@
       "night"
     ],
     "runtime_lighting_module": "modules/day-night/"
+  },
+  "water_animation": {
+    "enabled": true,
+    "speed": 0.7,
+    "regions": [
+      {
+        "x": 0.32,
+        "y": 0.252,
+        "width": 0.35,
+        "height": 0.055
+      },
+      {
+        "x": 0.18,
+        "y": 0.34,
+        "width": 0.64,
+        "height": 0.075
+      },
+      {
+        "x": 0,
+        "y": 0.35,
+        "width": 0.18,
+        "height": 0.065
+      },
+      {
+        "x": 0.82,
+        "y": 0.35,
+        "width": 0.18,
+        "height": 0.065
+      }
+    ]
   }
 }
