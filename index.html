@@ -55,7 +55,11 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #stage-info-toggle:hover,#stage-info-toggle:focus-visible,#stage-info-toggle[aria-expanded="true"]{border-color:#7098b5;background:#24415b}
 #stage-info-toggle .map-info-symbol{flex:none;font-size:12px;border:1px solid #b1cedd;border-radius:50%;width:17px;height:17px;line-height:15px;text-align:center}
 #stage-info-panel{position:absolute;top:calc(52px + env(safe-area-inset-top));right:57px;z-index:35;box-sizing:border-box;width:min(377px,calc(100% - 70px));max-height:min(450px,calc(100% - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable;border:1px solid #7498b4;border-radius:12px;background:#10263bf5;color:#e8f3ff;box-shadow:0 12px 35px #000a;padding:14px 16px;font-size:13px}
-#stage-info-panel[hidden]{display:none!important}
+#stage-info-panel[hidden],#enemy-info-panel[hidden]{display:none!important}
+#enemy-info-toggle{white-space:nowrap;padding:5px 7px;border:1px solid #58718b;border-radius:7px;background:transparent;color:#ffd0c8;font-size:12px;cursor:pointer}#enemy-info-toggle[aria-expanded=true]{background:#24415b}
+#enemy-info-panel{position:absolute;top:calc(52px + env(safe-area-inset-top));right:12px;z-index:90;width:min(420px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;box-sizing:border-box;padding:12px;border:1px solid #7498b4;border-radius:12px;background:#10263bf5;color:#e8f3ff;font-size:12px;overscroll-behavior:contain}
+#enemy-info-panel h3{margin:0 28px 6px 0;color:#fff0b8}#enemy-info-close{float:right;position:sticky;top:0;width:28px;height:28px;padding:0}#enemy-info-list details{margin:6px 0;border:1px solid #456780;border-radius:7px;padding:6px}#enemy-info-list summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}#enemy-info-list summary:after{content:'+';margin-left:auto}#enemy-info-list details[open] summary:after{content:'−'}#enemy-info-list summary .sheet-preview{width:48px;height:48px;flex:none}#enemy-info-list dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0}#enemy-info-list dd{margin:0;text-align:right}#enemy-info-list p{margin:6px 0;line-height:1.45;overflow-wrap:anywhere}
+@media(max-height:500px){#enemy-info-panel{top:35px;max-height:calc(100% - 43px);padding:8px;font-size:11px}#enemy-info-toggle{font-size:10px;padding:3px 4px}}
 #stage-info-panel h3{font-size:16px;color:#fff0b8;margin:0 28px 4px 0}
 #stage-info-panel .map-info-kind{font-size:11px;color:#a9d7ff;text-transform:capitalize;margin-bottom:9px}
 #stage-info-panel .map-info-desc{line-height:1.45;color:#c8dcef;margin:0 0 10px}
@@ -461,7 +465,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  <div class="battle-top">
   <div class="battle-top-side battle-top-ally"><span class="battle-team-flag flag-blue" role="img" aria-label="Blue team">⚑</span><span class="battle-brand">⚔ Monsters Clash <small id="run-progress">Battle 1</small></span></div>
   <div class="journey-progress"><progress id="journey-bar" max="1" value="0"></progress><small id="journey-label">Journey 0%</small></div><div class="battle-wallets" aria-label="Battle and Gold balances"><span class="battle-currency" aria-label="Battle Points available"><img class="coin-icon battle-coin-icon" src="assets/ui/coin.svg" alt=""><span class="wallet-label">BP</span><b id="battle-wallet">0</b></span><span class="gold-currency" aria-label="Permanent Gold balance"><img class="coin-icon" src="assets/ui/coin.svg" alt=""><span class="wallet-label">Gold</span><b id="battle-gold">0</b><small id="battle-gold-earned">+0</small></span><span class="diamond-wallet" aria-label="Diamond balance">◆ <b data-diamond-balance>0</b></span></div>
-  <div class="battle-top-side battle-top-enemy"><button type="button" id="stage-info-toggle" aria-label="View Battlefield Information" aria-expanded="false" aria-controls="stage-info-panel"><span id="day-night-label" style="white-space:nowrap;font-size:11px;color:#d8dff0" aria-label="Battle time"></span><span class="battlefield-name" id="stage-label" aria-live="polite"></span><span class="map-info-symbol" aria-hidden="true">i</span></button><span class="battle-team-flag flag-red" role="img" aria-label="Red team">⚑</span></div>
+  <div class="battle-top-side battle-top-enemy"><button type="button" id="stage-info-toggle" aria-label="View Battlefield Information" aria-expanded="false" aria-controls="stage-info-panel"><span id="day-night-label" style="white-space:nowrap;font-size:11px;color:#d8dff0" aria-label="Battle time"></span><span class="battlefield-name" id="stage-label" aria-live="polite"></span><span class="map-info-symbol" aria-hidden="true">i</span></button><button type="button" id="enemy-info-toggle" aria-expanded="false" aria-controls="enemy-info-panel">Enemies ⓘ</button><span class="battle-team-flag flag-red" role="img" aria-label="Red team">⚑</span></div>
  </div>
  <aside id="stage-info-panel" hidden aria-label="Battlefield information">
   <button type="button" id="stage-info-close" aria-label="Close Battlefield Information">×</button>
@@ -470,6 +474,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <p class="map-info-desc" id="stage-info-desc"></p>
   <div id="stage-info-details"></div>
  </aside>
+ <aside id="enemy-info-panel" hidden aria-label="Enemy information"><button type="button" id="enemy-info-close" aria-label="Close enemy information">×</button><h3 id="enemy-info-title">Enemies</h3><p id="enemy-info-growth"></p><div id="enemy-info-list"></div></aside>
  <div class="battle-middle"><aside class="battle-sidebar" aria-label="Player and character upgrades">
  <section class="player-panel player-power player-battle"><h3>Player</h3><small id="battle-player-level">Level 1</small><b id="player-power-label">0 / 0 SP</b><progress id="player-power-bar" max="1" value="0"></progress><small id="battle-player-regen">+0 SP/s</small><div class="player-counts"><span id="battle-carry"></span><span id="battle-deployed"></span></div><button id="player-sp-toggle">SP Details / Upgrade</button></section>
  <h3 id="battle-character-heading">Character Stats</h3><div id="battle-upgrades"><button class="battle-gear" id="gear-attack"><canvas width="88" height="68" id="gear-art-attack"></canvas><span id="gear-label-attack"></span></button><button class="battle-gear" id="gear-shield" hidden style="display:none"><canvas width="88" height="68" id="gear-art-shield"></canvas><span id="gear-label-shield"></span></button><button class="battle-gear" id="gear-drone" hidden style="display:none"><canvas width="88" height="68" id="gear-art-drone"></canvas><span id="gear-label-drone"></span></button></div><div id="gear-upgrade-list"></div><div class="battle-section-title"><h3>Character Skills</h3><small id="battle-skp"></small></div><div id="battle-skill-list" class="battle-skill-list"></div><span id="tower-shield-label" hidden></span><section id="gear-detail" class="gear-detail" hidden><div class="gear-heading"><strong id="gear-title"></strong><button id="gear-close" aria-label="Close statistics">×</button></div><div id="gear-stats"></div><button id="upgrade-attack" hidden></button><button id="upgrade-shield" hidden></button><button id="upgrade-drone" hidden></button><button id="upgrade-generator" hidden></button><button id="upgrade-sp" hidden></button></section>
@@ -1092,7 +1097,31 @@ function toggleStageInfo(force){
  const open=typeof force==='boolean'?force:$('stage-info-panel').hidden;
  $('stage-info-panel').hidden=!open;
  $('stage-info-toggle').setAttribute('aria-expanded',String(open));
- if(open){renderStageInfo();$('stage-info-panel').scrollTop=0;if(battleMenuOpen)toggleBattleMenu(false);}
+ if(open){toggleEnemyInfo(false);renderStageInfo();$('stage-info-panel').scrollTop=0;if(battleMenuOpen)toggleBattleMenu(false);}
+}
+function toggleEnemyInfo(force,selection){
+ const panel=$('enemy-info-panel'),open=typeof force==='boolean'?force:panel.hidden;
+ if(open&&view!=='battle')return;
+ panel.hidden=!open;$('enemy-info-toggle').setAttribute('aria-expanded',String(open));
+ if(!open)return;
+ toggleStageInfo(false);if(battleMenuOpen)toggleBattleMenu(false);
+ $('enemy-info-title').textContent='Stage '+run.battle+' · Enemies';
+ $('enemy-info-growth').textContent='Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'% · Stats before temporary effects; Dark boss night bonuses may also apply.';
+ const list=$('enemy-info-list');list.replaceChildren();
+ const entries=(state?.enemyRoster||[]).map(m=>({m,rank:'normal'}));
+ if(state?.finalMonster)entries.push({m:state.finalMonster,rank:state.finalRank});
+ for(const {m,rank} of entries){
+  const bonus=progression.rank_bonus_pct[specialBosses.includes(m)?'normal':rank]||progression.rank_bonus_pct.normal,b=mods(m),scale=enemyScale(),fmt=n=>Math.round(n),name=v=>String(v||'—').replaceAll('_',' ');
+  const card=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('strong');
+  title.textContent=m.name+' · '+rank[0].toUpperCase()+rank.slice(1);summary.append(sheetPreview(m.id,rank,true),title);card.append(summary);
+  const desc=document.createElement('p');desc.textContent=[m.element,m.role,m.combat_position,m.description].filter(Boolean).join(' · ');card.append(desc);
+  const dl=document.createElement('dl'),damage=fmt(m.attack.base_damage*scale*(1+bonus.damage/100)*(1+(b.outgoing_damage_bonus_pct||0)));
+  const rows=[['HP',fmt(m.stats.hp*scale*(1+bonus.hp/100)*(1+(b.max_hp_bonus_pct||0)))],[m.attack.damage_type==='physical'?'Physical ATK':'Magical ATK',damage],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100))],['Attack speed',Number(((1+(bonus.attack_speed||0)/100)/m.attack.interval_seconds).toFixed(2))+'/s'],['Attack range',m.attack.range],['Attack type',name(m.attack.type)],['Skill cooldown',Number(Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)).toFixed(2))+'s']];
+  for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}card.append(dl);
+  for(const [label,ability] of [['Passive',m.passive],['Skill',m.skill]]){if(!ability)continue;const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+': '+name(ability.id);p.append(strong);const data=ability.effect||ability;const fields=Object.entries(data).filter(([k,v])=>!['id','visual','description'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>name(k)+': '+(typeof v==='number'&&(/pct|fraction|threshold/.test(k))?Math.round(v*100)+'%':typeof v==='string'?name(v):v));p.append(document.createTextNode(' · '+fields.join(' · ')));card.append(p);}
+  card.open=selection===m.id+':'+rank;list.append(card);
+ }
+ panel.scrollTop=0;
 }
 function reset(){
  // The initial preview is built before an adventure starts; initialise its lineup too.
@@ -1117,8 +1146,8 @@ function reset(){
  for(const id of ['result-reward','result-gold-reward','result-run-coins'])$(id).hidden=true;document.querySelector('.run-result-metrics').hidden=true;
  $('restart-run-result').hidden=true;$('next-battle').hidden=false;$('next-battle').disabled=true;$('next-battle').textContent='Start Battle';
  const prepArt=$('prep-banner-art'),prepPath=stageBackgroundPath(stage());prepArt.hidden=!prepPath;prepArt.alt=(stage()?.name||'Battlefield')+' map preview';if(prepPath)prepArt.src=mapBackground(prepPath).src;else prepArt.removeAttribute('src');$('prep-map').textContent=(stage()?.name||'Battlefield')+' · '+$('stage-info-kind').textContent;$('prep-description').textContent=$('stage-info-desc').textContent;$('prep-details').replaceChildren(...Array.from($('stage-info-details').children,n=>n.cloneNode(true)));
- const list=$('prep-enemies');list.replaceChildren();const previews=state.enemyRoster.map(m=>({m,rank:'normal'}));if(state.finalMonster)previews.push({m:state.finalMonster,rank:state.finalRank});
- for(const {m,rank} of previews){const key=rank==='elite'?'eliteEncountered':rank==='boss'?'bossEncountered':'encountered',known=(profile[key]||[]).includes(m.id),card=document.createElement('div');card.className='prep-enemy '+rank+(known?'':' unknown');const art=sheetPreview(m.id,rank,known),name=document.createElement('small'),label=document.createElement('small');name.textContent=known?m.name:'???';label.textContent=rank[0].toUpperCase()+rank.slice(1);card.append(art,name,label);list.append(card);}
+ toggleEnemyInfo(false);const list=$('prep-enemies');list.replaceChildren();const previews=state.enemyRoster.map(m=>({m,rank:'normal'}));if(state.finalMonster)previews.push({m:state.finalMonster,rank:state.finalRank});
+ for(const {m,rank} of previews){const key=rank==='elite'?'eliteEncountered':rank==='boss'?'bossEncountered':'encountered',known=(profile[key]||[]).includes(m.id),card=document.createElement('button');card.type='button';card.className='prep-enemy '+rank;const art=sheetPreview(m.id,rank,true),name=document.createElement('small'),label=document.createElement('small');name.textContent=m.name;label.textContent=rank[0].toUpperCase()+rank.slice(1);card.onclick=()=>toggleEnemyInfo(true,m.id+':'+rank);card.append(art,name,label);list.append(card);}
  const panel=$('stage-rewards');panel.hidden=run.battle<=1;if(run.battle>1){const pools=progression.stage_rewards,draw=pool=>{const a=pool.filter(r=>r.id!=='ultimate'||equipmentConfig.skillLevels?.ultimate>0);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);};state.rewardChoices||={free:draw(pools.free),paid:draw(pools.paid)};panel.replaceChildren();for(const type of ['free','paid']){const h=document.createElement('h3');h.textContent=type==='free'?'Choose one free reward':'Optional paid reward';panel.append(h);const row=document.createElement('div');row.className='prep-reward-row';for(const r of state.rewardChoices[type]){const b=document.createElement('button');b.textContent=r.label+(r.cost?' · '+r.cost+' BP':'');b.disabled=!!r.cost&&run.wallet<r.cost;b.dataset.rewardType=type;b.dataset.rewardIndex=String(state.rewardChoices[type].indexOf(r));b.setAttribute('aria-pressed',String(state.rewardChoices[type+'Selection']===r));b.onclick=()=>{if(state.countdown>0||!state.preparing||(r.cost||0)>run.wallet)return;const key=type+'Selection';state.rewardChoices[key]=type==='paid'&&state.rewardChoices[key]===r?null:r;for(const el of row.children)el.setAttribute('aria-pressed',String(el===b&&state.rewardChoices[key]===r));$('next-battle').disabled=!state.rewardChoices.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet;};row.append(b);}panel.append(row);}$('next-battle').disabled=!state.rewardChoices.freeSelection;}
  const teamPanel=$('prep-team'),capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,picker=$('prep-team-picker'),optionsPanel=$('prep-team-options'),remove=$('prep-team-remove');
  let activeSlot=-1;
@@ -1885,7 +1914,7 @@ function openView(name,fromRoute=false){
  if(view==='battle'&&name!=='battle')run.active=false;
  view=name;battleMenuOpen=false;syncMusic();
  for(const id of ['home','player','inventory','team','monsters','upgrades','bestiary','monster-profile','settings','battle'])$(id+'-screen').hidden=id!==name;
- $('battle-menu').hidden=true;$('stage-info-panel').hidden=true;$('stage-info-toggle').setAttribute('aria-expanded','false');
+ $('battle-menu').hidden=true;toggleEnemyInfo(false);$('stage-info-panel').hidden=true;$('stage-info-toggle').setAttribute('aria-expanded','false');
  $('battle-menu-toggle').setAttribute('aria-expanded','false');
  $('battle-menu-toggle').textContent='+';$('battle-menu-toggle').setAttribute('aria-label','Open battle menu');
 
@@ -2058,7 +2087,7 @@ function launchLandscape(){
 function toggleBattleMenu(force){
  if(view!=='battle')return;
  battleMenuOpen=typeof force==='boolean'?force:!battleMenuOpen;
- if(battleMenuOpen)toggleStageInfo(false);
+ if(battleMenuOpen){toggleStageInfo(false);toggleEnemyInfo(false);}
  $('battle-menu').hidden=!battleMenuOpen;
  $('battle-menu-toggle').textContent=battleMenuOpen?'×':'+';
  $('battle-menu-toggle').setAttribute('aria-label',battleMenuOpen?'Close battle menu':'Open battle menu');
@@ -2071,7 +2100,7 @@ function bindMenu(){
 
  const monsterCards=$('cards'),monsterInfo=$('monster-click-info');let selectedMonsterInfo=null;
  const closeMonsterInfo=()=>{monsterInfo.hidden=true;selectedMonsterInfo=null;};
- const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const lv=profile.monsterLevels[id]||1,mp=progression.monster_progression,n=lv-1,scale=allyScale(),mod=mods(m),bonus=progression.rank_bonus_pct.normal,fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · Lv '+lv;const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+n*mp.hp_per_level)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+n*mp.attack_per_level))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Attack speed',Number((1/m.attack.interval_seconds).toFixed(2))+'/s'],['Attack range',m.attack.range],['Skill',String(m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',(m.skill?.cooldown_seconds??'—')+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();monsterInfo.style.left=Math.max(8,Math.min(outer.width-monsterInfo.offsetWidth-8,r.left-outer.left))+'px';};
+ const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const lv=profile.monsterLevels[id]||1,mp=progression.monster_progression,n=lv-1,scale=allyScale(),mod=mods(m),bonus=progression.rank_bonus_pct.normal,fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · Lv '+lv;const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Evolution level',lv],['Round strength bonus','+'+Math.round((scale-1)*100)+'%'],['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+n*mp.hp_per_level)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+n*mp.attack_per_level)*(1+(mod.outgoing_damage_bonus_pct||0)))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Attack speed',Number((1/m.attack.interval_seconds).toFixed(2))+'/s'],['Attack range',m.attack.range],['Skill',String(m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',(m.skill?.cooldown_seconds??'—')+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();monsterInfo.style.left=Math.max(8,Math.min(outer.width-monsterInfo.offsetWidth-8,r.left-outer.left))+'px';};
  monsterCards.addEventListener('click',e=>{const b=e.target.closest('.monster-info-trigger');if(!b)return;if(!monsterInfo.hidden&&selectedMonsterInfo===b.dataset.monster)closeMonsterInfo();else showMonsterInfo(b.dataset.monster);});
  monsterCards.addEventListener('scroll',closeMonsterInfo,{passive:true});monsterCards.addEventListener('wheel',e=>{if(monsterCards.scrollWidth<=monsterCards.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();monsterCards.scrollLeft+=e.deltaY;},{passive:false});document.addEventListener('pointerdown',e=>{if(!monsterInfo.hidden&&!monsterCards.contains(e.target)&&!monsterInfo.contains(e.target))closeMonsterInfo();});
 
@@ -2113,7 +2142,7 @@ function bindMenu(){
  $('nav-music').onclick=toggleMusic;$('battle-music').onclick=toggleMusic;
  $('nav-sfx').onclick=toggleSfx;$('battle-sfx').onclick=toggleSfx;
  $('stage-info-toggle').onclick=()=>toggleStageInfo();
- $('stage-info-close').onclick=()=>toggleStageInfo(false);
+ $('stage-info-close').onclick=()=>toggleStageInfo(false);$('enemy-info-toggle').onclick=()=>toggleEnemyInfo();$('enemy-info-close').onclick=()=>toggleEnemyInfo(false);
  $('battle-menu-toggle').onclick=()=>toggleBattleMenu();
  $('battle-resume').onclick=()=>toggleBattleMenu(false);
  $('battle-restart').onclick=restartRun;
@@ -2121,7 +2150,7 @@ function bindMenu(){
  $('battle-menu-home').onclick=()=>{if(run.active&&state&&!state.preparing&&!state.ended&&progression.testing_mode!==true){profile.records.abandoned++;profile.records.seconds+=state.time;storeProfile();}run.active=false;toggleBattleMenu(false);openView('home')};
  $('battle-menu-fullscreen').onclick=()=>{toggleBattleMenu(false);launchLandscape()};
  $('restart').onclick=restartRun;
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(!$('stage-info-panel').hidden){toggleStageInfo(false);return;}if(!document.fullscreenElement)toggleBattleMenu()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='battle'){if(!$('enemy-info-panel').hidden){toggleEnemyInfo(false);return;}if(!$('stage-info-panel').hidden){toggleStageInfo(false);return;}if(!document.fullscreenElement)toggleBattleMenu()}});
 }
 
 let lobbyPaintAt=-Infinity,lobbyClock=0;
