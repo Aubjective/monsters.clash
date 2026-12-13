@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "id": "whisper_meadow",
+  "name": "Whisper Meadow",
+  "enabled": true,
+  "element": "wind",
+  "affinity": "wind",
+  "environment_theme": "highland_meadow",
+  "background": "assets/backgrounds/whisper-meadow.webp",
+  "layout": "standard_landscape_v2",
+  "description": "A windswept highland meadow with swaying trees, grasses and wildflowers.",
+  "modifier": {
+    "outgoing_damage_bonus_pct": 0.15,
+    "incoming_damage_reduction_pct": 0.1,
+    "max_hp_bonus_pct": 0.15
+  },
+  "ambient": {
+    "enabled": true,
+    "type": "leaves",
+    "count": 30,
+    "speed": 12,
+    "drift": 32,
+    "opacity": 0.6,
+    "size": 2.6,
+    "layer": "background"
+  },
+  "vegetation_animation": {
+    "enabled": true,
+    "speed": 1,
+    "regions": [
+      {
+        "left": 0,
+        "top": 0,
+        "width": 0.22,
+        "height": 0.19,
+        "amplitude": 0.008
+      },
+      {
+        "left": 0.135,
+        "top": 0.11,
+        "width": 0.12,
+        "height": 0.105,
+        "amplitude": 0.005
+      },
+      {
+        "left": 0.75,
+        "top": 0.12,
+        "width": 0.25,
+        "height": 0.17,
+        "amplitude": 0.007
+      },
+      {
+        "left": 0,
+        "top": 0.22,
+        "width": 0.31,
+        "height": 0.13,
+        "amplitude": 0.004
+      },
+      {
+        "left": 0.65,
+        "top": 0.23,
+        "width": 0.35,
+        "height": 0.115,
+        "amplitude": 0.004
+      },
+      {
+        "left": 0,
+        "top": 0.84,
+        "width": 0.23,
+        "height": 0.16,
+        "amplitude": 0.004
+      },
+      {
+        "left": 0.72,
+        "top": 0.84,
+        "width": 0.28,
+        "height": 0.16,
+        "amplitude": 0.004
+      }
+    ]
+  },
+  "hazard": {
+    "enabled": false,
+    "type": "tornado"
+  },
+  "visual_design": {
+    "base_art": "neutral_sky",
+    "celestial_objects_baked": false,
+    "baked_weather": false,
+    "time_of_day_independent": true,
+    "preferred_art_ratio": "16:9",
+    "reference": "docs/map_rules.md",
+    "approved_asset_status": "uploaded"
+  },
+  "time_of_day": {
+    "mode": "outdoor_dynamic",
+    "supported_phases": [
+      "day",
+      "night"
+    ],
+    "runtime_lighting_module": "modules/day-night/"
+  }
+}
