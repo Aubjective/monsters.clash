@@ -108,6 +108,40 @@
       "reaction": 1,
       "attack": 2,
       "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "brace",
+      "duration_ms": 550
     }
   },
   "art": {
@@ -117,7 +151,9 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m001/mossguard-sheet.png"
+    "sheet": "assets/monsters/m001/mossguard-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4
   },
   "notes": "Provisional Level 1 design; balance and artwork pending approval."
 }
