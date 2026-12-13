@@ -16,8 +16,10 @@
   "combat_position": "ranged",
   "role": "support",
   "unlock": {
-    "method": "stage_reward",
-    "initially_unlocked": false
+    "method": "purchase",
+    "initially_unlocked": false,
+    "gold_cost": 400,
+    "diamond_cost": 2
   },
   "growth": {
     "level": 1,
