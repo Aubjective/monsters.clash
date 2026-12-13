@@ -232,7 +232,7 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
  const heavy=ambient?.type==='rain'&&heavyRainTime>0;
  // Subtle overcast tint during heavy rain; never change permanent base-map artwork.
  if(heavy){const haze=ctx.createLinearGradient(0,viewY,0,viewY+viewH);haze.addColorStop(0,'rgba(18,40,62,.20)');haze.addColorStop(.65,'rgba(18,40,62,.12)');haze.addColorStop(1,'rgba(18,40,62,.05)');ctx.fillStyle=haze;ctx.fillRect(viewX,viewY,viewW,viewH);}
- ctx.globalAlpha=(ambient?.opacity||0)*(heavy?1.55:1);
+ ctx.globalAlpha=(ambient?.opacity||0)*(heavy?1.85:1);
  const visibleCount=ambient?.type==='rain'&&!heavy?ambient.count:particles.length;
  for(let i=0;i<visibleCount;i++){const p=particles[i];
    ctx.save();if(ambient.type==='rain'){ctx.translate(viewX+(p.x/W)*viewW,viewY+(p.y/H)*viewH);}else ctx.translate(viewX+p.x,p.y);ctx.fillStyle=p.color;ctx.strokeStyle=p.color;
@@ -262,7 +262,7 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
      }else{ctx.globalAlpha*=.45;ctx.beginPath();ctx.ellipse(0,0,p.size*1.6,p.size*.65,0,0,Math.PI*2);ctx.fill();}break;
    }
    case 'rain':{
-     const length=p.size*(heavy?7:4)*(.85+.2*Math.sin(p.phase));
+     const length=p.size*(heavy?9:4)*(.85+.2*Math.sin(p.phase));
      ctx.globalAlpha*=.45+.5*Math.sin(p.phase+1)**2;ctx.lineWidth=(heavy?1.15:.75)*(.8+.35*Math.sin(p.phase)**2);
      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo((ambient.drift/Math.max(1,p.speed))*length,length);ctx.stroke();
      break;
@@ -279,11 +279,11 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
  if(ambient?.type==='rain'&&ambient.ground_splashes){
    // Tiny water ripples on the battle floor; deterministic across frames.
    ctx.strokeStyle='#d7f7ff';ctx.lineWidth=1;
-   for(let i=0;i<(heavy?26:12);i++){
+   for(let i=0;i<(heavy?42:12);i++){
      const p=particles[i*3%particles.length];
      const phase=(elapsed*(heavy?2.7:1.8)+p.phase)%1;
      const x=viewX+(((p.x+i*113)%W+W)%W)/W*viewW,y=327+(i*37)%108;
-     ctx.globalAlpha=(heavy?.24:.15)*(1-phase);
+     ctx.globalAlpha=(heavy?.38:.15)*(1-phase);
      ctx.beginPath();ctx.ellipse(x,y,(3+8*phase),1+2*phase,0,0,Math.PI*2);ctx.stroke();
      if(heavy&&phase<.35){ctx.globalAlpha=.36*(1-phase/.35);ctx.beginPath();ctx.moveTo(x-3,y-4);ctx.lineTo(x,y);ctx.lineTo(x+4,y-6);ctx.stroke();}
    }
@@ -326,29 +326,33 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
    const fade=warning?.35+.5*smooth:Math.min(1,zone.remaining/.35);
    const r=zone.radius*grow,h=140*grow,t=elapsed,seed=zone.phase||0;
    ctx.save();ctx.translate(zone.x,zone.y);ctx.lineCap='round';ctx.lineJoin='round';
-   // Continuously advected, irregular helical ribbons, with varying height,
-   // curvature, thickness and opacity. No fixed rings or ground marker.
-   for(let i=0;i<38;i++){
-     const k=i*2.399963+seed;
-     const q=(t*(.39+.11*Math.sin(k))+i/38)%1;
-     const span=.10+.18*(.5+.5*Math.sin(k*1.7+t*.83));
-     const turns=.55+.75*(.5+.5*Math.sin(k*2.1+t*.62));
-     const startAngle=t*(7+.9*Math.sin(k))+k;
-     const opacity=fade*Math.sin(Math.PI*q)*(.14+.31*(.5+.5*Math.sin(k+t*1.8)));
-     for(let j=0;j<24;j++){
-       const point=v=>{
-         const z=Math.min(1.06,q+v*span),a=startAngle+v*Math.PI*2*turns;
-         const radius=r*(.10+.78*z)*(.83+.17*Math.sin(a*2+z*11+k+t*1.4));
-         const bend=r*(.12*Math.sin(z*4+t*1.7+seed)+.055*Math.sin(z*9-t*2.3));
-         return [bend+Math.cos(a)*radius,-z*h+Math.sin(a)*radius*.19+Math.sin(a*2+k)*r*.035];
-       };
-       const v=j/24,v2=(j+1)/24,p=point(v),p2=point(v2),mid=(v+v2)/2;
-       const taper=Math.sin(Math.PI*mid)**.75;
-       ctx.globalAlpha=opacity*taper;
-       ctx.strokeStyle=i%4===0?'#f0fff7':i%3===0?'#a6c8c3':'#d0e7df';
-       ctx.lineWidth=Math.max(.45,(1.1+q*3.4)*grow*taper*(.7+.3*Math.sin(k+t)));
-       ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
-     }
+   // Soft volumetric vortex and broad, tapered rotating wind ribbons.
+   const style=hazard.swirl_visual||{},bands=style.bands||13,spin=style.spin||2.8;
+   for(let i=0;i<9;i++){
+    const z=(i+.5)/9,bend=r*.10*Math.sin(z*4+t*1.5+seed),radius=r*(.14+.67*z);
+    ctx.save();ctx.translate(bend,-z*h);ctx.scale(radius,h*.15);
+    const mist=ctx.createRadialGradient(0,0,0,0,0,1);
+    mist.addColorStop(0,'rgba(220,241,233,.17)');mist.addColorStop(.55,'rgba(198,225,217,.12)');mist.addColorStop(1,'rgba(198,225,217,0)');
+    ctx.globalAlpha=fade;ctx.fillStyle=mist;ctx.fillRect(-1,-1,2,2);ctx.restore();
+   }
+   for(let i=0;i<bands;i++){
+    const k=i*2.399963+seed,q=(t*.27+i/bands)%1;
+    const span=.17+.10*Math.sin(k)**2,ang=t*spin+k;
+    const points=[];
+    for(let n=0;n<=32;n++){
+     const v=n/32,z=q+v*span,a=ang+v*Math.PI*2*.85;
+     const radius=r*(.12+.70*Math.min(1,z)),bend=r*.10*Math.sin(z*4+t*1.5+seed);
+     const px=bend+Math.cos(a)*radius,py=-z*h+Math.sin(a)*radius*.22;
+     const thickness=(3+z*8)*grow*Math.sin(Math.PI*v)**.7;
+     points.push([px,py,thickness]);
+    }
+    const opacity=fade*Math.sin(Math.PI*q)*(.35+.14*Math.sin(k+t));
+    const ribbon=ctx.createLinearGradient(0,-(q+span)*h,0,-q*h);
+    ribbon.addColorStop(0,'rgba(229,247,241,0)');ribbon.addColorStop(.3,'rgba(239,252,245,.85)');ribbon.addColorStop(.7,'rgba(176,211,205,.65)');ribbon.addColorStop(1,'rgba(207,235,226,0)');
+    ctx.globalAlpha=opacity;ctx.fillStyle=ribbon;ctx.beginPath();
+    for(let n=0;n<points.length;n++){const [px,py,d]=points[n];if(!n)ctx.moveTo(px,py-d);else ctx.lineTo(px,py-d);}
+    for(let n=points.length-1;n>=0;n--){const [px,py,d]=points[n];ctx.lineTo(px,py+d);}
+    ctx.closePath();ctx.fill();
    }
    // Small leaves and dust ride the vortex rather than forming a static cone.
    for(let i=0;i<26;i++){
@@ -676,16 +680,25 @@ function renderLava(ctx,img,x,y,w,h){
 
 // Soft rising smoke at authored volcano mouths, in original map coordinates.
 function renderSmoke(ctx,x,y,w,h){
- if(!enabled||!stage?.smoke_animation?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ if(!enabled||!stage?.smoke_animation?.enabled)return;
+ const reduced=global.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  ctx.save();
  for(const [j,p] of stage.smoke_animation.plumes.entries()){
-  for(let i=0;i<10;i++){
-   const q=(elapsed*.12+i/10+j*.23)%1;
-   const px=x+w*(p.x+q*.06+Math.sin(q*4+j+i)*p.width*.14),py=y+h*(p.y-q*p.height);
-   const rx=w*p.width*(.34+q*.95),ry=h*p.height*(.12+q*.24),alpha=.34*Math.sin(Math.PI*q);
+  const t=reduced?0:elapsed, density=p.density??.65;
+  // Persistent feathered crater cap: opaque core hides fixed artwork marks.
+  if(p.cover){
+   const c=p.cover;ctx.save();ctx.translate(x+w*c.x,y+h*c.y);ctx.scale(w*c.width,h*c.height);
+   const g=ctx.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,'#36343b');g.addColorStop(.65,'#36343b');g.addColorStop(1,'rgba(55,51,59,0)');
+   ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  for(let i=0;i<15;i++){
+   const q=(t*.22+i/15+j*.23)%1;
+   const px=x+w*(p.x+q*.025+Math.sin(q*5+j+i+t*.6)*p.width*.13),py=y+h*(p.y-q*p.height);
+   const rx=w*p.width*(.40+q*.70),ry=h*p.height*(.15+q*.24),alpha=density*Math.sin(Math.PI*q);
    ctx.save();ctx.translate(px,py);ctx.scale(rx,ry);
    const g=ctx.createRadialGradient(0,0,.08,0,0,1);
-   g.addColorStop(0,'rgba(34,31,34,'+alpha+')');g.addColorStop(.45,'rgba(52,47,50,'+(alpha*.72)+')');g.addColorStop(.8,'rgba(70,64,66,'+(alpha*.34)+')');g.addColorStop(1,'rgba(70,64,66,0)');
+   g.addColorStop(0,'rgba(35,32,39,'+alpha+')');g.addColorStop(.48,'rgba(53,49,58,'+(alpha*.75)+')');g.addColorStop(.82,'rgba(70,65,73,'+(alpha*.32)+')');g.addColorStop(1,'rgba(70,65,73,0)');
    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
   }
  }
@@ -727,17 +740,29 @@ function renderVegetation(ctx,img,x,y,w,h){
 function renderWater(ctx,x,y,w,h){
  const cfg=stage?.water_animation;
  if(!enabled||!cfg?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const heavy=heavyRainTime>0, boost=heavy?(cfg.heavy_multiplier||1.8):1;
  const t=elapsed*(cfg.speed||1),night=global.MonstersClashDayNight?.getState()?.nightBlend||0;
  ctx.save();
  for(const [j,r] of (cfg.regions||[]).entries()){
   ctx.save();ctx.beginPath();ctx.rect(x+r.x*w,y+r.y*h,r.width*w,r.height*h);ctx.clip();
-  for(let i=0;i<12;i++){
-   const q=(i*.173+t*.12+j*.27)%1, v=(i*.618+j*.13)%1;
+  // Soft traveling bands suggest broad water motion without moving the cliffs.
+  for(let i=0;i<5;i++){
+   const q=(t*.18+i/5+j*.21)%1,py=y+h*(r.y+r.height*q),bh=h*r.height*.18;
+   const g=ctx.createLinearGradient(0,py-bh,0,py+bh);
+   g.addColorStop(0,'rgba(119,226,240,0)');g.addColorStop(.5,'rgba(119,226,240,'+(.12*boost*Math.sin(Math.PI*q)*(1-.4*night))+')');g.addColorStop(1,'rgba(119,226,240,0)');
+   ctx.fillStyle=g;ctx.fillRect(x+r.x*w,py-bh,r.width*w,bh*2);
+  }
+  for(let i=0;i<(heavy?30:16);i++){
+   const q=(i*.173+t*.17+j*.27)%1,v=(i*.618+j*.13)%1;
    const px=x+w*(r.x+r.width*q),py=y+h*(r.y+r.height*v);
-   const len=w*(.012+.025*(.5+.5*Math.sin(i*3)));
-   const alpha=.17*Math.sin(Math.PI*q)*(1-.5*night);
-   ctx.strokeStyle='rgba(190,245,255,'+alpha+')';ctx.lineWidth=1;
-   ctx.beginPath();ctx.moveTo(px-len,py);ctx.quadraticCurveTo(px,py+Math.sin(t+i)*1.4,px+len,py);ctx.stroke();
+   const len=w*(.009+.018*(.5+.5*Math.sin(i*3)))*boost;
+   const alpha=.24*boost*Math.sin(Math.PI*q)*(1-.5*night);
+   ctx.strokeStyle='rgba(190,245,255,'+alpha+')';ctx.lineWidth=heavy?1.7:1.1;
+   ctx.beginPath();ctx.moveTo(px-len,py);ctx.bezierCurveTo(px-len*.4,py+Math.sin(t*2+i)*2*boost,px+len*.4,py-Math.cos(t*2+i)*2*boost,px+len,py);ctx.stroke();
+   if(heavy){
+    const f=(elapsed*2.3+i*.37+j*.19)%1;
+    ctx.globalAlpha=(1-f)*.45;ctx.beginPath();ctx.ellipse(px,py,2+f*9,.7+f*2.5,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+   }
   }
   ctx.restore();
  }
