@@ -6,7 +6,7 @@
   "element": "metal",
   "affinity": "metal",
   "environment_theme": "indoor_fortress",
-  "background": "assets/backgrounds/iron-citadel.png",
+  "background": "assets/backgrounds/iron-citadel.webp",
   "layout": "standard_landscape_v2",
   "description": "An indoor metallic fortress with concealed floor traps that erupt into piercing spikes and cause Bleeding.",
   "modifier": {
