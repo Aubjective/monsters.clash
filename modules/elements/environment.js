@@ -319,20 +319,46 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
    }
  }
  if(hazardsEnabled&&hazard?.type==='tornado')for(const zone of hazardZones){
-   const r=zone.radius,warning=zone.warning>0;
-   ctx.save();ctx.translate(zone.x,zone.y);
-   ctx.globalAlpha=warning?.65:Math.min(1,zone.remaining/.35);
-   ctx.strokeStyle='#a9e8ce';ctx.lineWidth=2;ctx.setLineDash(warning?[8,6]:[]);
-   ctx.beginPath();ctx.ellipse(0,0,r,r*.48,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-   if(!warning){
-     const h=140;
-     for(let i=0;i<20;i++){const q=i/19,yy=-q*h,rx=r*(.18+.70*q),ry=rx*.23;
-       ctx.globalAlpha=Math.min(1,zone.remaining/.35)*(.22+.38*q);
-       ctx.strokeStyle=i%3===0?'#e3fff2':'#97cfc3';ctx.lineWidth=3+q*5;
-       ctx.beginPath();const phase=elapsed*8-q*11;ctx.ellipse(Math.sin(q*4+elapsed*2)*8,yy,rx,ry,0,phase,phase+Math.PI*1.55);ctx.stroke();
+   const warning=zone.warning>0,wt=Math.max(.3,Number(hazard.warning_seconds)||1),dur=Math.max(.5,Number(hazard.active_seconds)||3);
+   const progress=warning?Math.max(0,Math.min(1,1-zone.warning/wt)):Math.max(0,Math.min(1,(dur-zone.remaining)/.45));
+   const smooth=progress*progress*(3-2*progress);
+   const grow=warning?.18+.42*smooth:.60+.40*smooth;
+   const fade=warning?.35+.5*smooth:Math.min(1,zone.remaining/.35);
+   const r=zone.radius*grow,h=140*grow,t=elapsed,seed=zone.phase||0;
+   ctx.save();ctx.translate(zone.x,zone.y);ctx.lineCap='round';ctx.lineJoin='round';
+   // Continuously advected, irregular helical ribbons, with varying height,
+   // curvature, thickness and opacity. No fixed rings or ground marker.
+   for(let i=0;i<38;i++){
+     const k=i*2.399963+seed;
+     const q=(t*(.39+.11*Math.sin(k))+i/38)%1;
+     const span=.10+.18*(.5+.5*Math.sin(k*1.7+t*.83));
+     const turns=.55+.75*(.5+.5*Math.sin(k*2.1+t*.62));
+     const startAngle=t*(7+.9*Math.sin(k))+k;
+     const opacity=fade*Math.sin(Math.PI*q)*(.14+.31*(.5+.5*Math.sin(k+t*1.8)));
+     for(let j=0;j<24;j++){
+       const point=v=>{
+         const z=Math.min(1.06,q+v*span),a=startAngle+v*Math.PI*2*turns;
+         const radius=r*(.10+.78*z)*(.83+.17*Math.sin(a*2+z*11+k+t*1.4));
+         const bend=r*(.12*Math.sin(z*4+t*1.7+seed)+.055*Math.sin(z*9-t*2.3));
+         return [bend+Math.cos(a)*radius,-z*h+Math.sin(a)*radius*.19+Math.sin(a*2+k)*r*.035];
+       };
+       const v=j/24,v2=(j+1)/24,p=point(v),p2=point(v2),mid=(v+v2)/2;
+       const taper=Math.sin(Math.PI*mid)**.75;
+       ctx.globalAlpha=opacity*taper;
+       ctx.strokeStyle=i%4===0?'#f0fff7':i%3===0?'#a6c8c3':'#d0e7df';
+       ctx.lineWidth=Math.max(.45,(1.1+q*3.4)*grow*taper*(.7+.3*Math.sin(k+t)));
+       ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
      }
-     for(let i=0;i<22;i++){const q=(elapsed*.9+i/22)%1,a=elapsed*9+i*2.4,rr=r*(.18+.7*q);ctx.globalAlpha=.7*Math.sin(q*Math.PI);ctx.fillStyle=i%2?'#d5efd1':'#8fbb78';ctx.fillRect(Math.cos(a)*rr,-q*h+Math.sin(a)*rr*.23,3,2);}
-   }ctx.restore();
+   }
+   // Small leaves and dust ride the vortex rather than forming a static cone.
+   for(let i=0;i<26;i++){
+     const k=i*2.399963+seed,q=(t*(.63+i%5*.07)+i/26)%1,a=t*9+k+q*8;
+     const rr=r*(.12+.72*q)*(.85+.15*Math.sin(k+t*2));
+     const px=Math.cos(a)*rr+r*.10*Math.sin(q*4+t*1.7+seed),py=-q*h+Math.sin(a)*rr*.2;
+     ctx.save();ctx.translate(px,py);ctx.rotate(a+q*5);ctx.globalAlpha=fade*.55*Math.sin(q*Math.PI);
+     ctx.fillStyle=i%3?'#d7e9d0':'#90b77c';ctx.beginPath();ctx.ellipse(0,0,Math.max(.6,2.2*grow),Math.max(.35,.85*grow),0,0,Math.PI*2);ctx.fill();ctx.restore();
+   }
+   ctx.restore();
  }
  // Metal trap: floor warning, solid faceted steel cones, then retraction.
  if(hazardsEnabled&&hazard?.type==='piercing_spikes')for(const zone of hazardZones){
