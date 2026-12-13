@@ -6,7 +6,7 @@
   "element": "nature",
   "affinity": "nature",
   "environment_theme": "ancient_forest",
-  "background": "assets/backgrounds/elderwood-grove.png",
+  "background": "assets/backgrounds/elderwood-grove.webp",
   "layout": "standard_landscape_v2",
   "description": "An ancient forest clearing where marked ground sprouts entangling roots, immobilising non-Nature monsters without preventing attacks.",
   "modifier": {
