@@ -508,7 +508,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button id="battle-menu-home">Main Menu</button>
  </nav>
 </main>
-<script src="modules/elements/environment.js?v=20261213-tornado-swirl"></script>
+<script src="modules/elements/environment.js?v=20261213-map-art"></script>
 <script src="modules/day-night/engine.js?v=20261213-original-night"></script>
 <script src="modules/characters/upgrades.js?v=20261211-inventory"></script>
 <script>
@@ -1718,7 +1718,7 @@ function draw(){
  // Apply lighting once to the full continuous viewport, not to individual tiles.
  window.MonstersClashDayNight?.render(ctx,-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);
  // Emissive lava and smoke retain their existing independent animation.
- if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<=Math.floor((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}window.MonstersClashEnvironment?.renderLava(ctx,backdrop,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderSmoke(ctx,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
+ if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<=Math.floor((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}window.MonstersClashEnvironment?.renderLava(ctx,backdrop,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderSmoke(ctx,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderWater(ctx,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderNightLights(ctx,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
  window.MonstersClashEnvironment?.render(ctx,'background',-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);
  // Procedural liquid exit: all energy is drawn in Canvas, with no portal artwork.
  if(state.portalUnlocked&&!state.ended){
