@@ -6,7 +6,7 @@
   "element": "earth",
   "affinity": "earth",
   "environment_theme": "rocky_canyon",
-  "background": "assets/backgrounds/stonefall-canyon.png",
+  "background": "assets/backgrounds/stonefall-canyon.webp",
   "layout": "standard_landscape_v2",
   "description": "A sandstone canyon where sudden tremors stagger and knock back non-Earth monsters.",
   "modifier": {
