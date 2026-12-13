@@ -201,6 +201,10 @@
       "ground_height": 10,
       "air_height": 160,
       "air_factor": 1
+    },
+    "swirl_visual": {
+      "bands": 16,
+      "spin": 3.2
     }
   },
   "visual_design": {
