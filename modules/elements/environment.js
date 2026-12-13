@@ -627,5 +627,33 @@ function renderSmoke(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,setEnabled,setHazardsEnabled});
+// Local scenery deformation using source artwork, with fixed roots and feathered edges.
+function renderVegetation(ctx,img,x,y,w,h){
+ const config=stage?.vegetation_animation;
+ if(!enabled||!config?.enabled||!img.naturalWidth||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const iw=img.naturalWidth,ih=img.naturalHeight,t=elapsed*(config.speed||1);
+ ctx.save();
+ for(const [i,p] of (config.regions||[]).entries()){
+  const {left,top,width,height}=p;
+  const bands=12,shift=(p.amplitude||.004)*w;
+  const dx=x+left*w,dy=y+top*h,dw=width*w,dh=height*h;
+  const pulse=.55*Math.sin(t*1.7+i*.65)+.3*Math.sin(t*2.6+i*.3)+.15*Math.sin(t*.75);
+  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();
+  for(let row=0;row<bands;row++){
+   const v=row/bands,sv=(1-v)**1.5*Math.min(1,v*8);
+   const offset=pulse*shift*sv;
+   if(Math.abs(offset)<.05)continue;
+   // Keep the patch sides fixed; deform only its interior.
+   for(let col=0;col<8;col++){
+    const u=col/8,u2=(col+1)/8;
+    const a=offset*Math.sin(Math.PI*u),b=offset*Math.sin(Math.PI*u2);
+    const sx=(left+width*u)*iw,sy=(top+height*v)*ih,sw=width*iw/8,sh=height*ih/bands;
+    ctx.drawImage(img,sx,sy,sw,sh,dx+dw*u+a,dy+dh*v,dw/8+b-a+.35,dh/bands+.35);
+   }
+  }
+  ctx.restore();
+ }
+ ctx.restore();
+}
+global.MonstersClashEnvironment=Object.freeze({renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,setEnabled,setHazardsEnabled});
 })(window);
