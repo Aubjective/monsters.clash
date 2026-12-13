@@ -6,7 +6,7 @@
   "element": "water",
   "affinity": "water",
   "environment_theme": "coastal_water",
-  "background": "assets/backgrounds/tideglass-bay.png",
+  "background": "assets/backgrounds/tideglass-bay.webp",
   "layout": "standard_landscape_v2",
   "description": "A coastal bay where gentle rainfall turns into sudden heavy showers, slowing non-Water Monsters.",
   "modifier": {
