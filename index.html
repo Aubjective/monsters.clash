@@ -689,15 +689,18 @@ function resizeBattleCanvas(){
  if(cv.height!==nextHeight)cv.height=nextHeight;
 }
 function monsterFrame(u){
- if(u.anim?.type==='skill'&&u.anim.remaining>0){
-  const p=Math.max(0,Math.min(.999,(u.anim.duration-u.anim.remaining)/u.anim.duration));
-  return 12+Math.floor(p*4);
+ const f=u.m.animation?.frames,rows=u.m.animation?.rows;
+ const move=f?.move||[0,1,2,3],idle=f?.idle||[4,5],hit=f?.hit||[6],death=f?.death||[7];
+ if(u.hp<=0)return death[0];
+ if(u.hit>0)return hit[0];
+ if(u.anim&&u.anim.remaining>0){
+  const seq=u.anim.type==='skill'?(f?.skill||Array.from({length:4},(_,i)=>(rows?.skill??3)*4+i)):(f?.attack||Array.from({length:4},(_,i)=>(rows?.attack??2)*4+i));
+  const progress=Math.max(0,Math.min(.999,(u.anim.duration-u.anim.remaining)/u.anim.duration));
+  return seq[Math.floor(progress*seq.length)];
  }
- if(u.anim&&u.anim.remaining>0){const elapsed=u.anim.duration-u.anim.remaining;const progress=Math.max(0,Math.min(.999,elapsed/u.anim.duration));return (u.anim.type==='skill'?12:8)+Math.floor(progress*4)}
- if(u.walking)return Math.floor((u.walkDistance||0)/5)%4;
- if(u.hit>0)return 6;
- if(!['fly','float'].includes(u.m.ai.locomotion))return 4;
- return 4+(Math.floor(state.time*1.4+u.phase)%2);
+ if(u.walking)return move[Math.floor((u.walkDistance||0)/5)%move.length];
+ if(!f&&!['fly','float'].includes(u.m.ai.locomotion))return idle[0];
+ return idle[Math.floor(state.time*1000/(u.m.animation?.idle?.cycle_ms||1428)*idle.length+u.phase)%idle.length];
 }
 function sheetUrl(m){return m.art?.sheet||m.art?.battle_side}
 function sheetPreview(id,rank='normal',known=true){
@@ -1536,6 +1539,7 @@ function step(dt){
  stepTowerDefense(dt);
  const impacts=[];towerProjectiles=towerProjectiles.filter(p=>{p.age+=dt;if(p.age<p.duration)return true;if(p.type==='rock'){const v=p.victim,ix=v?.hp>0?v.x:p.tx,iy=v?.hp>0?v.y-(v.m.ai.flight_height||0)-32:p.ty;if(p.impactRadius){for(const u of state.units){if(u.side<0&&u.hp>0&&Math.hypot(u.x-ix,u.y-(u.m.ai.flight_height||0)-32-iy)<=p.impactRadius)dmg(u,p.damage,p.damageType,p.penetration);}impacts.push({type:'companion_impact',x:ix,y:iy,range:p.impactRadius,age:0,duration:.35});}else if(v?.hp>0)dmg(v,p.damage,p.damageType,p.penetration);soundEffect('impact');}return false;});towerProjectiles.push(...impacts);
  for(const u of state.units){if(u.hp<=0&&u.side<0){const coins=Math.round(progression.coins.kill_base*(1+(state.coinBonus||0))*(u.rank==='boss'?progression.coins.boss_multiplier:u.rank==='elite'?progression.coins.elite_multiplier:1));run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.kills++;const ds=state.dropStats[u.rank]||state.dropStats.normal;ds.kills++;const fd=progression.monster_progression.fragment_drops[u.rank];if(fd&&catalog.some(m=>m.id===u.m.id)&&Math.random()<fd.chance){const n=fd.min+Math.floor(Math.random()*(fd.max-fd.min+1));profile.fragments[u.m.id]=(profile.fragments[u.m.id]||0)+n;ds.fragmentDrops++;ds.fragments+=n;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-75,value:'+'+n+' fragment'+(n===1?'':'s'),color:'#e9b3ff',age:0,lift:0,target:20});}if(progression.testing_mode!==true){for(const [defs,isGear] of [[itemCatalog,false],[gearCatalog,true]])for(const def of defs){const chance=def.drop_chance?.[u.rank];if(!Number.isFinite(chance)||chance<=0||Math.random()>=Math.min(1,chance))continue;const existing=!isGear&&profile.inventory.find(i=>i.item_id===def.id);if(existing)existing.quantity++;else profile.inventory.push({id:crypto.randomUUID(),item_id:def.id,quantity:1});state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+'+def.name,color:'#e9b3ff',age:0,lift:0,target:20});}}if(Math.random()<(progression.loot.chance[u.rank]||0)){const types=progression.loot.types,type=types[Math.floor(Math.random()*types.length)];state.loot.push({...type,x:u.x,y:u.y,age:0});ds.orbs++;}if(run.active&&progression.testing_mode!==true){const r=profile.records,rank=u.rank==='boss'?'boss':u.rank==='elite'?'elite':'normal';r[rank]++;const m=r.monsters[u.m.id]||(r.monsters[u.m.id]={normal:0,elite:0,boss:0});m[rank]++;}const sp=progression.player;profile.xp+=u.rank==='boss'?sp.xp_boss:u.rank==='elite'?sp.xp_elite:sp.xp_normal;storeProfile();const gold=u.rank==='boss'?progression.coins.boss_kill_gold:u.rank==='elite'?progression.coins.elite_kill_gold:0;if(gold){profile.coins+=gold;if(progression.testing_mode!==true)profile.records.goldEarned+=gold;run.menuEarned+=gold;storeProfile();}state.earnings.push({x:u.x,y:Math.max(28,u.y-(u.m.id==='m001'?134:128)*u.visualScale*.75),value:coins,life:1.35});refreshCoinDisplays();}}
+ for(const u of state.units)if(u.hp<=0&&u.m.animation?.frames?.death?.length){towerProjectiles.push({type:'monster_defeat',unit:u,age:0,duration:(u.m.animation.death?.duration_ms||400)/1000});}
  state.units=state.units.filter(u=>u.hp>0);
  const goal=cfg.character_goal_x,stopDistance=characterConfigs.ally?.render_mode==='walker'?Math.min(cfg.character_stop_distance,Math.max(60,CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig).range-45)):cfg.character_stop_distance,blocked=state.units.some(u=>u.hp>0&&u.side<0&&u.x<=towerLayout.x+stopDistance);
  if(state.allyBase>0&&state.finalPhase&&state.finalMinionsRemaining===0&&(!state.finalRank||state.finalSpawned)&&teamCount(-1)===0){state.portalUnlocked=true;state.characterMoving=false;state.arrivalTime=state.time;return;}
@@ -1799,7 +1803,7 @@ function draw(){
       if(u.hit>0)ctx.globalAlpha=.85;
       // Rank palette preserves source alpha and uses the original animation frames.
       if(u.rankStyle!=='normal')ctx.filter=rankFilter(u.rankStyle,state.time+u.phase);
-      spriteFrame(img,frame,-size/2,-size*.82,size,size);
+      spriteFrame(img,frame,-size/2,-size*.82,size,size,u.m.art?.sheet_columns||4,u.m.art?.sheet_rows||4);
    }else{ctx.fillStyle='#f4f3e9';ctx.fillRect(-25,-64,50,64)}
    ctx.restore();
    if(u.hp>0){
@@ -1810,6 +1814,7 @@ function draw(){
    }
    ctx.restore();ctx.restore();
  }});}
+ for(const p of towerProjectiles){if(p.type!=='monster_defeat')continue;const u=p.unit,img=images[u.m.id],size=(u.m.id==='m001'?134:128)*u.visualScale;if(!readyImage(img))continue;actors.push({depth:u.y,draw:()=>{ctx.save();ctx.translate(u.x,u.y);ctx.scale(actorRatio*(u.facing||u.side),1);ctx.globalAlpha=Math.max(0,1-p.age/p.duration);if(u.rankStyle!=='normal')ctx.filter=rankFilter(u.rankStyle,state.time+u.phase);spriteFrame(img,u.m.animation.frames.death[0],-size/2,-size*.82,size,size,u.m.art?.sheet_columns||4,u.m.art?.sheet_rows||4);ctx.restore();}});}
  for(const p of towerProjectiles){if(p.type!=='rock'||p.groundY==null||p.age<0)continue;const q=Math.min(1,p.age/p.duration),tx=p.victim?.hp>0?p.victim.x:p.tx,px=p.x+(tx-p.x)*q,rawDepth=p.groundY+((p.victim?.hp>0?p.victim.y:p.targetGroundY)-p.groundY)*q,behindLeader=p.groundY<towerLayout.ground&&Math.abs(px-towerLayout.x)<towerLayout.height*.60*actorRatio,depth=behindLeader?Math.min(rawDepth,towerLayout.ground-.1):rawDepth;actors.push({depth,draw:()=>drawTowerAttacks(ctx,null,p)});}actors.sort((a,b)=>a.depth-b.depth);for(const actor of actors){ctx.save();ctx.globalAlpha=1-(state.portalExit||0);actor.draw();ctx.restore();}
  if(!state.portalUnlocked){const env=window.MonstersClashEnvironment,leader=state.characterEnvironment;if(leader&&state.allyBase>0){leader.x=towerLayout.x;leader.y=towerLayout.ground;env?.renderIndicators(ctx,leader,towerLayout.hpY-12);}for(let i=0;i<run.drones;i++){const aim=state.droneAim[i],v=equipmentConfig.drone_variants?.[i],c=aim?.environment;if(!c||!v)continue;const px=aim.special?.position??c.x,py=(aim.special?.positionY??c.y)-Math.max(0,aim.special?.lift||0);env?.renderIndicators(ctx,{...c,x:px,y:py},py-towerLayout.height*(v.visual_scale||.6));}}
  drawTowerAttacks();
