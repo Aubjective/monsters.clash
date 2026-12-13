@@ -70,29 +70,67 @@
   },
   "lava_animation": {
     "enabled": true,
-    "strength": 0.85,
-    "speed": 1.2
+    "strength": 0.82,
+    "speed": 1.05,
+    "regions": [
+      {
+        "x": 0,
+        "y": 0.19,
+        "width": 0.19,
+        "height": 0.18
+      },
+      {
+        "x": 0.16,
+        "y": 0.195,
+        "width": 0.72,
+        "height": 0.18
+      },
+      {
+        "x": 0.84,
+        "y": 0.19,
+        "width": 0.16,
+        "height": 0.18
+      },
+      {
+        "x": 0.185,
+        "y": 0.107,
+        "width": 0.075,
+        "height": 0.1
+      },
+      {
+        "x": 0.395,
+        "y": 0.136,
+        "width": 0.06,
+        "height": 0.09
+      },
+      {
+        "x": 0.56,
+        "y": 0.035,
+        "width": 0.31,
+        "height": 0.19
+      },
+      {
+        "x": 0,
+        "y": 0.39,
+        "width": 1,
+        "height": 0.61
+      }
+    ]
   },
   "smoke_animation": {
     "enabled": true,
     "plumes": [
       {
-        "x": 0.19,
-        "y": 0.12,
-        "width": 0.035,
-        "height": 0.12
-      },
-      {
-        "x": 0.42,
-        "y": 0.115,
-        "width": 0.035,
-        "height": 0.12
-      },
-      {
-        "x": 0.74,
-        "y": 0.045,
+        "x": 0.28,
+        "y": 0.2,
         "width": 0.045,
-        "height": 0.14
+        "height": 0.17
+      },
+      {
+        "x": 0.56,
+        "y": 0.22,
+        "width": 0.06,
+        "height": 0.18
       }
     ]
   }
