@@ -657,19 +657,32 @@ function updateRankParticles(u,dt,size){
 }
 function renderRankParticles(ctx,u,x0,y0,size,rear){
  if(u.rank==='evolved'){
-  // Continuous orbit, split at the horizontal axis so it wraps behind and in front of the sprite.
-  const clock=reducedRankMotion?.matches?0:(u.auraClock??0),angle=clock*1.8+(u.phase||0),color=monsterVisualColor(u.m);
-  ctx.save();ctx.translate(x0,y0-size*.22);ctx.scale(1,.37);
-  const radius=size*.39,start=rear?Math.PI:0,end=rear?Math.PI*2:Math.PI;
-  ctx.lineCap='round';
-  ctx.globalAlpha=.40;ctx.strokeStyle=color;ctx.lineWidth=Math.max(2.6,size*.026);ctx.shadowColor=color;ctx.shadowBlur=size*.065;
-  ctx.beginPath();ctx.arc(0,0,radius,start,end);ctx.stroke();
-  ctx.shadowBlur=0;ctx.lineWidth=Math.max(1.4,size*.014);ctx.strokeStyle='#eaffed';ctx.globalAlpha=.36;
-  ctx.beginPath();ctx.arc(0,0,radius,start,end);ctx.stroke();
-  for(let i=0;i<40;i++){
-   const a=start+(end-start)*i/40,b=start+(end-start)*(i+1)/40,q=(1+Math.cos((a+b)/2-angle))/2;
-   ctx.globalAlpha=.13+.87*Math.pow(q,5);ctx.strokeStyle=color;ctx.lineWidth=Math.max(3,size*.042);ctx.shadowColor=color;ctx.shadowBlur=size*.045;
-   ctx.beginPath();ctx.arc(0,0,radius,a,b+.008);ctx.stroke();
+  // Two continuous, softly tapered helical ribbons; split precisely at each depth crossing.
+  const clock=reducedRankMotion?.matches?0:(u.auraClock??0),angle=clock*Math.PI*2/4.6+(u.auraPhase??(u.auraPhase=(u.uid||0)*.73+(u.phase||0))),color=monsterVisualColor(u.m);
+  const turns=1.65,span=turns*Math.PI*2,steps=30;
+  ctx.save();ctx.translate(x0,y0);ctx.lineCap='round';ctx.lineJoin='round';
+  for(let ribbon=0;ribbon<2;ribbon++){
+   const offset=angle+ribbon*Math.PI;
+   const point=p=>{
+    const a=offset+p*span,r=size*(.30+.075*Math.sin(Math.PI*p)),taper=Math.sin(Math.PI*p);
+    return [Math.cos(a)*r,-size*(.08+.63*p)+Math.sin(a)*size*.075,taper];
+   };
+   // Exact front/rear boundaries keep both halves joined even while orbiting.
+   const cuts=[0,1];
+   for(let k=Math.floor(offset/Math.PI)+1;k*Math.PI<offset+span;k++)cuts.push((k*Math.PI-offset)/span);
+   cuts.sort((a,b)=>a-b);
+   for(let j=0;j<cuts.length-1;j++){
+    const lo=cuts[j],hi=cuts[j+1],mid=(lo+hi)/2;
+    if((Math.sin(offset+mid*span)<0)!==rear)continue;
+    const n=Math.max(3,Math.ceil((hi-lo)*steps));
+    // A single connected path per visible ribbon section, with a soft outer glow.
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const p=lo+(hi-lo)*i/n,[x,y]=point(p);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+    const fade=Math.pow(Math.sin(Math.PI*mid),.65);
+    ctx.strokeStyle=color;ctx.globalAlpha=(rear?.20:.32)*fade;ctx.lineWidth=size*.048;ctx.shadowColor=color;ctx.shadowBlur=size*.045;ctx.stroke();
+    ctx.shadowBlur=0;ctx.globalAlpha=(rear?.48:.76)*fade;ctx.lineWidth=size*.021;ctx.stroke();
+    ctx.strokeStyle='#f0fff5';ctx.globalAlpha=(rear?.18:.36)*fade;ctx.lineWidth=size*.008;ctx.stroke();
+   }
   }
   ctx.restore();return;
  }
@@ -2249,10 +2262,10 @@ function drawLobby(t){
  }
 }
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(view==='battle'){if(!battleMenuOpen)step(dt);draw()}else if(view==='home')drawLobby(t);
- if(frame.lastPreview!=null&&t-frame.lastPreview<1000/progression.rendering.preview_refresh_hz)return;frame.lastPreview=t;for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
+ if(frame.lastPreview!=null&&t-frame.lastPreview<1000/30)return;frame.lastPreview=t;for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
   const u=canvas.previewUnit;if(!u||!canvas.getClientRects().length||canvas.closest('[hidden]'))continue;
   const clock=t/1000,still=reducedRankMotion?.matches;
-  if(u.paintedAt!=null&&t-u.paintedAt<1000/progression.rendering.preview_refresh_hz)continue;
+  if(u.paintedAt!=null&&t-u.paintedAt<1000/(u.rank==='evolved'?30:progression.rendering.preview_refresh_hz))continue;
   const elapsed=u.paintedAt==null?0:Math.min(.12,(t-u.paintedAt)/1000);u.paintedAt=t;u.auraClock=still?0:clock;
   const filter=rankFilter(u.rankStyle,still?0:clock+u.phase,u.m);if(u.sprite.style.filter!==filter)u.sprite.style.filter=filter;
   u.sprite.style.backgroundPosition=(still?0:Math.floor(clock*1.4+u.phase)%2)*100/3+'% 33.333333%';
