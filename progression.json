@@ -112,9 +112,9 @@
       "hp": 100,
       "damage": 100,
       "skill_power": 100,
-      "attack_speed": 15,
+      "attack_speed": 35,
       "defence": 100,
-      "skill_cdr": 15,
+      "skill_cdr": 30,
       "skill_area": 0,
       "skill_range": 0,
       "skill_knockback": 0,
@@ -125,9 +125,9 @@
       "hp": 200,
       "damage": 50,
       "skill_power": 50,
-      "attack_speed": -10,
+      "attack_speed": 20,
       "defence": 200,
-      "skill_cdr": 0,
+      "skill_cdr": 20,
       "skill_area": 0,
       "skill_range": 0,
       "skill_knockback": 0,
@@ -135,12 +135,12 @@
       "skill_control": 0
     },
     "blighted": {
-      "hp": 0,
+      "hp": 100,
       "damage": 200,
       "skill_power": 200,
-      "attack_speed": 0,
+      "attack_speed": 50,
       "defence": 0,
-      "skill_cdr": 0,
+      "skill_cdr": 40,
       "skill_area": 0,
       "skill_range": 0,
       "skill_knockback": 0,
@@ -604,7 +604,7 @@
   },
   "variants": {
     "evolved": {
-      "movement": 1.15,
+      "movement": 1.25,
       "size": 1.3,
       "level": 2,
       "weight": 12,
@@ -613,7 +613,7 @@
       "essence": "evolution_essence"
     },
     "mutant": {
-      "movement": 0.9,
+      "movement": 1.1,
       "size": 1.5,
       "level": 4,
       "weight": 8,
@@ -622,7 +622,7 @@
       "essence": "mutation_essence"
     },
     "blighted": {
-      "movement": 1,
+      "movement": 1.3,
       "size": 1.5,
       "level": 4,
       "weight": 8,
