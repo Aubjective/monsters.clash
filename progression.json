@@ -55,8 +55,8 @@
     "portal_activation_seconds": 1,
     "ally_wait_clearance": 18,
     "ally_wait_resume_clearance": 45,
-    "enemy_pressure_per_ally": 0.14,
-    "enemy_pressure_max_multiplier": 2.25,
+    "enemy_pressure_per_ally": 0.5,
+    "enemy_pressure_max_multiplier": 4,
     "ground_min_y": 366,
     "ground_max_y": 410,
     "preferred_lane_tolerance": 16,
@@ -66,7 +66,9 @@
       "night_opacity": 0.16,
       "air_fade_height": 160,
       "minimum_air_scale": 0.55
-    }
+    },
+    "enemy_reinforcement_interval_seconds": 2,
+    "enemy_final_extra_per_ally": 1
   },
   "rank_bonus_pct": {
     "normal": {

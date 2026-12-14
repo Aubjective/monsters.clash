@@ -1479,17 +1479,20 @@ function step(dt){
  state.availablePower=Math.min(ss.power+(run.spLevel||0)*sp.run_sp_per_level,state.availablePower+sp.power_regen_per_second*dt);
  for(const side of ['ally','enemy'])for(const k of Object.keys(cooldowns[side]))cooldowns[side][k]=Math.max(0,cooldowns[side][k]-(side==='ally'?allyTick:dt));
  refreshPlayerPower();
- const cfgPressure=progression.defence,pressure=state.finalPhase?1:Math.min(cfgPressure.enemy_pressure_max_multiplier||2.25,1+Math.max(0,teamCount(1)-1)*(cfgPressure.enemy_pressure_per_ally||.14));
+ const cfgPressure=progression.defence,activeAllies=teamCount(1),activeEnemies=teamCount(-1),pressure=Math.min(cfgPressure.enemy_pressure_max_multiplier,1+Math.max(0,activeAllies-1)*cfgPressure.enemy_pressure_per_ally);
  enemyTimer-=dt*pressure;
  const cfg=progression.defence;
  const journeyProgress=(towerLayout.x-cfg.character_start_x)/(cfg.character_goal_x-cfg.character_start_x);
- if(!state.finalPhase&&cfg.character_goal_x-towerLayout.x<=cfg.final_encounter_distance){state.finalPhase=true;enemyTimer=0;const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
+ if(!state.finalPhase&&cfg.character_goal_x-towerLayout.x<=cfg.final_encounter_distance){state.finalPhase=true;state.finalMinionsRemaining+=Math.max(0,activeAllies-1)*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;enemyTimer=0;const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
+ // Add a finite reinforcement allowance only when the active allied peak rises during the final phase.
+ if(state.finalPhase&&activeAllies>(state.finalPressurePeak||0)){state.finalMinionsRemaining+=(Math.max(0,activeAllies-1)-Math.max(0,(state.finalPressurePeak||0)-1))*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;}
+ if(activeAllies>activeEnemies&&(!state.finalPhase||state.finalMinionsRemaining>0))enemyTimer=Math.min(enemyTimer,cfg.enemy_reinforcement_interval_seconds*pressure);
  // Continuous journey minions transition once to a finite final group.
  if(enemyTimer<=0&&roster.length&&teamCount(-1)<maxTeamUnits()){
    const rank=!state.finalPhase||state.finalMinionsRemaining>0?'normal':state.finalRank&&!state.finalSpawned?state.finalRank:null;
    if(rank){
      const m=rank==='normal'?state.enemyRoster[Math.floor(Math.random()*state.enemyRoster.length)]:state.finalMonster;
-     if(spawn(m,-1,rank==='normal'?rollVariant():rank)){state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}enemyTimer=Math.max(cfg.min_spawn_seconds*pressure,(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration);}
+     if(spawn(m,-1,rank==='normal'?rollVariant():rank)){state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds*pressure,activeAllies>teamCount(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds*pressure):baseInterval);}
    }
  }
  for(const u of state.units){
