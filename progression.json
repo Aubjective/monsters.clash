@@ -160,7 +160,7 @@
     "damage": 25,
     "attack_speed": 0
   },
-  "testing_mode": true,
+  "testing_mode": false,
   "trap_growth": {
     "damage_pct": 12,
     "radius_pct": 1.5,
@@ -612,7 +612,8 @@
       "weight": 12,
       "fragments": 100,
       "chance": 5,
-      "essence": "evolution_essence"
+      "essence": "evolution_essence",
+      "failure_bonus": 2
     },
     "mutant": {
       "movement": 1.1,
@@ -621,7 +622,8 @@
       "weight": 8,
       "fragments": 50,
       "chance": 10,
-      "essence": "mutation_essence"
+      "essence": "mutation_essence",
+      "failure_bonus": 2
     },
     "blighted": {
       "movement": 1.3,
@@ -633,7 +635,8 @@
       "essence": "blight_essence",
       "lifesteal": 0.3,
       "spellvamp": 0.5,
-      "drain": 0.01
+      "drain": 0.01,
+      "failure_bonus": 2
     }
   }
 }
