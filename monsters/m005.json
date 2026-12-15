@@ -56,7 +56,11 @@
     ],
     "area_radius": 0,
     "projectile_speed": null,
-    "visual": "lightning"
+    "visual": "lightning",
+    "emission_anchor": {
+      "x": 0.35,
+      "y": -0.36
+    }
   },
   "passive": {
     "id": "airborne",
@@ -72,7 +76,11 @@
       "max_targets": 3,
       "jump_range": 115,
       "falloff": 0.75,
-      "visual": "chain_lightning"
+      "visual": "chain_lightning",
+      "emission_anchor": {
+        "x": 0.35,
+        "y": -0.36
+      }
     },
     "trigger": "automatic"
   },
