@@ -680,13 +680,13 @@ function spriteFrame(img,frame,x,y,w,h,columns=4,rows=4,lighting=null,source=nul
  if(shimmerTime!==null){
   // Body-only traveling tonal ripple, preserving every source alpha pixel. No glow or external geometry.
   const sw=img.naturalWidth/columns,sh=img.naturalHeight/rows,sx=(frame%columns)*sw,sy=Math.floor(frame/columns)*sh;
-  const phase=reducedRankMotion?.matches?0:((shimmerTime%4.6)+4.6)%4.6/4.6;
-  const center=1.28-phase*1.56,bands=28;
+  const phase=((shimmerTime%3.6)+3.6)%3.6/3.6;
+  const bands=40;
   surface.save();
   for(let i=0;i<bands;i++){
    const a=Math.round(i*sh/bands),b=Math.round((i+1)*sh/bands);if(b<=a)continue;
-   const p=(a+b)/(2*sh),wave=reducedRankMotion?.matches?0:Math.exp(-Math.pow((p-center)/.19,2));
-   surface.filter='brightness('+(1+.13*wave)+') saturate('+(1+.16*wave)+')';
+   const p=(a+b)/(2*sh),wave=reducedRankMotion?.matches ? .5 :Math.pow(.5+.5*Math.cos(2*Math.PI*(p+phase)),3);
+   surface.filter='brightness('+(1.02+.24*wave)+') saturate('+(1.10+.28*wave)+') contrast('+(1.04+.12*wave)+')';
    surface.drawImage(img,sx,sy+a,sw,b-a,x,y+a*h/sh,w,(b-a)*h/sh);
   }
   surface.restore();return;
@@ -2082,7 +2082,7 @@ function renderTeam(){
  $('team-options').replaceChildren(...catalog.map(m=>{
   const ready=m.art?.status==='ready'&&!!m.art?.sheet,owned=profile.owned.includes(m.id),playable=owns(m.id),selected=team.includes(m.id);
   const card=document.createElement('article');card.className='equipment-card'+(selected?' equipped':'');
-  const art=ready?sheetPreview(m.id):document.createElement('span');if(!ready){art.className='unknown-icon';art.textContent='?';}
+  const art=ready?sheetPreview(m.id,profile.variantSelection[m.id]||'normal'):document.createElement('span');if(!ready){art.className='unknown-icon';art.textContent='?';}
   const copy=document.createElement('div');copy.className='equipment-copy';
   const name=document.createElement('strong'),detail=document.createElement('small'),stats=document.createElement('small');
   name.textContent=m.name;detail.textContent=[m.element,m.attack?.type,m.role,m.attack?.damage_type].filter(Boolean).join(' · ');
