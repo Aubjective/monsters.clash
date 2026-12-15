@@ -1995,7 +1995,7 @@ function updateRoute(name,replace=false){
  catch(e){/* Embedded host may disallow navigation; in-game screens still work. */}
 }
 function showMonsterProfile(id,fromRoute=false,rank='normal'){
- if(playerStats().level<rankUnlockLevel(rank)){bestiaryRank=rank;openView('bestiary',fromRoute);updateRoute('bestiary',true);return;}
+ if(progression.testing_mode!==true&&playerStats().level<rankUnlockLevel(rank)){bestiaryRank=rank;openView('bestiary',fromRoute);updateRoute('bestiary',true);return;}
  const monster=(['boss','elite'].includes(rank)?specialBosses.filter(m=>(m.rank||'boss')===rank):catalog).find(m=>m.id===id);
  if(!monster)return openView('bestiary',fromRoute);
  selectedMonsterId=id;
