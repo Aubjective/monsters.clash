@@ -844,9 +844,9 @@ function playerStats(){
  return {level,xp,required,power:c.base_power+(level-1)*c.power_per_level,max:level>=c.max_level};
 }
 function variantConfig(rank){return progression.variants?.[rank];}
-function availableVariants(){return Object.keys(progression.variants).filter(k=>playerStats().level>=progression.variants[k].level);}
+function availableVariants(){return Object.keys(progression.variants).filter(k=>progression.testing_mode===true||playerStats().level>=progression.variants[k].level);}
 function rollVariant(){let n=Math.random()*100;for(const k of availableVariants()){n-=variantConfig(k).weight;if(n<0)return k;}return 'normal';}
-function rankUnlockLevel(rank){if(variantConfig(rank))return variantConfig(rank).level;if(progression.testing_mode===true)return 1;const c=progression.player;return rank==='elite'?c.elite_unlock_level:rank==='boss'?c.boss_unlock_level:1;}
+function rankUnlockLevel(rank){if(variantConfig(rank))return variantConfig(rank).level;const c=progression.player;return rank==='elite'?c.elite_unlock_level:rank==='boss'?c.boss_unlock_level:1;}
 function refreshPlayerPower(){
  const s=playerStats(),c=progression.player;
 const battlePower=s.power+(run.active?(run.spLevel||0)*c.run_sp_per_level:0),available=Math.min(battlePower,state?.availablePower??battlePower),battleLabel=$('player-power-label'),battleBar=$('player-power-bar');battleLabel.textContent=Math.floor(available)+' / '+Math.round(battlePower)+' SP';battleBar.value=available/battlePower;const regen=c.power_regen_per_second;battleBar.setAttribute('aria-label','Summon Power · +'+Number((regen).toFixed(2))+' SP/s');$('battle-player-level').textContent='Level '+s.level;$('battle-player-regen').textContent='+'+Number(regen.toFixed(2))+' SP/s';
@@ -2058,9 +2058,9 @@ function readBestiaryRoute(){
 function renderBestiary(){
  const rank=bestiaryRank,list=['boss','elite'].includes(rank)?specialBosses.filter(m=>(m.rank||'boss')===rank):catalog,category=({normal:'Monsters',elite:'Elites',boss:'Bosses',evolved:'Evolved',mutant:'Mutant',blighted:'Blighted'})[rank];
  for(const b of document.querySelectorAll('[data-bestiary]')){const required=rankUnlockLevel(b.dataset.bestiary),locked=playerStats().level<required;b.setAttribute('aria-pressed',String(b.dataset.bestiary===rank));b.textContent=({normal:'Monsters',elite:'Elites',boss:'Bosses',evolved:'Evolved',mutant:'Mutant',blighted:'Blighted'})[b.dataset.bestiary]+(locked?' · 🔒 Lv '+required:'');}
- if(playerStats().level<rankUnlockLevel(rank)){$('bestiary-progress').textContent=category+' unlock at Player Level '+rankUnlockLevel(rank)+'. Current level: '+playerStats().level+'. Encounters are still recorded in battle.';$('bestiary-grid').replaceChildren();return;}
+ if(progression.testing_mode!==true&&playerStats().level<rankUnlockLevel(rank)){$('bestiary-progress').textContent=category+' unlock at Player Level '+rankUnlockLevel(rank)+'. Current level: '+playerStats().level+'. Encounters are still recorded in battle.';$('bestiary-grid').replaceChildren();return;}
  const count=list.filter(m=>encountered(m.id,rank)).length;
- $('bestiary-progress').textContent=count+'/'+list.length+' '+category+' Discovered · Encounter this rank in battle.';
+ $('bestiary-progress').textContent=count+'/'+list.length+' '+category+' Discovered · '+(progression.testing_mode===true&&playerStats().level<rankUnlockLevel(rank)?'Unlock at Player Lv '+rankUnlockLevel(rank)+' · Test access enabled.':'Encounter this rank in battle.');
  $('bestiary-grid').replaceChildren(...list.map(m=>{
  const known=encountered(m.id,rank),special=rank==='boss'&&specialBosses.includes(m),node=document.createElement('button');
  const name=rank==='normal'||special?m.name:(rank[0].toUpperCase()+rank.slice(1)+' ')+m.name;
