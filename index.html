@@ -702,14 +702,14 @@ function spriteFrame(img,frame,x,y,w,h,columns=4,rows=4,lighting=null,source=nul
    }
    const q=still ? .65 :Math.max(0,Math.min(1,(now-p.start)/(p.end-p.start))),e=q*q*(3-2*q);
    p.angle=p.from+(p.to-p.from)*e;p.level=p.fromLevel+(p.toLevel-p.fromLevel)*e;p.radius=p.fromRadius+(p.toRadius-p.fromRadius)*e;
-   const px=cx+Math.cos(p.angle)*rx*.92,py=cy+Math.sin(p.angle)*ry*.92,rad=Math.max(2,base*p.radius);
+   const px=cx+Math.cos(p.angle)*rx*.92,py=cy+Math.sin(p.angle)*ry*.92,rad=Math.max(2,base*p.radius*.75);
    const grad=surface.createRadialGradient(px,py,0,px,py,rad);
    grad.addColorStop(0,'#ffffff');grad.addColorStop(.22,color);grad.addColorStop(.68,color+'50');grad.addColorStop(1,'#ffffff00');
    surface.globalAlpha=p.level;surface.fillStyle=grad;surface.fillRect(px-rad,py-rad,rad*2,rad*2);
   }
   surface.restore();
-  // Paint the unmodified artwork in front of the aura.
-  surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;
+  // Keep the original palette, with a modestly deeper body tone independent of the aura.
+  surface.save();surface.filter='brightness(0.92) saturate(1.10)';surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);surface.restore();return;
  }
  if(source){const [sx,sy,sw,sh]=source.rect,m=source.motion,limit=m?Math.round(sh*m.top_fraction):0;if(!limit){ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;}const k=h/sh,t=source.time*m.frequency;for(let r=0;r<limit;r+=progression.rendering.hair_strip_pixels){const n=Math.min(progression.rendering.hair_strip_pixels,limit-r),p=r/limit,q=(r+n)/limit,a=m.amplitude*(1-p)**2*(.72*Math.sin(t-p*2.2)+.28*Math.sin(t*1.63-p*3.1)),b=m.amplitude*(1-q)**2*(.72*Math.sin(t-q*2.2)+.28*Math.sin(t*1.63-q*3.1));ctx.save();ctx.translate(x+a,y+r*k);ctx.transform(1,0,(b-a)/(n*k),1,0,0);ctx.drawImage(img,sx,sy+r,sw,n,0,0,w,n*k);ctx.restore();}ctx.drawImage(img,sx,sy+limit,sw,sh-limit,x,y+limit*k,w,h-limit*k);return;}
  const sw=img.naturalWidth/columns,sh=img.naturalHeight/rows,sx=(frame%columns)*sw,sy=Math.floor(frame/columns)*sh;
