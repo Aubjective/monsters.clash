@@ -687,8 +687,9 @@ function spriteFrame(img,frame,x,y,w,h,columns=4,rows=4,lighting=null,source=nul
   const phase=reducedRankMotion?.matches?0:((shimmerTime%3.6)+3.6)%3.6/3.6,step=Math.floor(phase*48);
   if(entry.step!==step){
    const {canvas,g}=entry;g.globalCompositeOperation='source-over';g.clearRect(0,0,128,128);g.drawImage(img,sx,sy,sw,sh,0,0,128,128);
+   // Keep the source colors intact outside a narrow, non-emissive moving ripple.
    const gradient=g.createLinearGradient(0,0,24,128);
-   for(let i=0;i<=24;i++){const q=i/24,wave=Math.pow(.5+.5*Math.cos(2*Math.PI*(q+step/48)),4);gradient.addColorStop(q,'rgba(255,255,255,'+(.04+.35*wave)+')');}
+   for(let i=0;i<=64;i++){const q=i/64,cycle=(q+step/48)%1,d=Math.min(cycle,1-cycle),wave=Math.exp(-Math.pow(d/.045,2));gradient.addColorStop(q,'rgba(255,255,255,'+(.26*wave)+')');}
    g.globalCompositeOperation='source-atop';g.fillStyle=gradient;g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';entry.step=step;
   }
   surface.drawImage(entry.canvas,x,y,w,h);return;
