@@ -676,21 +676,43 @@ function rankFilter(rank,time,m){
  const a=frames[i-1],b=frames[i],p=(phase-a[0])/(b[0]-a[0]),v=k=>a[k]+(b[k]-a[k])*p;
  return 'sepia('+v(1)+') hue-rotate('+v(2)+'deg) saturate('+v(3)+') brightness('+v(4)+')';
 }
-function spriteFrame(img,frame,x,y,w,h,columns=4,rows=4,lighting=null,source=null,shimmerTime=null,surface=ctx){
- if(shimmerTime!==null){
-  // Cache the original frame and apply an alpha-clipped traveling color wave using
-  // compositing, not Canvas filter (which is unsupported in some mobile browsers).
+function spriteFrame(img,frame,x,y,w,h,columns=4,rows=4,lighting=null,source=null,markingTime=null,surface=ctx){
+ if(markingTime!==null){
+  // Evolution insignia: opaque sprite colors are unchanged outside the painted markings.
   const sw=img.naturalWidth/columns,sh=img.naturalHeight/rows,sx=(frame%columns)*sw,sy=Math.floor(frame/columns)*sh;
-  const cache=spriteFrame.shimmerCache||(spriteFrame.shimmerCache=new Map()),key=img.src+'|'+columns+'|'+rows+'|'+frame;
+  const cache=spriteFrame.markingCache||(spriteFrame.markingCache=new Map()),key=img.src+'|'+columns+'|'+rows+'|'+frame;
   let entry=cache.get(key);
-  if(!entry){const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const g=canvas.getContext('2d');if(!g){surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;}entry={canvas,g};cache.set(key,entry);}
-  const phase=reducedRankMotion?.matches?0:((shimmerTime%3.6)+3.6)%3.6/3.6,step=Math.floor(phase*48);
+  if(!entry){
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const g=canvas.getContext('2d',{willReadFrequently:true});
+   if(!g){surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;}
+   g.drawImage(img,sx,sy,sw,sh,0,0,128,128);
+   // Locate a solid body region using the source alpha, rather than the padded sheet bounds.
+   let data;try{data=g.getImageData(0,0,128,128).data;}catch(e){surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;}
+   let l=128,r=-1,t=128,b=-1;
+   for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(data[(y*128+x)*4+3]>180){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+   if(r<l){surface.drawImage(img,sx,sy,sw,sh,x,y,w,h);return;}
+   const bw=r-l+1,bh=b-t+1;
+   let best=-Infinity,cx=(l+r)/2,cy=t+bh*.60;
+   const width=Math.max(9,Math.min(24,bw*.29)),height=Math.max(8,Math.min(19,bh*.24));
+   for(let yy=Math.round(t+bh*.40);yy<=b-bh*.12;yy+=2)for(let xx=Math.round(l+bw*.23);xx<=r-bw*.23;xx+=2){
+    let hits=0,total=0;
+    for(let dy=-height*.6;dy<=height*.6;dy+=2)for(let dx=-width*.6;dx<=width*.6;dx+=2){
+     const px=Math.round(xx+dx),py=Math.round(yy+dy);total++;if(px>=0&&px<128&&py>=0&&py<128&&data[(py*128+px)*4+3]>180)hits++;
+    }
+    const score=hits/total-.18*Math.abs(xx-(l+r)/2)/bw-.20*Math.abs(yy-(t+bh*.60))/bh;
+    if(score>best){best=score;cx=xx;cy=yy;}
+   }
+   const p=(Math.round(cy)*128+Math.round(cx))*4,lum=.2126*data[p]+.7152*data[p+1]+.0722*data[p+2],ink=lum>155?'#263d43':'#f1e3bc',edge=lum>155?'#f1e3bc':'#263d43';
+   entry={canvas,g,cx,cy,width,height,ink,edge};cache.set(key,entry);
+  }
+  const phase=reducedRankMotion?.matches?0:((markingTime%4)+4)%4/4,step=Math.floor(phase*48);
   if(entry.step!==step){
-   const {canvas,g}=entry;g.globalCompositeOperation='source-over';g.clearRect(0,0,128,128);g.drawImage(img,sx,sy,sw,sh,0,0,128,128);
-   // Keep the source colors intact outside a narrow, non-emissive moving ripple.
-   const gradient=g.createLinearGradient(0,0,24,128);
-   for(let i=0;i<=64;i++){const q=i/64,cycle=(q+step/48)%1,d=Math.min(cycle,1-cycle),wave=Math.exp(-Math.pow(d/.045,2));gradient.addColorStop(q,'rgba(255,255,255,'+(.26*wave)+')');}
-   g.globalCompositeOperation='source-atop';g.fillStyle=gradient;g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';entry.step=step;
+   const {g,cx,cy,width,height,ink,edge}=entry;
+   g.globalCompositeOperation='source-over';g.clearRect(0,0,128,128);g.drawImage(img,sx,sy,sw,sh,0,0,128,128);
+   g.globalCompositeOperation='source-atop';g.lineCap='round';g.lineJoin='round';g.globalAlpha=.80+.14*Math.cos(step/48*Math.PI*2);
+   g.beginPath();for(const offset of [-.20,.20]){const yy=cy+offset*height;g.moveTo(cx-width*.5,yy+height*.18);g.lineTo(cx,yy-height*.20);g.lineTo(cx+width*.5,yy+height*.18);}
+   g.strokeStyle=edge;g.lineWidth=Math.max(3,width*.19);g.stroke();g.strokeStyle=ink;g.lineWidth=Math.max(1.6,width*.10);g.stroke();
+   g.globalAlpha=1;g.globalCompositeOperation='source-over';entry.step=step;
   }
   surface.drawImage(entry.canvas,x,y,w,h);return;
  }
