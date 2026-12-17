@@ -3,7 +3,7 @@
   "id": "m008",
   "name": "Ashcap",
   "family": "monster",
-  "description": "A mushroom fire mage that deals explosive area damage.",
+  "description": "A mushroom fire mage that hurls fireballs and a larger burning fireball that damages nearby enemies.",
   "rarity": "common",
   "element": "fire",
   "elemental": {
@@ -82,14 +82,7 @@
       "damage_type": "magical",
       "element": "fire",
       "projectile_speed": 260,
-      "projectile_length": 72,
-      "impact_art": "assets/monsters/m008/ashcap-ember-burst.webp",
-      "impact_rect": [
-        13,
-        61,
-        294,
-        198
-      ],
+      "projectile_length": 96,
       "range": 250,
       "max_range": 300,
       "knockback_distance": 24,
@@ -192,5 +185,5 @@
       162
     ]
   },
-  "notes": "Approved sprite and projectile assets; base combat balance retained."
+  "notes": "Approved body and shared fireball artwork. Ember Burst uses the normal fireball at a larger size with no separate explosion animation; damage, area, burn and knockback retained."
 }
