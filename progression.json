@@ -638,5 +638,9 @@
       "drain": 0.01,
       "failure_bonus": 2
     }
+  },
+  "sustain_caps": {
+    "lifesteal": 0.5,
+    "spellvamp": 0.5
   }
 }
