@@ -53,14 +53,23 @@
     "area_radius": 0,
     "projectile_speed": 260,
     "name": "Mud Shot",
-    "element": "earth"
+    "element": "earth",
+    "visual": "monster_projectile",
+    "projectile_shape": "mud",
+    "projectile_length": 37,
+    "emission_anchor": {
+      "x": 0.43,
+      "y": -0.29
+    },
+    "impact_shape": "mud_splash"
   },
   "passive": {
     "id": "healing_presence",
     "type": "healing_received_ally_bonus",
     "value": 0.12,
     "radius": 160,
-    "name": "Healing Presence"
+    "name": "Healing Presence",
+    "description": "Nearby allies receive 12% more healing from healing skills (non-stacking)."
   },
   "skill": {
     "id": "healing_spring",
@@ -69,7 +78,8 @@
       "type": "heal_ally",
       "amount": 90,
       "target": "lowest_hp_fraction",
-      "range": 180
+      "range": 180,
+      "visual": "healing_spring"
     },
     "trigger": "automatic",
     "name": "Healing Spring"
@@ -161,5 +171,5 @@
     "sheet_rows": 4,
     "ground_anchor": 0.82
   },
-  "notes": "Mirewell body sprite sheet mapped. Existing healer balance retained provisionally. Mud Shot and Healing Spring use separate Canvas effects planned for implementation."
+  "notes": "Mud Shot and Healing Spring use separate procedural Canvas effects; the body sheet contains animation poses only."
 }
