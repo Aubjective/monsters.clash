@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
   "id": "m009",
-  "name": "Voltwing",
+  "name": "Bloodwing",
   "family": "monster",
-  "description": "A fast-flying electrical bat firing rapid bolts.",
+  "description": "A flying dark familiar that summons shadow bats and recovers health from magical damage.",
   "rarity": "common",
-  "element": "lightning",
+  "element": "dark",
   "elemental": {
-    "primary": "lightning",
+    "primary": "dark",
     "secondary": null,
     "resistances": {},
     "status_immunities": [],
@@ -45,27 +45,52 @@
   },
   "attack": {
     "type": "ranged",
-    "damage_type": "physical",
-    "base_damage": 19,
+    "damage_type": "magical",
+    "base_damage": 21,
     "range": 190,
     "interval_seconds": 0.7,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": 260
+    "projectile_speed": 410,
+    "name": "Bat Swarm",
+    "shots": 3,
+    "shot_interval_seconds": 0.08,
+    "visual": "monster_projectile",
+    "projectile_shape": "bat",
+    "projectile_length": 30,
+    "target_layers": [
+      "ground",
+      "air"
+    ],
+    "emission_anchor": {
+      "x": 0.3,
+      "y": -0.31
+    },
+    "element": "dark"
   },
   "passive": {
-    "id": "charged_wings",
-    "type": "chain_every_n_hits",
-    "hits": 4,
-    "max_targets": 2
+    "id": "blood_magic",
+    "name": "Blood Magic",
+    "type": "spellvamp",
+    "spellvamp_pct": 0.15,
+    "description": "Restores HP equal to 15% of actual magical HP damage dealt by normal attacks and skills (Spell Vamp)."
   },
   "skill": {
-    "id": "static_burst",
+    "id": "giant_shadow_bat",
+    "name": "Giant Shadow Bat",
     "cooldown_seconds": 9,
     "effect": {
-      "type": "multi_projectile",
-      "count": 3,
-      "damage_each": 21
+      "type": "area_magic",
+      "damage": 60,
+      "radius": 75,
+      "range": 240,
+      "projectile_speed": 330,
+      "projectile_length": 110,
+      "projectile_shape": "bat",
+      "impact_shape": "shadow_burst",
+      "visual": "monster_projectile",
+      "damage_type": "magical",
+      "element": "dark"
     },
     "trigger": "automatic"
   },
@@ -74,10 +99,11 @@
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "flight_height": 100
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
@@ -88,7 +114,7 @@
     },
     "attack": {
       "motion": "cast",
-      "duration_ms": 300
+      "duration_ms": 460
     },
     "hit": {
       "motion": "flash_recoil",
@@ -102,15 +128,59 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "cast",
+      "duration_ms": 640
     }
   },
   "art": {
-    "front": "assets/monsters/m009/front.svg",
-    "battle_side": "assets/monsters/m009/side.svg",
-    "status": "pending",
+    "front": "assets/monsters/m009/bloodwing-sheet.webp",
+    "battle_side": "assets/monsters/m009/bloodwing-sheet.webp",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m009/bloodwing-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4,
+    "ground_anchor": 0.82
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Approved 16-frame body. Bat Swarm releases three magical bats (21 total base damage); Giant Shadow Bat deals area magic damage. Both use procedural Canvas projectiles. Spell Vamp follows shared caps."
 }
