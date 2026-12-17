@@ -48,16 +48,16 @@
     "damage_type": "magical",
     "base_damage": 21,
     "range": 190,
-    "interval_seconds": 0.7,
+    "interval_seconds": 1.6,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": 410,
+    "projectile_speed": 190,
     "name": "Bat Swarm",
     "shots": 3,
-    "shot_interval_seconds": 0.08,
+    "shot_interval_seconds": 0.18,
     "visual": "monster_projectile",
     "projectile_shape": "bat",
-    "projectile_length": 30,
+    "projectile_length": 38,
     "target_layers": [
       "ground",
       "air"
@@ -66,7 +66,12 @@
       "x": 0.3,
       "y": -0.31
     },
-    "element": "dark"
+    "element": "dark",
+    "projectile_targeting": "random_in_range",
+    "projectile_curve": 52,
+    "projectile_wobble": 13,
+    "projectile_speed_variance_pct": 0.16,
+    "projectile_min_flight_seconds": 0.42
   },
   "passive": {
     "id": "blood_magic",
@@ -114,7 +119,7 @@
     },
     "attack": {
       "motion": "cast",
-      "duration_ms": 460
+      "duration_ms": 860
     },
     "hit": {
       "motion": "flash_recoil",
@@ -182,5 +187,5 @@
     "sheet_rows": 4,
     "ground_anchor": 0.82
   },
-  "notes": "Approved 16-frame body. Bat Swarm releases three magical bats (21 total base damage); Giant Shadow Bat deals area magic damage. Both use procedural Canvas projectiles. Spell Vamp follows shared caps."
+  "notes": "Approved body sprites. Bat Swarm: three independently targeted magical shadow bats with randomized curved flight (21 total base damage). Giant Shadow Bat deals area magic damage. Both use procedural smoky Canvas bats. Spell Vamp follows shared caps."
 }
