@@ -46,7 +46,7 @@
   "attack": {
     "type": "ranged",
     "damage_type": "physical",
-    "base_damage": 28,
+    "base_damage": 35,
     "range": 230,
     "interval_seconds": 1.15,
     "targeting": "nearest_enemy",
@@ -77,7 +77,7 @@
       "type": "projectile_burst",
       "shots": 5,
       "shot_interval_seconds": 0.16,
-      "damage": 16,
+      "damage": 20,
       "damage_type": "physical",
       "projectile_speed": 700,
       "projectile_length": 44,
