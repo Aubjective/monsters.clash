@@ -57,12 +57,18 @@
       "x": 0.29,
       "y": -0.51
     },
-    "projectile_length": 36
+    "projectile_length": 36,
+    "target_layers": [
+      "ground",
+      "air"
+    ]
   },
   "passive": {
     "id": "steady_aim",
     "type": "defense_ignore_fraction",
-    "value": 0.15
+    "value": 0.15,
+    "lifesteal_pct": 0.05,
+    "description": "Ignores 15% defence. Basic attacks restore health equal to 5% of actual HP damage dealt."
   },
   "skill": {
     "id": "piercing_seed",
@@ -174,5 +180,5 @@
       174
     ]
   },
-  "notes": "Artwork ready; rapid seed volley fires five sequential physical projectiles. Damage subject to balancing."
+  "notes": "Artwork ready; ground and air targeting, 5% basic attack lifesteal, rapid seed volley fires five sequential physical projectiles. Damage subject to balancing."
 }
