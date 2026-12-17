@@ -156,9 +156,11 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m002/cinderhorn-sheet.webp",
+    "sheet": "assets/monsters/m002/cinderhorn-sheet-runtime.webp",
     "sheet_columns": 4,
-    "sheet_rows": 4
+    "sheet_rows": 4,
+    "source_sheet": "assets/monsters/m002/cinderhorn-sheet.webp",
+    "ground_anchor": 0.79829
   },
   "notes": "Provisional Level 1 design; balance and artwork pending approval."
 }

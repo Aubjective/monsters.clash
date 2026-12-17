@@ -157,9 +157,11 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m004/graniteback-sheet.webp",
+    "sheet": "assets/monsters/m004/graniteback-sheet-runtime.webp",
     "sheet_columns": 4,
-    "sheet_rows": 4
+    "sheet_rows": 4,
+    "source_sheet": "assets/monsters/m004/graniteback-sheet.webp",
+    "ground_anchor": 0.78322
   },
   "notes": "Uploaded PNG mapped; live combat and artwork alignment pending verification."
 }

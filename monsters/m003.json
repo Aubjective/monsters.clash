@@ -156,11 +156,11 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m003/duskpounce-sheet.webp",
+    "sheet": "assets/monsters/m003/duskpounce-sheet-runtime.webp",
     "sheet_columns": 4,
     "sheet_rows": 4,
-    "cell_aspect": 1.3311867525298988,
-    "ground_anchor": 0.86
+    "ground_anchor": 0.75068,
+    "source_sheet": "assets/monsters/m003/duskpounce-sheet.webp"
   },
   "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
 }

@@ -168,9 +168,11 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m005/stormwing-sheet.webp",
+    "sheet": "assets/monsters/m005/stormwing-sheet-runtime.webp",
     "sheet_columns": 4,
-    "sheet_rows": 4
+    "sheet_rows": 4,
+    "source_sheet": "assets/monsters/m005/stormwing-sheet.webp",
+    "ground_anchor": 0.79644
   },
   "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
 }

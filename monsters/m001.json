@@ -153,9 +153,11 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m001/mossguard-sheet.webp",
+    "sheet": "assets/monsters/m001/mossguard-sheet-runtime.webp",
     "sheet_columns": 4,
-    "sheet_rows": 4
+    "sheet_rows": 4,
+    "source_sheet": "assets/monsters/m001/mossguard-sheet.webp",
+    "ground_anchor": 0.80017
   },
   "notes": "Provisional Level 1 design; balance and artwork pending approval."
 }

@@ -168,17 +168,18 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m006/reedbow-sheet.webp",
+    "sheet": "assets/monsters/m006/reedbow-sheet-runtime.webp",
     "sheet_columns": 4,
     "sheet_rows": 4,
-    "ground_anchor": 0.92,
+    "ground_anchor": 0.89773,
     "projectile": "assets/monsters/m006/reedbow-arrow.webp",
     "projectile_rect": [
       90,
       540,
       1074,
       174
-    ]
+    ],
+    "source_sheet": "assets/monsters/m006/reedbow-sheet.webp"
   },
   "notes": "Artwork ready; ground and air targeting, 5% physical damage lifesteal, rapid seed volley fires five sequential physical projectiles. Damage subject to balancing."
 }
