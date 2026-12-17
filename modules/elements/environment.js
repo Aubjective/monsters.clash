@@ -1,5 +1,5 @@
 /* Monsters Clash - single authoritative environmental map engine.
-   Owns ambient weather and map-sourced statuses; map data comes from stage JSON. */
+   Owns ambient weather and combat/map statuses; map data comes from stage JSON. */
 (function(global){
 'use strict';
 const W=960,H=480,rand=(a,b)=>a+Math.random()*(b-a);
@@ -61,14 +61,28 @@ function status(u){
  if(!u.environmentStatus)u.environmentStatus={slowTime:0,slowPct:0,freezeTime:0,lastTick:-1,source:null,fireVisual:0,shatterTime:0,rootTime:0,rootRelease:0,staggerTime:0,bleedTime:0,bleedRate:0,bleedTick:0,feedback:{}};
  return u.environmentStatus;
 }
-function movementMultiplier(u){const s=u?.environmentStatus;return (s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(s?.slowTime>0?1-s.slowPct:1)}
-function canAct(u){return !(u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
+// Combat ailments are independent of map hazards. Refresh the strongest wound rather than stack it.
+function applyCombatBleed(u,totalDamage,duration){
+ if(!(u?.hp>0&&totalDamage>0&&duration>0))return false;
+ const s=status(u),dps=totalDamage/duration;
+ s.combatBleedDps=Math.max(s.combatBleedTime>0?s.combatBleedDps||0:0,dps);
+ s.combatBleedTime=Math.max(s.combatBleedTime||0,duration);return true;
+}
+function applyParalysis(u,duration,maxDuration,immunitySeconds){
+ if(!(u?.hp>0&&duration>0))return false;
+ const s=status(u);if(s.paralysisTime>0||s.paralysisImmunity>0)return false;
+ s.paralysisTime=Math.min(duration,Math.max(0,maxDuration));
+ s.paralysisImmunity=s.paralysisTime+Math.max(0,immunitySeconds);
+ return s.paralysisTime>0;
+}
+function movementMultiplier(u){const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(s?.slowTime>0?1-s.slowPct:1)}
+function canAct(u){return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
 function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
- if(!stage||!enabled)return;
+ const mapActive=!!stage&&enabled;
  dt=Math.max(0,Math.min(.06,Number(dt)||0));if(!dt)return;
  elapsed+=dt;gustClock+=dt;
  heavyRainTime=Math.max(0,heavyRainTime-dt);
- if(ambient){
+ if(mapActive&&ambient){
    const up=ambient.type==='embers'||ambient.type==='spores';
    // Wind is expressed by gently varied particle motion, never by drawn lines.
    // Two overlapping smooth pulses prevent a synchronized, mechanical gust.
@@ -108,7 +122,8 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    const feedback=s.feedback||(s.feedback={});
    for(const key of Object.keys(feedback)){feedback[key]=Math.max(0,feedback[key]-dt);if(!feedback[key])delete feedback[key];}
    if(s.fireVisual>0)feedback.burning=s.fireVisual;
-   if(s.bleedTime>0)feedback.bleeding=3;
+   if(s.bleedTime>0||s.combatBleedTime>0)feedback.bleeding=3;
+   if(s.paralysisTime>0)feedback.paralyzed=1;
    if(s.rootTime>0)feedback.rooted=3;
    if(s.staggerTime>0)feedback.staggered=3;
    if(s.freezeTime>0)feedback.frozen=3;
@@ -118,17 +133,26 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    s.freezeTime=Math.max(0,s.freezeTime-dt);
    s.staggerTime=Math.max(0,(s.staggerTime||0)-dt);
    s.dizzyTime=Math.max(0,(s.dizzyTime||0)-dt);
+   s.paralysisTime=Math.max(0,(s.paralysisTime||0)-dt);
+   s.paralysisImmunity=Math.max(0,(s.paralysisImmunity||0)-dt);
    if(s.airborneTime>0){
      if(!hazardsEnabled){s.airborneTime=0;s.windLift=0;}
      else {s.airborneTime=Math.max(0,s.airborneTime-dt);s.windLift=(s.liftHeight||0)*Math.sin(Math.PI*s.airborneTime/s.airborneDuration);
        if(!s.airborneTime){s.windLift=0;s.dizzyTime=Math.max(s.dizzyTime,s.landingDizzy||0);}
      }
    }
-   if(s.bleedTime>0){
-     if(!hazardsEnabled||hazard?.type!=='piercing_spikes'){s.bleedTime=0;s.bleedTick=0;}
-     else{const span=Math.min(dt,s.bleedTime);s.bleedTime=Math.max(0,s.bleedTime-span);s.bleedTick=(s.bleedTick||0)+span;
-       if(s.bleedTick>=.5||s.bleedTime<=0){if(typeof applyDamage==='function')applyDamage(u,u.maxhp*s.bleedRate*s.bleedTick,'true','metal');s.bleedTick=0;}
-     }
+   // The strongest bleed wins each tick, even when a map trap and a monster overlap.
+   if(!mapActive||!hazardsEnabled||hazard?.type!=='piercing_spikes')s.bleedTime=0;
+   const mapSpan=Math.min(dt,Math.max(0,s.bleedTime||0)),combatSpan=Math.min(dt,Math.max(0,s.combatBleedTime||0));
+   if(mapSpan||combatSpan){
+     const mapDps=u.maxhp*(s.bleedRate||0),combatDps=s.combatBleedDps||0,overlap=Math.min(mapSpan,combatSpan);
+     s.bleedPending=(s.bleedPending||0)+Math.max(mapDps,combatDps)*overlap+mapDps*(mapSpan-overlap)+combatDps*(combatSpan-overlap);
+     s.bleedTick=(s.bleedTick||0)+Math.max(mapSpan,combatSpan);
+     s.bleedTime=Math.max(0,(s.bleedTime||0)-mapSpan);s.combatBleedTime=Math.max(0,(s.combatBleedTime||0)-combatSpan);if(s.bleedTime<1e-8)s.bleedTime=0;if(s.combatBleedTime<1e-8)s.combatBleedTime=0;
+   }
+   if(s.bleedPending>0&&(s.bleedTick>=.5-1e-8||(!(s.bleedTime>0)&&!(s.combatBleedTime>0)))){
+     if(typeof applyDamage==='function')applyDamage(u,s.bleedPending,'true','bleed');
+     s.bleedPending=0;s.bleedTick=0;
    }
    const wasRooted=s.rootTime>0;
    s.rootTime=Math.max(0,(s.rootTime||0)-dt);
@@ -139,7 +163,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    if(wasFrozen&&s.freezeTime===0)s.shatterTime=.38;
    if(s.slowTime===0){s.slowPct=0;if(s.freezeTime===0)s.source=null;}
  }
- if(!hazardsEnabled||!hazard){hazardZones=[];return;}
+ if(!mapActive||!hazardsEnabled||!hazard){hazardZones=[];return;}
  if(hazard.type==='burning_areas'||hazard.type==='entangling_roots'||hazard.type==='earth_tremor'||hazard.type==='piercing_spikes'||hazard.type==='tornado'){
    // Zones are spatial hazards. They warn before igniting and damage only occupants.
    for(const zone of hazardZones){
@@ -500,7 +524,7 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
 }
 function renderStatus(ctx,u){
  const s=u?.environmentStatus;
- if(!enabled||!s)return;
+ if(!s)return;
  if(s.fireVisual>0){
    // Body-bound burn particles use the same unit transform as other status effects.
    // The visual persists after leaving the hot ground, without adding damage.
@@ -533,10 +557,14 @@ function renderStatus(ctx,u){
      ctx.save();ctx.translate(x,y);ctx.rotate(a+p*3);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(4,2);ctx.lineTo(-3,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
    ctx.restore();
  }
- if(s.bleedTime>0){
+ if(s.bleedTime>0||s.combatBleedTime>0){
    ctx.save();ctx.translate(u.x,u.y);
    for(let i=0;i<8;i++){const p=(elapsed*1.25+i*.137)%1,x=Math.sin(i*2.4)*26,y=-48+p*52;ctx.globalAlpha=(1-p)*.95;ctx.fillStyle='#e34850';ctx.beginPath();ctx.moveTo(x,y-5);ctx.quadraticCurveTo(x-5,y+2,x,y+4);ctx.quadraticCurveTo(x+5,y+2,x,y-5);ctx.fill();ctx.strokeStyle='#681e2d';ctx.lineWidth=.7;ctx.stroke();}
    ctx.restore();
+ }
+ if(s.paralysisTime>0){
+   ctx.save();ctx.translate(u.x,u.y);ctx.strokeStyle='#be9dff';ctx.shadowColor='#9065ff';ctx.shadowBlur=6;ctx.lineWidth=1.8;
+   for(let i=0;i<3;i++){const p=(elapsed*5+i*.33)%1,xx=Math.sin(i*2.4+elapsed*9)*23,yy=-26-p*39;ctx.globalAlpha=Math.min(1,s.paralysisTime*8)*(1-p*.45);ctx.beginPath();ctx.moveTo(xx-5,yy-8);ctx.lineTo(xx+2,yy-3);ctx.lineTo(xx-2,yy+1);ctx.lineTo(xx+6,yy+8);ctx.stroke();}ctx.restore();
  }
  if(s.staggerTime>0||s.dizzyTime>0){
    ctx.save();const f=Math.min(1,Math.max(s.staggerTime||0,s.dizzyTime||0)/.18),size=128*(u.visualScale||.7),cy=u.y-size*.74;
@@ -611,9 +639,9 @@ function renderStatus(ctx,u){
 }
 // Draw status badges separately from body effects so HP bars remain legible.
 function renderIndicators(ctx,u,barY){
- const s=u?.environmentStatus;if(!enabled||!hazardsEnabled||!s||!s.feedback)return;
- const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0,bleeding:s.bleedTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:s.slowTime>0&&s.source==='ice'&&s.freezeTime<=0,drenched:s.slowTime>0&&s.source==='rain'};
- const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff'};
+ const s=u?.environmentStatus;if(!s||!s.feedback)return;
+ const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:s.slowTime>0&&s.source==='ice'&&s.freezeTime<=0,drenched:s.slowTime>0&&s.source==='rain'};
+ const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff'};
  const iceKey=active.frozen?'frozen':active.chilled?'chilled':s.feedback.frozen>0&&s.feedback.frozen>=(s.feedback.chilled||0)?'frozen':s.feedback.chilled>0?'chilled':null;
  const keys=Object.keys(colors).filter(k=>k==='chilled'||k==='frozen'?k===iceKey:active[k]||s.feedback[k]>0);
  for(let i=0;i<keys.length;i++){
@@ -621,6 +649,7 @@ function renderIndicators(ctx,u,barY){
    ctx.save();ctx.translate(x,y);ctx.globalAlpha=active[k]?1:.55;ctx.fillStyle='#172431';ctx.strokeStyle=c;ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(-8,-8,16,16,4);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.lineJoin='round';
    if(k==='burning'){ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(7,1,3,5);ctx.quadraticCurveTo(-7,7,-5,0);ctx.lineTo(-2,-3);ctx.quadraticCurveTo(-2,2,0,-6);ctx.fill();}
    else if(k==='bleeding'||k==='drenched'){ctx.beginPath();ctx.moveTo(0,-6);ctx.bezierCurveTo(-8,3,-4,6,0,6);ctx.bezierCurveTo(4,6,8,3,0,-6);ctx.fill();}
+   else if(k==='paralyzed'){ctx.beginPath();ctx.moveTo(2,-7);ctx.lineTo(-4,1);ctx.lineTo(0,1);ctx.lineTo(-2,7);ctx.lineTo(5,-2);ctx.lineTo(1,-2);ctx.closePath();ctx.fill();}
    else if(k==='rooted'){ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,-4);ctx.moveTo(0,0);ctx.lineTo(-5,-4);ctx.moveTo(0,2);ctx.lineTo(5,-2);ctx.moveTo(0,4);ctx.lineTo(-4,6);ctx.moveTo(0,4);ctx.lineTo(4,6);ctx.stroke();}
    else if(k==='airborne'||k==='dizzy'){ctx.beginPath();for(let j=0;j<28;j++){const a=j*.3,rr=j*.19;const xx=Math.cos(a)*rr,yy=Math.sin(a)*rr;if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}
    else if(k==='staggered'){ctx.beginPath();ctx.moveTo(-6,3);ctx.lineTo(-4,-4);ctx.lineTo(1,-6);ctx.lineTo(6,-2);ctx.lineTo(5,4);ctx.lineTo(-2,6);ctx.closePath();ctx.fill();ctx.strokeStyle='#77543a';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(1,-5);ctx.lineTo(-1,-1);ctx.lineTo(2,1);ctx.lineTo(0,5);ctx.moveTo(-1,-1);ctx.lineTo(-4,0);ctx.stroke();}
@@ -803,5 +832,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,setEnabled,setHazardsEnabled});
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,setEnabled,setHazardsEnabled});
 })(window);

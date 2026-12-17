@@ -70,7 +70,9 @@
       "type": "single_hit",
       "damage_multiplier": 2,
       "target": "lowest_hp_enemy",
-      "visual": "shadow_strike"
+      "visual": "shadow_strike",
+      "bleed_damage_pct": 0.3,
+      "bleed_seconds": 3
     },
     "trigger": "automatic"
   },

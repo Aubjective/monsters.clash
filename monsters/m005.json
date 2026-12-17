@@ -80,7 +80,10 @@
       "emission_anchor": {
         "x": 0.35,
         "y": -0.36
-      }
+      },
+      "paralysis_seconds": 0.5,
+      "max_paralysis_seconds": 1,
+      "paralysis_immunity_seconds": 1.5
     },
     "trigger": "automatic"
   },

@@ -67,8 +67,8 @@
     "id": "steady_aim",
     "type": "defense_ignore_fraction",
     "value": 0.15,
-    "lifesteal_pct": 0.05,
-    "description": "Ignores 15% defence. Physical damage from normal attacks and skills restores health equal to 5% of actual HP damage dealt."
+    "lifesteal_pct": 0.12,
+    "description": "Ignores 15% defence. Physical damage from normal attacks and skills restores health equal to 12% of actual HP damage dealt."
   },
   "skill": {
     "id": "piercing_seed",
