@@ -82,14 +82,18 @@
       "damage_type": "magical",
       "element": "fire",
       "projectile_speed": 260,
-      "projectile_length": 52,
+      "projectile_length": 72,
       "impact_art": "assets/monsters/m008/ashcap-ember-burst.webp",
       "impact_rect": [
         13,
         61,
         294,
         198
-      ]
+      ],
+      "range": 250,
+      "max_range": 300,
+      "knockback_distance": 24,
+      "max_knockback_distance": 36
     },
     "trigger": "automatic",
     "name": "Ember Burst"
