@@ -129,6 +129,36 @@
     "skill": {
       "motion": "chain_lightning",
       "duration_ms": 650
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
     }
   },
   "art": {
@@ -138,7 +168,9 @@
     "background": "transparent",
     "shadows": false,
     "particles": false,
-    "sheet": "assets/monsters/m005/stormwing-sheet.png"
+    "sheet": "assets/monsters/m005/stormwing-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4
   },
   "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
 }

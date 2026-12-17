@@ -51,7 +51,13 @@
     "interval_seconds": 1.15,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": 260
+    "projectile_speed": 480,
+    "visual": "monster_projectile",
+    "emission_anchor": {
+      "x": 0.29,
+      "y": -0.51
+    },
+    "projectile_length": 36
   },
   "passive": {
     "id": "steady_aim",
@@ -62,11 +68,17 @@
     "id": "piercing_seed",
     "cooldown_seconds": 9,
     "effect": {
-      "type": "piercing_projectile",
-      "max_targets": 2,
-      "damage": 41
+      "type": "projectile_burst",
+      "shots": 5,
+      "shot_interval_seconds": 0.16,
+      "damage": 16,
+      "damage_type": "physical",
+      "projectile_speed": 700,
+      "projectile_length": 44,
+      "visual": "monster_projectile"
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Rapid Seed Volley"
   },
   "ai": {
     "locomotion": "walk",
@@ -76,7 +88,7 @@
     "can_attack_base": true
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
@@ -87,7 +99,7 @@
     },
     "attack": {
       "motion": "cast",
-      "duration_ms": 300
+      "duration_ms": 320
     },
     "hit": {
       "motion": "flash_recoil",
@@ -101,15 +113,66 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "rapid_shot",
+      "duration_ms": 800
     }
   },
   "art": {
     "front": "assets/monsters/m006/front.svg",
     "battle_side": "assets/monsters/m006/side.svg",
-    "status": "pending",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m006/reedbow-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4,
+    "ground_anchor": 0.92,
+    "projectile": "assets/monsters/m006/reedbow-arrow.webp",
+    "projectile_rect": [
+      90,
+      540,
+      1074,
+      174
+    ]
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Artwork ready; rapid seed volley fires five sequential physical projectiles. Damage subject to balancing."
 }
