@@ -45,19 +45,31 @@
   },
   "attack": {
     "type": "ranged",
-    "damage_type": "magic",
+    "damage_type": "magical",
     "base_damage": 41,
     "range": 180,
     "interval_seconds": 2.05,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": 260
+    "projectile_speed": 260,
+    "visual": "monster_projectile",
+    "target_layers": [
+      "ground",
+      "air"
+    ],
+    "emission_anchor": {
+      "x": 0.3,
+      "y": -0.32
+    },
+    "projectile_length": 40,
+    "element": "fire"
   },
   "passive": {
     "id": "smolder",
     "type": "burn_on_area_hit",
     "damage_per_second": 5,
-    "duration_seconds": 3
+    "duration_seconds": 3,
+    "description": "Ember Burst inflicts 5 magical burn damage per second for 3 seconds. Burn refreshes without stacking."
   },
   "skill": {
     "id": "ember_burst",
@@ -65,9 +77,22 @@
     "effect": {
       "type": "area_magic",
       "damage": 63,
-      "radius": 65
+      "radius": 65,
+      "visual": "monster_projectile",
+      "damage_type": "magical",
+      "element": "fire",
+      "projectile_speed": 260,
+      "projectile_length": 52,
+      "impact_art": "assets/monsters/m008/ashcap-ember-burst.webp",
+      "impact_rect": [
+        13,
+        61,
+        294,
+        198
+      ]
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Ember Burst"
   },
   "ai": {
     "locomotion": "hop",
@@ -77,7 +102,7 @@
     "can_attack_base": true
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
@@ -102,15 +127,66 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "cast",
+      "duration_ms": 640
     }
   },
   "art": {
-    "front": "assets/monsters/m008/front.svg",
-    "battle_side": "assets/monsters/m008/side.svg",
-    "status": "pending",
+    "front": "assets/monsters/m008/ashcap-sheet.webp",
+    "battle_side": "assets/monsters/m008/ashcap-sheet.webp",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m008/ashcap-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4,
+    "ground_anchor": 0.87,
+    "projectile": "assets/monsters/m008/ashcap-fireball.webp",
+    "projectile_rect": [
+      15,
+      79,
+      290,
+      162
+    ]
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Approved sprite and projectile assets; base combat balance retained."
 }

@@ -75,7 +75,18 @@ function applyParalysis(u,duration,maxDuration,immunitySeconds){
  s.paralysisImmunity=s.paralysisTime+Math.max(0,immunitySeconds);
  return s.paralysisTime>0;
 }
-function movementMultiplier(u){const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(s?.slowTime>0?1-s.slowPct:1)}
+function applyCombatSlow(u,pct,duration){
+ if(!(u?.hp>0&&pct>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('slow'))return false;
+ const s=status(u),strength=Math.min(.9,pct),effects=s.combatSlows||=( {} );
+ effects[strength]=Math.max(effects[strength]||0,duration);
+ s.combatSlowPct=Math.max(s.combatSlowPct||0,strength);return true;
+}
+function applyCombatBurn(u,dps,duration,source){
+ if(!(u?.hp>0&&dps>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('burn'))return false;
+ const s=status(u);if(!(s.combatBurnTime>0)||dps>=s.combatBurnDps){s.combatBurnDps=dps;s.combatBurnSource=source;}
+ s.combatBurnTime=Math.max(s.combatBurnTime||0,duration);return true;
+}
+function movementMultiplier(u){const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(1-Math.max(s?.slowTime>0?s.slowPct||0:0,s?.combatSlowPct||0))}
 function canAct(u){return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
 function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
  const mapActive=!!stage&&enabled;
@@ -121,7 +132,10 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    const s=status(u);
    const feedback=s.feedback||(s.feedback={});
    for(const key of Object.keys(feedback)){feedback[key]=Math.max(0,feedback[key]-dt);if(!feedback[key])delete feedback[key];}
-   if(s.fireVisual>0)feedback.burning=s.fireVisual;
+   if(s.fireVisual>0||s.combatBurnTime>0)feedback.burning=Math.max(s.fireVisual||0,s.combatBurnTime||0);
+   if(s.combatSlowPct>0)feedback.chilled=3;
+   if(s.combatSlows){for(const k of Object.keys(s.combatSlows)){s.combatSlows[k]=Math.max(0,s.combatSlows[k]-dt);if(s.combatSlows[k]<1e-8)delete s.combatSlows[k];}s.combatSlowPct=Math.max(0,...Object.keys(s.combatSlows).map(Number));}
+   if(s.combatBurnTime>0){const span=Math.min(dt,s.combatBurnTime);s.combatBurnTime=Math.max(0,s.combatBurnTime-span);if(s.combatBurnTime<1e-8)s.combatBurnTime=0;s.combatBurnTick=(s.combatBurnTick||0)+span;s.combatBurnPending=(s.combatBurnPending||0)+span*s.combatBurnDps;if(s.combatBurnTick>=.5-1e-8||s.combatBurnTime===0){if(typeof applyDamage==='function')applyDamage(u,s.combatBurnPending,'magical','fire',s.combatBurnSource);s.combatBurnPending=0;s.combatBurnTick=0;}}
    if(s.bleedTime>0||s.combatBleedTime>0)feedback.bleeding=3;
    if(s.paralysisTime>0)feedback.paralyzed=1;
    if(s.rootTime>0)feedback.rooted=3;
@@ -525,10 +539,10 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
 function renderStatus(ctx,u){
  const s=u?.environmentStatus;
  if(!s)return;
- if(s.fireVisual>0){
+ if(s.fireVisual>0||s.combatBurnTime>0){
    // Body-bound burn particles use the same unit transform as other status effects.
    // The visual persists after leaving the hot ground, without adding damage.
-   const strength=Math.min(1,s.fireVisual/1.3)*(.72+.28*Math.min(1,s.fireVisual/8));
+   const time=Math.max(s.fireVisual||0,s.combatBurnTime||0),strength=Math.min(1,time/1.3)*(.72+.28*Math.min(1,time/8));
    const seed=(u.uid||0)*.791;
    ctx.save();
    for(let i=0;i<24;i++){
@@ -584,9 +598,9 @@ function renderStatus(ctx,u){
    }else for(let i=0;i<8;i++){const a=i*2.4;ctx.fillStyle=i%2?'#b9df68':'#789e42';ctx.beginPath();ctx.ellipse(Math.cos(a)*(12+p*25),-10+Math.sin(a)*p*20+p*9,4,2,a+p*3,0,Math.PI*2);ctx.fill();}
    ctx.restore();
  }
- if(s.slowTime<=0&&s.freezeTime<=0)return;
- const freeze=s.freezeTime>0,slow=s.slowTime>0;
- if(s.source==='rain'&&slow&&!freeze){
+ if(!(s.slowTime>0)&&!(s.freezeTime>0)&&!(s.combatSlowPct>0))return;
+ const freeze=s.freezeTime>0,slow=s.slowTime>0||s.combatSlowPct>0;
+ if(s.source==='rain'&&slow&&!freeze&&!(s.combatSlowPct>0)){
    // Heavy Rain debuff: wet ground ripples around feet, not frost or current lines.
    ctx.save();ctx.strokeStyle='#9beff6';ctx.lineWidth=2;ctx.lineCap='round';
    for(let i=0;i<3;i++){
@@ -640,7 +654,7 @@ function renderStatus(ctx,u){
 // Draw status badges separately from body effects so HP bars remain legible.
 function renderIndicators(ctx,u,barY){
  const s=u?.environmentStatus;if(!s||!s.feedback)return;
- const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:s.slowTime>0&&s.source==='ice'&&s.freezeTime<=0,drenched:s.slowTime>0&&s.source==='rain'};
+ const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0||s.combatBurnTime>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')&&!(s.freezeTime>0),drenched:s.slowTime>0&&s.source==='rain'};
  const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff'};
  const iceKey=active.frozen?'frozen':active.chilled?'chilled':s.feedback.frozen>0&&s.feedback.frozen>=(s.feedback.chilled||0)?'frozen':s.feedback.chilled>0?'chilled':null;
  const keys=Object.keys(colors).filter(k=>k==='chilled'||k==='frozen'?k===iceKey:active[k]||s.feedback[k]>0);
@@ -832,5 +846,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,setEnabled,setHazardsEnabled});
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,setEnabled,setHazardsEnabled});
 })(window);

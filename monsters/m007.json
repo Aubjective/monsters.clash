@@ -46,19 +46,31 @@
   },
   "attack": {
     "type": "ranged",
-    "damage_type": "magic",
+    "damage_type": "magical",
     "base_damage": 29,
     "range": 205,
     "interval_seconds": 1.65,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": 260
+    "projectile_speed": 260,
+    "visual": "monster_projectile",
+    "target_layers": [
+      "ground",
+      "air"
+    ],
+    "emission_anchor": {
+      "x": 0.34,
+      "y": -0.36
+    },
+    "projectile_length": 34,
+    "element": "ice"
   },
   "passive": {
     "id": "chilling_touch",
     "type": "slow_on_hit",
     "slow_pct": 0.15,
-    "duration_seconds": 2
+    "duration_seconds": 2,
+    "description": "Ice Shard slows movement by 15% for 2 seconds. Cold Snap slows by 35% for 3 seconds. Strongest slow applies."
   },
   "skill": {
     "id": "cold_snap",
@@ -67,19 +79,33 @@
       "type": "projectile",
       "damage": 45,
       "slow_pct": 0.35,
-      "duration_seconds": 3
+      "duration_seconds": 3,
+      "visual": "monster_projectile",
+      "damage_type": "magical",
+      "element": "ice",
+      "projectile_speed": 290,
+      "projectile_length": 62,
+      "projectile": "assets/monsters/m007/frostwhisp-cold-snap.webp",
+      "projectile_rect": [
+        14,
+        95,
+        292,
+        130
+      ]
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Cold Snap"
   },
   "ai": {
     "locomotion": "float",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "flight_height": 65
   },
   "animation": {
-    "mode": "single_png_transforms",
+    "mode": "sprite_sheet_4x4",
     "idle": {
       "motion": "breath",
       "cycle_ms": 1700
@@ -104,15 +130,66 @@
       "ally": "right",
       "enemy": "left",
       "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "cast",
+      "duration_ms": 640
     }
   },
   "art": {
-    "front": "assets/monsters/m007/front.svg",
-    "battle_side": "assets/monsters/m007/side.svg",
-    "status": "pending",
+    "front": "assets/monsters/m007/frostwhisp-sheet.webp",
+    "battle_side": "assets/monsters/m007/frostwhisp-sheet.webp",
+    "status": "ready",
     "background": "transparent",
     "shadows": false,
-    "particles": false
+    "particles": false,
+    "sheet": "assets/monsters/m007/frostwhisp-sheet.webp",
+    "sheet_columns": 4,
+    "sheet_rows": 4,
+    "ground_anchor": 0.86,
+    "projectile": "assets/monsters/m007/frostwhisp-ice-shard.webp",
+    "projectile_rect": [
+      16,
+      127,
+      288,
+      66
+    ]
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Approved sprite and projectile assets; base combat balance retained."
 }
