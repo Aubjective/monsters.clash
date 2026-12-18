@@ -771,13 +771,26 @@ function drawMapBackground(img,x,y,w,h){
  // Mirrored adjacent tiles share edge colours; overlap prevents fractional-pixel seams.
  const overlap=1/Math.max(.001,Math.abs(ctx.getTransform().a));
  ctx.drawImage(img,x-overlap,y,w+overlap*2,h);
- window.MonstersClashEnvironment?.renderVegetation(ctx,img,x,y,w,h);
+ // Deform the vegetation once per scenery tick, not once per tile per battle frame.
+ // Static scenery stays full resolution; the reusable transparent layer is only foliage.
+ if(stage()?.vegetation_animation?.enabled&&!reducedRankMotion?.matches){
+  const cache=drawMapBackground.vegetation||(drawMapBackground.vegetation={canvas:document.createElement('canvas'),at:-Infinity});
+  const layer=cache.canvas,now=performance.now(),width=Math.max(1,Math.round(w)),height=Math.max(1,Math.round(h));
+  if(cache.img!==img||cache.stage!==stage()||layer.width!==width||layer.height!==height||now-cache.at>=1000/15){
+   if(layer.width!==width)layer.width=width;if(layer.height!==height)layer.height=height;
+   const g=layer.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,width,height);
+   g.setTransform(width/w,0,0,height/h,0,0);
+   window.MonstersClashEnvironment?.renderVegetation(g,img,0,0,w,h);
+   cache.img=img;cache.stage=stage();cache.at=now;
+  }
+  ctx.drawImage(layer,x,y,w,h);
+ }
 
 }
 function resizeBattleCanvas(){
  const rect={width:cv.clientWidth,height:cv.clientHeight};
  if(rect.width<1||rect.height<1)return;
- const density=Math.min(progression.rendering.max_pixel_ratio,Math.max(1,window.devicePixelRatio||1));
+ const density=Math.min(progression.rendering.max_pixel_ratio,Math.max(1,window.devicePixelRatio||1),Math.sqrt(2100000/(rect.width*rect.height)));
  const nextWidth=Math.max(1,Math.round(rect.width*density)),nextHeight=Math.max(1,Math.round(rect.height*density));
  if(cv.width!==nextWidth)cv.width=nextWidth;
  if(cv.height!==nextHeight)cv.height=nextHeight;
@@ -798,13 +811,33 @@ function monsterFrame(u){
 }
 function sheetUrl(m){return m.art?.runtimeSheet||m.art?.sheet||m.art?.battle_side;}
 async function prepareSlimeSheets(){
- const masters=new Map();
+ // Keep the full-resolution shared WebP on disk, but use a bounded runtime atlas.
+ // Every 4x4 cell remains aligned (240 px on the current 960 px atlas).
+ const masters=new Map(),palettes=new Map(),c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
  for(const m of roster.filter(m=>m.family==='slime'&&m.art?.palette)){
-  const path=m.art.master_sheet||m.art.sheet;if(!masters.has(path)){const img=new Image();img.src=path;await img.decode();masters.set(path,img);}
-  const img=masters.get(path),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const data=g.getImageData(0,0,c.width,c.height),rgb=[1,3,5].map(i=>parseInt(m.art.palette.slice(i,i+2),16));
-  for(let i=0;i<data.data.length;i+=4){const r=data.data[i],gg=data.data[i+1],b=data.data[i+2],a=data.data[i+3],lum=(r+gg+b)/3;if(!a||lum<36||lum>243)continue;const strength=Math.min(.88,(lum-36)/55,(243-lum)/45),shade=lum/160;for(let j=0;j<3;j++)data.data[i+j]=Math.round(data.data[i+j]*(1-strength)+Math.min(255,rgb[j]*shade)*strength);}
-  g.putImageData(data,0,0);m.art.runtimeSheet=c.toDataURL('image/png');
+  const path=m.art.master_sheet||m.art.sheet,key=path+'|'+m.art.palette;
+  if(palettes.has(key)){m.art.runtimeSheet=palettes.get(key);continue;}
+  try{
+   if(!masters.has(path)){
+    const img=new Image();img.src=path;await img.decode();
+    const cols=m.art.sheet_columns||4,rows=m.art.sheet_rows||4,scale=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.max(cols,Math.floor(img.naturalWidth*scale/cols)*cols),h=Math.max(rows,Math.floor(img.naturalHeight*scale/rows)*rows);
+    c.width=w;c.height=h;g.drawImage(img,0,0,w,h);
+    masters.set(path,g.getImageData(0,0,w,h));
+   }
+   const source=masters.get(path),data=new ImageData(new Uint8ClampedArray(source.data),source.width,source.height);
+   if(c.width!==source.width)c.width=source.width;if(c.height!==source.height)c.height=source.height;
+   const rgb=[1,3,5].map(i=>parseInt(m.art.palette.slice(i,i+2),16)),pixels=data.data;
+   for(let i=0;i<pixels.length;i+=4){const r=pixels[i],gg=pixels[i+1],b=pixels[i+2],a=pixels[i+3],lum=(r+gg+b)/3;if(!a||lum<36||lum>243)continue;const strength=Math.min(.88,(lum-36)/55,(243-lum)/45),shade=lum/160;for(let j=0;j<3;j++)pixels[i+j]=Math.round(pixels[i+j]*(1-strength)+Math.min(255,rgb[j]*shade)*strength);}
+   g.putImageData(data,0,0);
+   // Asynchronous WebP encoding avoids giant synchronous base64 PNG strings.
+   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/webp',.94));
+   if(!blob)throw Error('Unable to encode slime atlas');
+   const url=URL.createObjectURL(blob);palettes.set(key,url);m.art.runtimeSheet=url;
+  }catch(e){console.warn('Slime palette unavailable: '+m.id,e);}
  }
+ // Release the temporary backing buffer and master pixel arrays after preparation.
+ c.width=c.height=1;masters.clear();
 }
 function renderSlimeElement(g,u,size){if(u.m.family!=='slime')return;const t=state.time;g.save();for(let i=0;i<6;i++){const q=(t*(.65+i*.05)+i*.173)%1,x=Math.sin(i*2.4+q)*size*.14,y=-size*(.32+.24*q),r=Math.max(1,size*.014);g.globalAlpha=Math.sin(q*Math.PI)*.65;g.fillStyle=u.m.art.palette;g.strokeStyle=u.m.art.palette;g.lineWidth=1.2;g.beginPath();if(u.m.skill.effect.element==='lightning'){g.moveTo(x,y-r*2);g.lineTo(x-r,y);g.lineTo(x+r,y);g.lineTo(x,y+r*2);g.stroke();}else if(u.m.skill.effect.element==='metal'||u.m.skill.effect.element==='earth'||u.m.skill.effect.element==='ice'){g.moveTo(x,y-r*2);g.lineTo(x+r,y);g.lineTo(x,y+r*2);g.lineTo(x-r,y);g.closePath();g.fill();}else{g.ellipse(x,y,r,u.m.skill.effect.element==='water'||u.m.skill.effect.element==='fire'?r*1.8:r,.3,0,Math.PI*2);g.fill();}}g.restore();}
 function healingMultiplier(u){return window.MonstersClashEnvironment?.healingMultiplier(u)??1;}
@@ -1124,7 +1157,7 @@ function setAudioLevel(kind,value){
 }
 
 let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false;
-async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);await prepareSlimeSheets();for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){const projectile=new Image();projectile.src=path;images[path]=projectile;}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
+async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);await prepareSlimeSheets();for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){if(!images[path]){const projectile=new Image();projectile.src=path;images[path]=projectile;}}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
@@ -2070,7 +2103,7 @@ function draw(){
  ctx.save();ctx.setTransform(horizontalScale,0,0,worldScale,viewOffsetX*horizontalScale,viewOffsetY*worldScale);
  const s=stage(),colors={nature:['#78ceff','#95cb79','#7dbe57'],fire:['#f87b52','#a84c35','#b75c3d'],ice:['#b6e7ff','#a5d3e5','#cceaf5'],earth:['#b5c5cf','#9b927f','#bfae85'],neutral:['#93cce7','#81a081','#9eb982']}[s?.affinity]||['#8ed1ef','#89bd73','#92c269'];
  const backdrop=state.preparing?null:mapBackground(stageBackgroundPath(s));
- if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<=Math.floor((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}drawMapBackground(backdrop,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
+ if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<Math.ceil((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}drawMapBackground(backdrop,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
  else{const grad=ctx.createLinearGradient(0,0,0,ground);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.fillStyle=grad;ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);ctx.fillStyle=colors[2];ctx.fillRect(-viewOffsetX,ground,viewWidth,Math.max(0,viewHeight-viewOffsetY-ground));ctx.fillStyle='#446b48';ctx.fillRect(-viewOffsetX,ground,viewWidth,5)}
  // Apply lighting once to the full continuous viewport, not to individual tiles.
  window.MonstersClashDayNight?.render(ctx,-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);
@@ -2492,9 +2525,9 @@ function bindMenu(){
 let lobbyPaintAt=-Infinity,lobbyClock=0;
 const lobbyRankUnits=[{rank:'mutant',rankParticles:[],rankEmit:0},{rank:'blighted',rankParticles:[],rankEmit:0}];
 function drawLobby(t){
+ if(!characterRegistry||t-lobbyPaintAt<1000/24)return;
  const home=$('home-screen'),lobby=home.querySelector('.lobby'),world=lobby.querySelector('.lobby-world');
  const scale=Math.min(home.clientWidth/1280,home.clientHeight/720);if(scale>0)lobby.style.setProperty('--lobby-scale',scale);
- if(!characterRegistry||t-lobbyPaintAt<1000/24)return;
  const dt=Math.min(.05,Math.max(0,(t-lobbyPaintAt)/1000));lobbyPaintAt=t;const still=reducedRankMotion?.matches;
  if(!still)lobbyClock+=dt;
  const clock=still?0:lobbyClock,cycle=clock%16;
@@ -2542,11 +2575,26 @@ function drawLobby(t){
   }
  }
 }
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(view==='battle'){if(!battleMenuOpen)step(dt);draw()}else if(view==='home')drawLobby(t);
- if(frame.lastPreview!=null&&t-frame.lastPreview<1000/30)return;frame.lastPreview=t;for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
-  const u=canvas.previewUnit;if(!u||!canvas.getClientRects().length||canvas.closest('[hidden]'))continue;
+const battleRenderHz=window.matchMedia?.('(pointer: coarse)').matches?30:45;
+function frame(t){
+ requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(document.hidden){frame.nextDraw=null;frame.lastPreview=null;return;}
+ if(view==='battle'){
+  // Combat still advances on the original clock; only drawing is throttled.
+  if(!battleMenuOpen)step(dt);
+  const interval=1000/battleRenderHz;
+  if(frame.previousView!==view||frame.nextDraw==null||t>=frame.nextDraw){
+   frame.nextDraw=frame.nextDraw==null||frame.previousView!==view?t+interval:Math.max(t,frame.nextDraw+interval);
+   draw();
+  }
+ }else if(view==='home')drawLobby(t);
+ frame.previousView=view;
+ const previewHz=Math.min(15,progression.rendering.preview_refresh_hz||12);
+ if(frame.lastPreview!=null&&t-frame.lastPreview<1000/previewHz)return;frame.lastPreview=t;
+ for(const canvas of document.querySelectorAll('.sheet-preview>canvas')){
+  const u=canvas.previewUnit;if(!u||canvas.closest('[hidden]'))continue;
+  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height||rect.bottom<=0||rect.right<=0||rect.top>=window.innerHeight||rect.left>=window.innerWidth)continue;
   const clock=t/1000,still=reducedRankMotion?.matches;
-  if(u.paintedAt!=null&&t-u.paintedAt<1000/(u.rank==='evolved'?30:progression.rendering.preview_refresh_hz))continue;
   const elapsed=u.paintedAt==null?0:Math.min(.12,(t-u.paintedAt)/1000);u.paintedAt=t;
   if(u.rankStyle==='evolved'){
    const img=images[u.m.id];if(!readyImage(img))continue;const g=canvas.getContext('2d');if(!g)continue;
