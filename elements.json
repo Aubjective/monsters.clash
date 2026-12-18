@@ -63,6 +63,13 @@
       "color": "#b3c6d4",
       "core": true,
       "enabled": true
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "color": "#a5d8bf",
+      "core": false,
+      "enabled": true
     }
   ],
   "specializations": {
@@ -75,5 +82,5 @@
       ]
     }
   },
-  "note": "Five basic elements: Fire, Water, Earth, Nature, Metal. Ice is a Water specialization. Neutral is non-elemental; other entries are reserved."
+  "note": "Five core map elements: Fire, Water, Earth, Nature, Metal. Ice is a Water specialization. Wind is available to monsters; Neutral is non-elemental."
 }

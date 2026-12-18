@@ -181,14 +181,14 @@
   },
   "art": {
     "status": "ready",
-    "sheet": "assets/monsters/slimes/slime-sheet.webp",
-    "master_sheet": "assets/monsters/slimes/slime-sheet.webp",
-    "palette": "#9adce3",
+    "sheet": "assets/monsters/slimes/ice-slime-sheet.webp",
+    "master_sheet": "assets/monsters/slimes/neutral-slime-master.webp",
     "primary_color": "#9adce3",
     "background": "transparent",
     "sheet_columns": 4,
     "sheet_rows": 4,
-    "ground_anchor": 0.81875
+    "ground_anchor": 0.81875,
+    "element_sign": "ice"
   },
-  "notes": "Shared normalized 1280×1280 WebP atlas, 320×320 cells. Elemental palette and effects rendered in Canvas. Stats and costs provisional; battle testing pending."
+  "notes": "Pre-coloured 1280×1280 WebP atlas derived from the neutral master; the elemental sign follows shared pose anchors in Canvas. Stats and costs provisional; battle testing pending."
 }
