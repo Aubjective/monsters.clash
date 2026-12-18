@@ -179,15 +179,15 @@
     }
   },
   "art": {
-    "status": "pending",
-    "sheet": null,
+    "status": "ready",
+    "sheet": "assets/monsters/slimes/slime-sheet.webp",
     "master_sheet": "assets/monsters/slimes/slime-sheet.webp",
     "palette": "#e46c39",
     "primary_color": "#e46c39",
     "background": "transparent",
     "sheet_columns": 4,
     "sheet_rows": 4,
-    "ground_anchor": 0.82
+    "ground_anchor": 0.81875
   },
-  "notes": "Pending approved 4×4 neutral slime master atlas. Not deployable until art.status is ready and sheet points to the master. Stats and costs provisional."
+  "notes": "Shared normalized 1280×1280 WebP atlas, 320×320 cells. Elemental palette and effects rendered in Canvas. Stats and costs provisional; battle testing pending."
 }
