@@ -184,12 +184,12 @@
       "name": "Leaping Slam",
       "id": "leaping_slam",
       "unlock_level": 1,
-      "description": "Jumps forward, lands with physical area damage and knockback, then jumps back.",
+      "description": "Select any landing point inside the cast range. Dualis jumps there, deals physical area damage and knockback, then jumps back.",
       "icon": "area",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
-      "cast": "instant",
+      "cast": "targeted",
       "cooldown": 9
     },
     {
@@ -197,7 +197,7 @@
       "name": "Twin Comets",
       "id": "twin_comets",
       "unlock_level": 5,
-      "description": "Both orbs charge through enemies to the battlefield edge, then return to the prince. Each orb hits each enemy once.",
+      "description": "Light and Dark charge forward one at a time to the battlefield edge. Each orb damages each enemy once on its outward pass, then returns.",
       "icon": "physical",
       "implemented": true,
       "default_level": 0,
@@ -210,7 +210,7 @@
       "name": "Celestial Descent",
       "id": "celestial_descent",
       "unlock_level": 15,
-      "description": "Two enlarged celestial spheres crash down on the targeted area, then shrink and return.",
+      "description": "Both celestial spheres rise and charge above and behind Dualis. Light descends onto the selected area first; Dark follows. Each sphere then shrinks and returns.",
       "icon": "ultimate",
       "implemented": true,
       "default_level": 0,
@@ -256,8 +256,20 @@
       "minimum_cooldown": 8,
       "cooldown_reduction_per_level": 0.06,
       "damage_multiplier": 1.6,
-      "duration": 2,
-      "width": 105
+      "duration": 3.35,
+      "width": 105,
+      "sequence": [
+        {
+          "launch": 0.32,
+          "impact": 1.33,
+          "return_end": 2.28
+        },
+        {
+          "launch": 1.38,
+          "impact": 2.39,
+          "return_end": 3.34
+        }
+      ]
     },
     "celestial_descent": {
       "cooldown": 32,
@@ -268,7 +280,20 @@
       "maximum_radius": 195,
       "radius_per_level": 0.4,
       "damage_multiplier": 3,
-      "duration": 2.35
+      "duration": 3.2,
+      "charge_seconds": 0.58,
+      "sequence": [
+        {
+          "launch": 0.68,
+          "impact": 1.43,
+          "return_end": 2.27
+        },
+        {
+          "launch": 1.47,
+          "impact": 2.22,
+          "return_end": 3.18
+        }
+      ]
     }
   },
   "hop_interval_seconds": 1.3,

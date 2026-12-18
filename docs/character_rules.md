@@ -90,3 +90,7 @@ The same ordered combat stat definitions are used in character profiles, battle 
 ### Dualis animation pacing
 
 Regular hops use a 1.30-second crouch/launch/air/landing cycle with eased ground distance and a short rest, at 8 world units/second before movement upgrades. Leaping Slam uses a 1.8-second animation. Light/Dark orbs launch alternately at half the effective per-orb interval; base interval 2.6 seconds per orb, hard minimum 1.4 seconds, 0.55 seconds each way, and slower orbit speed. AGI and attack-speed upgrades still apply; their damage is unchanged.
+
+### Dualis targeted and sequential abilities
+
+Leaping Slam now uses the shared aim UI: the cast range is shown as a ground-projected circle, the landing radius follows the pointer, and a valid click launches the jump even without an enemy at its center. Invalid clicks keep aiming and do not spend cooldown. Twin Comets launches Light first and Dark after Light reaches the edge; each has its own hit set and return path. Celestial Descent charges both orbs above/behind the frog, then arcs Light and Dark into the selected area one at a time, each with its own elemental ring impact and return. Damage multipliers, target radius, and cooldowns remain unchanged; cast durations are extended for the sequential animation (3.35s comets, 3.2s ultimate).
