@@ -841,9 +841,11 @@ function sheetUrl(m){return m.art?.sheet||m.art?.battle_side;}
 // All elemental atlases have identical alpha masks; no per-frame pixel reads are needed.
 const slimeSignAnchors=[[.425,.478,.659],[.428,.306,.58],[.431,.162,.441],[.425,.378,.613],[.422,.388,.617],[.425,.331,.591],[.422,.428,.636],[.409,.609,.716],[.422,.453,.647],[.419,.347,.592],[.412,.309,.49],[.422,.331,.589],[.425,.397,.621],[.422,.366,.607],[.422,.344,.597],[.425,.369,.608]];
 // Shared small textures: build each sign once per animation phase, then draw an image.
+// Temporarily disabled while artwork for the elemental signs is being prepared.
+const slimeSignsEnabled=false;
 const slimeSignCache=new Map(),slimeSignBodyOffsets={fire:.061,water:.061,earth:.025,metal:.048,nature:.061,wind:0};
 function renderSlimeElement(g,m,frame,x,y,w,h,time=0){
- if(m.family!=='slime'||frame===7)return;
+ if(!slimeSignsEnabled||m.family!=='slime'||frame===7)return;
  const type=m.art?.element_sign||m.skill?.effect?.element,anchor=slimeSignAnchors[frame];if(!anchor||!type)return;
  const animated=['fire','water','light','lightning'].includes(type);
  const phases=12,phase=animated&&!reducedRankMotion?.matches?Math.floor((((time*5)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*phases):0;
@@ -914,7 +916,7 @@ function sheetPreview(id,rank='normal',known=true){
   if(m.art.cell_aspect>1){const h=1/m.art.cell_aspect;el.style.setProperty('--sheet-bg-height',400*h+'%');el.style.setProperty('--sheet-idle-y',(h-(1-h)/2)/(4*h-1)*100+'%');}
   const rankStyle=specialBosses.includes(m)?'normal':rank;
   if(!known)el.style.filter='brightness(0)';
-  else if(rank==='normal'&&m.family==='slime'){
+  else if(slimeSignsEnabled&&rank==='normal'&&m.family==='slime'){
    const canvas=document.createElement('canvas');canvas.width=canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');canvas.previewUnit={m,rank,rankStyle,phase:Math.random()*4.6};el.append(canvas);
   }
   else if(rank==='normal')el.classList.add('normal-idle');
@@ -1272,7 +1274,7 @@ async function prepareStartupAssets(){
  await new Promise(resolve=>setTimeout(resolve,0));
  const surface=document.createElement('canvas');surface.width=surface.height=1;const g=surface.getContext('2d');
  for(const m of roster){
-  if(m.family==='slime')for(let p=0;p<12;p++)renderSlimeElement(g,m,4,0,0,1,1,(p+.5)*Math.PI*2/12/5);
+  if(slimeSignsEnabled&&m.family==='slime')for(let p=0;p<12;p++)renderSlimeElement(g,m,4,0,0,1,1,(p+.5)*Math.PI*2/12/5);
   const color=monsterVisualColor(m);rankGlowTexture(color,true);
  }
  rankGlowTexture('#111111',true);rankGlowTexture('#ff4820',false);rankGlowTexture('#ffb039',false);rankFogTexture(true);rankFogTexture(false);
