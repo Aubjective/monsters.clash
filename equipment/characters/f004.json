@@ -197,7 +197,7 @@
       "name": "Twin Comets",
       "id": "twin_comets",
       "unlock_level": 5,
-      "description": "Light and Dark charge forward a short moment apart, clearly separated, piercing foes to the battlefield edge before returning separately.",
+      "description": "The orbs aim at the nearest forward enemy, align with its height, then pierce straight through enemies along that line to the battlefield edge. Light and Dark launch closely in sequence.",
       "icon": "physical",
       "implemented": true,
       "default_level": 0,
@@ -257,7 +257,7 @@
       "cooldown_reduction_per_level": 0.06,
       "damage_multiplier": 1.6,
       "duration": 2.55,
-      "width": 105,
+      "width": 32,
       "sequence": [
         {
           "launch": 0.32,
