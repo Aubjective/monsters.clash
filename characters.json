@@ -7,10 +7,6 @@
     {
       "id": "f004",
       "file": "equipment/characters/f004.json"
-    },
-    {
-      "id": "f002",
-      "file": "equipment/characters/f002.json"
     }
   ],
   "default_shield": "s001",
@@ -125,5 +121,9 @@
     "maximum_character_cooldown_reduction_pct": 30,
     "maximum_character_critical_chance_pct": 75,
     "maximum_character_critical_damage_pct": 250
-  }
+  },
+  "archived_characters": [
+    "f002",
+    "f003"
+  ]
 }

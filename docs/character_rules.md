@@ -4,7 +4,7 @@ Status: agreed design standard for the next implementation and artwork pass. Thi
 
 ## 1. Character structure
 
-- Character is the main playable unit. Dualis — Prince of Light and Darkness — is the free starter (f004). Runehoof (f003) is removed from the playable registry; its artwork and character definition remain archived for later refinement. Giant (f002) is retained. Existing profiles migrate to Dualis once, without resetting progression.
+- Character is the main playable unit. Dualis — Prince of Light and Darkness — is the free starter (f004). Runehoof (f003) is removed from the playable registry; its artwork and character definition remain archived for later refinement. Giant (f002) is temporarily removed from the playable registry; its assets, definition and saved skill levels are retained for later refinement. Existing profiles migrate to Dualis once, without resetting progression.
 - Each Character has one innate Trait, one basic attack, two passives and three active abilities (the third may be an ultimate).
 - Trait, basic attack, Passive 1 and Ability 1 are available immediately. Initial unlock schedule: Ability 2 at Player Level 5, Passive 2 at Level 10, Ability 3 at Level 15. Use Player Level until independent Character progression is implemented.
 - Combat is automatic. Each active ability has its own cooldown, target rules and activation conditions. Basic attacks use attack speed.
@@ -114,3 +114,5 @@ Twin Orbs palette refinement: both use identical spherical shading, texture geom
 Dualis artwork pass v2: Mossguard is the style reference for clean hand-painted fantasy contours, broad highlights and consistent anatomy. The revised transparent 4×4 WebP retains the existing pose order and 320px cells; all 16 poses align to local ground y=298. Tongue-mouth anchors are recalibrated for frames 9 and 10. The original sheet remains available in repository history. Orb, tongue, and impact effects remain separately rendered; combat stats and skill timing unchanged.
 
 Dualis minor art refinement v3: use thinner, locally coloured contours while retaining V2's character identity, pose mapping, 320px cells, ground anchor and tongue-mouth anchors. V2 stays available for comparison. Slimes retain their soft material-coloured boundaries under the shared artwork standard.
+
+Giant is unmapped pending artwork refinement. Dualis is the only playable character; existing Giant selections migrate to Dualis without resetting other progress.

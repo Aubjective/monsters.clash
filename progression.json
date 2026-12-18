@@ -642,11 +642,20 @@
       "lifesteal": 0.3,
       "spellvamp": 0.5,
       "drain": 0.01,
-      "failure_bonus": 2
+      "failure_bonus": 2,
+      "excluded_families": [
+        "slime"
+      ]
     }
   },
   "sustain_caps": {
     "lifesteal": 0.5,
     "spellvamp": 0.5
+  },
+  "slime_outline": {
+    "enabled": true,
+    "width_ratio": 0.01,
+    "colour_multiplier": 0.58,
+    "opacity": 0.88
   }
 }
