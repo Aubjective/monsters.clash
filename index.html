@@ -654,18 +654,34 @@ function updateRankParticles(u,dt,size){
     if(u.rank==='evolved'){u.rankParticles.length=0;return;}
     const elite=u.rank==='elite'||u.rank==='mutant',ps=u.rankParticles;
     for(const p of ps){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
-    u.rankParticles=ps.filter(p=>p.age<p.life);u.rankEmit-=dt;
+    let write=0;for(const p of ps)if(p.age<p.life)ps[write++]=p;ps.length=write;u.rankEmit-=dt;
     if(u.rankEmit<=0&&!reducedRankMotion?.matches){u.rankEmit=(u.rank==='mutant'?.045:elite?.065:.065)+Math.random()*(elite?.07:.07);
       u.rankParticles.push({x:(Math.random()-.5)*size*.72,y:-size*(.06+Math.random()*(elite?.52:.32)),vx:(Math.random()-.5)*(elite?16:9),vy:-(elite?19+Math.random()*24:5+Math.random()*9),age:0,life:elite?1+Math.random()*1.1:2+Math.random()*1.5,r:elite?(u.rank==='mutant'?Math.min(1.35,Math.max(.55,size*.0055)+Math.random()*.45):.65+Math.random()*1.05):Math.max(12,size*.12)+Math.random()*size*.12,color:u.rank==='mutant'?(Math.random()<.5?'#111111':monsterVisualColor(u.m)):['#ff4820','#ff4820','#ffb039'][Math.floor(Math.random()*3)],rear:Math.random()<.65});}
 }
+// Cache the soft black fog and coloured glows; scale/fade the textures per particle.
+const rankFogTextures=new Map(),rankGlowTextures=new Map();
+function rankFogTexture(rear){
+ if(rankFogTextures.has(rear))return rankFogTextures.get(rear);
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),grad=g.createRadialGradient(32,32,0,32,32,32);
+ grad.addColorStop(0,rear?'rgb(6,6,8)':'rgb(8,8,10)');if(rear)grad.addColorStop(.55,'rgba(26,26,29,.7)');grad.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);rankFogTextures.set(rear,c);return c;
+}
+function rankGlowTexture(color,mutant){
+ const key=color+'|'+mutant;if(rankGlowTextures.has(key))return rankGlowTextures.get(key);
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ g.shadowColor=color==='#111111'?'#666666':color;g.shadowBlur=mutant?4:12;g.fillStyle=color;g.beginPath();g.arc(32,32,8,0,Math.PI*2);g.fill();rankGlowTextures.set(key,c);return c;
+}
 function renderRankParticles(ctx,u,x0,y0,size,rear){
- if(u.rank==='evolved')return;
- const elite=u.rank==='elite'||u.rank==='mutant';ctx.save();
- if(rear){if(!elite){     for(const p of u.rankParticles){if(!p.rear)continue;const q=p.age/p.life,x=x0+p.x,y=y0+p.y,r=p.r*(.8+q*.5),alpha=.48*Math.sin(Math.PI*q);const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(6,6,8,'+alpha+')');g.addColorStop(.55,'rgba(26,26,29,'+(alpha*.7)+')');g.addColorStop(1,'rgba(10,10,12,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}}}
- else{for(const p of u.rankParticles){const q=p.age/p.life,x=x0+p.x,y=y0+p.y,fade=Math.sin(Math.PI*q);
-       if(elite){ctx.globalAlpha=fade*.95;ctx.fillStyle=p.color;ctx.shadowColor=p.color==='#111111'?'#666666':p.color;ctx.shadowBlur=u.rank==='mutant'?.65:2.5;ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill();}
-       else if(!p.rear){const r=p.r*(.8+q*.5),alpha=fade*.38,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(8,8,10,'+alpha+')');g.addColorStop(1,'rgba(8,8,10,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);if(p.r>size*.16){ctx.strokeStyle='rgba(15,15,18,'+(alpha*.22)+')';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx*.28,y-p.vy*.28);ctx.stroke();}}
-     }}
+ if(u.rank==='evolved'||!u.rankParticles.length)return;
+ const elite=u.rank==='elite'||u.rank==='mutant';if(rear&&elite)return;
+ ctx.save();const opacity=ctx.globalAlpha;
+ for(const p of u.rankParticles){
+  if(!elite&&!!p.rear!==rear)continue;
+  const q=p.age/p.life,x=x0+p.x,y=y0+p.y,fade=Math.sin(Math.PI*q);
+  if(elite){ctx.globalAlpha=opacity*fade*.95;const tile=rankGlowTexture(p.color,u.rank==='mutant'),r=p.r*4;ctx.drawImage(tile,x-r,y-r,r*2,r*2);}
+  else{const r=p.r*(.8+q*.5),alpha=fade*(rear?.48:.38);ctx.globalAlpha=opacity*alpha;ctx.drawImage(rankFogTexture(rear),x-r,y-r,r*2,r*2);
+   if(!rear&&p.r>size*.16){ctx.globalAlpha=opacity*alpha*.22;ctx.strokeStyle='#0f0f12';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx*.28,y-p.vy*.28);ctx.stroke();}
+  }
+ }
  ctx.restore();
 }
 // Compact letter ornaments for battle rank labels; never attach decorations to the health bar.
@@ -787,10 +803,11 @@ function drawMapBackground(img,x,y,w,h){
  }
 
 }
+let battleResolutionScale=1;
 function resizeBattleCanvas(){
  const rect={width:cv.clientWidth,height:cv.clientHeight};
  if(rect.width<1||rect.height<1)return;
- const density=Math.min(progression.rendering.max_pixel_ratio,Math.max(1,window.devicePixelRatio||1),Math.sqrt(2100000/(rect.width*rect.height)));
+ const density=Math.min(progression.rendering.max_pixel_ratio,Math.max(1,window.devicePixelRatio||1),Math.sqrt(2100000/(rect.width*rect.height)))*battleResolutionScale;
  const nextWidth=Math.max(1,Math.round(rect.width*density)),nextHeight=Math.max(1,Math.round(rect.height*density));
  if(cv.width!==nextWidth)cv.width=nextWidth;
  if(cv.height!==nextHeight)cv.height=nextHeight;
@@ -813,13 +830,23 @@ function sheetUrl(m){return m.art?.sheet||m.art?.battle_side;}
 // Normalized head and body anchors measured from the 16 poses of the neutral master.
 // All elemental atlases have identical alpha masks; no per-frame pixel reads are needed.
 const slimeSignAnchors=[[.425,.478,.659],[.428,.306,.58],[.431,.162,.441],[.425,.378,.613],[.422,.388,.617],[.425,.331,.591],[.422,.428,.636],[.409,.609,.716],[.422,.453,.647],[.419,.347,.592],[.412,.309,.49],[.422,.331,.589],[.425,.397,.621],[.422,.366,.607],[.422,.344,.597],[.425,.369,.608]];
+// Shared small textures: build each sign once per animation phase, then draw an image.
+const slimeSignCache=new Map();
 function renderSlimeElement(g,m,frame,x,y,w,h,time=0){
  if(m.family!=='slime'||frame===7)return;
- const type=m.art?.element_sign||m.skill?.effect?.element,anchor=slimeSignAnchors[frame];if(!anchor)return;
- const head=['fire','earth','metal','nature'].includes(type);
- const [ax,top,body]=anchor,t=reducedRankMotion?.matches?0:time,osc=Math.sin(t*5);
- g.save();g.filter='none';g.translate(x+w*ax,y+h*(head?top:body));g.scale(w,h);
- g.lineJoin='round';g.lineCap='round';g.lineWidth=.009;
+ const type=m.art?.element_sign||m.skill?.effect?.element,anchor=slimeSignAnchors[frame];if(!anchor||!type)return;
+ const head=['fire','earth','metal','nature'].includes(type),animated=['fire','water','light','lightning'].includes(type);
+ const phases=12,phase=animated&&!reducedRankMotion?.matches?Math.floor((((time*5)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*phases):0;
+ const key=type+'|'+phase;let tile=slimeSignCache.get(key);
+ if(!tile){
+  tile=document.createElement('canvas');tile.width=tile.height=128;
+  const p=tile.getContext('2d');p.translate(64,64);p.scale(400,400);paintSlimeSign(p,type,Math.sin(phase/phases*Math.PI*2));slimeSignCache.set(key,tile);
+ }
+ const [ax,top,body]=anchor,tw=w*.32,th=h*.32;
+ g.save();g.filter='none';g.drawImage(tile,x+w*ax-tw/2,y+h*(head?top:body)-th/2,tw,th);g.restore();
+}
+function paintSlimeSign(g,type,osc){
+ g.save();g.lineJoin='round';g.lineCap='round';g.lineWidth=.009;
  const fill=(color,outline)=>{g.fillStyle=color;g.fill();if(outline){g.strokeStyle=outline;g.stroke();}};
  const line=(color,width,points)=>{g.beginPath();points.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.strokeStyle=color;g.lineWidth=width;g.stroke();};
  if(type==='fire'){
@@ -1598,13 +1625,16 @@ function beginCharge(u,target,point){
  return true;
 }
 function separateGroundUnits(){
-  // Two small passes resolve physical overlaps; opposing monsters touch but never stack.
-  const living=state.units.filter(u=>u.hp>0);
+  // Preserve the five overlap passes and pair order, but skip distant pairs without
+  // square roots or temporary arrays. Finish early when no pair needed a correction.
+  const living=state.units.filter(u=>u.hp>0),air=living.map(u=>u.m.ai.locomotion==='fly'||u.m.ai.locomotion==='float'),radii=living.map(u=>u.radius*(u.visualScale||1));
   for(let pass=0;pass<5;pass++){
+    let moved=false;
     for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
-      const a=living[i],b=living[j],dx=b.x-a.x,dy=(b.y-a.y)*1.45;if((['fly','float'].includes(a.m.ai.locomotion))!==(['fly','float'].includes(b.m.ai.locomotion)))continue;
-      const dist=Math.hypot(dx,dy),minimum=(a.radius*(a.visualScale||1)+b.radius*(b.visualScale||1))*1.35+12;
-      if(dist>=minimum)continue;
+      if(air[i]!==air[j])continue;
+      const a=living[i],b=living[j],dx=b.x-a.x,dy=(b.y-a.y)*1.45,minimum=(radii[i]+radii[j])*1.35+12;
+      if(Math.abs(dx)>=minimum||Math.abs(dy)>=minimum||dx*dx+dy*dy>=minimum*minimum)continue;
+      const dist=Math.hypot(dx,dy);if(dist>=minimum)continue;
       // Same-depth pairs separate horizontally; nearby rows can slide past.
       let nx,ny;
       if(dist<.001){nx=a.side===b.side?1:(a.side>0?1:-1);ny=(i+j)%2?1:-1}
@@ -1613,9 +1643,10 @@ function separateGroundUnits(){
       if(ar&&br)continue;
       const push=minimum-Math.max(dist,.001);const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
       a.x-=nx*ap;b.x+=nx*bp;
-      a.y-=ny*ap/1.45;b.y+=ny*bp/1.45;
+      a.y-=ny*ap/1.45;b.y+=ny*bp/1.45;moved=true;
       for(const u of [a,b]){u.x=Math.max(u.side>0?progression.defence.character_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y))}
     }
+    if(!moved)break;
   }
 }
 // One pose defines the sprite, weapon origins and shield centre in world coordinates.
@@ -1739,11 +1770,16 @@ function step(dt){
    const a=moodCfg.activation,types=moodCfg.types;
    if(u.mood){u.moodRemaining=Math.max(0,u.moodRemaining-dt);if(u.moodRemaining<=0){u.mood=null;u.moodRecovery=moodCfg.recovery_seconds;}}
    else u.moodRecovery=Math.max(0,(u.moodRecovery||0)-dt);
-   const foes=state.units.filter(v=>v.hp>0&&v.side!==u.side),near=foes.filter(v=>unitDistance(u,v)<=a.gank_radius);
-   const powerful=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.rank!=='normal'&&unitDistance(u,v)<=a.ally_radius).sort((x,y)=>(specialBosses.includes(y.m)?3:y.rank==='boss'?2:1)-(specialBosses.includes(x.m)?3:x.rank==='boss'?2:1))[0];
+   let nearCount=0,powerful=null,powerfulPriority=0,ragingAllies=0;
+   for(const v of state.units){
+    if(v===u||v.hp<=0)continue;
+    const d2=(u.x-v.x)**2+((u.y-v.y)*1.45)**2;
+    if(v.side!==u.side){if(d2<=a.gank_radius**2)nearCount++;continue;}
+    if(v.rank!=='normal'&&d2<=a.ally_radius**2){const priority=specialBosses.includes(v.m)?3:v.rank==='boss'?2:1;if(priority>powerfulPriority){powerful=v;powerfulPriority=priority;}}
+    if(v.mood===types.raging&&v.moodRemaining>0&&d2<=a.raging_ally_radius**2)ragingAllies++;
+   }
    const allyRank=powerful?(specialBosses.includes(powerful.m)?'unique':powerful.rank):null;
-   const ragingAllies=state.units.filter(v=>v!==u&&v.hp>0&&v.side===u.side&&v.mood===types.raging&&v.moodRemaining>0&&unitDistance(u,v)<=a.raging_ally_radius).length;
-   const conditions={raging:near.length>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:ragingAllies>=a.raging_ally_count,ally:!!powerful};
+   const conditions={raging:nearCount>=a.gank_count,determined:!u.determinedUsed&&u.hp/u.maxhp<=a.low_hp_ratio,aggressive:ragingAllies>=a.raging_ally_count,ally:!!powerful};
    const clocks=u.moodClocks||(u.moodClocks={}),latched=u.moodLatched||(u.moodLatched={});
    for(const key of ['raging','determined','aggressive','ally']){
     if(!conditions[key]){clocks[key]=0;latched[key]=false;continue;}
@@ -1781,9 +1817,26 @@ function step(dt){
   if(u.skill<=0&&u.m.skill?.effect?.type==='shield_self'){
     activateShield(u);continue;
   }
-  const validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&reachMultiplier(t,u.m.attack.target_layers)>0);
-  if(u.m.family==='slime'&&u.skill<=0){const effect=u.m.skill.effect,reach=effect.range*(u.skillRange||1),victim=state.units.filter(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers)>0&&unitDistance(u,v)<=reach+u.radius+v.radius).sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];if(victim){beginMonsterProjectiles(u,victim,effect);continue;}}
-  const ownLane=validTargets.filter(v=>Math.abs(v.y-u.y)<=cfg.preferred_lane_tolerance||['fly','float'].includes(v.m.ai.locomotion));const weak=u.m.trait?.type==='weakest_target'?validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]:null;const target=weak||(ownLane.length?ownLane:validTargets).sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
+  let validTargets,target;
+  if(u.m.family==='slime'){
+   // Slimes only use projectile skills; select the same nearest eligible target without
+   // allocating and sorting three temporary arrays for each slime on each simulation step.
+   const effect=u.m.skill.effect,spitReady=u.skill<=0,reach=effect.range*(u.skillRange||1),layers=u.m.attack.target_layers;
+   let nearest=null,lane=null,victim=null,nearestD=Infinity,laneD=Infinity,spitD=Infinity;
+   for(const v of state.units){
+    if(v.hp<=0||v.side===u.side)continue;
+    const dx=u.x-v.x,dy=(u.y-v.y)*1.45,d2=dx*dx+dy*dy;
+    if(spitReady&&d2<spitD&&d2<=(reach+u.radius+v.radius)**2&&reachMultiplier(v,effect.target_layers)>0){victim=v;spitD=d2;}
+    if(!reachMultiplier(v,layers))continue;
+    if(d2<nearestD){nearestD=d2;nearest=v;}
+    if(d2<laneD&&(Math.abs(v.y-u.y)<=cfg.preferred_lane_tolerance||v.m.ai.locomotion==='fly'||v.m.ai.locomotion==='float')){laneD=d2;lane=v;}
+   }
+   if(victim){beginMonsterProjectiles(u,victim,effect);continue;}
+   target=lane||nearest;validTargets=[];
+  }else{
+   validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&reachMultiplier(t,u.m.attack.target_layers)>0);
+   const ownLane=validTargets.filter(v=>Math.abs(v.y-u.y)<=cfg.preferred_lane_tolerance||['fly','float'].includes(v.m.ai.locomotion));const weak=u.m.trait?.type==='weakest_target'?validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]:null;target=weak||(ownLane.length?ownLane:validTargets).sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
+  }
   if(!characterConfigs.ally.trait&&u.side<0&&run.drones>0&&(equipmentConfig.drone_locomotion==='ground'?(u.m.attack.target_layers||['ground']).includes('ground'):u.m.ai.target_drones)){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y:(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7))};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const groundDrone=equipmentConfig.drone_locomotion==='ground',sy=u.y-(u.m.ai.flight_height||0)-34*u.visualScale,dx=d.x-u.x,dy=d.y-u.y,dist=groundDrone?Math.hypot(dx,dy*1.45):Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;const reach=u.m.attack.range+(groundDrone?u.radius+14:0);u.walking=dist>reach&&!rooted;if(u.walking){const step=Math.min(Math.max(0,dist-reach),u.m.stats.move_speed*dt*(variantConfig(u.rank)?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.stepGoalX=d.x;u.stepGoalY=groundDrone?d.y:u.y;u.x=Math.max(groundDrone?cfg.character_start_x:TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,u.x+dx/Math.max(1,dist)*step));if(groundDrone)u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y+dy/Math.max(1,dist)*step));}else if(dist<=reach&&u.atk<=0){const stats=CharacterUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale;towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),y:anchor?u.y-(u.m.ai.flight_height||0)-Math.sin(u.phase)*6-(u.environmentStatus?.windLift||0)+anchor.y*sz:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});CharacterUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=u.m.attack.interval_seconds/u.attackSpeed;u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
   u.assaultTower=!target&&u.side<0;
@@ -2193,7 +2246,8 @@ function draw(){
  if(characterConfigs.ally?.render_mode==='guardian'){const pose=guardianPose();CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x+(pose.core.x-towerLayout.x)/pose.actorRatio,pose.core.y,true);}else CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x,towerLayout.shieldY+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),true);ctx.restore();
  }});
  for(let i=0;i<(state.allyBase>0?run.drones:0);i++){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7},phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2,x=equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.x+(equipmentConfig.drone_variants?.[i]?.formation_offset??(-(patrol.follow_gap||100)-i*(patrol.formation_spacing||78))):Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y=(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7));const variant=equipmentConfig.drone_variants?.[i],movementImg=companionImages[i]||droneImage,action=state.droneAim[i]?.special,offset=action? action.position-x:0,lift=Math.max(0,action?.lift||0),bodyY=action?.positionY??y;actors.push({depth:bodyY,draw:()=>{ctx.save();ctx.translate(x+offset,bodyY-lift-(state.droneAim[i]?.environment?.environmentStatus?.windLift||0));ctx.scale(actorRatio,1);const aim=state.droneAim[i],combat=!!((action&&(!action.returning||action.returnFlight))||aim?.throwAge!=null)&&readyImage(companionCombatImages[i]),img=combat?companionCombatImages[i]:movementImg,cols=combat?(variant?.combat_columns||4):equipmentConfig.drone_sheet_columns,rows=combat?(variant?.combat_rows||4):equipmentConfig.drone_sheet_rows;ctx.scale(aim?.facing||1,1);ctx.rotate(aim?.tilt||0);if(readyImage(img)){const dh=equipmentConfig.drone_locomotion==='ground'?(variant?towerLayout.height*(variant.visual_scale||.6):(equipmentConfig.drone_visual_width||104)):60,dw=dh*(img.naturalWidth/cols)/(img.naturalHeight/rows);const groundDrone=equipmentConfig.drone_locomotion==='ground',df=groundDrone?(combat&&action?.returnFlight?variant.ability.frames[action.returnFlight.age<variant.ability.return_jump_prepare?0:1]:combat&&action&&!action.returning?variant.ability.frames[action.age<.18?0:1]:combat&&aim?.throwAge!=null?(variant?.frames||equipmentConfig.drone_frames).basic[aim.throwAge<.34?0:1]:aim?.walking?equipmentConfig.drone_frames.walk[Math.floor((aim.walkDistance||0)/(action?.returning?(variant.ability.return_walk_frame_distance||12):5))%equipmentConfig.drone_frames.walk.length]:equipmentConfig.drone_frames.idle_loop?.[Math.floor(state.time*1.5)%2]??equipmentConfig.drone_frames.idle):0;const art=combat?variant?.combat_art:variant?.movement_art,rect=art?.frames?.[df];let effectX=0,effectY=groundDrone?0:dh/2,effectScale=dh/100;if(rect){const [sx,sy,sw,sh,ax,ay]=rect,k=dh*.94/art.reference_height;effectX=(sx+sw/2-ax)*k;effectY=(sy+sh-ay)*k;effectScale=sh*k/100;spriteFrame(img,df,(sx-ax)*k,(sy-ay)*k,sw*k,sh*k,cols,rows,null,{rect,motion:art.hair_motion,time:state.time+.6});}else spriteFrame(img,df,-dw/2,groundDrone?-dh*(328/352):-dh/2,dw,dh,cols,rows,equipmentConfig.drone_lighting?{...equipmentConfig.drone_lighting,time:state.time}:null);if(aim?.environment){ctx.save();ctx.translate(effectX,effectY);ctx.scale(effectScale,effectScale);window.MonstersClashEnvironment?.renderStatus(ctx,{...aim.environment,x:0,y:0,visualScale:1});ctx.restore();}ctx.restore();return;}ctx.fillStyle='#627e91';ctx.fillRect(-22,-3,44,7);ctx.fillStyle='#a8bdca';ctx.beginPath();ctx.ellipse(0,0,15,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6ce9ff';ctx.fillRect(-4,-3,8,6);if(aim?.environment){ctx.save();ctx.scale(.4,.4);window.MonstersClashEnvironment?.renderStatus(ctx,{...aim.environment,x:0,y:0,visualScale:1});ctx.restore();}ctx.restore();}});}
- for(const u of state.units){actors.push({depth:u.y,draw:()=>{
+ const visibleUnits=state.units.filter(u=>{const extent=(u.m.id==='m001'?134:128)*u.visualScale*1.3+90;return u.x+extent>=cameraX&&u.x-extent<=cameraX+W;});
+ for(const u of visibleUnits){actors.push({depth:u.y,draw:()=>{
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
    const img=images[u.m.id],kind=u.m.ai.locomotion||'walk',flying=kind==='fly'||kind==='float';
    const hover=(flying?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0)+(u.environmentStatus?.windLift||0)+(u.m.family==='slime'&&u.anim?.type==='attack'?Math.sin(Math.PI*(1-u.anim.remaining/u.anim.duration))*15*u.visualScale:0);
@@ -2239,7 +2293,7 @@ function draw(){
   ctx.stroke();ctx.restore();
  }
  // Draw health UI in a separate pass so foreground sprites never hide another unit's bar.
- if(!state.portalUnlocked)for(const u of [...state.units].sort((a,b)=>a.y-b.y)){
+ if(!state.portalUnlocked)for(const u of visibleUnits.sort((a,b)=>a.y-b.y)){
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
    const size=(u.m.id==='m001'?134:128)*u.visualScale,hover=(['fly','float'].includes(u.m.ai.locomotion)?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0)+(u.environmentStatus?.windLift||0);
    const ranked=u.rank!=='normal',w=ranked?Math.min(108,64*u.visualScale):64,hpH=ranked?9:7;
@@ -2272,7 +2326,7 @@ function draw(){
 
  for(const o of state.loot){const q=o.age*Math.PI*2/progression.loot.breath_seconds,y=o.y-19+Math.sin(q)*progression.loot.float_height,r=9+Math.sin(q-.5)*1.3;ctx.save();ctx.globalAlpha=o.fade==null?1:Math.max(0,1-o.fade/progression.loot.fade_seconds);ctx.shadowColor=o.color;ctx.shadowBlur=10+4*Math.sin(q);const halo=ctx.createRadialGradient(o.x,y,r*.5,o.x,y,r*2.4);halo.addColorStop(0,o.color+'66');halo.addColorStop(1,o.color+'00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(o.x,y,r*2.4,0,Math.PI*2);ctx.fill();const g=ctx.createRadialGradient(o.x-r*.3,y-r*.4,0,o.x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.4,o.color);g.addColorStop(1,'#292438');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(o.label,o.x,y+r+11);ctx.restore();}
 
- for(const f of state.damageNumbers){ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
+ for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,q=characterConfigs.ally.skill_progression[a.id];if(q&&a.inside){const lv=equipmentConfig.skillLevels[a.id]||1,r=Math.min(q.maximum_radius||q.radius,q.radius+(lv-1)*(q.radius_per_level||0)),valid=Math.hypot(a.x-towerLayout.x,(a.y-towerLayout.ground)*1.45)<=q.range&&a.y>=progression.defence.ground_min_y-30&&a.y<=progression.defence.ground_max_y+30;ctx.save();ctx.strokeStyle=valid?'#ffe39b':'#ff7777';ctx.fillStyle=valid?'#ffe39b26':'#ff777726';ctx.setLineDash([5,4]);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(towerLayout.x,towerLayout.ground,q.range,q.range/1.45,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(a.x,Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,a.y)),r,r/1.45,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
@@ -2598,11 +2652,28 @@ function drawLobby(t){
 }
 const battleRenderHz=window.matchMedia?.('(pointer: coarse)').matches?30:45;
 function frame(t){
- requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
- if(document.hidden){frame.nextDraw=null;frame.lastPreview=null;return;}
+ requestAnimationFrame(frame);const elapsed=Math.max(0,(t-last)/1000);last=t;
+ if(document.hidden){frame.nextDraw=null;frame.lastPreview=null;frame.simDebt=0;frame.lastBattleFrame=null;return;}
  if(view==='battle'){
-  // Combat still advances on the original clock; only drawing is throttled.
-  if(!battleMenuOpen)step(dt);
+  // Accumulate elapsed time, not display frames. A short stall is handled in bounded
+  // <=50ms simulation steps; high-refresh displays do not repeat full AI work needlessly.
+  if(frame.simState!==state||frame.previousView!=='battle'){frame.simDebt=0;frame.simState=state;frame.slowFrames=0;frame.fastFrames=0;battleResolutionScale=1;}
+  if(!battleMenuOpen){
+   frame.simDebt=Math.min(.15,(frame.simDebt||0)+elapsed);
+   for(let k=0;k<3&&frame.simDebt>=1/60-.0001;k++){
+    const dt=Math.min(.05,frame.simDebt);frame.simDebt=Math.max(0,frame.simDebt-dt);step(dt);
+    if(view!=='battle'||battleMenuOpen||state.ended){frame.simDebt=0;break;}
+   }
+  }else frame.simDebt=0;
+  // Reduce backing-buffer density temporarily if a device consistently misses frame
+  // deadlines. Do not alter game speed, sprite/actor geometry or combat effects.
+  if(!battleMenuOpen&&!state.preparing&&!state.ended){
+   const slow=elapsed>(battleRenderHz===30?.041:.030),fast=elapsed<(battleRenderHz===30?.037:.024);
+   frame.slowFrames=slow?(frame.slowFrames||0)+1:Math.max(0,(frame.slowFrames||0)-1);
+   frame.fastFrames=fast?(frame.fastFrames||0)+1:0;
+   if(frame.slowFrames>=14&&battleResolutionScale>.70){battleResolutionScale=Math.max(.70,battleResolutionScale*.85);frame.slowFrames=0;frame.fastFrames=0;}
+   if(frame.fastFrames>=180&&battleResolutionScale<1){battleResolutionScale=Math.min(1,battleResolutionScale/.85);frame.fastFrames=0;}
+  }
   const interval=1000/battleRenderHz;
   if(frame.previousView!==view||frame.nextDraw==null||t>=frame.nextDraw){
    frame.nextDraw=frame.nextDraw==null||frame.previousView!==view?t+interval:Math.max(t,frame.nextDraw+interval);
