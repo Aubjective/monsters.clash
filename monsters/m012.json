@@ -16,9 +16,9 @@
   "combat_position": "melee",
   "role": "basic",
   "unlock": {
-    "method": "purchase",
-    "initially_unlocked": false,
-    "gold_cost": 100,
+    "method": "starter",
+    "initially_unlocked": true,
+    "gold_cost": 0,
     "diamond_cost": 0
   },
   "growth": {
