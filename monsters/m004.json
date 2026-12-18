@@ -55,11 +55,17 @@
     "target_layers": [
       "ground"
     ],
-    "visual": "stone_crush"
+    "visual": "stone_crush",
+    "name": "Stone Crush"
   },
   "passive": {
-    "id": "stone_plating",
-    "type": "knockback_immunity"
+    "id": "stagger",
+    "name": "Stagger",
+    "type": "stagger_on_hit",
+    "description": "25% chance to stagger for 1 second on normal attacks; 4s internal cooldown.",
+    "chance": 0.25,
+    "duration_seconds": 1,
+    "cooldown_seconds": 4
   },
   "skill": {
     "id": "ground_thump",
@@ -71,16 +77,22 @@
       "stagger_seconds": 1,
       "visual": "ground_thump",
       "damage_type": "physical",
-      "max_stagger_seconds": 1.5
+      "max_stagger_seconds": 1.5,
+      "target_layers": [
+        "ground",
+        "low_air"
+      ]
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Ground Thump"
   },
   "ai": {
     "locomotion": "walk",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -163,5 +175,11 @@
     "source_sheet": "assets/monsters/m004/graniteback-sheet.webp",
     "ground_anchor": 0.78322
   },
-  "notes": "Uploaded PNG mapped; live combat and artwork alignment pending verification."
+  "notes": "Uploaded PNG mapped; live combat and artwork alignment pending verification.",
+  "trait": {
+    "id": "unshakable",
+    "name": "Unshakable",
+    "type": "knockback_immunity",
+    "description": "Immune to knockback."
+  }
 }

@@ -63,14 +63,16 @@
       "y": -0.36
     },
     "projectile_length": 34,
-    "element": "ice"
+    "element": "ice",
+    "name": "Ice Shard"
   },
   "passive": {
     "id": "chilling_touch",
     "type": "slow_on_hit",
     "slow_pct": 0.15,
     "duration_seconds": 2,
-    "description": "Ice Shard slows movement by 15% for 2 seconds. Cold Snap slows by 35% for 3 seconds. Strongest slow applies."
+    "description": "Ice Shard slows movement by 15% for 2 seconds. Cold Snap slows by 35% for 3 seconds. Strongest slow applies.",
+    "name": "Chilling Touch"
   },
   "skill": {
     "id": "cold_snap",
@@ -102,7 +104,8 @@
     "stop_at_attack_range": true,
     "retarget": "nearest",
     "can_attack_base": true,
-    "flight_height": 65
+    "flight_height": 65,
+    "elevation": "low_air"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -191,5 +194,13 @@
       66
     ]
   },
-  "notes": "Approved sprite and projectile assets; base combat balance retained."
+  "notes": "Approved sprite and projectile assets; base combat balance retained.",
+  "trait": {
+    "id": "frost_aura",
+    "name": "Frost Aura",
+    "type": "slow_aura",
+    "description": "Nearby enemies move 10% slower; stronger slows take precedence.",
+    "radius": 90,
+    "slow_pct": 0.1
+  }
 }

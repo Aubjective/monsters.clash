@@ -52,13 +52,17 @@
     "interval_seconds": 1.75,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": null
+    "projectile_speed": null,
+    "name": "Headbutt",
+    "target_layers": [
+      "ground"
+    ]
   },
   "passive": {
-    "id": "bark_shell",
-    "trigger": "while_hp_above_fraction",
-    "threshold": 0.5,
+    "id": "physical_resistance",
+    "name": "Physical Resistance",
     "type": "physical_damage_taken_multiplier",
+    "description": "Receives 12% less physical damage.",
     "value": 0.88
   },
   "skill": {
@@ -69,14 +73,16 @@
       "amount": 60,
       "duration_seconds": 3
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Root Guard"
   },
   "ai": {
     "locomotion": "walk",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -159,5 +165,14 @@
     "source_sheet": "assets/monsters/m001/mossguard-sheet.webp",
     "ground_anchor": 0.80017
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Provisional Level 1 design; balance and artwork pending approval.",
+  "trait": {
+    "id": "survival_instinct",
+    "name": "Survival Instinct",
+    "type": "threshold_regen",
+    "description": "Below 50% HP: regenerates 2% max HP per second for 10s, once per deployment.",
+    "threshold": 0.5,
+    "regen_pct": 0.02,
+    "duration_seconds": 10
+  }
 }

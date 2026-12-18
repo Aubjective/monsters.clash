@@ -61,7 +61,10 @@
       "x": 0.43,
       "y": -0.29
     },
-    "impact_shape": "mud_splash"
+    "impact_shape": "mud_splash",
+    "target_layers": [
+      "ground"
+    ]
   },
   "passive": {
     "id": "healing_presence",
@@ -89,7 +92,8 @@
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -171,5 +175,13 @@
     "sheet_rows": 4,
     "ground_anchor": 0.82
   },
-  "notes": "Mud Shot and Healing Spring use separate procedural Canvas effects; the body sheet contains animation poses only."
+  "notes": "Mud Shot and Healing Spring use separate procedural Canvas effects; the body sheet contains animation poses only.",
+  "trait": {
+    "id": "rebirth",
+    "name": "Rebirth",
+    "type": "rebirth",
+    "description": "Revives once after 3 seconds at 30% maximum HP, without consuming an active deployment slot.",
+    "delay_seconds": 3,
+    "hp_fraction": 0.3
+  }
 }

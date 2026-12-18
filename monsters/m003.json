@@ -55,12 +55,14 @@
     "target_layers": [
       "ground"
     ],
-    "visual": "shadow_claw"
+    "visual": "shadow_claw",
+    "name": "Shadow Claw"
   },
   "passive": {
-    "id": "evasive_steps",
-    "trigger": "on_basic_attack_received",
+    "id": "evasion",
+    "name": "Evasion",
     "type": "dodge_chance",
+    "description": "15% chance to dodge normal attacks.",
     "value": 0.15
   },
   "skill": {
@@ -74,14 +76,16 @@
       "bleed_damage_pct": 0.3,
       "bleed_seconds": 3
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Shadow Strike"
   },
   "ai": {
     "locomotion": "dash",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -164,5 +168,11 @@
     "ground_anchor": 0.75068,
     "source_sheet": "assets/monsters/m003/duskpounce-sheet.webp"
   },
-  "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
+  "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained.",
+  "trait": {
+    "id": "shadow_hunter",
+    "name": "Shadow Hunter",
+    "type": "weakest_target",
+    "description": "Prioritizes wounded enemies within normal attack range."
+  }
 }

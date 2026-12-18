@@ -213,7 +213,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
              zone.caught.add(u);const st=status(u);
              st.staggerTime=Math.max(st.staggerTime||0,Number(hazard.stagger_duration_seconds)||.8);
              u.charge=null;u.walking=false;if(u.anim)u.anim=null;
-             const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=Math.max(0,Number(hazard.knockback_distance)||20);
+             const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=(u.m?.trait?.type==='knockback_immunity'||u.m?.passive?.type==='knockback_immunity')?0:Math.max(0,Number(hazard.knockback_distance)||20);
              u.x=Math.max(u.environmentMinX??frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
              u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true','earth');

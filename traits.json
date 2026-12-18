@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "traits": [
+    {
+      "id": "survival_instinct",
+      "name": "Survival Instinct",
+      "type": "threshold_regen"
+    },
+    {
+      "id": "berserk",
+      "name": "Berserk",
+      "type": "threshold_berserk"
+    },
+    {
+      "id": "shadow_hunter",
+      "name": "Shadow Hunter",
+      "type": "weakest_target"
+    },
+    {
+      "id": "unshakable",
+      "name": "Unshakable",
+      "type": "knockback_immunity"
+    },
+    {
+      "id": "overcharge",
+      "name": "Overcharge",
+      "type": "overcharge"
+    },
+    {
+      "id": "precision",
+      "name": "Precision",
+      "type": "defense_ignore_fraction"
+    },
+    {
+      "id": "frost_aura",
+      "name": "Frost Aura",
+      "type": "slow_aura"
+    },
+    {
+      "id": "death_burst",
+      "name": "Death Burst",
+      "type": "death_burst"
+    },
+    {
+      "id": "blood_feast",
+      "name": "Blood Feast",
+      "type": "kill_heal"
+    },
+    {
+      "id": "rebirth",
+      "name": "Rebirth",
+      "type": "rebirth"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "passives": [
+    {
+      "id": "physical_resistance",
+      "name": "Physical Resistance",
+      "type": "physical_damage_taken_multiplier"
+    },
+    {
+      "id": "double_charge",
+      "name": "Double Charge",
+      "type": "double_charge"
+    },
+    {
+      "id": "evasion",
+      "name": "Evasion",
+      "type": "dodge_chance"
+    },
+    {
+      "id": "stagger",
+      "name": "Stagger",
+      "type": "stagger_on_hit"
+    },
+    {
+      "id": "paralysis",
+      "name": "Paralysis",
+      "type": "paralysis_on_hit"
+    },
+    {
+      "id": "lifesteal",
+      "name": "Lifesteal",
+      "type": "lifesteal"
+    },
+    {
+      "id": "chilling_touch",
+      "name": "Chilling Touch",
+      "type": "slow_on_hit"
+    },
+    {
+      "id": "ignition",
+      "name": "Ignition",
+      "type": "burn_on_area_hit"
+    },
+    {
+      "id": "blood_hunger",
+      "name": "Blood Hunger",
+      "type": "blood_hunger"
+    },
+    {
+      "id": "healing_presence",
+      "name": "Healing Presence",
+      "type": "healing_received_ally_bonus"
+    }
+  ]
+}

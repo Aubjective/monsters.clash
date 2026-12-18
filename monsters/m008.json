@@ -62,14 +62,16 @@
       "y": -0.32
     },
     "projectile_length": 40,
-    "element": "fire"
+    "element": "fire",
+    "name": "Fireball"
   },
   "passive": {
-    "id": "smolder",
+    "id": "ignition",
     "type": "burn_on_area_hit",
     "damage_per_second": 5,
     "duration_seconds": 3,
-    "description": "Ember Burst inflicts 5 magical burn damage per second for 3 seconds. Burn refreshes without stacking."
+    "description": "Ember Burst inflicts 5 magical burn damage per second for 3 seconds. Burn refreshes without stacking.",
+    "name": "Ignition"
   },
   "skill": {
     "id": "ember_burst",
@@ -86,7 +88,12 @@
       "range": 250,
       "max_range": 300,
       "knockback_distance": 24,
-      "max_knockback_distance": 36
+      "max_knockback_distance": 36,
+      "target_layers": [
+        "ground",
+        "low_air",
+        "high_air"
+      ]
     },
     "trigger": "automatic",
     "name": "Ember Burst"
@@ -96,7 +103,8 @@
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -185,5 +193,19 @@
       162
     ]
   },
-  "notes": "Approved body and shared fireball artwork. Ember Burst uses the normal fireball at a larger size with no separate explosion animation; damage, area, burn and knockback retained."
+  "notes": "Approved body and shared fireball artwork. Ember Burst uses the normal fireball at a larger size with no separate explosion animation; damage, area, burn and knockback retained.",
+  "trait": {
+    "id": "death_burst",
+    "name": "Death Burst",
+    "type": "death_burst",
+    "description": "On defeat, explodes for 100% base normal damage in a 65-radius area and inflicts Burn for 3 seconds.",
+    "damage_multiplier": 1,
+    "radius": 65,
+    "burn_dps": 5,
+    "burn_seconds": 3,
+    "target_layers": [
+      "ground",
+      "low_air"
+    ]
+  }
 }
