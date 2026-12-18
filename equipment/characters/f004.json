@@ -4,7 +4,7 @@
   "title": "Prince of Light and Darkness",
   "description": "A young royal mage riding a giant poisonous frog; physical close combat and twin celestial orbs.",
   "series": "Celestial",
-  "sheet": "assets/characters/dualis/dualis-sheet.webp",
+  "sheet": "assets/characters/dualis/dualis-mossguard-style-v2.webp",
   "sheet_columns": 4,
   "sheet_rows": 4,
   "render_mode": "walker",
@@ -296,11 +296,11 @@
   "tongue_mouth_anchors": {
     "9": [
       223,
-      177
+      186
     ],
     "10": [
       222,
-      171
+      181
     ]
   },
   "hp_bar_offset_y": -55
