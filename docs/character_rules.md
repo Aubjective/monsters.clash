@@ -4,7 +4,7 @@ Status: agreed design standard for the next implementation and artwork pass. Thi
 
 ## 1. Character structure
 
-- Character is the main playable unit. Runehoof — Prince of the Centaurs — is the free starter, listed first (f003). Giant (f002) and its artwork are retained for later refinement. Existing IDs and progression are preserved; existing profiles switch to Runehoof once and can reselect Giant.
+- Character is the main playable unit. Dualis — Prince of Light and Darkness — is the free starter (f004). Runehoof (f003) is removed from the playable registry; its artwork and character definition remain archived for later refinement. Giant (f002) is retained. Existing profiles migrate to Dualis once, without resetting progression.
 - Each Character has one innate Trait, one basic attack, two passives and three active abilities (the third may be an ultimate).
 - Trait, basic attack, Passive 1 and Ability 1 are available immediately. Initial unlock schedule: Ability 2 at Player Level 5, Passive 2 at Level 10, Ability 3 at Level 15. Use Player Level until independent Character progression is implemented.
 - Combat is automatic. Each active ability has its own cooldown, target rules and activation conditions. Basic attacks use attack speed.
@@ -76,3 +76,9 @@ Update original modules/configurations only; keep a restore point, preserve prog
 
 - Four-by-four WebP atlas: walking 0–3, idle 4–5, affected 6, defeat 7, Royal Arrow 8–9, Piercing Arrow 10–11, Multishot 12–13, Arrow Rain 14–15. Each frame is 320 × 320 pixels, with per-frame ground anchors. Separate arrow WebP is reused for all shots.
 - Mobile Archer allows movement during normal attacks; Quick Draw and Precision improve attack speed and critical chance within caps. Royal Arrow targets ground and air. Piercing Arrow hits up to three lined-up foes (150/100/50% physical ATK), Multishot fires at three distinct targets (100% each), Arrow Rain applies 40% physical ATK each second for five ticks. Base cooldowns 6/10/30 seconds. Effects and damage use live character stats; no companion.
+
+## Dualis test implementation
+
+- 4×4 WebP atlas, 320×320 cells with shared ground anchor (300 px). Rows: hop 0–3; idle 4–5, hit 6, defeat 7; tongue 8–9, Devour 10–11; leap 12–13, forward casting 14, upward casting 15. Canvas draws a retractable tongue, two cached orb graphics and impact effects. One shared HP bar.
+- Toxic Skin: physical contact applies a non-stacking, four-second poison, refreshed on contact. Twin Orbs: independently attack ground/air at longer range than the tongue; INT and AGI scale damage and interval. Devour executes an in-range ground/low-air enemy at 15% HP or below and heals 8% max HP at base, with an 8-second cooldown; ordinary death/rebirth hooks remain intact.
+- Leaping Slam: visual forward-and-return jump, physical impact at landing, 9s cooldown. Twin Comets: full forward battlefield sweep, each orb damages once per enemy, return without damage, 14s cooldown. Celestial Descent: targeted dual magical impact, both spheres expand, descend and return, 32s cooldown. Normal progression gates and test mode apply.

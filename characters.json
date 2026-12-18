@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0.0",
   "default_characters": {
-    "ally": "f003"
+    "ally": "f004"
   },
   "characters": [
     {
-      "id": "f003",
-      "file": "equipment/characters/f003.json"
+      "id": "f004",
+      "file": "equipment/characters/f004.json"
     },
     {
       "id": "f002",

@@ -1,0 +1,252 @@
+{
+  "id": "f004",
+  "name": "Dualis",
+  "title": "Prince of Light and Darkness",
+  "description": "A young royal mage riding a giant poisonous frog; physical close combat and twin celestial orbs.",
+  "series": "Celestial",
+  "sheet": "assets/characters/dualis/dualis-sheet.webp",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "render_mode": "walker",
+  "movement": "hop",
+  "max_hp": 2200,
+  "def": 20,
+  "res": 16,
+  "attributes": {
+    "con": 16,
+    "str": 12,
+    "agi": 8,
+    "int": 14
+  },
+  "unlock_cost": 0,
+  "ability": "Leaping Slam",
+  "abilities": [],
+  "visual_scale": 1.22,
+  "lobby_height": 195,
+  "move_speed": 12,
+  "walk_frame_distance": 5,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "shield_orbit": {
+    "rx": 100,
+    "ry": 44,
+    "plate_scale": 0.8
+  },
+  "shield_center": [
+    0.47,
+    0.55
+  ],
+  "basic_attack": {
+    "type": "frog_tongue",
+    "damage_type": "physical",
+    "range": 185,
+    "maximum_range": 240,
+    "damage": 32,
+    "cooldown_seconds": 1.35,
+    "minimum_interval_seconds": 0.45,
+    "animation_seconds": 0.48,
+    "impact_fraction": 0.5
+  },
+  "frames": {
+    "idle": 4,
+    "idle_loop": [
+      4,
+      5
+    ],
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "affected": 6,
+    "defeat": 7,
+    "basic": [
+      8,
+      9
+    ],
+    "devour": [
+      10,
+      11
+    ],
+    "ability1": [
+      12,
+      13
+    ],
+    "ability2": [
+      14,
+      14
+    ],
+    "ability3": [
+      15,
+      15
+    ]
+  },
+  "trait": {
+    "name": "Toxic Skin",
+    "type": "toxic_skin",
+    "description": "Melee attackers are poisoned for 4 seconds. Repeated contact refreshes poison without stacking.",
+    "unlock_level": 1,
+    "icon": "physical",
+    "poison_seconds": 4,
+    "damage_per_second": 9
+  },
+  "upgrades": {
+    "attack": {
+      "label": "Physical & magical ATK",
+      "step": 0.1,
+      "cost": 75
+    },
+    "character_hp": {
+      "label": "Maximum HP",
+      "step": 150,
+      "cost": 80
+    },
+    "character_speed": {
+      "label": "Attack speed",
+      "step": 0.16,
+      "cost": 65
+    },
+    "character_penetration": {
+      "label": "Armour penetration",
+      "step": 5,
+      "cost": 90
+    },
+    "character_def": {
+      "label": "Physical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "character_res": {
+      "label": "Magical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "character_range": {
+      "label": "Tongue reach",
+      "step": 4,
+      "cost": 80
+    }
+  },
+  "skill_catalog": [
+    {
+      "category": "Normal Attack",
+      "name": "Tongue Strike",
+      "unlock_level": 1,
+      "description": "Short-range physical tongue attack against ground and low-air enemies.",
+      "implemented": true,
+      "icon": "physical"
+    },
+    {
+      "category": "Passive 1",
+      "name": "Twin Orbs",
+      "id": "twin_orbs",
+      "unlock_level": 1,
+      "description": "Light and Dark spheres independently strike nearby ground and airborne enemies. Orb attacks pause during active orb skills.",
+      "icon": "physical",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 100
+    },
+    {
+      "category": "Passive 2",
+      "name": "Devour",
+      "id": "devour",
+      "unlock_level": 10,
+      "description": "Immediately executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP. Cooldown 8 seconds.",
+      "icon": "recovery",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100
+    },
+    {
+      "category": "Ability 1",
+      "name": "Leaping Slam",
+      "id": "leaping_slam",
+      "unlock_level": 1,
+      "description": "Jumps forward, lands with physical area damage and knockback, then jumps back.",
+      "icon": "area",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 100,
+      "cast": "instant",
+      "cooldown": 9
+    },
+    {
+      "category": "Ability 2",
+      "name": "Twin Comets",
+      "id": "twin_comets",
+      "unlock_level": 5,
+      "description": "Both orbs charge through enemies to the battlefield edge, then return to the prince. Each orb hits each enemy once.",
+      "icon": "physical",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100,
+      "cast": "instant",
+      "cooldown": 14
+    },
+    {
+      "category": "Ability 3",
+      "name": "Celestial Descent",
+      "id": "celestial_descent",
+      "unlock_level": 15,
+      "description": "Two enlarged celestial spheres crash down on the targeted area, then shrink and return.",
+      "icon": "ultimate",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100,
+      "cast": "targeted",
+      "cooldown": 32
+    }
+  ],
+  "skill_progression": {
+    "damage_per_level": 0.1,
+    "twin_orbs": {
+      "damage": 24,
+      "range": 340,
+      "interval": 1.5,
+      "min_interval": 0.45,
+      "projectile_seconds": 0.24
+    },
+    "devour": {
+      "threshold": 0.15,
+      "heal": 0.08,
+      "heal_per_level": 0.002,
+      "heal_cap": 0.18,
+      "range": 165,
+      "cooldown": 8,
+      "minimum_cooldown": 5,
+      "cooldown_reduction_per_level": 0.035,
+      "duration": 0.5
+    },
+    "leaping_slam": {
+      "cooldown": 9,
+      "minimum_cooldown": 5,
+      "cooldown_reduction_per_level": 0.04,
+      "range": 325,
+      "radius": 120,
+      "damage_multiplier": 2,
+      "knockback": 60,
+      "duration": 1.35
+    },
+    "twin_comets": {
+      "cooldown": 14,
+      "minimum_cooldown": 8,
+      "cooldown_reduction_per_level": 0.06,
+      "damage_multiplier": 1.6,
+      "duration": 2,
+      "width": 105
+    },
+    "celestial_descent": {
+      "cooldown": 32,
+      "minimum_cooldown": 20,
+      "cooldown_reduction_per_level": 0.12,
+      "range": 550,
+      "radius": 155,
+      "maximum_radius": 195,
+      "radius_per_level": 0.4,
+      "damage_multiplier": 3,
+      "duration": 2.35
+    }
+  }
+}
