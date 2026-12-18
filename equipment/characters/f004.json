@@ -197,7 +197,7 @@
       "name": "Twin Comets",
       "id": "twin_comets",
       "unlock_level": 5,
-      "description": "Light and Dark charge forward one at a time to the battlefield edge. Each orb damages each enemy once on its outward pass, then returns.",
+      "description": "Light and Dark charge forward a short moment apart, clearly separated, piercing foes to the battlefield edge before returning separately.",
       "icon": "physical",
       "implemented": true,
       "default_level": 0,
@@ -210,7 +210,7 @@
       "name": "Celestial Descent",
       "id": "celestial_descent",
       "unlock_level": 15,
-      "description": "Light and Dark charge and enlarge in one line above and behind Dualis. Each travels overhead to the chosen target, falls vertically, impacts, shrinks and returns.",
+      "description": "Both orbs rise above and behind Dualis, charge and enlarge, then dive diagonally into the chosen target area in quick succession.",
       "icon": "ultimate",
       "implemented": true,
       "default_level": 0,
@@ -256,20 +256,21 @@
       "minimum_cooldown": 8,
       "cooldown_reduction_per_level": 0.06,
       "damage_multiplier": 1.6,
-      "duration": 3.35,
+      "duration": 2.55,
       "width": 105,
       "sequence": [
         {
           "launch": 0.32,
-          "impact": 1.33,
-          "return_end": 2.28
+          "impact": 1.44,
+          "return_end": 2.24
         },
         {
-          "launch": 1.38,
-          "impact": 2.39,
-          "return_end": 3.34
+          "launch": 0.56,
+          "impact": 1.68,
+          "return_end": 2.48
         }
-      ]
+      ],
+      "start_spacing_ratio": 0.34
     },
     "celestial_descent": {
       "cooldown": 32,
@@ -280,21 +281,20 @@
       "maximum_radius": 195,
       "radius_per_level": 0.4,
       "damage_multiplier": 3,
-      "duration": 3.58,
+      "duration": 2.75,
       "charge_seconds": 0.58,
       "sequence": [
         {
           "launch": 0.68,
-          "impact": 1.63,
-          "return_end": 2.47
+          "impact": 1.62,
+          "return_end": 2.4
         },
         {
-          "launch": 1.68,
-          "impact": 2.63,
-          "return_end": 3.56
+          "launch": 0.99,
+          "impact": 1.93,
+          "return_end": 2.71
         }
-      ],
-      "horizontal_fraction": 0.58
+      ]
     }
   },
   "hop_interval_seconds": 1.3,
