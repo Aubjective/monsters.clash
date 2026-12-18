@@ -2093,7 +2093,7 @@ function dualOrbTexture(i){
  const n=dualOrbFrameSize,c=n/2,r=n*.294,atlas=document.createElement('canvas'),tile=document.createElement('canvas');
  atlas.width=n*dualOrbAtlasColumns;atlas.height=n*Math.ceil(dualOrbFrameCount/dualOrbAtlasColumns);tile.width=tile.height=n;
  const out=atlas.getContext('2d'),g=tile.getContext('2d'),pixels=g.createImageData(n,n),data=pixels.data,geometry=[];
- const glow=i?[125,54,215]:[255,193,75],shadow=i?[12,6,26]:[131,68,15],mid=i?[83,33,138]:[243,170,50],high=i?[207,151,255]:[255,247,195];
+ const glow=i?[98,48,192]:[255,244,203],shadow=i?[4,2,13]:[156,124,69],mid=i?[38,17,72]:[255,237,190],high=i?[163,112,238]:[255,255,252];
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const nx=(x+.5-c)/r,ny=(y+.5-c)/r,d=Math.hypot(nx,ny),nz=Math.sqrt(Math.max(0,1-d*d)),edge=Math.max(0,Math.min(1,(1-d)*r+.5)),halo=Math.max(0,1-d/1.67);
   const diffuse=Math.max(0,-nx*.43-ny*.49+nz*.76),specular=Math.pow(Math.max(0,-nx*.31-ny*.35+nz*.884),30),rim=Math.pow(1-nz,3)*(.55+.45*Math.max(0,nx));

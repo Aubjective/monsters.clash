@@ -108,3 +108,5 @@ Replaces Twin Comets (existing saved skill levels migrate). Instant cast: the Li
 Celestial Guard visual depth: draw the far half of the orbit before the frog sprite, then the near half after it. Orbs retain the same collision path and gain a subtle perspective size change; attack damage, timing and mitigation remain unchanged.
 
 Twin Orbs artwork: Light and Dark are shaded spheres with independently rotating celestial surface patterns, opposite spin directions (2.0s and 2.5s per turn), fixed highlights, rim lighting and a soft glow. Two compact 40-frame procedural atlases are built once during startup; passive strikes, Celestial Guard and Celestial Descent reuse the same cached frames. No combat statistics or collision geometry change.
+
+Twin Orbs palette refinement: both use identical spherical shading, texture geometry and size. Light is luminous pearl-white with warm gold shadows; Dark is obsidian-black with violet highlights. Spin, cached frame count and combat behavior remain unchanged.
