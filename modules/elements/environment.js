@@ -46,13 +46,14 @@ function configure(map,round=1,growth={}){
  }:null;
  hazard=stage?.hazard?.enabled?{...stage.hazard}:null;
  // Max-HP damage already grows with round HP; only flat damage needs explicit multiplication.
- if(hazard){const n=Math.max(0,round-1),factor=(pct,cap)=>Math.min(cap,1+n*(pct||0)/100),radius=factor(growth.radius_pct,growth.max_radius_factor||1),push=factor(growth.knockback_pct,growth.max_knockback_factor||1),frequency=factor(growth.frequency_pct,growth.max_frequency_factor||1),duration=factor(growth.duration_pct,growth.max_duration_factor||1);
- if(Number.isFinite(hazard.damage))hazard.damage*=Math.pow(1+(growth.damage_pct||0)/100,n);
+ if(hazard){growth={...growth,...(hazard.growth||{})};const n=Math.max(0,round-1),factor=(pct,cap)=>Math.min(cap,1+n*(pct||0)/100),radius=factor(growth.radius_pct,growth.max_radius_factor||1),push=factor(growth.knockback_pct,growth.max_knockback_factor||1),frequency=factor(growth.frequency_pct,growth.max_frequency_factor||1),duration=factor(growth.duration_pct,growth.max_duration_factor||1);
+ if(Number.isFinite(hazard.damage))hazard.damage*=Math.min(growth.max_damage_factor||4,Math.pow(1+(growth.damage_pct||0)/100,n));
+ for(const k of ['damage_max_hp_pct','damage_max_hp_pct_per_second','bleed_max_hp_pct_per_second','bleed_pct_per_second'])if(Number.isFinite(hazard[k]))hazard[k]=Math.min(1,hazard[k]*factor(growth.percent_damage_growth_pct,growth.max_percent_damage_factor||1));
  if(Number.isFinite(hazard.zone_radius))hazard.zone_radius*=radius;
  if(Number.isFinite(hazard.knockback_distance))hazard.knockback_distance=Math.round(hazard.knockback_distance*push*100)/100;
- if(Array.isArray(hazard.interval_seconds))hazard.interval_seconds=hazard.interval_seconds.map(v=>Math.round(v/frequency*100)/100);
- for(const k of ['active_seconds','bleed_duration_seconds','burn_visual_seconds','visual_duration_seconds'])if(Number.isFinite(hazard[k]))hazard[k]=Math.round(hazard[k]*duration*100)/100;
- hazard.visual_thickness=growth.visual_thickness||1;}
+ if(Array.isArray(hazard.interval_seconds))hazard.interval_seconds=hazard.interval_seconds.map(v=>Math.max(growth.min_interval_seconds||1,Math.round(v/frequency*100)/100));
+ for(const k of ['active_seconds','bleed_duration_seconds','burn_visual_seconds','visual_duration_seconds','slow_duration_seconds','freeze_duration_seconds','stagger_duration_seconds','root_duration_seconds','dizzy_seconds','airborne_seconds'])if(Number.isFinite(hazard[k]))hazard[k]=Math.round(hazard[k]*duration*100)/100;
+ hazard.max_zone_count=Math.max(1,Math.min(2,Math.floor(growth.max_zone_count||2)));hazard.warning_seconds=Math.max(growth.min_warning_seconds||.3,Number(hazard.warning_seconds)||1);hazard.visual_thickness=growth.visual_thickness||1;}
  elapsed=0;gustClock=0;heavyRainTime=0;particles=[];hazardZones=[];
  if(ambient)for(let i=0;i<(ambient.type==='rain'?Math.max(ambient.count,ambient.heavy_count):ambient.count);i++)particles.push(seed(true));
  hazardIn=hazard?Math.max(1,Number(hazard.first_trigger_seconds)||10):Infinity;
@@ -86,6 +87,12 @@ function applyCombatBurn(u,dps,duration,source){
  const s=status(u);if(!(s.combatBurnTime>0)||dps>=s.combatBurnDps){s.combatBurnDps=dps;s.combatBurnSource=source;}
  s.combatBurnTime=Math.max(s.combatBurnTime||0,duration);return true;
 }
+// Common combat statuses. Each source supplies its own strength and duration.
+function applyWet(u,value,duration){if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('wet'))return false;const s=status(u);s.wetPct=Math.max(s.wetTime>0?s.wetPct||0:0,Math.min(.5,value));s.wetTime=Math.max(s.wetTime||0,duration);return true;}
+function applyCurse(u,value,duration){if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('curse'))return false;const s=status(u);s.cursePct=Math.max(s.curseTime>0?s.cursePct||0:0,Math.min(.8,value));s.curseTime=Math.max(s.curseTime||0,duration);return true;}
+function applySeed(u,damage,duration,source){if(!(u?.hp>0&&damage>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('seeded'))return false;const s=status(u);if(s.seedTime>0)return false;s.seedTime=duration;s.seedDuration=duration;s.seedDamage=damage;s.seedSource=source;return true;}
+function lightningMultiplier(u,element){const s=u?.environmentStatus;return element==='lightning'&&s?.wetTime>0?1+(s.wetPct||0):1;}
+function healingMultiplier(u){const s=u?.environmentStatus;return s?.curseTime>0?1-(s.cursePct||0):1;}
 function movementMultiplier(u){const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(1-Math.max(s?.slowTime>0?s.slowPct||0:0,s?.combatSlowPct||0))}
 function canAct(u){return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
 function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
@@ -131,6 +138,9 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    u.environmentAge=(u.environmentAge||0)+dt;
    const s=status(u);
    const feedback=s.feedback||(s.feedback={});
+   s.wetTime=Math.max(0,(s.wetTime||0)-dt);s.curseTime=Math.max(0,(s.curseTime||0)-dt);
+   if(s.seedTime>0){s.seedTime=Math.max(0,s.seedTime-dt);if(s.seedTime<1e-8){s.seedTime=0;applyDamage?.(u,s.seedDamage,'magical','nature',s.seedSource);s.seedDamage=0;s.seedSource=null;}}
+   if(u.hp<=0)continue;
    for(const key of Object.keys(feedback)){feedback[key]=Math.max(0,feedback[key]-dt);if(!feedback[key])delete feedback[key];}
    if(s.fireVisual>0||s.combatBurnTime>0)feedback.burning=Math.max(s.fireVisual||0,s.combatBurnTime||0);
    if(s.combatSlowPct>0)feedback.chilled=3;
@@ -235,7 +245,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    playSound?.(hazard.type+'_warning');
    const range=Array.isArray(hazard.zone_count)?hazard.zone_count:[1,2];
    const low=Math.max(1,Math.round(Number(range[0])||1)),high=Math.max(low,Math.round(Number(range[1])||low));
-   const count=Math.min(2,Math.floor(rand(low,high+1)));
+   const count=Math.min(hazard.max_zone_count||2,Math.floor(rand(low,high+1)));
    hazardZones=[];
    for(let i=0;i<count;i++){
      const radius=Math.max(25,Math.min(180,Number(hazard.zone_radius)||73));
@@ -254,7 +264,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
      const isRain=hazard.type==='heavy_rain';
      const s=status(u);
      s.slowTime=Math.max(s.slowTime,Number(hazard.slow_duration_seconds)||3);
-     s.source=isRain?'rain':'ice';
+     s.source=isRain?'rain':'ice';if(isRain)applyWet(u,Number(hazard.wet_lightning_bonus_pct)||.15,Number(hazard.slow_duration_seconds)||3);
      s.slowPct=Math.max(s.slowPct,Math.min(.9,Math.max(0,Number(hazard.slow_pct)||.2)));
      if(!isRain&&Math.random()<Math.min(1,Math.max(0,Number(hazard.freeze_chance)||0)))
        s.freezeTime=Math.max(s.freezeTime,Number(hazard.freeze_duration_seconds)||.6);
@@ -539,6 +549,9 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
 function renderStatus(ctx,u){
  const s=u?.environmentStatus;
  if(!s)return;
+ if(s.wetTime>0){ctx.save();ctx.fillStyle='#65c9ff';for(let i=0;i<5;i++){const p=(elapsed*.8+i*.21)%1;ctx.globalAlpha=Math.sin(Math.PI*p)*.85;ctx.beginPath();ctx.ellipse(u.x+Math.sin(i*2.4)*17,u.y-50+p*35,1.5,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(s.curseTime>0){ctx.save();ctx.fillStyle='#7954a9';for(let i=0;i<6;i++){const p=(elapsed*.65+i*.16)%1;ctx.globalAlpha=Math.sin(Math.PI*p)*.65;ctx.beginPath();ctx.arc(u.x+Math.sin(i*2.4+p)*19,u.y-17-p*48,1.7+p,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(s.seedTime>0){const q=1-s.seedTime/Math.max(.01,s.seedDuration),x=u.x+12,y=u.y-37;ctx.save();ctx.strokeStyle='#9bd570';ctx.fillStyle='#a8dc78';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-3-q*9);ctx.stroke();ctx.beginPath();ctx.ellipse(x-2,y-3-q*9,2+q*2,1.7,-.5,0,Math.PI*2);ctx.ellipse(x+2,y-3-q*9,2+q*2,1.7,.5,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(s.fireVisual>0||s.combatBurnTime>0){
    // Body-bound burn particles use the same unit transform as other status effects.
    // The visual persists after leaving the hot ground, without adding damage.
@@ -654,8 +667,8 @@ function renderStatus(ctx,u){
 // Draw status badges separately from body effects so HP bars remain legible.
 function renderIndicators(ctx,u,barY){
  const s=u?.environmentStatus;if(!s||!s.feedback)return;
- const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0||s.combatBurnTime>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')&&!(s.freezeTime>0),drenched:s.slowTime>0&&s.source==='rain'};
- const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff'};
+ const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0||s.combatBurnTime>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')&&!(s.freezeTime>0),drenched:s.wetTime>0||s.slowTime>0&&s.source==='rain',cursed:s.curseTime>0,seeded:s.seedTime>0};
+ const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff',cursed:'#ac81df',seeded:'#a8dc78'};
  const iceKey=active.frozen?'frozen':active.chilled?'chilled':s.feedback.frozen>0&&s.feedback.frozen>=(s.feedback.chilled||0)?'frozen':s.feedback.chilled>0?'chilled':null;
  const keys=Object.keys(colors).filter(k=>k==='chilled'||k==='frozen'?k===iceKey:active[k]||s.feedback[k]>0);
  for(let i=0;i<keys.length;i++){
@@ -664,6 +677,8 @@ function renderIndicators(ctx,u,barY){
    if(k==='burning'){ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(7,1,3,5);ctx.quadraticCurveTo(-7,7,-5,0);ctx.lineTo(-2,-3);ctx.quadraticCurveTo(-2,2,0,-6);ctx.fill();}
    else if(k==='bleeding'||k==='drenched'){ctx.beginPath();ctx.moveTo(0,-6);ctx.bezierCurveTo(-8,3,-4,6,0,6);ctx.bezierCurveTo(4,6,8,3,0,-6);ctx.fill();}
    else if(k==='paralyzed'){ctx.beginPath();ctx.moveTo(2,-7);ctx.lineTo(-4,1);ctx.lineTo(0,1);ctx.lineTo(-2,7);ctx.lineTo(5,-2);ctx.lineTo(1,-2);ctx.closePath();ctx.fill();}
+   else if(k==='seeded'){ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,-4);ctx.lineTo(-4,-6);ctx.moveTo(0,-2);ctx.lineTo(5,-5);ctx.stroke();}
+   else if(k==='cursed'){ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.moveTo(-4,4);ctx.lineTo(4,-4);ctx.stroke();}
    else if(k==='rooted'){ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,-4);ctx.moveTo(0,0);ctx.lineTo(-5,-4);ctx.moveTo(0,2);ctx.lineTo(5,-2);ctx.moveTo(0,4);ctx.lineTo(-4,6);ctx.moveTo(0,4);ctx.lineTo(4,6);ctx.stroke();}
    else if(k==='airborne'||k==='dizzy'){ctx.beginPath();for(let j=0;j<28;j++){const a=j*.3,rr=j*.19;const xx=Math.cos(a)*rr,yy=Math.sin(a)*rr;if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}
    else if(k==='staggered'){ctx.beginPath();ctx.moveTo(-6,3);ctx.lineTo(-4,-4);ctx.lineTo(1,-6);ctx.lineTo(6,-2);ctx.lineTo(5,4);ctx.lineTo(-2,6);ctx.closePath();ctx.fill();ctx.strokeStyle='#77543a';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(1,-5);ctx.lineTo(-1,-1);ctx.lineTo(2,1);ctx.lineTo(0,5);ctx.moveTo(-1,-1);ctx.lineTo(-4,0);ctx.stroke();}
@@ -846,5 +861,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,setEnabled,setHazardsEnabled});
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled});
 })(window);

@@ -50,6 +50,11 @@
       "id": "rebirth",
       "name": "Rebirth",
       "type": "rebirth"
+    },
+    {
+      "id": "amorphous_body",
+      "name": "Amorphous Body",
+      "type": "physical_damage_resistance"
     }
   ]
 }
