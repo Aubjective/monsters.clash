@@ -1,0 +1,266 @@
+{
+  "id": "f003",
+  "name": "Runehoof",
+  "title": "Prince of the Centaurs",
+  "description": "Prince of the Centaurs. A swift royal archer who fires while moving and controls the battlefield with ranged physical attacks.",
+  "series": "Centaur",
+  "sheet": "assets/characters/runehoof/runehoof-sheet.webp",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "render_mode": "walker",
+  "movement": "walk",
+  "max_hp": 1500,
+  "def": 12,
+  "res": 8,
+  "attributes": {
+    "con": 8,
+    "str": 12,
+    "agi": 20,
+    "int": 3
+  },
+  "unlock_cost": 0,
+  "ability": "Piercing Arrow",
+  "abilities": [],
+  "visual_scale": 1.12,
+  "lobby_height": 185,
+  "move_speed": 15,
+  "walk_frame_distance": 4,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "shield_orbit": {
+    "rx": 100,
+    "ry": 44,
+    "plate_scale": 0.8
+  },
+  "shield_center": [
+    0.47,
+    0.55
+  ],
+  "basic_attack": {
+    "type": "royal_arrow",
+    "damage_type": "physical",
+    "range": 420,
+    "maximum_range": 560,
+    "damage": 26,
+    "cooldown_seconds": 1,
+    "minimum_interval_seconds": 0.35,
+    "animation_seconds": 0.32,
+    "impact_fraction": 0.55,
+    "sprite": "assets/characters/runehoof/runehoof-arrow.webp",
+    "projectile_speed": 850,
+    "critical_chance": 0.05,
+    "critical_multiplier": 1.5
+  },
+  "frames": {
+    "idle": 4,
+    "idle_loop": [
+      4,
+      5
+    ],
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "affected": 6,
+    "defeat": 7,
+    "basic": [
+      8,
+      9
+    ],
+    "ability1": [
+      10,
+      11
+    ],
+    "ability2": [
+      12,
+      13
+    ],
+    "ability3": [
+      14,
+      15
+    ]
+  },
+  "frame_ground": [
+    296,
+    297,
+    298,
+    297,
+    288,
+    288,
+    288,
+    269,
+    276,
+    276,
+    276,
+    276,
+    273,
+    274,
+    274,
+    274
+  ],
+  "trait": {
+    "name": "Mobile Archer",
+    "type": "mobile_archer",
+    "description": "Can perform normal ranged attacks while moving.",
+    "unlock_level": 1,
+    "icon": "physical"
+  },
+  "upgrades": {
+    "attack": {
+      "label": "Arrow damage",
+      "step": 0.1,
+      "cost": 75
+    },
+    "character_hp": {
+      "label": "Maximum HP",
+      "step": 150,
+      "cost": 80
+    },
+    "character_speed": {
+      "label": "Attack speed",
+      "step": 0.16,
+      "cost": 65
+    },
+    "character_penetration": {
+      "label": "Armour penetration",
+      "step": 5,
+      "cost": 90
+    },
+    "character_def": {
+      "label": "Physical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "character_res": {
+      "label": "Magical defence",
+      "step": 2,
+      "cost": 80
+    },
+    "character_range": {
+      "label": "Arrow range",
+      "step": 8,
+      "cost": 80
+    }
+  },
+  "skill_catalog": [
+    {
+      "category": "Normal Attack",
+      "name": "Royal Arrow",
+      "unlock_level": 1,
+      "description": "Fires a physical arrow at one ground or airborne enemy.",
+      "implemented": true,
+      "icon": "physical"
+    },
+    {
+      "category": "Passive 1",
+      "name": "Quick Draw",
+      "id": "quick_draw",
+      "unlock_level": 1,
+      "description": "+15% attack speed, subject to the attack-speed cap.",
+      "icon": "physical",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 100
+    },
+    {
+      "category": "Passive 2",
+      "name": "Precision",
+      "id": "precision",
+      "unlock_level": 10,
+      "description": "+10 percentage points critical chance.",
+      "icon": "physical",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100
+    },
+    {
+      "category": "Ability 1",
+      "name": "Piercing Arrow",
+      "id": "piercing",
+      "unlock_level": 1,
+      "description": "Pierces up to three enemies in a line. Deals 150%, 100%, then 50% physical ATK.",
+      "icon": "physical",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 100,
+      "cooldown": 6,
+      "cast": "instant"
+    },
+    {
+      "category": "Ability 2",
+      "name": "Multishot",
+      "id": "multishot",
+      "unlock_level": 5,
+      "description": "Fires at up to three distinct enemies, each for 100% physical ATK.",
+      "icon": "area",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100,
+      "cooldown": 10,
+      "cast": "instant"
+    },
+    {
+      "category": "Ability 3",
+      "name": "Arrow Rain",
+      "id": "arrow_rain",
+      "unlock_level": 15,
+      "description": "Targets an area with a rain of arrows, dealing 40% physical ATK each second for 5 seconds.",
+      "icon": "ultimate",
+      "implemented": true,
+      "default_level": 0,
+      "max_level": 100,
+      "cooldown": 30,
+      "cast": "targeted"
+    }
+  ],
+  "skill_progression": {
+    "damage_per_level": 0.12,
+    "quick_draw": {
+      "bonus": 0.15,
+      "per_level": 0.005,
+      "cap": 0.5
+    },
+    "precision": {
+      "bonus": 0.1,
+      "per_level": 0.005,
+      "cap": 0.35
+    },
+    "piercing": {
+      "cooldown": 6,
+      "minimum_cooldown": 4,
+      "cooldown_reduction_per_level": 0.03,
+      "range": 520,
+      "line_width": 65,
+      "multipliers": [
+        1.5,
+        1,
+        0.5
+      ],
+      "duration": 0.45
+    },
+    "multishot": {
+      "cooldown": 10,
+      "minimum_cooldown": 6,
+      "cooldown_reduction_per_level": 0.04,
+      "range": 470,
+      "max_targets": 3,
+      "damage_multiplier": 1,
+      "duration": 0.5
+    },
+    "arrow_rain": {
+      "cooldown": 30,
+      "minimum_cooldown": 18,
+      "cooldown_reduction_per_level": 0.12,
+      "range": 550,
+      "radius": 145,
+      "maximum_radius": 190,
+      "radius_per_level": 0.5,
+      "damage_multiplier": 0.4,
+      "ticks": 5,
+      "tick_seconds": 1,
+      "duration": 0.65
+    }
+  }
+}

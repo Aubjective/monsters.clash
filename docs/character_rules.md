@@ -4,7 +4,7 @@ Status: agreed design standard for the next implementation and artwork pass. Thi
 
 ## 1. Character structure
 
-- Character is the main playable unit. Giant is the free starter, listed first. Preserve existing IDs and saves.
+- Character is the main playable unit. Runehoof — Prince of the Centaurs — is the free starter, listed first (f003). Giant (f002) and its artwork are retained for later refinement. Existing IDs and progression are preserved; existing profiles switch to Runehoof once and can reselect Giant.
 - Each Character has one innate Trait, one basic attack, two passives and three active abilities (the third may be an ultimate).
 - Trait, basic attack, Passive 1 and Ability 1 are available immediately. Initial unlock schedule: Ability 2 at Player Level 5, Passive 2 at Level 10, Ability 3 at Level 15. Use Player Level until independent Character progression is implemented.
 - Combat is automatic. Each active ability has its own cooldown, target rules and activation conditions. Basic attacks use attack speed.
@@ -71,3 +71,8 @@ Passives and Trait do not require dedicated casting poses unless a future design
 ## 7. Implementation and verification
 
 Update original modules/configurations only; keep a restore point, preserve progress and avoid duplicate layers/helpers. Before declaring gameplay complete, verify default unlocks, ability cooldown independence, ground/air targeting, permanent companion count, inheritance, shield skill duration/absorption, and animation return to Normal. Verify that the Small Giants never carry rocks outside preparation, and that the ultimate returns the Giant to its original ground anchor.
+
+## Runehoof test implementation
+
+- Four-by-four WebP atlas: walking 0–3, idle 4–5, affected 6, defeat 7, Royal Arrow 8–9, Piercing Arrow 10–11, Multishot 12–13, Arrow Rain 14–15. Each frame is 320 × 320 pixels, with per-frame ground anchors. Separate arrow WebP is reused for all shots.
+- Mobile Archer allows movement during normal attacks; Quick Draw and Precision improve attack speed and critical chance within caps. Royal Arrow targets ground and air. Piercing Arrow hits up to three lined-up foes (150/100/50% physical ATK), Multishot fires at three distinct targets (100% each), Arrow Rain applies 40% physical ATK each second for five ticks. Base cooldowns 6/10/30 seconds. Effects and damage use live character stats; no companion.
