@@ -52,15 +52,19 @@
     "interval_seconds": 1.35,
     "targeting": "nearest_enemy",
     "area_radius": 0,
-    "projectile_speed": null
+    "projectile_speed": null,
+    "name": "Tusk Strike",
+    "target_layers": [
+      "ground"
+    ]
   },
   "passive": {
-    "id": "heated_tusks",
-    "trigger": "first_basic_hit_per_target",
-    "type": "damage_over_time",
-    "element": "fire",
-    "damage_per_second": 4,
-    "duration_seconds": 2
+    "id": "double_charge",
+    "name": "Double Charge",
+    "type": "double_charge",
+    "description": "Horn Charge hits twice; the second charge deals 50% damage and knockback.",
+    "damage_multiplier": 0.5,
+    "knockback_multiplier": 0.5
   },
   "skill": {
     "id": "horn_charge",
@@ -70,16 +74,19 @@
       "distance": 65,
       "damage": 58,
       "damage_type": "physical",
-      "max_targets": 1
+      "max_targets": 1,
+      "knockback_distance": 32
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Horn Charge"
   },
   "ai": {
     "locomotion": "gallop",
     "advance_direction": "toward_enemy_base",
     "stop_at_attack_range": true,
     "retarget": "nearest",
-    "can_attack_base": true
+    "can_attack_base": true,
+    "elevation": "ground"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -162,5 +169,18 @@
     "source_sheet": "assets/monsters/m002/cinderhorn-sheet.webp",
     "ground_anchor": 0.79829
   },
-  "notes": "Provisional Level 1 design; balance and artwork pending approval."
+  "notes": "Provisional Level 1 design; balance and artwork pending approval.",
+  "trait": {
+    "id": "berserk",
+    "name": "Berserk",
+    "type": "threshold_berserk",
+    "description": "Below 30% HP: grows smoothly by 25%, gains 30% STR/physical power, 25% maximum and current HP, and 15% attack speed. Once per deployment; lasts until death.",
+    "threshold": 0.3,
+    "size_pct": 0.25,
+    "str_pct": 0.3,
+    "hp_pct": 0.25,
+    "attack_speed_pct": 0.15,
+    "transition_seconds": 1.25,
+    "visual": "berserk_flame"
+  }
 }

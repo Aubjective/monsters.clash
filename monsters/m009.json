@@ -74,11 +74,13 @@
     "projectile_min_flight_seconds": 0.42
   },
   "passive": {
-    "id": "blood_magic",
-    "name": "Blood Magic",
-    "type": "spellvamp",
+    "id": "blood_hunger",
+    "name": "Blood Hunger",
+    "type": "blood_hunger",
+    "description": "Spell Vamp: 15% above 50% HP, 25% at 25–50%, 35% below 25%. Shared sustain cap applies.",
     "spellvamp_pct": 0.15,
-    "description": "Restores HP equal to 15% of actual magical HP damage dealt by normal attacks and skills (Spell Vamp)."
+    "mid_pct": 0.25,
+    "low_pct": 0.35
   },
   "skill": {
     "id": "giant_shadow_bat",
@@ -105,7 +107,8 @@
     "stop_at_attack_range": true,
     "retarget": "nearest",
     "can_attack_base": true,
-    "flight_height": 100
+    "flight_height": 100,
+    "elevation": "high_air"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -187,5 +190,12 @@
     "sheet_rows": 4,
     "ground_anchor": 0.82
   },
-  "notes": "Approved body sprites. Bat Swarm: three independently targeted magical shadow bats with randomized curved flight (21 total base damage). Giant Shadow Bat deals area magic damage. Both use procedural smoky Canvas bats. Spell Vamp follows shared caps."
+  "notes": "Approved body sprites. Bat Swarm: three independently targeted magical shadow bats with randomized curved flight (21 total base damage). Giant Shadow Bat deals area magic damage. Both use procedural smoky Canvas bats. Spell Vamp follows shared caps.",
+  "trait": {
+    "id": "blood_feast",
+    "name": "Blood Feast",
+    "type": "kill_heal",
+    "description": "Restores 10% maximum HP when defeating a monster.",
+    "heal_pct": 0.1
+  }
 }

@@ -60,11 +60,17 @@
     "emission_anchor": {
       "x": 0.35,
       "y": -0.36
-    }
+    },
+    "name": "Lightning Bolt"
   },
   "passive": {
-    "id": "airborne",
-    "type": "airborne"
+    "id": "paralysis",
+    "name": "Paralysis",
+    "type": "paralysis_on_hit",
+    "description": "20% chance to paralyse for 0.5s on normal attacks; 3s internal cooldown.",
+    "chance": 0.2,
+    "duration_seconds": 0.5,
+    "cooldown_seconds": 3
   },
   "skill": {
     "id": "chain_lightning",
@@ -85,7 +91,8 @@
       "max_paralysis_seconds": 1,
       "paralysis_immunity_seconds": 1.5
     },
-    "trigger": "automatic"
+    "trigger": "automatic",
+    "name": "Chain Lightning"
   },
   "ai": {
     "locomotion": "fly",
@@ -94,7 +101,8 @@
     "retarget": "nearest",
     "can_attack_base": true,
     "flight_height": 145,
-    "target_drones": true
+    "target_drones": true,
+    "elevation": "high_air"
   },
   "animation": {
     "mode": "sprite_sheet_4x4",
@@ -177,5 +185,13 @@
     "source_sheet": "assets/monsters/m005/stormwing-sheet.webp",
     "ground_anchor": 0.79644
   },
-  "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained."
+  "notes": "PNG sprite sheet mapped; combat balancing provisional. SVG prototype retained.",
+  "trait": {
+    "id": "overcharge",
+    "name": "Overcharge",
+    "type": "overcharge",
+    "description": "Every third successful normal hit releases an extra lightning strike for 50% normal damage.",
+    "hits": 3,
+    "damage_multiplier": 0.5
+  }
 }
