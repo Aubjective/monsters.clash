@@ -1282,6 +1282,7 @@ async function prepareStartupAssets(){
   const color=monsterVisualColor(m);rankGlowTexture(color,true);
  }
  rankGlowTexture('#111111',true);rankGlowTexture('#ff4820',false);rankGlowTexture('#ffb039',false);rankFogTexture(true);rankFogTexture(false);
+ dualOrbTexture(0);dualOrbTexture(1);
  setStartupProgress(100,'Ready');
  if(failures.length)console.warn(failures.length+' optional artwork item(s) unavailable; existing fallbacks remain active.');
 }
@@ -2085,9 +2086,40 @@ function dualBodyPose(){
  if(state.allyBase>0&&!a&&state.time<(state.characterHitUntil||0))frame=6;
  return {x:px,y:py,lift,frame};
 }
-const dualOrbArt=[];
+const dualOrbArt=[],dualOrbFrameSize=112,dualOrbFrameCount=40,dualOrbAtlasColumns=8;
+function dualOrbTexture(i){
+ if(dualOrbArt[i])return dualOrbArt[i];
+ // Bake a rotating spherical surface under a fixed light source, not a rotating flat icon.
+ const n=dualOrbFrameSize,c=n/2,r=n*.294,atlas=document.createElement('canvas'),tile=document.createElement('canvas');
+ atlas.width=n*dualOrbAtlasColumns;atlas.height=n*Math.ceil(dualOrbFrameCount/dualOrbAtlasColumns);tile.width=tile.height=n;
+ const out=atlas.getContext('2d'),g=tile.getContext('2d'),pixels=g.createImageData(n,n),data=pixels.data,geometry=[];
+ const glow=i?[125,54,215]:[255,193,75],shadow=i?[12,6,26]:[131,68,15],mid=i?[83,33,138]:[243,170,50],high=i?[207,151,255]:[255,247,195];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const nx=(x+.5-c)/r,ny=(y+.5-c)/r,d=Math.hypot(nx,ny),nz=Math.sqrt(Math.max(0,1-d*d)),edge=Math.max(0,Math.min(1,(1-d)*r+.5)),halo=Math.max(0,1-d/1.67);
+  const diffuse=Math.max(0,-nx*.43-ny*.49+nz*.76),specular=Math.pow(Math.max(0,-nx*.31-ny*.35+nz*.884),30),rim=Math.pow(1-nz,3)*(.55+.45*Math.max(0,nx));
+  geometry.push({lat:Math.asin(Math.max(-1,Math.min(1,ny))),lon:Math.atan2(nx,nz),edge,glowAlpha:Math.round(115*halo*halo),diffuse,specular,rim});
+ }
+ for(let frame=0;frame<dualOrbFrameCount;frame++){
+  const phase=frame*Math.PI*2/dualOrbFrameCount;
+  for(let p=0;p<geometry.length;p++){
+   const a=geometry[p],j=p*4;
+   if(a.edge<=0){data[j]=glow[0];data[j+1]=glow[1];data[j+2]=glow[2];data[j+3]=a.glowAlpha;continue;}
+   const longitude=a.lon+phase,warp=longitude*3+Math.sin(a.lat*5+longitude*2)*.83+a.lat*3.7;
+   const cloud=.5+.5*Math.sin(warp),filament=Math.pow(.5+.5*Math.cos(warp*2+Math.sin(a.lat*9)*1.1),8),grain=.5+.5*Math.sin(longitude*11+a.lat*13+Math.sin(longitude*5-a.lat*6));
+   const texture=.19+.53*cloud+.22*filament+.06*grain,shade=Math.max(0,Math.min(1,.13+.49*a.diffuse+.27*texture+.14*a.rim)),spark=Math.min(1,a.specular*.77+a.rim*.21+filament*a.diffuse*.14),alpha=a.edge+(1-a.edge)*a.glowAlpha/255;
+   for(let k=0;k<3;k++){
+    const base=shade<.58?shadow[k]+(mid[k]-shadow[k])*shade/.58:mid[k]+(high[k]-mid[k])*(shade-.58)/.42,lit=base+(high[k]-base)*spark;
+    data[j+k]=(lit*a.edge+glow[k]*(1-a.edge)*a.glowAlpha/255)/alpha;
+   }
+   data[j+3]=alpha*255;
+  }
+  g.putImageData(pixels,0,0);out.drawImage(tile,frame%dualOrbAtlasColumns*n,Math.floor(frame/dualOrbAtlasColumns)*n);
+ }
+ return dualOrbArt[i]=atlas;
+}
 function drawDualOrb(ctx,i,x,y,r){
- let img=dualOrbArt[i];if(!img){img=document.createElement('canvas');img.width=img.height=128;const g=img.getContext('2d'),outer=g.createRadialGradient(64,64,18,64,64,62);outer.addColorStop(0,i?'#9455e5a0':'#ffe49dc0');outer.addColorStop(1,i?'#7544e000':'#ffcf5600');g.fillStyle=outer;g.fillRect(0,0,128,128);const inner=g.createRadialGradient(50,44,4,64,64,37);inner.addColorStop(0,i?'#39214e':'#fffef0');inner.addColorStop(.55,i?'#180c28':'#ffe9a1');inner.addColorStop(.88,i?'#6a37a4':'#f3b84a');inner.addColorStop(1,i?'#b77bf0':'#fff2c8');g.fillStyle=inner;g.beginPath();g.arc(64,64,37,0,Math.PI*2);g.fill();g.strokeStyle=i?'#d4a2ffb0':'#fff6c8d0';g.lineWidth=2;g.beginPath();g.ellipse(64,64,46,13,i?-.48:.48,0,Math.PI*2);g.stroke();dualOrbArt[i]=img;}ctx.drawImage(img,x-r*1.7,y-r*1.7,r*3.4,r*3.4);
+ const img=dualOrbTexture(i),n=dualOrbFrameSize,cycles=state.time/(i?2.5:2.0),phase=((i?-cycles:cycles)%1+1)%1,frame=Math.floor(phase*dualOrbFrameCount);
+ ctx.drawImage(img,frame%dualOrbAtlasColumns*n,Math.floor(frame/dualOrbAtlasColumns)*n,n,n,x-r*1.7,y-r*1.7,r*3.4,r*3.4);
 }
 // Split the orbit into rear/front passes around the depth-sorted frog sprite.
 function drawDualGuard(ctx,rear){
