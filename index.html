@@ -2072,7 +2072,7 @@ function step(dt){
 }
 function dualGuardOrbPose(age,i,q,x,y,h){
  const p=Math.max(0,Math.min(1,(age-q.charge_seconds)/q.spin_seconds)),angle=p*q.rounds*Math.PI*2+i*Math.PI;
- return {x:x+Math.cos(angle)*h*q.orbit_radius_ratio,y:y-h*.32+Math.sin(angle)*h*q.orbit_depth_ratio,r:h*.058*q.orb_size_multiplier};
+ return {x:x+Math.cos(angle)*h*q.orbit_radius_ratio,y:y-h*.32+Math.sin(angle)*h*q.orbit_depth_ratio,r:h*.058*q.orb_size_multiplier,depth:Math.sin(angle)};
 }
 function dualGuardReduction(type){
  const a=state.titanAnim,q=characterConfigs.ally.skill_progression?.celestial_guard;
@@ -2089,6 +2089,17 @@ const dualOrbArt=[];
 function drawDualOrb(ctx,i,x,y,r){
  let img=dualOrbArt[i];if(!img){img=document.createElement('canvas');img.width=img.height=128;const g=img.getContext('2d'),outer=g.createRadialGradient(64,64,18,64,64,62);outer.addColorStop(0,i?'#9455e5a0':'#ffe49dc0');outer.addColorStop(1,i?'#7544e000':'#ffcf5600');g.fillStyle=outer;g.fillRect(0,0,128,128);const inner=g.createRadialGradient(50,44,4,64,64,37);inner.addColorStop(0,i?'#39214e':'#fffef0');inner.addColorStop(.55,i?'#180c28':'#ffe9a1');inner.addColorStop(.88,i?'#6a37a4':'#f3b84a');inner.addColorStop(1,i?'#b77bf0':'#fff2c8');g.fillStyle=inner;g.beginPath();g.arc(64,64,37,0,Math.PI*2);g.fill();g.strokeStyle=i?'#d4a2ffb0':'#fff6c8d0';g.lineWidth=2;g.beginPath();g.ellipse(64,64,46,13,i?-.48:.48,0,Math.PI*2);g.stroke();dualOrbArt[i]=img;}ctx.drawImage(img,x-r*1.7,y-r*1.7,r*3.4,r*3.4);
 }
+// Split the orbit into rear/front passes around the depth-sorted frog sprite.
+function drawDualGuard(ctx,rear){
+ const a=state.titanAnim;if(a?.id!=='celestial_guard'||state.allyBase<=0||!(equipmentConfig.skillLevels?.twin_orbs>0))return;
+ const pose=dualBodyPose(),h=towerLayout.height,q=characterConfigs.ally.skill_progression.celestial_guard,age=a.age,end=q.charge_seconds+q.spin_seconds,lerp=(a,b,t)=>a+(b-a)*t,ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+ const k=age<q.charge_seconds?ease(age/q.charge_seconds):age>end?1-ease((age-end)/q.return_seconds):1;
+ for(let i=0;i<2;i++){
+  const angle=state.time*(characterConfigs.ally.skill_progression.twin_orbs.orbit_speed||.8)+i*Math.PI,hx=pose.x+Math.cos(angle)*h*.22,hy=pose.y-pose.lift-h*.81+Math.sin(angle)*h*.08,g=dualGuardOrbPose(age,i,q,pose.x,pose.y-pose.lift,h);
+  if((g.depth<0)!==rear)continue;
+  drawDualOrb(ctx,i,lerp(hx,g.x,k),lerp(hy,g.y,k),lerp(h*.058,g.r*(1+.08*g.depth),k));
+ }
+}
 function drawDualEffects(ctx,actorRatio=1){
  if(characterConfigs.ally.basic_attack.type!=='frog_tongue'||state.allyBase<=0)return;
  const pose=dualBodyPose(),h=towerLayout.height,a=state.titanAnim,t=state.time,p=a?Math.min(1,a.age/a.duration):0,facing=state.guardianFacing||1,lerp=(a,b,t)=>a+(b-a)*t;
@@ -2102,11 +2113,8 @@ function drawDualEffects(ctx,actorRatio=1){
  }
  if(!(equipmentConfig.skillLevels?.twin_orbs>0))return;
  for(let i=0;i<2;i++){const angle=t*(characterConfigs.ally.skill_progression.twin_orbs.orbit_speed||.8)+i*Math.PI,hx=pose.x+Math.cos(angle)*h*.22,hy=pose.y-pose.lift-h*.81+Math.sin(angle)*h*.08;let x=hx,y=hy,r=h*.058;
- if(a?.id==='celestial_guard'){
-  const q=characterConfigs.ally.skill_progression.celestial_guard,age=a.age,end=q.charge_seconds+q.spin_seconds,g=dualGuardOrbPose(age,i,q,pose.x,pose.y-pose.lift,h),ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
-  const k=age<q.charge_seconds?ease(age/q.charge_seconds):age>end?1-ease((age-end)/q.return_seconds):1;
-  x=lerp(hx,g.x,k);y=lerp(hy,g.y,k);r=lerp(r,g.r,k);
- }else if(a?.id==='celestial_descent'){
+ if(a?.id==='celestial_guard')continue;
+ if(a?.id==='celestial_descent'){
   const ultimate=a.id==='celestial_descent',rules=characterConfigs.ally.skill_progression[a.id],seq=rules.sequence[i],age=a.age,chargeTime=ultimate?rules.charge_seconds:Math.min(.32,seq.launch),big=ultimate?5.5:1.95;
   const chargeX=ultimate?a.originX-facing*h*(.12+i*.70):a.originX-i*h*(rules.start_spacing_ratio||.34),chargeY=ultimate?a.originY-h*(1.16+i*.19):(a.cometY??a.originY-h*.69);
   const destX=ultimate?a.targetX:a.endX,destY=ultimate?a.targetY-h*.058*big*.86:chargeY,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
@@ -2412,9 +2420,11 @@ function draw(){
  if(state.allyBase>0||characterConfigs.ally.basic_attack.type==='frog_tongue')actors.push({depth:characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose().y:towerLayout.ground,draw:()=>{
  ctx.save();ctx.translate(towerLayout.x,0);ctx.scale(actorRatio,1);ctx.translate(-towerLayout.x,0);
  if(characterConfigs.ally?.render_mode==='guardian'){const pose=guardianPose();CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x+(pose.core.x-towerLayout.x)/pose.actorRatio,pose.core.y,false);}else CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x,towerLayout.shieldY+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),false);ctx.restore();
+ drawDualGuard(ctx,true);
  const bodyX=characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose().x:towerLayout.x;ctx.save();ctx.translate(bodyX,0);ctx.scale(actorRatio,1);ctx.translate(-bodyX,0);
  ctx.save();ctx.translate(0,-(state.characterEnvironment?.environmentStatus?.windLift||0));drawTower('ally',towerLayout.x,state.allyBase);ctx.restore();
  if(characterConfigs.ally?.render_mode==='guardian'){const pose=guardianPose();CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x+(pose.core.x-towerLayout.x)/pose.actorRatio,pose.core.y,true);}else CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x,towerLayout.shieldY+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),true);ctx.restore();
+ drawDualGuard(ctx,false);
  }});
  for(let i=0;i<(state.allyBase>0?run.drones:0);i++){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7},phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2,x=equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.x+(equipmentConfig.drone_variants?.[i]?.formation_offset??(-(patrol.follow_gap||100)-i*(patrol.formation_spacing||78))):Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y=(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7));const variant=equipmentConfig.drone_variants?.[i],movementImg=companionImages[i]||droneImage,action=state.droneAim[i]?.special,offset=action? action.position-x:0,lift=Math.max(0,action?.lift||0),bodyY=action?.positionY??y;actors.push({depth:bodyY,draw:()=>{ctx.save();ctx.translate(x+offset,bodyY-lift-(state.droneAim[i]?.environment?.environmentStatus?.windLift||0));ctx.scale(actorRatio,1);const aim=state.droneAim[i],combat=!!((action&&(!action.returning||action.returnFlight))||aim?.throwAge!=null)&&readyImage(companionCombatImages[i]),img=combat?companionCombatImages[i]:movementImg,cols=combat?(variant?.combat_columns||4):equipmentConfig.drone_sheet_columns,rows=combat?(variant?.combat_rows||4):equipmentConfig.drone_sheet_rows;ctx.scale(aim?.facing||1,1);ctx.rotate(aim?.tilt||0);if(readyImage(img)){const dh=equipmentConfig.drone_locomotion==='ground'?(variant?towerLayout.height*(variant.visual_scale||.6):(equipmentConfig.drone_visual_width||104)):60,dw=dh*(img.naturalWidth/cols)/(img.naturalHeight/rows);const groundDrone=equipmentConfig.drone_locomotion==='ground',df=groundDrone?(combat&&action?.returnFlight?variant.ability.frames[action.returnFlight.age<variant.ability.return_jump_prepare?0:1]:combat&&action&&!action.returning?variant.ability.frames[action.age<.18?0:1]:combat&&aim?.throwAge!=null?(variant?.frames||equipmentConfig.drone_frames).basic[aim.throwAge<.34?0:1]:aim?.walking?equipmentConfig.drone_frames.walk[Math.floor((aim.walkDistance||0)/(action?.returning?(variant.ability.return_walk_frame_distance||12):5))%equipmentConfig.drone_frames.walk.length]:equipmentConfig.drone_frames.idle_loop?.[Math.floor(state.time*1.5)%2]??equipmentConfig.drone_frames.idle):0;const art=combat?variant?.combat_art:variant?.movement_art,rect=art?.frames?.[df];let effectX=0,effectY=groundDrone?0:dh/2,effectScale=dh/100;if(rect){const [sx,sy,sw,sh,ax,ay]=rect,k=dh*.94/art.reference_height;effectX=(sx+sw/2-ax)*k;effectY=(sy+sh-ay)*k;effectScale=sh*k/100;spriteFrame(img,df,(sx-ax)*k,(sy-ay)*k,sw*k,sh*k,cols,rows,null,{rect,motion:art.hair_motion,time:state.time+.6});}else spriteFrame(img,df,-dw/2,groundDrone?-dh*(328/352):-dh/2,dw,dh,cols,rows,equipmentConfig.drone_lighting?{...equipmentConfig.drone_lighting,time:state.time}:null);if(aim?.environment){ctx.save();ctx.translate(effectX,effectY);ctx.scale(effectScale,effectScale);window.MonstersClashEnvironment?.renderStatus(ctx,{...aim.environment,x:0,y:0,visualScale:1});ctx.restore();}ctx.restore();return;}ctx.fillStyle='#627e91';ctx.fillRect(-22,-3,44,7);ctx.fillStyle='#a8bdca';ctx.beginPath();ctx.ellipse(0,0,15,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6ce9ff';ctx.fillRect(-4,-3,8,6);if(aim?.environment){ctx.save();ctx.scale(.4,.4);window.MonstersClashEnvironment?.renderStatus(ctx,{...aim.environment,x:0,y:0,visualScale:1});ctx.restore();}ctx.restore();}});}
  const visibleUnits=state.units.filter(u=>{const extent=(u.m.id==='m001'?134:128)*u.visualScale*1.3+90;return u.x+extent>=cameraX&&u.x-extent<=cameraX+W;});
