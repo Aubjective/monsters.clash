@@ -12,6 +12,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
 button,select{font:inherit;color:inherit;cursor:pointer;background:#284766;border:1px solid #597c98;border-radius:11px;padding:10px 14px;touch-action:manipulation}
 button:hover:not(:disabled){background:#355e84}button:disabled{opacity:.42;cursor:not-allowed}
 [hidden]{display:none!important}
+.game-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#203b50 0,#101e32 48%,#080f1c 100%);padding:max(20px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));overflow:auto}.game-loading-inner{width:min(440px,100%);text-align:center}.game-loading h1{font-size:clamp(29px,5vw,48px);color:#f5d88e;letter-spacing:.035em;margin:0 0 30px;text-shadow:0 3px 0 #624326}.game-loading-status{font-size:15px;color:#dce9f5;min-height:44px;line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}.game-loading progress{display:block;width:100%;height:14px;appearance:none;border-radius:8px;border:1px solid #496473;background:#081321;overflow:hidden}.game-loading progress::-webkit-progress-bar{background:#081321}.game-loading progress::-webkit-progress-value{background:linear-gradient(90deg,#ae743c,#f1ce7c);border-radius:7px;transition:width .16s ease}.game-loading progress::-moz-progress-bar{background:linear-gradient(90deg,#ae743c,#f1ce7c);border-radius:7px}.game-loading-percent{color:#f2cf83;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin:9px 0 0}.game-loading button{margin-top:16px}.game-loading [role=status]{white-space:normal}@media(prefers-reduced-motion:reduce){.game-loading progress::-webkit-progress-value{transition:none}}
 .app-screen{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:max(20px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:radial-gradient(ellipse at 20% 15%,#1e4161,#101d33 51%,#0a1425)}
 .page-inner{width:min(1020px,100%);margin:0 auto}
 .muted{color:var(--soft);font-size:14px}
@@ -399,7 +400,16 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </style>
 </head>
 <body>
-<section class="app-screen" id="home-screen">
+<section id="game-loading" class="game-loading" aria-label="Game loading">
+ <div class="game-loading-inner">
+  <h1>MONSTERS CLASH</h1>
+  <progress id="game-loading-progress" max="100" value="0" aria-label="Game loading progress"></progress>
+  <div class="game-loading-percent" id="game-loading-percent">0%</div>
+  <div class="game-loading-status" id="game-loading-status" role="status" aria-live="polite">Loading game data…</div>
+  <button id="game-loading-retry" class="primary" type="button" hidden>Retry loading</button>
+ </div>
+</section>
+<section class="app-screen" id="home-screen" inert>
  <div class="lobby">
   <div class="lobby-header">
    <div class="lobby-brand"><span class="lobby-emblem">⚔</span><div><div class="lobby-kicker">ELEMENTAL BATTLES</div><h1>MONSTERS <span>CLASH</span></h1></div></div><div class="lobby-utility"><span class="coin-wallet" id="coin-wallet" aria-label="Gold balance"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="wallet-amount">0</span></span><span class="coin-wallet diamond-wallet" aria-label="Diamond balance"><span class="wallet-diamond-icon" aria-hidden="true">◆</span><span>Diamond</span> <b data-diamond-balance>0</b></span></div>
@@ -523,13 +533,12 @@ const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d
 const backgroundImages=new Map(),towerImages={ally:new Image()},droneImage=new Image(),companionImages=[],companionCombatImages=[],characterCombatImage=new Image(),generatorImage=new Image(),hpBarImage=new Image(),towerArrowImage=new Image(),droneArrowImage=new Image(),characterEffectsImage=new Image();
 const towerCooldowns={ally:0},towerAttackAnims={ally:0};
 let towerProjectiles=[],unitSerial=0,chargeEffects=[];
-function mapBackground(path){
+function mapBackground(path,forceReload=false){
  if(!path)return null;
  if(!backgroundImages.has(path)){
   const img=new Image();
-  // Each page load requests the latest image even when an upload reused the same filename.
-  // Keep the repository pathname unchanged; query version only bypasses the browser/CDN cache.
-  img.src=path+(path.includes('?')?'&':'?')+'v='+Date.now();
+  // Preserve normal browser caching across launches; explicitly bypass it only on retry.
+  img.src=forceReload?path+(path.includes('?')?'&':'?')+'v='+Date.now():path;
   backgroundImages.set(path,img);
  }
  return backgroundImages.get(path);
@@ -616,6 +625,7 @@ async function loadGameCatalog(){
  const ids=Array.isArray(index.ids)?index.ids:[];
  catalog=(await Promise.all(ids.map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json?v=20261130-air-combat',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(Boolean);
  specialBosses=(await Promise.all((index.special_boss_ids||[]).map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)))).filter(Boolean);
+ if(catalog.length!==ids.length||specialBosses.length!==(index.special_boss_ids||[]).length)throw Error('Some monster data failed to load. Please retry.');
  for(const m of [...catalog,...specialBosses])for(const [key,library] of [['trait',traitLibrary.traits],['passive',passiveLibrary.passives]]){const def=library.find(d=>d.id===m[key]?.id);if(def)m[key]={...m[key],name:def.name,type:def.type};}
  roster=catalog.filter(m=>m.art?.status==='ready'&&m.art?.sheet); for(const m of specialBosses){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;}
  progression.starter_enemy_rounds=Math.max(0,Math.floor(Number(index.starter_enemy_rounds)||0));
@@ -925,7 +935,7 @@ function startRun(){
 }
 function nextBattle(){
  if(!run.active||!state)return;
- if(state.preparing){if(!run.team.length)return;const img=mapBackground(stageBackgroundPath(stage()));if(!readyImage(img)){if(img?.complete){backgroundImages.delete(stageBackgroundPath(stage()));mapBackground(stageBackgroundPath(stage()));}return;}if(state.countdown>0)return;if(run.battle>1&&(!state.rewardChoices?.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet))return; const rewards=state.rewardChoices?[state.rewardChoices.freeSelection,...(state.rewardChoices.paidSelection?[state.rewardChoices.paidSelection]:[])]:[];const paid=state.rewardChoices?.paidSelection;if(paid)run.wallet-=paid.cost;const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,maxSP=playerStats().power+(run.spLevel||0)*progression.player.run_sp_per_level;for(const r of rewards){if(r.id==='heal')state.allyBase=Math.min(max,state.allyBase+max*r.value);if(r.id==='sp')state.availablePower=Math.min(maxSP,state.availablePower+r.value);if(r.id==='sp_ratio')state.availablePower=Math.max(state.availablePower,maxSP*r.value);if(r.id==='barrier')state.barrierCharges=(state.barrierCharges||0)+r.value;if(r.id==='immune')state.immuneHits=(state.immuneHits||0)+r.value;if(r.id==='regen')state.regenUntil=r.value;if(r.id==='shield'){state.skillShield=(state.skillShield||0)+max*r.value;state.shieldUntil=Infinity;if(state.time>=(state.earthBarrierVisualUntil||0))state.earthBarrierVisualUntil=0;}if(r.id==='coins')state.coinBonus=(state.coinBonus||0)+r.value;if(r.id==='ultimate')state.skillCD.ultimate=0;if(r.id==='all_ready')for(const k in state.skillCD)state.skillCD[k]=0;if(r.id==='cooldown')for(const k in state.skillCD)state.skillCD[k]*=1-r.value;} state.flameCooldown=state.skillCD.stomp;refreshCoinDisplays();state.countdown=3;$('prep-team-picker').hidden=true;for(const b of $('prep-team').querySelectorAll('button'))b.disabled=true;for(const b of $('stage-rewards').querySelectorAll('button'))b.disabled=true;return;}
+ if(state.preparing){if(!run.team.length)return;const img=mapBackground(stageBackgroundPath(stage()));if(!readyImage(img)){if(img?.complete){backgroundImages.delete(stageBackgroundPath(stage()));mapBackground(stageBackgroundPath(stage()),true);}return;}if(state.countdown>0)return;if(run.battle>1&&(!state.rewardChoices?.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet))return; const rewards=state.rewardChoices?[state.rewardChoices.freeSelection,...(state.rewardChoices.paidSelection?[state.rewardChoices.paidSelection]:[])]:[];const paid=state.rewardChoices?.paidSelection;if(paid)run.wallet-=paid.cost;const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,maxSP=playerStats().power+(run.spLevel||0)*progression.player.run_sp_per_level;for(const r of rewards){if(r.id==='heal')state.allyBase=Math.min(max,state.allyBase+max*r.value);if(r.id==='sp')state.availablePower=Math.min(maxSP,state.availablePower+r.value);if(r.id==='sp_ratio')state.availablePower=Math.max(state.availablePower,maxSP*r.value);if(r.id==='barrier')state.barrierCharges=(state.barrierCharges||0)+r.value;if(r.id==='immune')state.immuneHits=(state.immuneHits||0)+r.value;if(r.id==='regen')state.regenUntil=r.value;if(r.id==='shield'){state.skillShield=(state.skillShield||0)+max*r.value;state.shieldUntil=Infinity;if(state.time>=(state.earthBarrierVisualUntil||0))state.earthBarrierVisualUntil=0;}if(r.id==='coins')state.coinBonus=(state.coinBonus||0)+r.value;if(r.id==='ultimate')state.skillCD.ultimate=0;if(r.id==='all_ready')for(const k in state.skillCD)state.skillCD[k]=0;if(r.id==='cooldown')for(const k in state.skillCD)state.skillCD[k]*=1-r.value;} state.flameCooldown=state.skillCD.stomp;refreshCoinDisplays();state.countdown=3;$('prep-team-picker').hidden=true;for(const b of $('prep-team').querySelectorAll('button'))b.disabled=true;for(const b of $('stage-rewards').querySelectorAll('button'))b.disabled=true;return;}
  if(!state.ended||!state.victory)return;
  run.characterDamage=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp-state.allyBase;run.shieldDamage=state.towerShield.max-state.towerShield.hp;run.previousDroneMax=CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.battle+=1;reset();toggleBattleMenu(false);
 }
@@ -1205,7 +1215,63 @@ function setAudioLevel(kind,value){
 }
 
 let roster=[],catalog=[],team=[],view='home',stages=[],images={},state,cooldowns={},last=performance.now(),enemyTimer=2,battleMenuOpen=false;
-async function init(){await loadGameCatalog();stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){if(!images[path]){const projectile=new Image();projectile.src=path;images[path]=projectile;}}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;requestAnimationFrame(frame)}
+function setStartupProgress(value,message){
+ const percent=Math.max(0,Math.min(100,Math.round(value)));
+ $('game-loading-progress').value=percent;$('game-loading-percent').textContent=percent+'%';
+ if(message)$('game-loading-status').textContent=message;
+}
+function waitForStartupImage(img,decode=true){
+ const path=img?.getAttribute('src');if(!path||path==='undefined'||path==='null')return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  let complete=false,started=false;
+  const cleanup=()=>{clearTimeout(timer);img.removeEventListener('load',loaded);img.removeEventListener('error',failed);};
+  const finish=error=>{if(complete)return;complete=true;cleanup();error?reject(error):resolve();};
+  const failed=()=>finish(Error('Could not load '+path.split('/').pop().split('?')[0]));
+  const loaded=()=>{if(started||complete)return;started=true;if(!readyImage(img)){failed();return;}if(decode&&typeof img.decode==='function'){img.decode().then(()=>finish(),()=>failed());}else finish();};
+  const timer=setTimeout(()=>finish(Error('Timed out loading '+path.split('/').pop().split('?')[0])),30000);
+  img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});
+  if(img.complete)loaded();
+ });
+}
+async function prepareStartupAssets(){
+ const jobs=new Map();
+ const add=(img,required=false,decode=true)=>{
+  const path=img?.getAttribute('src');if(!path||path==='undefined'||path==='null')return;
+  const previous=jobs.get(img);jobs.set(img,{img,required:required||previous?.required||false,decode:decode||previous?.decode||false});
+ };
+ for(const m of [...roster,...specialBosses])add(images[m.id],true);
+ for(const img of Object.values(images))add(img);
+ add(towerImages.ally,true);add(characterCombatImage,true);add(characterEffectsImage);
+ for(const img of [...companionImages,...companionCombatImages,droneImage,generatorImage,hpBarImage,towerArrowImage,droneArrowImage])add(img);
+ // Every map finishes downloading here. Only the active map is explicitly decoded;
+ // later stages are decoded by the browser when their preparation screen uses them.
+ for(const map of stages){const path=stageBackgroundPath(map);if(path)add(mapBackground(path),map===stage(),map===stage());}
+ const menuArt=new Image();menuArt.src='assets/menu/background.png';add(menuArt);
+ const tasks=[...jobs.values()],failures=[];let completed=0,next=0;
+ setStartupProgress(18,'Loading artwork · 0 / '+tasks.length);
+ const worker=async()=>{
+  while(next<tasks.length){
+   const job=tasks[next++];
+   try{await waitForStartupImage(job.img,job.decode);}catch(error){failures.push({error,required:job.required});}
+   completed++;setStartupProgress(18+72*completed/Math.max(1,tasks.length),'Loading artwork · '+completed+' / '+tasks.length);
+  }
+ };
+ await Promise.all(Array.from({length:Math.min(4,tasks.length)},worker));
+ const failed=failures.find(x=>x.required);if(failed)throw failed.error;
+ for(const entry of failures)console.warn('Optional game artwork:',entry.error.message);
+ // Generate all shared sign phases and rank textures outside the live battle loop.
+ setStartupProgress(92,'Preparing battle effects…');
+ await new Promise(resolve=>setTimeout(resolve,0));
+ const surface=document.createElement('canvas');surface.width=surface.height=1;const g=surface.getContext('2d');
+ for(const m of roster){
+  if(m.family==='slime')for(let p=0;p<12;p++)renderSlimeElement(g,m,4,0,0,1,1,(p+.5)*Math.PI*2/12/5);
+  const color=monsterVisualColor(m);rankGlowTexture(color,true);
+ }
+ rankGlowTexture('#111111',true);rankGlowTexture('#ff4820',false);rankGlowTexture('#ffb039',false);rankFogTexture(true);rankFogTexture(false);
+ setStartupProgress(100,'Ready');
+ if(failures.length)console.warn(failures.length+' optional artwork item(s) unavailable; existing fallbacks remain active.');
+}
+async function init(){setStartupProgress(2,'Loading game data…');await loadGameCatalog();setStartupProgress(9,'Loading battlefield data…');stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){if(!images[path]){const projectile=new Image();projectile.src=path;images[path]=projectile;}}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();await prepareStartupAssets();$('home-screen').inert=false;$('game-loading').hidden=true;if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;last=performance.now();requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
@@ -2706,5 +2772,5 @@ function frame(t){
   g.clearRect(0,0,240,240);g.save();g.translate(120,196.8);g.scale(scale,scale);
   if(!still&&u.rankParticles.length===0&&['blighted','mutant'].includes(u.rank)){for(let i=0;i<16;i++){u.rankEmit=0;updateRankParticles(u,.08,size);for(const p of u.rankParticles)p.age=Math.min(p.life*.85,p.age+.035);}}if(!still)updateRankParticles(u,elapsed,size);else if(u.rank==='blighted'&&!u.rankParticles.length){for(let i=0;i<8;i++)u.rankParticles.push({x:Math.sin(i*2.4)*size*.25,y:-size*(.16+(i%4)*.12),vx:0,vy:0,age:.5,life:1,r:size*.12,rear:i%2===0});}else if(u.rank==='mutant'&&!u.rankParticles.length){for(let i=0;i<10;i++)u.rankParticles.push({x:Math.sin(i*2.4)*size*.31,y:-size*(.10+(i%5)*.11),vx:0,vy:0,age:.5,life:1,r:Math.min(1.1,Math.max(.55,size*.007)),color:i%2?'#111111':monsterVisualColor(u.m),rear:false});}if(rearG){renderRankParticles(rearG,u,0,0,size,true);rearG.restore();}else renderRankParticles(g,u,0,0,size,true);renderRankParticles(g,u,0,0,size,false);g.restore();renderSlimeElement(g,u.m,4+idleFrame,0,0,240,240,clock+u.phase);
  }
- }init().catch(e=>{console.error('Monsters Clash startup failed',e);$('status').textContent='Loading failed: '+e.message;const msg=$('startup-message');msg.hidden=false;msg.textContent='Loading failed: '+e.message+' ';const retry=document.createElement('button');retry.textContent='Reload Game';retry.onclick=()=>location.reload();msg.append(retry);});
+ }init().catch(e=>{console.error('Monsters Clash startup failed',e);$('status').textContent='Loading failed: '+e.message;const msg=$('startup-message');msg.hidden=false;msg.textContent='Loading failed: '+e.message;const overlay=$('game-loading');overlay.hidden=false;$('home-screen').inert=true;$('game-loading-status').textContent='Loading failed. '+e.message;const retry=$('game-loading-retry');retry.hidden=false;retry.onclick=()=>location.reload();retry.focus();});
 </script></body></html>
