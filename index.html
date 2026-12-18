@@ -841,7 +841,7 @@ function sheetUrl(m){return m.art?.sheet||m.art?.battle_side;}
 // All elemental atlases have identical alpha masks; no per-frame pixel reads are needed.
 const slimeSignAnchors=[[.425,.478,.659],[.428,.306,.58],[.431,.162,.441],[.425,.378,.613],[.422,.388,.617],[.425,.331,.591],[.422,.428,.636],[.409,.609,.716],[.422,.453,.647],[.419,.347,.592],[.412,.309,.49],[.422,.331,.589],[.425,.397,.621],[.422,.366,.607],[.422,.344,.597],[.425,.369,.608]];
 // Shared small textures: build each sign once per animation phase, then draw an image.
-const slimeSignCache=new Map(),slimeSignBodyOffsets={fire:.061,water:.061,earth:.025,metal:.048,nature:.061,wind:.013};
+const slimeSignCache=new Map(),slimeSignBodyOffsets={fire:.061,water:.061,earth:.025,metal:.048,nature:.061,wind:0};
 function renderSlimeElement(g,m,frame,x,y,w,h,time=0){
  if(m.family!=='slime'||frame===7)return;
  const type=m.art?.element_sign||m.skill?.effect?.element,anchor=slimeSignAnchors[frame];if(!anchor||!type)return;
@@ -863,7 +863,7 @@ function paintSlimeSign(g,type,osc){
  const fill=(color,outline)=>{g.fillStyle=color;g.fill();if(outline){g.strokeStyle=outline;g.stroke();}};
  const line=(color,width,points)=>{g.beginPath();points.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.strokeStyle=color;g.lineWidth=width;g.stroke();};
  if(type==='fire'){
-  g.scale(1+.045*osc,1+.075*osc);
+  g.scale(.70*(1+.045*osc),1+.075*osc);
   g.beginPath();g.moveTo(-.061,.015);g.bezierCurveTo(-.106,-.021,-.043,-.07,-.051,-.105);g.bezierCurveTo(-.011,-.085,-.013,-.12,.014,-.145);g.bezierCurveTo(.012,-.085,.077,-.073,.077,-.028);g.quadraticCurveTo(.079,.022,-.061,.015);g.closePath();fill('#ed5726','#81311c');
   g.beginPath();g.moveTo(-.034,.009);g.quadraticCurveTo(-.052,-.02,.002,-.071);g.quadraticCurveTo(.003,-.038,.033,-.051);g.quadraticCurveTo(.068,.012,-.034,.009);g.closePath();fill('#ffd05a');
  }else if(type==='water'){
@@ -885,16 +885,21 @@ function paintSlimeSign(g,type,osc){
  }else if(type==='lightning'){
   g.beginPath();g.moveTo(.015,-.10);g.lineTo(-.067,.018);g.lineTo(-.004,.016);g.lineTo(-.032,.10);g.lineTo(.077,-.029);g.lineTo(.015,-.028);g.closePath();fill(osc>.1?'#fff6b1':'#ffe05c','#986313');
  }else if(type==='dark'){
-  g.beginPath();g.moveTo(.047,-.085);g.bezierCurveTo(-.104,-.083,-.107,.092,.048,.080);g.bezierCurveTo(-.022,.046,-.022,-.04,.047,-.085);g.closePath();fill('#282039','#b88cdb');
+  // A clear silver-lavender crescent moon, paired with Light Slime's sun.
+  g.beginPath();g.moveTo(.039,-.082);g.bezierCurveTo(-.100,-.110,-.119,.067,-.005,.087);g.quadraticCurveTo(.035,.092,.062,.066);g.bezierCurveTo(-.027,.067,-.061,-.039,.039,-.082);g.closePath();fill('#e3d5fa','#493461');
  }else if(type==='light'){
-  const r=.078+.007*osc;g.beginPath();g.moveTo(0,-r);g.quadraticCurveTo(.017,-.017,r,0);g.quadraticCurveTo(.017,.017,0,r);g.quadraticCurveTo(-.017,.017,-r,0);g.quadraticCurveTo(-.017,-.017,0,-r);g.closePath();fill('#fffbe8','#b38b31');
+  // A round golden sun with eight short, distinct rays.
+  const r=.048+.003*osc;for(let i=0;i<8;i++){const a=i*Math.PI/4,inner=.063,outer=.091+.003*osc;const pts=[[Math.cos(a)*inner,Math.sin(a)*inner],[Math.cos(a)*outer,Math.sin(a)*outer]];line('#a47521',.020,pts);line('#ffdc68',.011,pts);}
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);fill('#ffe48e','#a47521');g.beginPath();g.arc(-.012,-.013,r*.42,0,Math.PI*2);fill('#fff5ca');
  }else if(type==='nature'){
   line('#3f7835',.014,[[0,.025],[0,-.062],[.02,-.09]]);
   g.beginPath();g.moveTo(0,-.048);g.quadraticCurveTo(-.093,-.03,-.091,-.109);g.quadraticCurveTo(-.018,-.125,0,-.048);g.closePath();fill('#82b94d','#365d2c');
   g.beginPath();g.moveTo(0,-.063);g.quadraticCurveTo(.004,-.149,.084,-.123);g.quadraticCurveTo(.098,-.061,0,-.063);g.closePath();fill('#a4d365','#365d2c');
   line('#d5e8a0',.006,[[.012,-.077],[.067,-.113]]);
  }else if(type==='wind'){
-  for(let i=0;i<2;i++){g.beginPath();g.moveTo(-.091,-.043+i*.068);g.bezierCurveTo(-.032,-.071+i*.068,.095,-.083+i*.068,.084,-.018+i*.068);g.quadraticCurveTo(.065,.007+i*.068,.037,-.017+i*.068);g.strokeStyle=i?'#e9fff4':'#effffa';g.lineWidth=.014;g.stroke();}
+  // A miniature tornado: broad upper coil tapering into a narrow curved tail.
+  g.beginPath();g.moveTo(-.088,-.068);g.bezierCurveTo(-.061,-.102,.085,-.106,.092,-.068);g.bezierCurveTo(.099,-.038,-.090,-.049,-.074,-.016);g.bezierCurveTo(-.058,.011,.065,-.014,.056,.017);g.bezierCurveTo(.047,.041,-.029,.028,-.022,.055);g.quadraticCurveTo(-.017,.078,.016,.084);
+  g.strokeStyle='#387b70';g.lineWidth=.024;g.stroke();g.strokeStyle='#e9fff3';g.lineWidth=.013;g.stroke();
  }
  g.restore();
 }
