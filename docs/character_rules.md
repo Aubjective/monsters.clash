@@ -112,3 +112,5 @@ Twin Orbs artwork: Light and Dark are shaded spheres with independently rotating
 Twin Orbs palette refinement: both use identical spherical shading, texture geometry and size. Light is luminous pearl-white with warm gold shadows; Dark is obsidian-black with violet highlights. Spin, cached frame count and combat behavior remain unchanged.
 
 Dualis artwork pass v2: Mossguard is the style reference for clean hand-painted fantasy contours, broad highlights and consistent anatomy. The revised transparent 4×4 WebP retains the existing pose order and 320px cells; all 16 poses align to local ground y=298. Tongue-mouth anchors are recalibrated for frames 9 and 10. The original sheet remains available in repository history. Orb, tongue, and impact effects remain separately rendered; combat stats and skill timing unchanged.
+
+Dualis minor art refinement v3: use thinner, locally coloured contours while retaining V2's character identity, pose mapping, 320px cells, ground anchor and tongue-mouth anchors. V2 stays available for comparison. Slimes retain their soft material-coloured boundaries under the shared artwork standard.
