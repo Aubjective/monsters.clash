@@ -841,19 +841,22 @@ function sheetUrl(m){return m.art?.sheet||m.art?.battle_side;}
 // All elemental atlases have identical alpha masks; no per-frame pixel reads are needed.
 const slimeSignAnchors=[[.425,.478,.659],[.428,.306,.58],[.431,.162,.441],[.425,.378,.613],[.422,.388,.617],[.425,.331,.591],[.422,.428,.636],[.409,.609,.716],[.422,.453,.647],[.419,.347,.592],[.412,.309,.49],[.422,.331,.589],[.425,.397,.621],[.422,.366,.607],[.422,.344,.597],[.425,.369,.608]];
 // Shared small textures: build each sign once per animation phase, then draw an image.
-const slimeSignCache=new Map();
+const slimeSignCache=new Map(),slimeSignBodyOffsets={fire:.061,water:.061,earth:.025,metal:.048,nature:.061,wind:.013};
 function renderSlimeElement(g,m,frame,x,y,w,h,time=0){
  if(m.family!=='slime'||frame===7)return;
  const type=m.art?.element_sign||m.skill?.effect?.element,anchor=slimeSignAnchors[frame];if(!anchor||!type)return;
- const head=['fire','earth','metal','nature'].includes(type),animated=['fire','water','light','lightning'].includes(type);
+ const animated=['fire','water','light','lightning'].includes(type);
  const phases=12,phase=animated&&!reducedRankMotion?.matches?Math.floor((((time*5)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*phases):0;
  const key=type+'|'+phase;let tile=slimeSignCache.get(key);
  if(!tile){
   tile=document.createElement('canvas');tile.width=tile.height=128;
   const p=tile.getContext('2d');p.translate(64,64);p.scale(400,400);paintSlimeSign(p,type,Math.sin(phase/phases*Math.PI*2));slimeSignCache.set(key,tile);
  }
- const [ax,top,body]=anchor,tw=w*.32,th=h*.32;
- g.save();g.filter='none';g.drawImage(tile,x+w*ax-tw/2,y+h*(head?top:body)-th/2,tw,th);g.restore();
+ // Centre every element on the gel body, like the Ice Slime crystal. Signs originally
+ // shaped as head ornaments extend upwards in their texture, so offset their art centre.
+ const [ax,,body]=anchor,offset=slimeSignBodyOffsets[type]||0;
+ const tw=w*.32,th=h*.32;
+ g.save();g.filter='none';g.drawImage(tile,x+w*ax-tw/2,y+h*(body+offset)-th/2,tw,th);g.restore();
 }
 function paintSlimeSign(g,type,osc){
  g.save();g.lineJoin='round';g.lineCap='round';g.lineWidth=.009;
