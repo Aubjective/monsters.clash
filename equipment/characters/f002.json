@@ -25,8 +25,8 @@
   "ability": "Titan Stomp",
   "movement": "walk",
   "upgrades": {
-    "attack": {
-      "label": "Axe damage",
+    "character_physical_attack": {
+      "label": "Physical ATK",
       "step": 0.1,
       "cost": 75
     },
@@ -59,6 +59,16 @@
       "label": "Axe reach",
       "step": 4,
       "cost": 80
+    },
+    "character_movement": {
+      "label": "Movement speed",
+      "step": 0.03,
+      "cost": 75
+    },
+    "character_cooldown": {
+      "label": "Cooldown reduction",
+      "step": 3,
+      "cost": 90
     }
   },
   "def": 24,

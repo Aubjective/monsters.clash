@@ -92,10 +92,20 @@
     "damage_per_second": 9
   },
   "upgrades": {
-    "attack": {
-      "label": "Physical & magical ATK",
+    "character_physical_attack": {
+      "label": "Physical ATK",
       "step": 0.1,
       "cost": 75
+    },
+    "character_magical_attack": {
+      "label": "Magical ATK",
+      "step": 0.1,
+      "cost": 75
+    },
+    "character_secondary_range": {
+      "label": "Orb range",
+      "step": 5,
+      "cost": 80
     },
     "character_hp": {
       "label": "Maximum HP",
@@ -126,6 +136,16 @@
       "label": "Tongue reach",
       "step": 4,
       "cost": 80
+    },
+    "character_movement": {
+      "label": "Movement speed",
+      "step": 0.03,
+      "cost": 75
+    },
+    "character_cooldown": {
+      "label": "Cooldown reduction",
+      "step": 3,
+      "cost": 90
     }
   },
   "skill_catalog": [
@@ -206,7 +226,8 @@
       "range": 340,
       "interval": 1.5,
       "min_interval": 0.45,
-      "projectile_seconds": 0.24
+      "projectile_seconds": 0.24,
+      "maximum_range": 430
     },
     "devour": {
       "threshold": 0.15,
