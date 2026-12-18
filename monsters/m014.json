@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "id": "m014",
+  "name": "Earth Slime",
+  "family": "slime",
+  "description": "A basic earth-aligned slime with a flexible body and elemental spit.",
+  "rarity": "common",
+  "element": "earth",
+  "elemental": {
+    "primary": "earth",
+    "secondary": null,
+    "resistances": {},
+    "status_immunities": [],
+    "stage_affinity_enabled": true
+  },
+  "combat_position": "melee",
+  "role": "basic",
+  "unlock": {
+    "method": "purchase",
+    "initially_unlocked": false,
+    "gold_cost": 100,
+    "diamond_cost": 0
+  },
+  "growth": {
+    "level": 1,
+    "max_level": 20,
+    "hp_per_level_pct": 0.05,
+    "damage_per_level_pct": 0.035,
+    "defense_per_level_pct": 0.02
+  },
+  "stats": {
+    "hp": 180,
+    "str": 10,
+    "agi": 9,
+    "int": 15,
+    "vit": 9,
+    "def": 3,
+    "res": 3,
+    "move_speed": 26
+  },
+  "deployment": {
+    "cooldown_seconds": 5,
+    "max_active_copies": 4,
+    "summon_power_cost": 6
+  },
+  "trait": {
+    "id": "amorphous_body",
+    "name": "Amorphous Body",
+    "type": "physical_damage_resistance",
+    "value": 0.25,
+    "description": "Receives 25% less physical damage."
+  },
+  "passive": {
+    "id": "impact_absorption",
+    "name": "Impact Absorption",
+    "type": "impact_absorption",
+    "value": 0.15,
+    "description": "15% chance to completely absorb a normal attack."
+  },
+  "attack": {
+    "name": "Bounce",
+    "type": "melee",
+    "damage_type": "physical",
+    "element": "",
+    "base_damage": 10,
+    "range": 30,
+    "interval_seconds": 1.5,
+    "targeting": "nearest_enemy",
+    "area_radius": 0,
+    "target_layers": [
+      "ground",
+      "low_air"
+    ],
+    "visual": "slime_bounce"
+  },
+  "skill": {
+    "id": "earth_spit",
+    "name": "Earth Spit",
+    "description": "Deals physical Earth damage.",
+    "cooldown_seconds": 8,
+    "trigger": "automatic",
+    "effect": {
+      "type": "projectile",
+      "damage": 15,
+      "damage_type": "physical",
+      "element": "earth",
+      "range": 135,
+      "projectile_speed": 260,
+      "projectile_length": 25,
+      "projectile_shape": "slime_glob",
+      "visual": "monster_projectile",
+      "target_layers": [
+        "ground",
+        "air"
+      ],
+      "emission_anchor": {
+        "x": 0.22,
+        "y": -0.35
+      }
+    }
+  },
+  "ai": {
+    "locomotion": "hop",
+    "elevation": "ground",
+    "advance_direction": "toward_enemy_base",
+    "stop_at_attack_range": true,
+    "retarget": "nearest",
+    "can_attack_base": true
+  },
+  "animation": {
+    "mode": "sprite_sheet_4x4",
+    "idle": {
+      "motion": "breath",
+      "cycle_ms": 1700
+    },
+    "move": {
+      "motion": "hop",
+      "cycle_ms": 750
+    },
+    "attack": {
+      "motion": "bounce",
+      "duration_ms": 420
+    },
+    "hit": {
+      "motion": "flash_recoil",
+      "duration_ms": 180
+    },
+    "death": {
+      "motion": "fade_shrink",
+      "duration_ms": 400
+    },
+    "direction": {
+      "ally": "right",
+      "enemy": "left",
+      "mirror_allowed": true
+    },
+    "rows": {
+      "move": 0,
+      "reaction": 1,
+      "attack": 2,
+      "skill": 3
+    },
+    "frames": {
+      "move": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "idle": [
+        4,
+        5
+      ],
+      "hit": [
+        6
+      ],
+      "death": [
+        7
+      ],
+      "attack": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "skill": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "skill": {
+      "motion": "spit",
+      "duration_ms": 500
+    }
+  },
+  "art": {
+    "status": "ready",
+    "sheet": "assets/monsters/slimes/slime-sheet.webp",
+    "master_sheet": "assets/monsters/slimes/slime-sheet.webp",
+    "palette": "#987040",
+    "primary_color": "#987040",
+    "background": "transparent",
+    "sheet_columns": 4,
+    "sheet_rows": 4,
+    "ground_anchor": 0.81875
+  },
+  "notes": "Shared normalized 1280×1280 WebP atlas, 320×320 cells. Elemental palette and effects rendered in Canvas. Stats and costs provisional; battle testing pending."
+}

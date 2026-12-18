@@ -50,6 +50,11 @@
       "id": "healing_presence",
       "name": "Healing Presence",
       "type": "healing_received_ally_bonus"
+    },
+    {
+      "id": "impact_absorption",
+      "name": "Impact Absorption",
+      "type": "impact_absorption"
     }
   ]
 }
