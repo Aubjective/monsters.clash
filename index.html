@@ -618,9 +618,10 @@ async function loadGameCatalog(){
  specialBosses=(await Promise.all((index.special_boss_ids||[]).map(id=>fetch('monsters/'+encodeURIComponent(id)+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)))).filter(Boolean);
  for(const m of [...catalog,...specialBosses])for(const [key,library] of [['trait',traitLibrary.traits],['passive',passiveLibrary.passives]]){const def=library.find(d=>d.id===m[key]?.id);if(def)m[key]={...m[key],name:def.name,type:def.type};}
  roster=catalog.filter(m=>m.art?.status==='ready'&&m.art?.sheet); for(const m of specialBosses){const img=new Image();img.src=sheetUrl(m);images[m.id]=img;}
- loadProfile(roster.filter(m=>m.unlock?.initially_unlocked===true).map(m=>m.id));
+ progression.starter_enemy_rounds=Math.max(0,Math.floor(Number(index.starter_enemy_rounds)||0));
+ const initiallyOwned=roster.filter(m=>m.unlock?.initially_unlocked===true).map(m=>m.id),starterDeck=(index.default_deck||[]).filter(id=>initiallyOwned.includes(id));loadProfile(initiallyOwned,starterDeck.length?starterDeck:initiallyOwned);
  team=profile.team.filter(id=>owns(id)&&roster.some(m=>m.id===id)).slice(0,progression.testing_mode===true?progression.team.max_slots:profile.teamSlots);
- if(team.length===0)team=roster.slice(0,progression.testing_mode===true?progression.team.max_slots:profile.teamSlots).filter(m=>owns(m.id)).map(m=>m.id);
+ if(team.length===0)team=roster.filter(m=>owns(m.id)).slice(0,progression.testing_mode===true?progression.team.max_slots:profile.teamSlots).map(m=>m.id);
  profile.team=team.slice();storeProfile();refreshCoinDisplays();
  selectEquipment();
  for(const [id,selector] of [['m001','.lobby-moss'],['m002','.lobby-cinder'],['m004','.lobby-elite'],['m003','.lobby-boss'],['m005','.lobby-minion-one'],['m009','.lobby-bloodwing']]){
@@ -880,12 +881,12 @@ function showResult(){
 let progression;
 function storeProfile(){try{localStorage.setItem(progression.testing_mode===true?PROFILE_KEY+'-test':PROFILE_KEY,JSON.stringify(profile));}catch(e){}}
 
-function loadProfile(defaults){
+function loadProfile(defaults,starterDeck=defaults){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem(progression.testing_mode===true?PROFILE_KEY+'-test':PROFILE_KEY)||'null')}catch(e){}
  profile={
-  owned:[...new Set([...defaults,...(Array.isArray(saved?.owned)?saved.owned:[])])],
-  encountered:[...new Set([...defaults,...(Array.isArray(saved?.encountered)?saved.encountered:[])])],
+  owned:[...new Set(Array.isArray(saved?.owned)&&saved.owned.length?saved.owned:defaults)],
+  encountered:[...new Set([...(Array.isArray(saved?.owned)&&saved.owned.length?saved.owned:defaults),...(Array.isArray(saved?.encountered)?saved.encountered:[])])],
   variantEncountered:saved?.variantEncountered||{},variantOwned:saved?.variantOwned||{},essences:saved?.essences||{},variantFailures:saved?.variantFailures||{},variantSelection:saved?.variantSelection||{},
    eliteEncountered:Array.isArray(saved?.eliteEncountered)?[...new Set(saved.eliteEncountered)]:[],bossEncountered:Array.isArray(saved?.bossEncountered)?[...new Set(saved.bossEncountered)]:[],
   xp:Math.max(0,Math.min(progression.player.max_level*100000,Math.floor(Number(saved?.xp)||0))),
@@ -899,7 +900,7 @@ function loadProfile(defaults){
   records:{...Object.fromEntries(['normal','elite','boss','summoned','started','won','lost','abandoned','highestRound','flames','seconds','goldEarned'].map(k=>[k,Math.max(0,Number(saved?.records?.[k])||0)])),monsters:Object.fromEntries(Object.entries(saved?.records?.monsters||{}).filter(([id,v])=>/^[a-zA-Z0-9_-]+$/.test(id)&&v&&typeof v==='object').map(([id,v])=>[id,Object.fromEntries(['normal','elite','boss'].map(k=>[k,Math.max(0,Math.floor(Number(v[k])||0))]))]))},
   coins:Math.max(0,Math.floor(Number(saved?.coins)||0)),diamonds:Math.max(0,Math.floor(Number(saved?.diamonds)||0)),
   teamSlots:Math.min(progression.team.max_slots,Math.max(progression.team.starting_slots,Math.floor(Number(saved?.teamSlots)||progression.team.starting_slots))),
-  team:Array.isArray(saved?.team)?[...new Set(saved.team)]:defaults.slice(),
+  team:Array.isArray(saved?.team)?[...new Set(saved.team)]:starterDeck.slice(),
   characters:[...new Set(['f002',...(Array.isArray(saved?.characters??saved?.towers)?(saved.characters??saved.towers):[])])].filter(id=>characterRegistry.characters.some(c=>c.id===id)),character:characterRegistry.characters.some(c=>c.id===(saved?.character??saved?.tower))?(saved.character??saved.tower):characterRegistry.default_characters.ally,
   shields:[...new Set([characterRegistry.default_shield,...(Array.isArray(saved?.shields)?saved.shields:[])])],shield:typeof saved?.shield==='string'?saved.shield:characterRegistry.default_shield,
   drones:[...new Set([characterRegistry.default_drone,...(Array.isArray(saved?.drones)?saved.drones:[])])],drone:typeof saved?.drone==='string'?saved.drone:characterRegistry.default_drone,
@@ -1251,7 +1252,7 @@ function reset(){
  cooldowns={ally:{},enemy:{}};enemyTimer=2;
  towerCooldowns.ally=1;
  towerLayout.ground=402;towerAttackAnims.ally=0;state.titanAnim=null;state.flameRemaining=0;state.flameCooldown=state.skillCD.stomp;state.flameTick=0;state.guardianTilt=0;state.guardianRecoil=0;state.guardianFacing=1;state.guardianFlameAngle=0;state.guardianTarget=null;state.retreatUsed=0;state.retreatClear=0;towerProjectiles=[];chargeEffects=[];unitSerial=0;
- state.enemyRoster=roster.filter(m=>window.MonstersClashEnvironment?.matchesElement(m));if(!state.enemyRoster.length)state.enemyRoster=roster.slice();else{const other=roster.filter(m=>!state.enemyRoster.includes(m));if(other.length)state.enemyRoster.push(other[Math.floor(Math.random()*other.length)]);}
+ const basicPool=roster.filter(m=>m.family==='slime'),enemyPool=run.battle<=progression.starter_enemy_rounds&&basicPool.length?basicPool:roster;state.enemyRoster=enemyPool.filter(m=>window.MonstersClashEnvironment?.matchesElement(m));if(!state.enemyRoster.length)state.enemyRoster=enemyPool.slice();else{const other=enemyPool.filter(m=>!state.enemyRoster.includes(m));if(other.length)state.enemyRoster.push(other[Math.floor(Math.random()*other.length)]);}
  const finalPool=specialBosses.filter(m=>(m.rank||'boss')===state.finalRank&&m.art?.status==='ready'&&m.art?.sheet);state.finalMonster=finalPool.length?finalPool[Math.floor(Math.random()*finalPool.length)]:null;if(!state.finalMonster)state.finalRank=null;
  $('monster-click-info').hidden=true;$('battle-bag-panel').hidden=true;$('battle-bag-toggle').setAttribute('aria-expanded','false');$('gear-detail').hidden=true;document.querySelector('.battle-sidebar').append($('gear-detail'));$('gear-detail').dataset.kind='';document.querySelectorAll('.battle-sidebar [aria-controls="gear-detail"]').forEach(b=>b.setAttribute('aria-expanded','false'));
  $('run-results').classList.add('preparing');$('run-results').hidden=false;$('run-results').scrollTop=0;$('prep-panel').hidden=false;$('result-heading').textContent='Battle Preparation';$('result-stage').textContent='Stage '+run.battle;
