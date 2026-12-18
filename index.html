@@ -667,6 +667,39 @@ function renderRankParticles(ctx,u,x0,y0,size,rear){
      }}
  ctx.restore();
 }
+// Compact letter ornaments for battle rank labels; never attach decorations to the health bar.
+function renderFormLabel(g,u,y,teamColor){
+ const rank=u.rank,custom=['evolved','mutant','blighted'].includes(rank),label=u.nightBoost&&rank==='blighted'?'BLIGHTED ↑':rank.toUpperCase(),x=u.x;
+ g.save();g.font='bold 11px sans-serif';g.textAlign='left';g.textBaseline='alphabetic';g.lineJoin='round';g.lineCap='round';
+ const width=g.measureText(label).width,left=x-width/2,top=y-8,first=g.measureText(label[0]).width,last=left+g.measureText(label.slice(0,-1)).width;
+ let color=teamColor,outline='#101722';
+ if(rank==='evolved'){color='#dcf4bd';outline='#233b2f';}
+ if(rank==='mutant'){color='#f0b089';outline='#342120';}
+ if(rank==='blighted'){color='#c8bedb';outline='#180f23';
+  const t=reducedRankMotion?.matches?0:state.time;
+  // Small drifting wisps behind the letters, not over their readable centres.
+  for(let i=0;i<5;i++){const px=left+width*(i+.5)/5+Math.sin(t*1.6+i*2.1)*3,py=y-3+Math.cos(t*.9+i)*2,r=7+Math.sin(i+t)*1.2,smoke=g.createRadialGradient(px,py,0,px,py,r);smoke.addColorStop(0,'rgba(9,6,15,.85)');smoke.addColorStop(1,'rgba(9,6,15,0)');g.fillStyle=smoke;g.fillRect(px-r,py-r,r*2,r*2);}
+ }
+ g.lineWidth=2.8;g.strokeStyle=outline;g.strokeText(label,left,y);
+ if(custom){
+  g.fillStyle=color;g.strokeStyle=outline;g.lineWidth=1.25;
+  const ornament=draw=>{g.beginPath();draw();g.closePath();g.stroke();g.fill();};
+  if(rank==='mutant'){
+   // Both horns sprout from the upper stems of the first letter M.
+   const a=left+1.15,b=left+first-1.15;
+   ornament(()=>{g.moveTo(a,top+1);g.quadraticCurveTo(a-3.8,top-1.5,a-3,top-6.5);g.quadraticCurveTo(a-.7,top-3.4,a+1.8,top-.1);});
+   ornament(()=>{g.moveTo(b,top+1);g.quadraticCurveTo(b+3.8,top-1.5,b+3,top-6.5);g.quadraticCurveTo(b+.7,top-3.4,b-1.8,top-.1);});
+  }else if(rank==='evolved'){
+   // E and D rise into two tapered ascension crests.
+   const a=left+.9,b=last+g.measureText('D').width-.9;
+   for(const [p,dir] of [[a,-1],[b,1]])ornament(()=>{g.moveTo(p,top+2.6);g.quadraticCurveTo(p+dir*3.7,top-1.2,p+dir*4.2,top-6);g.quadraticCurveTo(p+dir*.3,top-4.1,p-dir*1.7,top+.1);});
+  }else if(rank==='blighted'){
+   // Jagged decay extends from the lower letter strokes.
+   for(const i of [0,2,4,6]){const p=left+g.measureText('BLIGHTED'.slice(0,i)).width+1.5;ornament(()=>{g.moveTo(p,y-1.5);g.lineTo(p+2.4,y-1.4);g.quadraticCurveTo(p+1.6,y+1.2,p+.4,y+4+(i%3)*.6);g.quadraticCurveTo(p-.2,y+1,p,y-1.5);});}
+  }
+ }
+ g.fillStyle=color;g.fillText(label,left,y);g.restore();
+}
 function rankFilter(rank,time,m){
  if(rank==='mutant')return 'brightness(0.68) saturate(1.12)';
  if(rank==='evolved')return 'none';
@@ -2146,10 +2179,10 @@ function draw(){
    ctx.beginPath();ctx.roundRect(x-2,barY-2,w+4,hpH+4,3);ctx.fill();ctx.stroke();
    if(ratio>0){const grad=ctx.createLinearGradient(0,barY,0,barY+hpH);grad.addColorStop(0,u.side>0?'#a2ecff':'#ffad99');grad.addColorStop(1,u.side>0?'#278ecb':'#bd343f');ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,barY,w*ratio,hpH,2);ctx.fill();}
    if(u.rank==='blighted'){ctx.save();ctx.beginPath();ctx.roundRect(x-4,barY-5,w+8,hpH+10,5);ctx.clip();for(let j=0;j<7;j++){const px=x+(j+.5)*w/7+Math.sin(state.time*1.5+j*2)*5,py=barY+hpH*.5+Math.cos(state.time*1.1+j)*4,r=10+Math.sin(j+state.time)*3,g=ctx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(3,3,8,.72)');g.addColorStop(1,'rgba(3,3,8,0)');ctx.fillStyle=g;ctx.fillRect(px-r,py-r,r*2,r*2);}ctx.restore();}
-    if(u.rank==='mutant'){ctx.save();ctx.strokeStyle=monsterVisualColor(u.m);ctx.lineWidth=1.1;for(const dir of [-1,1]){const bx=u.x+dir*(w/2+2),by=barY+hpH*.5;ctx.fillStyle='#151019';ctx.beginPath();ctx.moveTo(bx,by+3);ctx.lineTo(bx+dir*7,by-9);ctx.lineTo(bx+dir*2,by-1);ctx.closePath();ctx.fill();ctx.stroke();}ctx.restore();}
+
     if(u.shield>0&&u.shieldTime>0){ctx.fillStyle='#a4f4cc';ctx.fillRect(x,barY+hpH+4,w*Math.min(1,u.shield/u.maxhp),2);}
-   if(ranked){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.strokeText((u.nightBoost?'BLIGHTED ↑':u.rank.toUpperCase()),u.x,barY-25);ctx.fillStyle=edge;ctx.fillText((u.nightBoost?'BLIGHTED ↑':u.rank.toUpperCase()),u.x,barY-25);}if(u.berserkAge!=null){ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#24130e';ctx.lineWidth=3;ctx.strokeText('BERSERK',u.x,barY-7);ctx.fillStyle='#ffb462';ctx.fillText('BERSERK',u.x,barY-7);}
-   if(u.mood){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.fillStyle=u.mood.color;ctx.strokeText(u.mood.label,u.x,barY-(ranked?35:21));ctx.fillText(u.mood.label,u.x,barY-(ranked?35:21));}
+   if(ranked)renderFormLabel(ctx,u,barY-25,edge);if(u.berserkAge!=null){ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#24130e';ctx.lineWidth=3;ctx.strokeText('BERSERK',u.x,barY-7);ctx.fillStyle='#ffb462';ctx.fillText('BERSERK',u.x,barY-7);}
+   if(u.mood){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.fillStyle=u.mood.color;ctx.strokeText(u.mood.label,u.x,barY-(ranked?45:21));ctx.fillText(u.mood.label,u.x,barY-(ranked?45:21));}
    ctx.restore();window.MonstersClashEnvironment?.renderIndicators(ctx,u,barY);ctx.restore();
  }
  if(!state.portalUnlocked){ctx.save();ctx.translate(towerLayout.x,0);ctx.scale(actorRatio,1);ctx.translate(-towerLayout.x,0);CharacterUpgrades.renderHealth(ctx,towerLayout.x,towerLayout.hpY,state.allyBase,CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,state.towerShield,hpBarImage,characterConfigs.ally.hp_bar_fill);ctx.restore();}
