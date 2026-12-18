@@ -2088,10 +2088,10 @@ function drawDualEffects(ctx){
  for(let i=0;i<2;i++){const angle=t*(characterConfigs.ally.skill_progression.twin_orbs.orbit_speed||.8)+i*Math.PI,hx=pose.x+Math.cos(angle)*h*.22,hy=pose.y-pose.lift-h*.81+Math.sin(angle)*h*.08;let x=hx,y=hy,r=h*.058;
  if(a?.id==='twin_comets'||a?.id==='celestial_descent'){
   const ultimate=a.id==='celestial_descent',rules=characterConfigs.ally.skill_progression[a.id],seq=rules.sequence[i],age=a.age,chargeTime=ultimate?rules.charge_seconds:Math.min(.32,seq.launch),big=ultimate?5.5:1.95;
-  const chargeX=ultimate?a.originX-facing*h*(i?.40:.22):a.originX,chargeY=ultimate?a.originY-h*(i?1.22:1.08):a.originY-h*(i?.60:.76);
-  const destX=ultimate?a.targetX:a.endX,destY=ultimate?a.targetY-25:chargeY,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+  const chargeX=ultimate?a.originX-facing*h*(.12+i*.70):a.originX,chargeY=ultimate?a.originY-h*1.20:a.originY-h*(i?.60:.76);
+  const destX=ultimate?a.targetX:a.endX,destY=ultimate?a.targetY-h*.058*big*.86:chargeY,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
   const flightAt=when=>{if(when<seq.launch){const q=ease(when/chargeTime);return {x:lerp(hx,chargeX,q),y:lerp(hy,chargeY,q),mult:lerp(1,big,q),travel:false};}
-  if(when<seq.impact){const q=clamp((when-seq.launch)/(seq.impact-seq.launch));return {x:lerp(chargeX,destX,ultimate?ease(q):q),y:ultimate?lerp(chargeY,destY,q*q)-Math.sin(Math.PI*q)*h*.30:chargeY,mult:big,travel:true};}
+  if(when<seq.impact){const q=clamp((when-seq.launch)/(seq.impact-seq.launch));if(ultimate){const horizontal=rules.horizontal_fraction||.58;if(q<horizontal)return {x:lerp(chargeX,destX,ease(q/horizontal)),y:chargeY,mult:big,travel:true};const drop=clamp((q-horizontal)/(1-horizontal));return {x:destX,y:lerp(chargeY,destY,drop*drop),mult:big,travel:true};}return {x:lerp(chargeX,destX,q),y:chargeY,mult:big,travel:true};}
   const q=ease((when-seq.impact)/(seq.return_end-seq.impact));return {x:lerp(destX,hx,q),y:lerp(destY,hy,q)-(ultimate?Math.sin(q*Math.PI)*h*.20:0),mult:lerp(big,1,q),travel:q<1};};
   const pos=flightAt(age);x=pos.x;y=pos.y;r*=pos.mult;
   if(pos.travel){ctx.save();const from=age>=seq.impact?seq.impact:seq.launch;for(let n=4;n>=1;n--){const trailAge=age-n*.045;if(trailAge<from)continue;const trail=flightAt(trailAge);ctx.globalAlpha=(5-n)*.075;drawDualOrb(ctx,i,trail.x,trail.y,r*(1-n*.12));}ctx.restore();}
