@@ -86,3 +86,7 @@ Update original modules/configurations only; keep a restore point, preserve prog
 ## Shared combat stat catalogue
 
 The same ordered combat stat definitions are used in character profiles, battle detail, and BP upgrades. Missing or non-applicable mechanics always appear as N/A; unsupported upgrades are disabled. Physical and magical attack are independent scaling channels. The shared attack-speed and penetration upgrades apply to both attacks, with their existing caps; secondary attack range is independently upgradeable where configured. Movement speed is upgradeable within the existing 50% combined AGI/gear/BP bonus cap. Active skill cooldown reduction is separately upgradeable (3 percentage points per level, 30% cap, and each ability's minimum cooldown remains enforced). Passive cooldowns are unaffected. Crit, extra projectiles and stun values/grades only apply where supported by the character. Existing primary attack upgrade keys migrate to the appropriate typed stat.
+
+### Dualis animation pacing
+
+Regular hops use a 1.30-second crouch/launch/air/landing cycle with eased ground distance and a short rest, at 8 world units/second before movement upgrades. Leaping Slam uses a 1.8-second animation. Light/Dark orbs launch alternately at half the effective per-orb interval; base interval 2.6 seconds per orb, hard minimum 1.4 seconds, 0.55 seconds each way, and slower orbit speed. AGI and attack-speed upgrades still apply; their damage is unchanged.
