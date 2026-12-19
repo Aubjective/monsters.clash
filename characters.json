@@ -111,16 +111,17 @@
     }
   ],
   "mechanical_limits": {
-    "minimum_attack_interval_seconds": 0.35,
-    "maximum_penetration_pct": 50,
+    "minimum_attack_interval_seconds": 0.2,
+    "maximum_penetration_pct": 75,
     "maximum_character_projectiles": 5,
     "maximum_stun_seconds": 1,
     "minimum_shield_recovery_seconds": 2,
     "minimum_generator_interval_seconds": 2,
     "maximum_shield_attack_range": 180,
-    "maximum_character_cooldown_reduction_pct": 30,
+    "maximum_character_cooldown_reduction_pct": 50,
     "maximum_character_critical_chance_pct": 75,
-    "maximum_character_critical_damage_pct": 250
+    "maximum_character_critical_damage_pct": 300,
+    "maximum_damage_reduction_pct": 80
   },
   "archived_characters": [
     "f002",
