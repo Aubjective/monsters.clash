@@ -652,12 +652,5 @@
   "sustain_caps": {
     "lifesteal": 0.5,
     "spellvamp": 0.5
-  },
-  "slime_outline": {
-    "enabled": true,
-    "width_ratio": 0.01,
-    "colour_multiplier": 0.58,
-    "opacity": 0.88,
-    "cache_version": 1
   }
 }
