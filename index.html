@@ -836,58 +836,7 @@ function monsterFrame(u){
  if(!f&&!['fly','float'].includes(u.m.ai.locomotion))return idle[0];
  return idle[Math.floor(state.time*1000/(u.m.animation?.idle?.cycle_ms||1428)*idle.length+u.phase)%idle.length];
 }
-const slimeOutlineUrls=new Map();
-let slimeOutlineCache=null;
-function slimeOutlineKey(m){
- const q=progression.slime_outline,u=new URL(m.art.sheet,document.baseURI);
- u.searchParams.set('mc_outline',JSON.stringify([q.cache_version||1,q.width_ratio,q.colour_multiplier,q.opacity,m.art.primary_color]));return u.href;
-}
-// Restore the pre-generated WebP before requesting original slime artwork.
-async function restoreSlimeOutlines(){
- if(!progression.slime_outline?.enabled||!window.caches)return;
- try{slimeOutlineCache=await caches.open('monsters-clash-slime-outlines-v1');}catch(e){return;}
- const slimes=roster.filter(m=>m.family==='slime'),keys=new Set(slimes.map(slimeOutlineKey));let next=0;
- const worker=async()=>{
-  while(next<slimes.length){
-   const m=slimes[next++],key=slimeOutlineKey(m);let url;
-   try{
-    const cached=await slimeOutlineCache.match(key);if(!cached)continue;
-    const blob=await cached.blob();if(!blob.size||!blob.type.startsWith('image/'))throw Error('Invalid cached outline');
-    url=URL.createObjectURL(blob);const img=new Image();img.src=url;await waitForStartupImage(img,false);
-    images[m.id]=img;slimeOutlineUrls.set(m.id,url);
-   }catch(e){if(url)URL.revokeObjectURL(url);try{await slimeOutlineCache.delete(key);}catch(ignore){}}
-  }
- };
- await Promise.all(Array.from({length:Math.min(3,slimes.length)},worker));
- // Remove superseded entries only from this game's dedicated outline cache.
- try{for(const key of await slimeOutlineCache.keys())if(!keys.has(key.url))await slimeOutlineCache.delete(key);}catch(e){}
-}
-function sheetUrl(m){return slimeOutlineUrls.get(m.id)||m.art?.sheet||m.art?.battle_side;}
-// Bake one material-coloured contour per existing elemental atlas during loading.
-// All previews and live actors share the same outlined image; no per-unit work.
-async function prepareSlimeOutlines(){
- const q=progression.slime_outline;if(!q?.enabled)return;
- for(const m of roster.filter(m=>m.family==='slime')){
-  const img=images[m.id];if(!readyImage(img)||slimeOutlineUrls.has(m.id))continue;
-  const surface=document.createElement('canvas');surface.width=img.naturalWidth;surface.height=img.naturalHeight;
-  const g=surface.getContext('2d'),r=Math.max(1,Math.round(img.naturalWidth/(m.art.sheet_columns||4)*q.width_ratio)),diag=Math.max(1,Math.round(r*.707));
-  const hex=/^#[0-9a-f]{6}$/i.test(m.art.primary_color||'')?m.art.primary_color:'#768778';
-  const colour='rgb('+[1,3,5].map(k=>Math.round(parseInt(hex.slice(k,k+2),16)*q.colour_multiplier)).join(',')+')';
-  for(const [dx,dy] of [[r,0],[-r,0],[0,r],[0,-r],[diag,diag],[-diag,diag],[diag,-diag],[-diag,-diag]])g.drawImage(img,dx,dy);
-  g.globalCompositeOperation='source-in';g.globalAlpha=q.opacity;g.fillStyle=colour;g.fillRect(0,0,surface.width,surface.height);
-  g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.drawImage(img,0,0);
-  g.globalCompositeOperation='source-over';g.drawImage(img,0,0);
-  let url;try{
-   const blob=await new Promise(resolve=>surface.toBlob(resolve,'image/webp',.94));if(!blob)throw Error('Could not cache slime outline');
-   url=URL.createObjectURL(blob);const outlined=new Image();outlined.src=url;await waitForStartupImage(outlined);
-   images[m.id]=outlined;slimeOutlineUrls.set(m.id,url);
-   // Cache failures or private browsing must never prevent the game from loading.
-   if(slimeOutlineCache)try{await slimeOutlineCache.put(slimeOutlineKey(m),new Response(blob,{headers:{'Content-Type':blob.type}}));}catch(e){console.warn('Persistent outline cache unavailable',e);}
-   for(const el of document.querySelectorAll('[data-slime-sheet="'+m.id+'"]'))el.style.backgroundImage='url("'+url+'")';
-  }catch(e){if(url)URL.revokeObjectURL(url);console.warn('Slime outline fallback:',m.name,e);}
-  finally{surface.width=surface.height=1;}
- }
-}
+function sheetUrl(m){return m.art?.sheet||m.art?.battle_side;}
 // Normalized head and body anchors measured from the 16 poses of the neutral master.
 // All elemental atlases have identical alpha masks; no per-frame pixel reads are needed.
 const slimeSignAnchors=[[.425,.478,.659],[.428,.306,.58],[.431,.162,.441],[.425,.378,.613],[.422,.388,.617],[.425,.331,.591],[.422,.428,.636],[.409,.609,.716],[.422,.453,.647],[.419,.347,.592],[.412,.309,.49],[.422,.331,.589],[.425,.397,.621],[.422,.366,.607],[.422,.344,.597],[.425,.369,.608]];
@@ -963,7 +912,6 @@ function sheetPreview(id,rank='normal',known=true){
  const m=[...catalog,...specialBosses].find(item=>item.id===id),el=document.createElement('span');el.className='sheet-preview';el.dataset.rank=rank;
  if(m?.art?.sheet){
   el.style.backgroundImage='url("'+sheetUrl(m)+'")';
-  if(m.family==='slime')el.dataset.slimeSheet=m.id;
   el.style.position='relative';
   if(m.art.cell_aspect>1){const h=1/m.art.cell_aspect;el.style.setProperty('--sheet-bg-height',400*h+'%');el.style.setProperty('--sheet-idle-y',(h-(1-h)/2)/(4*h-1)*100+'%');}
   const rankStyle=specialBosses.includes(m)?'normal':rank;
@@ -978,8 +926,8 @@ function sheetPreview(id,rank='normal',known=true){
   else{
    const canvas=document.createElement('canvas');canvas.width=240;canvas.height=240;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.setAttribute('aria-hidden','true');
    el.append(canvas);canvas.previewUnit={m,rank,rankStyle,rankParticles:[],rankEmit:0,phase:Math.random()*6};
-   el.style.backgroundImage='none';delete el.dataset.slimeSheet;
-   const sprite=document.createElement('span');sprite.style.cssText='position:absolute;inset:0;background-repeat:no-repeat;background-size:400% var(--sheet-bg-height,400%);background-position:0% var(--sheet-idle-y,33.333333%);pointer-events:none';sprite.style.backgroundImage='url("'+sheetUrl(m)+'")';if(m.family==='slime')sprite.dataset.slimeSheet=m.id;sprite.style.filter=rankFilter(rankStyle,0,m);sprite.style.zIndex='1';canvas.style.zIndex='2';el.prepend(sprite);canvas.previewUnit.sprite=sprite;const rearCanvas=document.createElement('canvas');rearCanvas.width=rearCanvas.height=240;rearCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';rearCanvas.setAttribute('aria-hidden','true');el.prepend(rearCanvas);canvas.previewUnit.rearCanvas=rearCanvas;
+   el.style.backgroundImage='none';
+   const sprite=document.createElement('span');sprite.style.cssText='position:absolute;inset:0;background-repeat:no-repeat;background-size:400% var(--sheet-bg-height,400%);background-position:0% var(--sheet-idle-y,33.333333%);pointer-events:none';sprite.style.backgroundImage='url("'+sheetUrl(m)+'")';sprite.style.filter=rankFilter(rankStyle,0,m);sprite.style.zIndex='1';canvas.style.zIndex='2';el.prepend(sprite);canvas.previewUnit.sprite=sprite;const rearCanvas=document.createElement('canvas');rearCanvas.width=rearCanvas.height=240;rearCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';rearCanvas.setAttribute('aria-hidden','true');el.prepend(rearCanvas);canvas.previewUnit.rearCanvas=rearCanvas;
   }
  }
  return el;
@@ -1337,11 +1285,10 @@ async function prepareStartupAssets(){
  }
  rankGlowTexture('#111111',true);rankGlowTexture('#ff4820',false);rankGlowTexture('#ffb039',false);rankFogTexture(true);rankFogTexture(false);
  dualOrbTexture(0);dualOrbTexture(1);
- setStartupProgress(95,'Preparing slime outlines…');await prepareSlimeOutlines();
  setStartupProgress(100,'Ready');
  if(failures.length)console.warn(failures.length+' optional artwork item(s) unavailable; existing fallbacks remain active.');
 }
-async function init(){setStartupProgress(2,'Loading game data…');await loadGameCatalog();setStartupProgress(7,'Restoring cached slime artwork…');await restoreSlimeOutlines();setStartupProgress(9,'Loading battlefield data…');stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=images[m.id]||new Image();if(!img.getAttribute('src'))img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){if(!images[path]){const projectile=new Image();projectile.src=path;images[path]=projectile;}}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();await prepareStartupAssets();$('home-screen').inert=false;$('game-loading').hidden=true;if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;last=performance.now();requestAnimationFrame(frame)}
+async function init(){setStartupProgress(2,'Loading game data…');await loadGameCatalog();if(window.caches)void window.caches.delete('monsters-clash-slime-outlines-v1').catch(()=>{});setStartupProgress(9,'Loading battlefield data…');stages=await(await fetch('stage_affinities.json',{cache:'no-store'})).json();if(!Array.isArray(stages))stages=stages.stages||[];stages=(await Promise.all(stages.map(async entry=>entry.source?fetch(entry.source,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Missing map '+entry.source);return r.json()}):entry))).filter(entry=>entry&&entry.enabled!==false);for(const m of roster){const img=images[m.id]||new Image();if(!img.getAttribute('src'))img.src=sheetUrl(m);images[m.id]=img;for(const path of new Set([m.art.projectile,m.skill?.effect?.projectile,m.skill?.effect?.impact_art].filter(Boolean))){if(!images[path]){const projectile=new Image();projectile.src=path;images[path]=projectile;}}const slot=document.createElement('div');slot.className='monster-slot';slot.id='slot_'+m.id;const btn=document.createElement('button');btn.type='button';btn.className='monster-summon';btn.id='card_'+m.id;btn.setAttribute('aria-label','Summon '+m.name);btn.append(sheetPreview(m.id,profile.variantSelection[m.id]||'normal'));const cost=document.createElement('strong'),status=document.createElement('small');cost.className='monster-sp-cost';cost.textContent=summonPowerCost(m)+' SP';status.id='cooldown_'+m.id;status.className='monster-cooldown';status.hidden=true;btn.append(cost,status);btn.onclick=()=>{if(canSummon(m,1)){ $('monster-click-info').hidden=true;spawn(m,1,profile.variantSelection[m.id]||'normal');}};const info=document.createElement('button');info.type='button';info.className='monster-info-trigger';info.textContent='i';info.setAttribute('aria-label','Read '+m.name+' information');info.dataset.monster=m.id;slot.dataset.monster=m.id;slot.append(btn,info);$('cards').append(slot)}$('restart').onclick=reset;bindMenu();renderBestiary();renderTeam();reset();await prepareStartupAssets();$('home-screen').inert=false;$('game-loading').hidden=true;if(allowBestiaryHash&&location.hash.startsWith('#/bestiary'))readBestiaryRoute();window.addEventListener('popstate',readBestiaryRoute);window.addEventListener('hashchange',readBestiaryRoute);$('startup-message').hidden=progression.testing_mode!==true;if(progression.testing_mode===true)$('startup-message').textContent='TEST MODE · Separate test save · All implemented content available';for(const id of ['home-start','menu-team-home','menu-upgrades-home','nav-bestiary','nav-player','nav-settings'])$(id).disabled=false;last=performance.now();requestAnimationFrame(frame)}
 let currentStage=null,nextStage=null;
 function stageBackgroundPath(s){
  // The JSON is authoritative. Existing older manifests may omit background;
