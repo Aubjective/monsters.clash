@@ -340,6 +340,20 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #summoner-collection .app-card.sel:disabled{opacity:1}
 .audio-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .settings-panel h3{margin:0}.settings-panel{gap:18px}
+.setting-action{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.setting-action-copy{display:grid;gap:5px;flex:1;min-width:0}
+.setting-action-copy small{color:var(--soft);font-size:13px;font-weight:400;line-height:1.45}
+.setting-action input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;accent-color:#eec27b;cursor:pointer}
+.setting-action + .setting-action{border-top:1px solid #385873;padding-top:16px}
+.setting-action button{flex:none;padding:7px 12px;font-size:14px}
+.reset-danger{background:#542d37;border-color:#a85c68;color:#ffe1e2}
+.reset-danger:hover:not(:disabled){background:#723743}
+.reset-dialog{width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#14293e;color:var(--text);border:1px solid #597c98;border-radius:16px;padding:24px;box-shadow:0 16px 55px #0009}
+.reset-dialog::backdrop{background:#050c16bb}
+.reset-dialog h3{margin:0 0 12px}
+.reset-dialog p{line-height:1.5;margin:0 0 16px;color:var(--soft)}
+.reset-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.reset-dialog #reset-error{color:#ffc0c4;margin-top:12px;margin-bottom:0}
 @media(max-width:650px),(orientation:portrait) and (max-width:699px){#team-options,#bestiary-grid,#equipment-list,#summoner-collection{grid-template-columns:minmax(0,1fr)}.page-head-actions{gap:5px}.summoner-list-art{width:50px;height:50px}}
 @media(max-height:500px) and (orientation:landscape){}
 
@@ -449,7 +463,17 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
    <label class="setting-row"><span>Background Music <output id="bgm-volume-label">16%</output></span><input id="bgm-volume" type="range" min="0" max="100" value="16"></label>
    <label class="setting-row"><span>Sound Effects <output id="sfx-volume-label">42%</output></span><input id="sfx-volume" type="range" min="0" max="100" value="42"></label>
    <p class="page-sub">Settings and monster discoveries are saved in this browser.</p>
-  </div><div class="settings-panel"><h3>Developer</h3><label class="setting-row"><span>Test Mode</span><input type="checkbox" id="test-mode-toggle"></label><p class="page-sub">Access implemented content with a separate test save. Switching modes reloads the game; normal progress is preserved.</p></div>
+  </div>
+  <div class="settings-panel"><h3>Developer</h3>
+   <label class="setting-action" for="test-mode-toggle"><span class="setting-action-copy"><strong>Test Mode</strong><small id="test-mode-description">Unlock implemented content using a separate test save. Switching modes reloads the game without affecting normal progress.</small></span><input type="checkbox" id="test-mode-toggle" aria-describedby="test-mode-description"></label>
+   <div class="setting-action"><span class="setting-action-copy"><strong>Reset Progress</strong><small id="reset-progress-description">Start over in the current mode. Other saves and audio settings are preserved.</small></span><button class="reset-danger" id="reset-progress" type="button" aria-haspopup="dialog" aria-describedby="reset-progress-description">Reset</button></div>
+  </div>
+  <dialog class="reset-dialog" id="reset-progress-dialog" aria-labelledby="reset-progress-title" aria-describedby="reset-progress-warning">
+   <h3 id="reset-progress-title">Reset progress?</h3>
+   <p id="reset-progress-warning"></p>
+   <div class="reset-dialog-actions"><button type="button" id="reset-cancel" autofocus>Cancel</button><button type="button" class="reset-danger" id="reset-confirm">Reset Progress</button></div>
+   <p id="reset-error" role="alert" hidden></p>
+  </dialog>
  </div>
 </section>
 <section class="app-screen" id="team-screen" hidden>
@@ -1215,7 +1239,9 @@ function saveAudioPreferences(){
  }))}catch(e){}
 }
 function refreshSettings(){
- $('test-mode-toggle').checked=progression.testing_mode===true;audioLabels();if(!audioConfig)return;
+ const test=progression.testing_mode===true;$('test-mode-toggle').checked=test;
+ $('reset-progress-description').textContent='Start over in '+(test?'Test Mode':'Normal Mode')+'. The other save and audio settings are preserved.';
+ audioLabels();if(!audioConfig)return;
  for(const kind of ['bgm','sfx']){
   const value=Math.round((audioConfig[kind]?.volume||0)*100);
   $(kind+'-volume').value=String(value);
@@ -2753,6 +2779,19 @@ function toggleBattleMenu(force){
  last=performance.now();syncMusic();
 }
 function bindMenu(){
+ const resetDialog=$('reset-progress-dialog');
+ $('reset-progress').onclick=()=>{
+  const mode=progression.testing_mode===true?'Test':'Normal';
+  $('reset-progress-title').textContent='Reset '+mode+' Mode progress?';
+  $('reset-progress-warning').textContent='This permanently deletes your '+mode.toLowerCase()+' save, including progression, monsters, inventory, upgrades and records, then reloads the game. The other mode and audio settings are not affected.';
+  $('reset-error').hidden=true;resetDialog.showModal();
+ };
+ $('reset-cancel').onclick=()=>resetDialog.close();
+ $('reset-confirm').onclick=()=>{
+  try{localStorage.removeItem(progression.testing_mode===true?PROFILE_KEY+'-test':PROFILE_KEY);}
+  catch(e){$('reset-error').textContent='Unable to reset this save. Please check browser storage permissions.';$('reset-error').hidden=false;return;}
+  location.reload();
+ };
  $('test-mode-toggle').onchange=()=>{const enabled=$('test-mode-toggle').checked;try{localStorage.setItem('monsters-clash-test-mode',String(enabled));location.reload();}catch(e){$('test-mode-toggle').checked=progression.testing_mode===true;}};
  for(const [id,inBattle] of [['inventory-tabs',false],['battle-bag-tabs',true],['prep-inventory-tabs','prep']])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;$(id).dataset.category=b.dataset.category;renderInventory(inBattle);});
  $('diamond-exchange').onclick=()=>{const rule=progression.diamonds;if(profile.coins<rule.gold_exchange_cost)return;profile.coins-=rule.gold_exchange_cost;profile.diamonds+=rule.exchange_amount;storeProfile();$('inventory-message').textContent='Exchanged '+rule.gold_exchange_cost.toLocaleString('en-US')+' Gold for '+rule.exchange_amount+' Diamond.';renderInventory();};
