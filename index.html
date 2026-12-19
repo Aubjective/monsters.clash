@@ -643,7 +643,6 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 /* Enemy arrival telegraph: independent of battle controls. */
 .giant-arrival-alert{position:absolute;z-index:5;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100% - 16px);width:max-content;padding:7px 15px;border:1px solid #e7af62;border-radius:8px;background:#49291bea;color:#ffe2a0;box-shadow:0 2px 14px #0006;font-size:clamp(11px,1.8vw,16px);text-align:center;pointer-events:none;line-height:1.25}
 .giant-arrival-alert[data-phase="approaching"]{animation:giant-arrival-glow 1s ease-in-out infinite alternate}
-.giant-arrival-alert[data-phase="arrived"]{background:#493820ef;border-color:#f6ce78}
 @keyframes giant-arrival-glow{from{box-shadow:0 2px 12px #0006}to{box-shadow:0 0 12px #e5a24788}}
 @media(max-height:450px){.giant-arrival-alert{top:4px;padding:4px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.giant-arrival-alert{animation:none!important}}
@@ -1430,7 +1429,7 @@ function rollEnemyEncounter(){
 function notifyGiantArrival(phase){
  const node=$('giant-arrival-alert');
  if(!phase){node.hidden=true;return;}
- node.dataset.phase=phase;$('giant-arrival-text').textContent=phase==='approaching'?'Giant Slime approaching!':'Giant Slime has appeared!';
+ node.dataset.phase=phase;$('giant-arrival-text').textContent='Giant Slime approaching!';
  node.hidden=false;
 }
 // Reserve exactly one selected encounter before its spawn; never reroll while the warning is active.
@@ -1445,7 +1444,7 @@ function telegraphedEncounter(rank){
 }
 function completeGiantArrival(encounter){
  if(encounter?.m?.mapCondition!=='giant_infestation')return;
- state.pendingGiant=null;state.giantArrivedUntil=state.time+1.5;notifyGiantArrival('arrived');
+ state.pendingGiant=null;notifyGiantArrival(null);
 }
 function enemyMixLabel(){
  const weights=enemyFormWeights();
@@ -2457,7 +2456,6 @@ function step(dt){
  for(const aim of state.droneAim){if(!aim)continue;aim.walking=false;aim.throwAge=null;const action=aim.special;if(action){action.returning=true;action.returnFlight=null;action.jumpBack=false;action.lift=Math.max(0,(action.lift||0)-dt*220);}}
  state.portalExit=Math.max(0,Math.min(1,(state.portalAge-cfg.portal_activation_seconds)/cfg.portal_exit_seconds));if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';showResult();}return;}
  state.time+=dt;
- if(!state.pendingGiant&&state.giantArrivedUntil&&state.time>=state.giantArrivedUntil){state.giantArrivedUntil=0;notifyGiantArrival(null);}
  const pending=state.rebirths||=([]);for(let i=pending.length-1;i>=0;i--){const r=pending[i];if(state.time<r.at)continue;pending.splice(i,1);const u=r.unit;Object.assign(u,{hp:u.maxhp*u.m.trait.hp_fraction,reborn:true,deathProcessed:false,pendingRebirth:false,dualPoison:null,shield:0,shieldTime:0,shieldImpact:0,hit:0,motion:0,anim:null,charge:null,projectileAction:null,healCast:0,environmentStatus:{},guardianBurn:0,walking:false,atk:.5,skill:u.skillCD});state.units.push(u);towerProjectiles.push({type:'monster_area_impact',shape:'healing_ripple',x:u.x,y:u.y,range:36*u.visualScale,age:0,duration:.85});}
  for(const k in state.skillCD)state.skillCD[k]=Math.max(0,state.skillCD[k]-dt);const mb=equipmentConfig.skillLevels?.mountain_blood||0,mp=characterConfigs.ally.skill_progression?.mountain_blood;if(mb&&mp&&state.allyBase<gearStats.maxHp*mp.threshold)state.allyBase=Math.min(gearStats.maxHp,state.allyBase+gearStats.maxHp*Math.min(mp.regen_cap,mp.regen+(mb-1)*mp.regen_per_level)*dt*healingMultiplier(state.characterEnvironment));if(state.time>=(state.shieldUntil||0)){state.skillShield=0;state.earthBarrierVisualUntil=0;}if(state.time<(state.regenUntil||0))state.allyBase=Math.min(gearStats.maxHp,state.allyBase+gearStats.maxHp*(state.regenRate||.01)*dt*healingMultiplier(state.characterEnvironment));for(const f of state.damageNumbers){f.age+=dt;f.lift+=(f.target-f.lift)*(1-Math.exp(-dt*12));}state.damageNumbers=state.damageNumbers.filter(f=>f.age<1.35);state.generatorPulse=Math.max(0,state.generatorPulse-dt);if(run.generatorLevel>0&&state.allyBase>0){run.generatorElapsed+=dt;while(run.generatorElapsed>=gearStats.generatorInterval){run.generatorElapsed-=gearStats.generatorInterval;state.generatorPulse=.85;const coins=gearStats.generatorIncome;run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.earnings.push({x:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.x-(state.guardianFacing||1)*towerLayout.height*.42:towerLayout.generatorX,y:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.ground-towerLayout.height*.85:towerLayout.generatorY-towerLayout.generatorHeight/2-5,value:coins,life:1.35});refreshCoinDisplays();}}state.earnings=state.earnings.filter(f=>(f.life-=dt)>0);CharacterUpgrades.update(state.towerShield,dt,equipmentConfig,run);if(state.towerShield.hp>0&&gearStats.shieldHealing>0&&state.allyBase>0){const injured=state.units.filter(u=>u.side>0&&u.hp>0&&u.hp<u.maxhp&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.ground)*.6)<=gearStats.shieldHealingRange).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp).slice(0,gearStats.shieldHealingTargets);for(const u of injured){u.hp=Math.min(u.maxhp,u.hp+gearStats.shieldHealing*dt*healingMultiplier(u));u.shieldHealVisual=state.time+.35;}}
  window.MonstersClashDayNight?.update(dt);
