@@ -608,7 +608,8 @@
     "max_pixel_ratio": 1.5,
     "ui_refresh_hz": 10,
     "preview_refresh_hz": 12,
-    "hair_strip_pixels": 9
+    "hair_strip_pixels": 9,
+    "battle_preview_refresh_hz": 4
   },
   "variants": {
     "evolved": {
@@ -656,6 +657,7 @@
     "enabled": true,
     "width_ratio": 0.01,
     "colour_multiplier": 0.58,
-    "opacity": 0.88
+    "opacity": 0.88,
+    "cache_version": 1
   }
 }
