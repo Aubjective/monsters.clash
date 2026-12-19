@@ -378,7 +378,7 @@
       "movement_speed_pct_per_agi": 0.5
     },
     "limits": {
-      "movement_bonus_pct": 50
+      "movement_bonus_pct": 100
     },
     "companion_inheritance": 0.5
   },
