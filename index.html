@@ -1646,7 +1646,7 @@ function accompanyingCount(side,id){return state.units.filter(u=>u.hp>0&&u.side=
 function summonPowerCost(m){return Math.max(1,Number(m.deployment?.summon_power_cost)||10);}
 function canSummon(m,side){
  if(side<0)return !state.ended&&occupiedSlots(side)<enemyFieldLimit();
- if(view!=='battle'||battleMenuOpen||state.portalUnlocked||state.preparing||!run.team.includes(m.id))return false;
+ if(view!=='battle'||battleMenuOpen||state.portalUnlocked||state.preparing||!owns(m.id)||!run.team.includes(m.id))return false;
  return !state.ended&&state.availablePower>=summonPowerCost(m)&&occupiedSlots(side)<maxTeamUnits()&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0);
 }
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
@@ -2944,9 +2944,10 @@ function renderTeam(){
   const mp=progression.monster_progression,lv=owned?(profile.monsterLevels[m.id]||1):0,fr=profile.fragments[m.id]||0,need=mp.upgrade_base+Math.floor(lv/mp.upgrade_interval)*mp.upgrade_step;stats.textContent+=' · Lv '+lv+' / '+mp.max_level+' · '+(owned&&lv<mp.max_level?fr+'/'+need+' fragments':fr+' fragments');
   if(!owned&&ready){
    for(const [field,label,price] of [['coins','Gold',m.unlock?.gold_cost],['diamonds','Diamond',m.unlock?.diamond_cost]]){
-    if(!Number.isInteger(price)||price<0)continue;
+    // Zero means this currency is unavailable for purchases; starter monsters are granted separately.
+     if(!Number.isInteger(price)||price<=0)continue;
     const buy=document.createElement('button');buy.textContent='Unlock · '+upgradeCostLabel(price,profile[field],label);buy.disabled=profile[field]<price;
-    buy.onclick=()=>{if(profile.owned.includes(m.id)||profile[field]<price)return;profile[field]-=price;profile.owned.push(m.id);profile.monsterLevels[m.id]=Math.max(1,profile.monsterLevels[m.id]||1);markEncounter(m.id);storeProfile();renderTeam();};actions.append(buy);
+    buy.onclick=()=>{if(!Number.isInteger(price)||price<=0||profile.owned.includes(m.id)||profile[field]<price)return;profile[field]-=price;profile.owned.push(m.id);profile.monsterLevels[m.id]=Math.max(1,profile.monsterLevels[m.id]||1);markEncounter(m.id);storeProfile();renderTeam();};actions.append(buy);
    }
   }
   select.textContent=!ready?'Artwork Pending':selected?'✓ In Team · Remove':team.length>=capacity?'Team Full':'+ Add to Team';
