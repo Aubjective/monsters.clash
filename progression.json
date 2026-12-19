@@ -257,7 +257,7 @@
     "max_active": 4
   },
   "player": {
-    "max_level": 100,
+    "max_level": 9007199254740991,
     "base_power": 40,
     "power_per_level": 0.5,
     "xp_base": 100,
@@ -311,7 +311,16 @@
         "physical_defence",
         "magical_defence",
         "attack_speed_pct",
-        "movement_speed_pct"
+        "movement_speed_pct",
+        "critical_chance_pct",
+        "critical_damage_pct",
+        "penetration_pct",
+        "cooldown_reduction_pct",
+        "attack_range",
+        "skill_range",
+        "skill_radius",
+        "lifesteal_pct",
+        "spell_vamp_pct"
       ],
       "elements": [
         "neutral",
@@ -348,6 +357,42 @@
         "movement_speed_pct": [
           0,
           50
+        ],
+        "critical_chance_pct": [
+          0,
+          40
+        ],
+        "critical_damage_pct": [
+          0,
+          200
+        ],
+        "penetration_pct": [
+          0,
+          40
+        ],
+        "cooldown_reduction_pct": [
+          0,
+          30
+        ],
+        "attack_range": [
+          0,
+          100
+        ],
+        "skill_range": [
+          0,
+          150
+        ],
+        "skill_radius": [
+          0,
+          100
+        ],
+        "lifesteal_pct": [
+          0,
+          20
+        ],
+        "spell_vamp_pct": [
+          0,
+          20
         ]
       }
     },
@@ -378,12 +423,12 @@
       "movement_speed_pct_per_agi": 0.5
     },
     "limits": {
-      "movement_bonus_pct": 100
+      "movement_bonus_pct": 50
     },
     "companion_inheritance": 0.5
   },
   "monster_progression": {
-    "max_level": 100,
+    "max_level": 9007199254740991,
     "upgrade_base": 5,
     "upgrade_step": 2,
     "upgrade_interval": 5,
@@ -827,11 +872,13 @@
       "skill_area_bonus_pct": 100,
       "collision_scale": 1.65,
       "reward_multiplier": 3,
-      "gold_reward": 2
+      "gold_reward": 2,
+      "introduction_stage": 5
     },
     "elemental_twist": {
-      "from_stage": 5,
-      "stage_chance_pct": 15
+      "from_stage": 7,
+      "stage_chance_pct": 15,
+      "introduction_stage": 7
     }
   },
   "ability_category_colors": {

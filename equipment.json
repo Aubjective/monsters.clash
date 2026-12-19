@@ -1,1 +1,132 @@
-[]
+[
+  {
+    "id": "ward_cap",
+    "name": "Warden Cap",
+    "slot": "headgear",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "max_hp": 80,
+      "magical_defence": 3
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  },
+  {
+    "id": "swift_amulet",
+    "name": "Swift Amulet",
+    "slot": "amulet",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "cooldown_reduction_pct": 5,
+      "skill_range": 15
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  },
+  {
+    "id": "piercing_blade",
+    "name": "Piercing Blade",
+    "slot": "weapon",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "physical_attack": 5,
+      "magical_attack": 5,
+      "penetration_pct": 5
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  },
+  {
+    "id": "guardian_mail",
+    "name": "Guardian Mail",
+    "slot": "armour",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "max_hp": 120,
+      "physical_defence": 5
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  },
+  {
+    "id": "focus_ring",
+    "name": "Focus Ring",
+    "slot": "ring",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "critical_chance_pct": 4,
+      "critical_damage_pct": 10,
+      "attack_speed_pct": 5
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  },
+  {
+    "id": "twin_relic",
+    "name": "Twin Relic",
+    "slot": "relic",
+    "level": 1,
+    "rarity": "uncommon",
+    "element": "neutral",
+    "attributes": {
+      "skill_radius": 10,
+      "attack_range": 10,
+      "lifesteal_pct": 3,
+      "spell_vamp_pct": 3
+    },
+    "sell_gold": 12,
+    "drop_chance": {
+      "normal": 0.004,
+      "evolved": 0.009,
+      "mutant": 0.015,
+      "blighted": 0.02,
+      "elite": 0.025,
+      "boss": 0.05
+    }
+  }
+]
