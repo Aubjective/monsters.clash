@@ -1388,7 +1388,9 @@ function renderCheckpoints(){const picker=$('start-stage'),previous=validCheckpo
 function variantConfig(rank){return progression.variants?.[rank];}
 function variantAllowed(m,rank){return !variantConfig(rank)?.excluded_families?.includes(m?.family);}
 function enemyFormWeights(round=run.battle){
- if(endlessMode())return round<5?{normal:100,evolved:0,mutant:0,blighted:0}:round<10?{normal:70,evolved:30,mutant:0,blighted:0}:round<15?{normal:55,evolved:30,mutant:15,blighted:0}:{normal:40,evolved:30,mutant:20,blighted:10};
+ if(endlessMode())return round<5?{normal:100,evolved:0,mutant:0,blighted:0}:round<10?{normal:70,evolved:30,mutant:0,blighted:0}:round<15?{normal:55,evolved:30,mutant:15,blighted:0}:round<20?{normal:35,evolved:30,mutant:20,blighted:15}:{normal:20,evolved:30,mutant:25,blighted:25};
+ if(soloMode()&&round>=20)return {normal:25,evolved:30,mutant:25,blighted:20};
+ if(soloMode()&&round>=15)return {normal:35,evolved:30,mutant:20,blighted:15};
  const bands=progression.enemy_progression.form_bands;
  let band=bands[0];for(const b of bands){if(round>=b.from_stage)band=b;else break;}
  const weights={evolved:band.evolved,mutant:band.mutant,blighted:band.blighted};
@@ -1510,7 +1512,10 @@ function notifyGiantArrival(phase){
 function telegraphedEncounter(rank){
  const pending=state.pendingGiant;
  if(pending)return state.time>=pending.readyAt?pending.encounter:null;
- const encounter=rank==='normal'?rollEnemyEncounter():{m:state.finalMonster,rank};
+ const encounter=state.pendingEnemy||(rank==='normal'?rollEnemyEncounter():{m:state.finalMonster,rank});
+ // Keep a rolled strong form queued until enough capacity frees up; do not reroll it into a weaker unit.
+ if(weightedEnemyMode()&&encounter?.m&&!enemyFits(encounter.m,encounter.rank)){state.pendingEnemy=encounter;return null;}
+ state.pendingEnemy=null;
  if(encounter?.m?.mapCondition==='giant_infestation'){
    state.pendingGiant={encounter,readyAt:state.time+2};notifyGiantArrival('approaching');return null;
  }
@@ -2043,7 +2048,7 @@ function toggleEnemyInfo(force,selection){
  if(!open)return;
  toggleStageInfo(false);if(battleMenuOpen)toggleBattleMenu(false);
  $('enemy-info-title').textContent=(endlessMode()?'Wave ':'Stage ')+run.battle+' · Enemies';
- $('enemy-info-growth').textContent=(endlessMode()?'Wave growth · HP +'+Math.round((enemyScale()-1)*100)+'% · ATK +'+Math.round((endlessScale('damage')-1)*100)+'% · DEF +'+Math.round((endlessScale('defence')-1)*100)+'%':'Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'%')+' · '+(state?.mapCondition?'Base form chances: ':'')+enemyMixLabel()+' · Stats before temporary effects.'+(state?.mapCondition?' · '+conditionAlert(state.mapCondition):'');
+ $('enemy-info-growth').textContent=(endlessMode()?'Wave growth · HP +'+Math.round((enemyScale()-1)*100)+'% · ATK +'+Math.round((endlessScale('damage')-1)*100)+'% · DEF +'+Math.round((endlessScale('defence')-1)*100)+'%':'Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'%')+' · '+(state?.mapCondition?'Base form chances: ':'')+enemyMixLabel()+' · Stats before temporary effects.'+(weightedEnemyMode()?' · Enemy capacity '+enemyFieldLimit()+' (Normal 1, Evolved 2, Mutant 3, Blighted/Giant 4).':'')+(state?.mapCondition?' · '+conditionAlert(state.mapCondition):'');
  const list=$('enemy-info-list');list.replaceChildren();
  const entries=enemyPreviewEntries();
  for(const {m,rank} of entries){
@@ -2124,18 +2129,22 @@ function teamCount(side){return state.units.filter(u=>u.hp>0&&u.side===side).len
 function occupiedSlots(side){return state.units.filter(u=>u.hp>0&&u.side===side&&!u.reborn).length}
 function maxTeamUnits(){return Math.max(1,Number(battleRules.summoning?.max_active_per_team)||progression.team.starting_slots)}
 function soloEnemyLimit(stageNumber,journey=0,cap=8){return Math.min(cap,2+Math.floor(Math.max(0,stageNumber-1)/2)+(journey>=.5?1:0));}
-function enemyFieldLimit(){if(soloMode()){const c=progression.defence,journey=Math.max(0,Math.min(1,(towerLayout.x-c.character_start_x)/(c.character_goal_x-c.character_start_x)));state.soloFurthest=Math.max(state.soloFurthest||0,journey);return soloEnemyLimit(run.battle,state.soloFurthest,maxTeamUnits());}return Math.min(maxTeamUnits(),Math.max(progression.defence.enemy_min_active??2,occupiedSlots(1)));}
+function weightedEnemyMode(){return soloMode()||endlessMode();}
+function enemyFormCost(m,rank){return m?.mapCondition==='giant_infestation'?4:({normal:1,evolved:2,mutant:3,blighted:4,elite:3,boss:4})[rank]||1;}
+function enemyFieldUsage(){return weightedEnemyMode()?state.units.filter(u=>u.hp>0&&u.side<0&&!u.reborn).reduce((sum,u)=>sum+(u.enemyCapacityCost??enemyFormCost(u.m,u.rank)),0):occupiedSlots(-1);}
+function enemyFits(m,rank){const limit=enemyFieldLimit();return enemyFieldUsage()+Math.min(limit,weightedEnemyMode()?enemyFormCost(m,rank):1)<=limit;}
+function enemyFieldLimit(){if(endlessMode())return soloEnemyLimit(run.battle,0,maxTeamUnits());if(soloMode()){const c=progression.defence,journey=Math.max(0,Math.min(1,(towerLayout.x-c.character_start_x)/(c.character_goal_x-c.character_start_x)));state.soloFurthest=Math.max(state.soloFurthest||0,journey);return soloEnemyLimit(run.battle,state.soloFurthest,maxTeamUnits());}return Math.min(maxTeamUnits(),Math.max(progression.defence.enemy_min_active??2,occupiedSlots(1)));}
 function accompanyingCount(side,id){return state.units.filter(u=>u.hp>0&&u.side===side&&u.m.id===id).length}
 function summonPowerCost(m){return Math.max(1,Number(m.deployment?.summon_power_cost)||10);}
-function canSummon(m,side){
- if(side<0)return !state.ended&&occupiedSlots(side)<enemyFieldLimit();
+function canSummon(m,side,rank='normal'){
+ if(side<0)return !state.ended&&enemyFits(m,rank);
  if(soloMode()||view!=='battle'||battleMenuOpen||state.portalUnlocked||state.preparing||!runCanUse(m,summonFormFor(m))||!run.team.includes(m.id))return false;
  return !state.ended&&state.availablePower>=summonPowerCost(m)&&occupiedSlots(side)<maxTeamUnits()&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0);
 }
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
-function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
+function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
 const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
@@ -2143,7 +2152,7 @@ const groundRows=[cfg.ground_min_y,(cfg.ground_min_y+cfg.ground_max_y)/2,cfg.gro
 const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(best,Math.hypot((u.x-spawnX)*.8,(u.y-y)*1.4)),Infinity)})).sort((a,b)=>b.clearance-a.clearance)[0];
 const forward=side>0?1:-1;
 const x=side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance));
-state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
+state.units.push({m,side,rank,enemyCapacityCost:side<0&&weightedEnemyMode()?Math.min(enemyFieldLimit(),enemyFormCost(m,rank)):1,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
 const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#a7d83d',poison:'#a7d83d',dark:'#b583ed',light:'#fff0a3',bleed:'#fa5965'};
 function monsterSustainRate(m,blighted,damageType,hpRatio=1){
  const key=damageType==='physical'?'lifesteal':['magic','magical'].includes(damageType)?'spellvamp':null;
@@ -2580,7 +2589,7 @@ function step(dt){
  const sp=progression.player,ss=expeditionStats(),allyTick=dt;
  state.availablePower=Math.min(ss.power+(run.spLevel||0)*sp.run_sp_per_level,state.availablePower+sp.power_regen_per_second*dt);
  for(const side of ['ally','enemy'])for(const k of Object.keys(cooldowns[side]))cooldowns[side][k]=Math.max(0,cooldowns[side][k]-(side==='ally'?allyTick:dt));
- const cfgPressure=progression.defence,activeAllies=occupiedSlots(1),activeEnemies=occupiedSlots(-1),refillTarget=soloMode()?enemyFieldLimit():activeAllies,pressure=Math.min(cfgPressure.enemy_pressure_max_multiplier,1+Math.max(0,refillTarget-1)*cfgPressure.enemy_pressure_per_ally);
+ const cfgPressure=progression.defence,activeAllies=occupiedSlots(1),activeEnemies=enemyFieldUsage(),refillTarget=weightedEnemyMode()?enemyFieldLimit():activeAllies,pressure=Math.min(cfgPressure.enemy_pressure_max_multiplier,1+Math.max(0,refillTarget-1)*cfgPressure.enemy_pressure_per_ally);
  enemyTimer=Math.max(0,enemyTimer-dt);
  const cfg=progression.defence;
  const journeyProgress=(towerLayout.x-cfg.character_start_x)/(cfg.character_goal_x-cfg.character_start_x);
@@ -2589,11 +2598,11 @@ function step(dt){
  if(!endlessMode()&&state.finalPhase&&activeAllies>(state.finalPressurePeak||0)){state.finalMinionsRemaining+=(Math.max(0,activeAllies-1)-Math.max(0,(state.finalPressurePeak||0)-1))*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;}
  if(refillTarget>activeEnemies&&(!state.finalPhase||state.finalMinionsRemaining>0))enemyTimer=Math.min(enemyTimer,Math.max(cfg.min_spawn_seconds,cfg.enemy_reinforcement_interval_seconds/pressure));
  // Continuous journey minions transition once to a finite final group.
- if(enemyTimer<=0&&state.enemyRoster.length&&occupiedSlots(-1)<enemyFieldLimit()){
+ if(enemyTimer<=0&&state.enemyRoster.length&&enemyFieldUsage()<enemyFieldLimit()){
    const rank=!state.finalPhase||state.finalMinionsRemaining>0?'normal':state.finalRank&&!state.finalSpawned?state.finalRank:null;
    if(rank){
      const encounter=telegraphedEncounter(rank);
-     if(encounter&&spawn(encounter.m,-1,encounter.rank)){completeGiantArrival(encounter);if(encounter.m.mapCondition&&encounter.m.mapCondition===state.mapCondition?.id)state.conditionSeen=true;state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,refillTarget>occupiedSlots(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
+     if(encounter&&spawn(encounter.m,-1,encounter.rank)){completeGiantArrival(encounter);if(encounter.m.mapCondition&&encounter.m.mapCondition===state.mapCondition?.id)state.conditionSeen=true;state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,refillTarget>enemyFieldUsage()?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
    }
  }
  for(const u of state.units){
@@ -3324,7 +3333,7 @@ function draw(){
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot)drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
- if(state.lastUiPaint!=null&&performance.now()-state.lastUiPaint<1000/progression.rendering.ui_refresh_hz)return;state.lastUiPaint=performance.now();refreshPlayerPower();if(!$('battle-bag-panel').hidden)renderInventory(true);if(state.preparing)renderInventory('prep');$('unit-count').textContent=soloMode()?'Solo · '+(run.soloEarned||0)+' EXP · Enemies '+occupiedSlots(-1)+'/'+enemyFieldLimit():'Allied Monsters '+occupiedSlots(1)+'/'+maxTeamUnits()+(teamCount(1)>occupiedSlots(1)?' (+'+(teamCount(1)-occupiedSlots(1))+' reborn)':'');renderUpgrades();const cards=$('cards'),capacity=soloMode()?0:endlessMode()?1:progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,slotSig=JSON.stringify([run.mode,run.team,capacity,run.team.map(id=>{const m=roster.find(m=>m.id===id);return m?summonFormFor(m):'normal';})]);if(cards.dataset.slots!==slotSig){cards.dataset.slots=slotSig;for(const el of cards.querySelectorAll('.empty-monster'))el.remove();for(const id of run.team){const slot=$('slot_'+id);if(slot){cards.append(slot);const m=roster.find(m=>m.id===id),btn=$('card_'+id),preview=btn?.querySelector('.sheet-preview');if(m&&preview)preview.replaceWith(sheetPreview(id,summonFormFor(m)));}}for(let i=run.team.length;i<capacity;i++){const el=document.createElement('span');el.className='empty-monster';el.textContent='·';el.setAttribute('aria-label','Empty carry slot');cards.append(el);}}
+ if(state.lastUiPaint!=null&&performance.now()-state.lastUiPaint<1000/progression.rendering.ui_refresh_hz)return;state.lastUiPaint=performance.now();refreshPlayerPower();if(!$('battle-bag-panel').hidden)renderInventory(true);if(state.preparing)renderInventory('prep');$('unit-count').textContent=soloMode()?'Solo · '+(run.soloEarned||0)+' EXP · Enemies '+teamCount(-1):'Allied Monsters '+occupiedSlots(1)+'/'+maxTeamUnits()+(teamCount(1)>occupiedSlots(1)?' (+'+(teamCount(1)-occupiedSlots(1))+' reborn)':'');renderUpgrades();const cards=$('cards'),capacity=soloMode()?0:endlessMode()?1:progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,slotSig=JSON.stringify([run.mode,run.team,capacity,run.team.map(id=>{const m=roster.find(m=>m.id===id);return m?summonFormFor(m):'normal';})]);if(cards.dataset.slots!==slotSig){cards.dataset.slots=slotSig;for(const el of cards.querySelectorAll('.empty-monster'))el.remove();for(const id of run.team){const slot=$('slot_'+id);if(slot){cards.append(slot);const m=roster.find(m=>m.id===id),btn=$('card_'+id),preview=btn?.querySelector('.sheet-preview');if(m&&preview)preview.replaceWith(sheetPreview(id,summonFormFor(m)));}}for(let i=run.team.length;i<capacity;i++){const el=document.createElement('span');el.className='empty-monster';el.textContent='·';el.setAttribute('aria-label','Empty carry slot');cards.append(el);}}
  for(const m of roster){
   const btn=$('card_'+m.id);if(!btn)continue;
   $('slot_'+m.id).style.display=run.team.includes(m.id)?'flex':'none';
