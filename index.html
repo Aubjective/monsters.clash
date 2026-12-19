@@ -106,9 +106,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 }
 @media(orientation:portrait){
 
- /* Browser orientation lock is not always granted. Rotate all game screens ourselves on narrow portrait phones. */
+ /* Portrait phones use a native rotate-device screen; never rotate application DOM. */
  html,body{overflow:hidden}
- .app-screen,#battle-screen{top:0;left:100dvw;right:auto;bottom:auto;width:100dvh;height:100dvw;transform-origin:top left;transform:rotate(90deg)}
+ .app-screen,#battle-screen{inset:0;width:100%;height:100dvh}
  .app-screen{padding:12px 26px;overflow-y:auto}
  .hero{min-height:0}
  .hero-art{max-width:170px}
@@ -120,7 +120,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 }
 @media(orientation:portrait) and (min-width:700px){
 
- .app-screen,#battle-screen{transform:none;top:0;left:0;width:100vw;height:100dvh}
+ .app-screen,#battle-screen{inset:0;width:100%;height:100dvh}
 }
 
 /* Main game lobby — scoped to the home screen; combat and team layouts remain unchanged. */
@@ -221,8 +221,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  .team-footer{align-items:stretch}
  .team-footer select{max-width:100%;width:100%}
  #battle-screen{
-   inset:auto;top:0;left:100dvw;right:auto;bottom:auto;
-   width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left;
+   inset:0;width:100%;height:100dvh;
    padding:0;overflow:hidden
  }
 }
@@ -386,7 +385,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 /* Fixed 16:9 lobby stage. The whole composition is scaled together. */
 #home-screen{padding:0;overflow:hidden;scrollbar-gutter:auto;touch-action:manipulation;background:#081724}
 #home-screen .lobby{position:absolute;left:50%;top:50%;width:1280px;height:720px;min-height:0;transform:translate(-50%,-50%) scale(var(--lobby-scale,1));transform-origin:center;display:flex;flex-direction:column;isolation:isolate;overflow:hidden;background:#84c66a url('assets/menu/background.png') center 57%/cover no-repeat}
-@media(orientation:portrait) and (max-width:699px){#home-screen{inset:auto;top:0;left:100dvw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left;overflow:hidden}}
+
 .lobby-header{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;flex:0 0 98px;padding:10px 24px;background:linear-gradient(180deg,#071a32c9,#071a3244 83%,transparent)}
 .lobby-brand{display:flex;align-items:center;gap:14px;text-align:center}.lobby-emblem{font-size:48px;color:#f8cc7a}.lobby-kicker{font-size:12px;letter-spacing:.45em;color:#f5d28b;font-weight:800}.lobby-brand h1{margin:3px 0 0;font:700 60px/1 Georgia,serif;letter-spacing:.045em;white-space:nowrap;color:#f8e9c4;text-shadow:0 3px 2px #000,0 0 22px #eabf6250}.lobby-brand h1 span{color:#f2bb60}
 .lobby-utility{position:absolute;right:18px;top:10px;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:8px}.lobby-utility .coin-wallet{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;font-size:14px;line-height:1;font-variant-numeric:tabular-nums}.lobby-utility .coin-wallet b{font-weight:inherit}.lobby-utility .wallet-diamond-icon{display:grid;place-items:center;width:1.25em;height:1.25em;flex:none}.lobby-header:has(.lobby-utility){flex-basis:128px;min-height:128px;padding-top:45px;padding-bottom:10px}.lobby-world{position:relative;flex:1;min-height:0;overflow:hidden;isolation:isolate}.lobby-world:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 68%,transparent 30%,#071b3329 100%);pointer-events:none}
@@ -410,20 +409,27 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 
 .diamond-wallet{color:#8edbff!important}.inventory-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border:1px solid #466379;border-radius:8px;margin:10px 0}.inventory-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.inventory-tabs button[aria-pressed=true]{background:#d2a45e;color:#142333}.fragment-entry{display:flex;gap:10px;align-items:center;min-width:0;padding:8px;border:1px solid #456379;border-radius:8px;background:#14293c}.fragment-entry .sheet-preview{width:50px;height:50px;flex:none}.fragment-entry>div{flex:1;min-width:0}.fragment-entry strong,.fragment-entry small{display:block}.fragment-entry small{color:#b8cce0}.fragment-count{color:#d9b8ff;font-weight:800}.battle-bag-panel{width:min(320px,85vw);max-height:65dvh;overflow-y:auto}.battle-bag-panel .fragment-entry{padding:5px;margin:4px 0;font-size:11px}.battle-bag-panel .fragment-entry .sheet-preview{width:32px;height:32px}.battle-bag-panel .inventory-tabs button{font-size:11px;min-width:0;padding:5px}.inventory-equipment-slot{padding:10px;border:1px dashed #617b95;border-radius:8px}.inventory-equipment-slot small{display:block;color:#b8cce0}
 .monster-abilities{display:grid;gap:10px;margin:10px 0}.monster-abilities section,.monster-abilities>p{border:1px solid var(--line);border-radius:10px;background:rgba(15,29,46,.55);padding:12px;margin:0}.monster-abilities section small{display:block;color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}.monster-abilities section strong{display:block;font-size:16px;color:var(--text)}.monster-abilities section p{margin:6px 0 0;color:var(--soft);line-height:1.4}
-/* All phone views share the same landscape coordinate space. Native landscape
-   needs no rotation; portrait phones use the same layout turned clockwise. */
+/* Native landscape only: let the browser own the viewport and pointer coordinates. */
 .enemy-mix{font-size:12px;color:var(--soft);line-height:1.45;margin:0 0 10px}
+#rotate-device{display:none;position:fixed;inset:0;width:100%;height:100dvh;z-index:11000;overflow:auto;place-items:center;text-align:center;background:#0b1627;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#rotate-device>div{max-width:360px}
+#rotate-device .rotate-icon{display:block;font-size:52px;color:var(--gold)}
+#rotate-device h2{margin:8px 0}
+#rotate-device p{color:var(--soft);line-height:1.5}
 @media (orientation:portrait) and (max-width:699px){
- .app-screen,#battle-screen,.game-loading{
-   position:fixed;inset:auto;top:0;left:100dvw;width:100dvh;height:100dvw;
-   transform:rotate(90deg);transform-origin:top left;box-sizing:border-box
- }
- .app-screen:not(#home-screen),.game-loading{
-   padding:max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-top));
-   overflow-y:auto;overflow-x:hidden;touch-action:pan-y
- }
- #battle-screen{padding:0;overflow:hidden}
- .reset-dialog{transform:rotate(90deg);width:min(440px,calc(100dvh - 32px));max-width:none;max-height:calc(100dvw - 32px)}
+ .app-screen,#battle-screen,.game-loading{visibility:hidden;pointer-events:none}
+ #rotate-device{display:grid}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .app-screen,#battle-screen,.game-loading{inset:0;width:100%;height:100dvh}
+ .app-screen:not(#home-screen){padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto}
+ .app-screen:not(#home-screen) .page-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:#14283c;padding:6px 8px;margin-bottom:10px;min-width:0}
+ .app-screen:not(#home-screen) .page-head button{min-height:36px}
+ .page-head h2{overflow-wrap:anywhere;font-size:clamp(18px,3vw,24px)}
+ #battle-screen{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ #battle-screen #battle-menu-toggle{top:calc(2px + env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
+ #battle-screen #battle-menu{top:calc(42px + env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));max-height:calc(100% - 46px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .reset-dialog{max-height:calc(100dvh - 24px)}
 }
 @media (orientation:portrait) and (max-width:699px),(orientation:landscape) and (max-height:460px){
  .app-grid,.menu-features,.team-slot-grid,#team-options,#bestiary-grid,#equipment-list,#summoner-collection,#team-slots,.loadout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -439,6 +445,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </style>
 </head>
 <body>
+<section id="rotate-device" aria-label="Landscape required"><div><span class="rotate-icon" aria-hidden="true">↻</span><h2>Rotate your phone</h2><p>Monsters Clash uses landscape on every screen. Turn your phone sideways to continue.</p><button type="button" class="primary" id="rotate-fullscreen" hidden>Enter fullscreen</button><p class="muted">If rotation is locked, enable auto-rotate on your device.</p></div></section>
 <section id="game-loading" class="game-loading" aria-label="Game loading">
  <div class="game-loading-inner">
   <h1>MONSTERS CLASH</h1>
@@ -634,7 +641,7 @@ function soundEffect(type){
 }
 function wantedMusic(){return view==='battle'?'battle':'menu'}
 function syncMusic(){
- if(!audioUnlocked||!audioConfig||!musicEnabled||document.hidden||(view==='battle'&&battleMenuOpen)){bgmPlayer.pause();return}
+ if(!audioUnlocked||!audioConfig||!musicEnabled||document.hidden||matchMedia('(orientation:portrait) and (max-width:699px)').matches||(view==='battle'&&battleMenuOpen)){bgmPlayer.pause();return}
  const key=wantedMusic(),url=audioConfig.bgm?.[key];
  if(!url)return;
  if(activeMusic!==key){activeMusic=key;bgmPlayer.src=url;bgmPlayer.currentTime=0}
@@ -2962,13 +2969,12 @@ function bindMenu(){
 
  const monsterCards=$('cards'),monsterInfo=$('monster-click-info');let selectedMonsterInfo=null;
  const closeMonsterInfo=()=>{monsterInfo.hidden=true;selectedMonsterInfo=null;};
- const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const lv=profile.monsterLevels[id]||1,mp=progression.monster_progression,n=lv-1,scale=allyScale(),mod=mods(m),bonus=progression.rank_bonus_pct.normal,fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · Lv '+lv;const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Evolution level',lv],['Round strength bonus','+'+Math.round((scale-1)*100)+'%'],['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+n*mp.hp_per_level)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+n*mp.attack_per_level)*(1+(mod.outgoing_damage_bonus_pct||0)))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Attack speed',Number((1/m.attack.interval_seconds).toFixed(2))+'/s'],['Attack range',m.attack.range],...(m.attack.target_layers?.includes('air')?[['Targets','Ground / Air']]:[]),...(m.passive?.lifesteal_pct?[['Lifesteal',Math.round(monsterSustainRate(m,false,'physical')*100)+'% (physical)']]:[]),...(m.passive?.spellvamp_pct?[['Spell Vamp',Math.round(monsterSustainRate(m,false,'magical')*100)+'% (magical)']]:[]),...(m.attack.name?[['Attack',m.attack.name+(m.attack.shots>1?' · '+m.attack.shots+' hits':'')]]:[]),['Skill',String(m.skill?.name||m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',(m.skill?.cooldown_seconds??'—')+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();const turned=portraitPhone(),width=turned?outer.height:outer.width,x=turned?r.top-outer.top:r.left-outer.left;monsterInfo.style.left=Math.max(8,Math.min(width-monsterInfo.offsetWidth-8,x))+'px';};
+ const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const lv=profile.monsterLevels[id]||1,mp=progression.monster_progression,n=lv-1,scale=allyScale(),mod=mods(m),bonus=progression.rank_bonus_pct.normal,fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · Lv '+lv;const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Evolution level',lv],['Round strength bonus','+'+Math.round((scale-1)*100)+'%'],['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+n*mp.hp_per_level)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+n*mp.attack_per_level)*(1+(mod.outgoing_damage_bonus_pct||0)))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level))],['Attack speed',Number((1/m.attack.interval_seconds).toFixed(2))+'/s'],['Attack range',m.attack.range],...(m.attack.target_layers?.includes('air')?[['Targets','Ground / Air']]:[]),...(m.passive?.lifesteal_pct?[['Lifesteal',Math.round(monsterSustainRate(m,false,'physical')*100)+'% (physical)']]:[]),...(m.passive?.spellvamp_pct?[['Spell Vamp',Math.round(monsterSustainRate(m,false,'magical')*100)+'% (magical)']]:[]),...(m.attack.name?[['Attack',m.attack.name+(m.attack.shots>1?' · '+m.attack.shots+' hits':'')]]:[]),['Skill',String(m.skill?.name||m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',(m.skill?.cooldown_seconds??'—')+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();const width=outer.width,x=r.left-outer.left;monsterInfo.style.left=Math.max(8,Math.min(width-monsterInfo.offsetWidth-8,x))+'px';};
  monsterCards.addEventListener('click',e=>{const b=e.target.closest('.monster-info-trigger');if(!b)return;if(!monsterInfo.hidden&&selectedMonsterInfo===b.dataset.monster)closeMonsterInfo();else showMonsterInfo(b.dataset.monster);});
  monsterCards.addEventListener('scroll',closeMonsterInfo,{passive:true});monsterCards.addEventListener('wheel',e=>{if(monsterCards.scrollWidth<=monsterCards.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();monsterCards.scrollLeft+=e.deltaY;},{passive:false});document.addEventListener('pointerdown',e=>{if(!monsterInfo.hidden&&!monsterCards.contains(e.target)&&!monsterInfo.contains(e.target))closeMonsterInfo();});
 
  const bar=$('active-skills');$('battle-bag-icon').append(skillIcon('bag'));$('battle-bag-toggle').onclick=()=>{const panel=$('battle-bag-panel');panel.hidden=!panel.hidden;$('battle-bag-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)renderInventory(true);};
- const portraitPhone=()=>matchMedia('(orientation:portrait) and (max-width:699px)').matches;
- const point=e=>{const r=cv.getBoundingClientRect(),camera=Math.max(0,Math.min(progression.defence.character_world_width-W,towerLayout.x-progression.defence.character_start_x)),hs=cv.width/W,ws=Math.min(hs,cv.height/(Math.min(cv.clientWidth,cv.clientHeight)<=500?450:H));const turned=portraitPhone(),px=turned?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,py=turned?(r.right-e.clientX)/r.width:(e.clientY-r.top)/r.height;return {x:px*W+camera,y:py*cv.height/ws-(cv.height/ws-H)*.5,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};};
+ const point=e=>{const r=cv.getBoundingClientRect(),camera=Math.max(0,Math.min(progression.defence.character_world_width-W,towerLayout.x-progression.defence.character_start_x)),hs=cv.width/W,ws=Math.min(hs,cv.height/(Math.min(cv.clientWidth,cv.clientHeight)<=500?450:H));const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;return {x:px*W+camera,y:py*cv.height/ws-(cv.height/ws-H)*.5,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};};
  const cast=(id,target)=>{if(!state||state.preparing||state.ended||battleMenuOpen||state.portalUnlocked||(state.titanAnim&&state.titanAnim.row!==2)||state.time<(state.skillRecoveryUntil||0)||!(equipmentConfig.skillLevels?.[id]>0)||state.skillCD[id]>0||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false)return false;const rules=characterConfigs.ally.skill_progression,lv=equipmentConfig.skillLevels[id];if(characterConfigs.ally.basic_attack.type==='frog_tongue'){const q=rules[id],row={leaping_slam:3,celestial_guard:4,celestial_descent:5}[id];if(!q||!row)return false;const originX=towerLayout.x,originY=towerLayout.ground;let aim={originX,originY};if(id==='celestial_guard'){aim.guardHits=Array.from({length:q.rounds},()=>[new Set(),new Set()]);}else if(id==='celestial_descent'){if(!state.units.some(u=>dualRicochetEligible(u,q,originX,originY)))return false;aim.ricochets=Array.from({length:2},(_,i)=>({launch:q.launch_delay+i*q.orb_stagger,hitIds:new Set(),segment:null,done:false}));}else{if(id==='leaping_slam'&&window.MonstersClashEnvironment?.movementMultiplier(state.characterEnvironment)===0)return false;const d=progression.defence;if(!target||!target.inside||target.x<d.character_start_x||target.x>d.character_goal_x-d.portal_clearance||target.y<d.ground_min_y-30||target.y>d.ground_max_y+30)return false;const ty=Math.max(d.ground_min_y,Math.min(d.ground_max_y,target.y));if(Math.hypot(target.x-originX,(ty-originY)*1.45)>q.range)return false;aim.targetX=target.x;aim.targetY=ty;state.guardianFacing=Math.sign(target.x-originX)||1;}state.titanAnim={row,id,age:0,duration:q.duration,hit:false,...aim};state.skillRecoveryUntil=state.time+q.duration;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(characterConfigs.ally.basic_attack.type==='royal_arrow'){const q=rules[id],row={piercing:3,multishot:4,arrow_rain:5}[id];if(!q||!row)return false;let aim={};if(id==='arrow_rain'){if(!target||!target.inside||Math.hypot(target.x-towerLayout.x,(target.y-towerLayout.ground)*1.45)>q.range||target.y<progression.defence.ground_min_y-30||target.y>progression.defence.ground_max_y+30)return false;aim={targetX:target.x,targetY:Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,target.y))};state.guardianFacing=Math.sign(target.x-towerLayout.x)||1;}else{const foe=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.ground)*.6)<=q.range+u.radius).sort((a,b)=>Math.abs(a.x-towerLayout.x)-Math.abs(b.x-towerLayout.x))[0];if(!foe)return false;state.guardianFacing=Math.sign(foe.x-towerLayout.x)||1;}state.titanAnim={row,id,age:0,duration:q.duration,hit:false,...aim};state.skillRecoveryUntil=state.time+q.duration;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(id==='stomp'){const skill=CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig).skill;const target=state.units.filter(u=>u.hp>0&&u.side<0&&!['fly','float'].includes(u.m.ai.locomotion)&&Math.abs(u.x-towerLayout.x)<=skill.range+u.radius).sort((a,b)=>Math.abs(a.x-towerLayout.x)-Math.abs(b.x-towerLayout.x))[0];if(target)state.guardianFacing=Math.sign(target.x-towerLayout.x)||1;state.titanAnim={row:3,age:0,duration:skill.duration_seconds,nextImpact:0,hitCounts:new Map(),facing:state.guardianFacing||1};state.skillCD.stomp=skill.cooldown_seconds;state.flameCooldown=state.skillCD.stomp||0;state.skillRecoveryUntil=state.time+skill.duration_seconds+skill.recovery_seconds;return true;}if(id==='barrier'){const q=rules.barrier;state.titanAnim={row:4,age:0,duration:q.cast_duration,hit:false};state.skillRecoveryUntil=state.time+q.cast_duration+q.recovery_seconds;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(id==='ultimate'){if(window.MonstersClashEnvironment?.movementMultiplier(state.characterEnvironment)===0)return false;const q=rules.ultimate;if(!target||!target.inside||Math.hypot(target.x-towerLayout.x,(target.y-towerLayout.ground)*1.45)>q.range||target.y<progression.defence.ground_min_y-30||target.y>progression.defence.ground_max_y+30)return false;state.guardianFacing=Math.sign(target.x-towerLayout.x)||1;state.titanAnim={row:5,age:0,duration:q.duration,hit:false,targetX:target.x,targetY:Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,target.y))};state.skillRecoveryUntil=state.time+q.duration+q.recovery_seconds;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}return false;};
  const choose=button=>{if(!button||button.disabled)return;const id=button.dataset.skill,item=characterConfigs.ally.skill_catalog.find(x=>x.id===id);if(item.cast==='targeted'){state.skillAim=state.skillAim?.id===id?null:{id,x:towerLayout.x+(state.guardianFacing||1)*100,y:towerLayout.ground,inside:true};}else{state.skillAim=null;cast(id);}};
  let drag=null;bar.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-skill]');if(!button||button.disabled)return;const item=characterConfigs.ally.skill_catalog.find(x=>x.id===button.dataset.skill);if(item.cast!=='targeted')return;e.preventDefault();button.setPointerCapture(e.pointerId);drag={id:item.id,x:e.clientX,y:e.clientY,pointer:e.pointerId,moved:false};});
@@ -3069,10 +3075,16 @@ function drawLobby(t){
   }
  }
 }
+const phonePortrait=matchMedia('(orientation:portrait) and (max-width:699px)');
+const rotateButton=$('rotate-fullscreen');
+rotateButton.hidden=!(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&screen.orientation?.lock);
+rotateButton.onclick=launchLandscape;
+const onPhoneOrientationChange=()=>{if(phonePortrait.matches){const dialog=$('reset-progress-dialog');if(dialog.open)dialog.close();if(state)state.skillAim=null;}last=performance.now();syncMusic();};
+if(phonePortrait.addEventListener)phonePortrait.addEventListener('change',onPhoneOrientationChange);else phonePortrait.addListener(onPhoneOrientationChange);
 const battleRenderHz=window.matchMedia?.('(pointer: coarse)').matches?30:45;
 function frame(t){
  requestAnimationFrame(frame);const elapsed=Math.max(0,(t-last)/1000);last=t;
- if(document.hidden){frame.nextDraw=null;frame.lastPreview=null;frame.simDebt=0;frame.lastBattleFrame=null;return;}
+ if(document.hidden||phonePortrait.matches){frame.nextDraw=null;frame.lastPreview=null;frame.simDebt=0;frame.lastBattleFrame=null;return;}
  if(view==='battle'){
   // Accumulate elapsed time, not display frames. A short stall is handled in bounded
   // <=50ms simulation steps; high-refresh displays do not repeat full AI work needlessly.
