@@ -1,8 +1,8 @@
 {
   "id": "f004",
   "name": "Dualis",
-  "title": "Prince of Light and Darkness",
-  "description": "A young royal mage riding a giant poisonous frog; physical close combat and twin celestial orbs.",
+  "title": "The Celestial Prince",
+  "description": "A royal mage riding a mighty frog, accompanied by two celestial guardian orbs.",
   "series": "Celestial",
   "sheet": "assets/characters/dualis/dualis-thin-outline-v3.webp",
   "sheet_columns": 4,
@@ -83,14 +83,12 @@
     ]
   },
   "trait": {
-    "name": "Toxic Skin",
-    "type": "toxic_skin",
-    "description": "Melee attackers are poisoned for 4 seconds, dealing 37.5% Magical ATK per second. Repeated contact refreshes poison without stacking.",
+    "name": "Twin Guardians",
+    "type": "twin_guardians",
+    "description": "Two permanent guardian orbs automatically attack nearby ground and airborne enemies. Light deals +50% damage during day; Dark deals +50% during night. The empowered orb launches first when both are ready.",
     "unlock_level": 1,
     "icon": "physical",
-    "poison_seconds": 4,
-    "damage_per_second": 9,
-    "magical_attack_coefficient": 0.375
+    "day_night_bonus": 0.5
   },
   "upgrades": {
     "character_physical_attack": {
@@ -152,25 +150,14 @@
   "skill_catalog": [
     {
       "category": "Normal Attack",
-      "name": "Tongue Strike",
+      "name": "Trinity Attack",
       "unlock_level": 1,
-      "description": "Short-range physical tongue attack against ground and low-air enemies.",
+      "description": "Physical tongue strike against ground and low-air enemies, plus independent Light and Dark magical orb attacks against ground and air. The orbs are always unlocked.",
       "implemented": true,
       "icon": "physical"
     },
     {
       "category": "Passive 1",
-      "name": "Twin Orbs",
-      "id": "twin_orbs",
-      "unlock_level": 1,
-      "description": "Light and Dark energy orbs independently strike nearby ground and airborne enemies. Orb attacks pause during active orb skills.",
-      "icon": "physical",
-      "implemented": true,
-      "default_level": 1,
-      "max_level": 100
-    },
-    {
-      "category": "Passive 2",
       "name": "Devour",
       "id": "devour",
       "unlock_level": 10,
@@ -178,6 +165,17 @@
       "icon": "recovery",
       "implemented": true,
       "default_level": 0,
+      "max_level": 100
+    },
+    {
+      "category": "Passive 2",
+      "name": "Celestial Surge",
+      "id": "celestial_surge",
+      "unlock_level": 1,
+      "description": "Six successful normal orb hits charge both guardians. The empowered orb launches first, the other follows after 0.2s. Both pierce enemies on one straight line to the enemy-side edge and back, damaging each enemy once per orb per journey.",
+      "icon": "area",
+      "implemented": true,
+      "default_level": 1,
       "max_level": 100
     },
     {
@@ -198,7 +196,7 @@
       "name": "Celestial Guard",
       "id": "celestial_guard",
       "unlock_level": 5,
-      "description": "Two normal-sized energy orbs circle a wider area around Dualis three times over 3 seconds. Each orb deals magical contact damage once per enemy per rotation. Reduces incoming non-true damage by 25% while rotating.",
+      "description": "Both orbs orbit a wide area around Dualis three times over 3 seconds, damaging enemies on contact and reducing incoming non-true damage by 25%. Day/night bonuses apply per orb.",
       "icon": "defence",
       "implemented": true,
       "default_level": 0,
@@ -208,15 +206,15 @@
     },
     {
       "category": "Ability 3",
-      "name": "Celestial Ricochet",
+      "name": "Twin Cataclysm",
       "id": "celestial_descent",
       "unlock_level": 15,
-      "description": "Light and Dark energy orbs launch in quick succession and randomly ricochet between up to four different nearby enemies each, dealing magical damage before returning. Instant cast.",
+      "description": "Target a location. The two orbs fuse, charge into one massive sphere, rise and crash down, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
       "icon": "ultimate",
       "implemented": true,
       "default_level": 0,
       "max_level": 100,
-      "cast": "instant",
+      "cast": "targeted",
       "cooldown": 32
     }
   ],
@@ -257,14 +255,18 @@
       "minimum_cooldown": 20,
       "cooldown_reduction_per_level": 0.12,
       "range": 550,
-      "bounce_range": 320,
-      "max_hits_per_orb": 4,
-      "damage_multiplier": 1.5,
-      "duration": 2.85,
-      "launch_delay": 0.12,
-      "orb_stagger": 0.16,
-      "flight_seconds": 0.48,
-      "return_seconds": 0.45
+      "radius": 225,
+      "maximum_radius": 342,
+      "radius_per_level": 1.95,
+      "damage_multiplier": 7,
+      "outer_multiplier": 3.5,
+      "knockback": 85,
+      "stun_seconds": 1,
+      "duration": 2.5,
+      "merge_seconds": 0.4,
+      "rise_seconds": 0.65,
+      "fall_seconds": 0.5,
+      "orb_size_multiplier": 4.5
     },
     "celestial_guard": {
       "cooldown": 14,
@@ -275,11 +277,19 @@
       "spin_seconds": 3,
       "rounds": 3,
       "return_seconds": 0.2,
-      "orbit_radius_ratio": 0.9,
-      "orbit_depth_ratio": 0.39,
-      "orb_size_multiplier": 1,
+      "orbit_radius_ratio": 1.35,
+      "orbit_depth_ratio": 0.52,
+      "orb_size_multiplier": 1.15,
       "damage_reduction": 0.25,
       "damage_multiplier": 0.4
+    },
+    "celestial_surge": {
+      "hits_required": 6,
+      "damage_multiplier": 0.85,
+      "orb_stagger": 0.2,
+      "speed": 1700,
+      "line_width": 38,
+      "return_seconds": 0.18
     }
   },
   "hop_interval_seconds": 1.3,
@@ -294,5 +304,14 @@
       181
     ]
   },
-  "hp_bar_offset_y": -55
+  "hp_bar_offset_y": -55,
+  "effects_sheet": "assets/characters/c001/giant-effects.png",
+  "effects_columns": 4,
+  "effects_rows": 4,
+  "effect_frames": {
+    "ability3": [
+      12,
+      13
+    ]
+  }
 }
