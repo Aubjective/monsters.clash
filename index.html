@@ -578,6 +578,67 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  #battle-tab-stats #gear-upgrade-list button[data-upgrade]>span:first-child strong,#battle-tab-stats #gear-upgrade-list button[data-upgrade]>span:first-child small{font-size:9px}
  #battle-tab-stats #gear-upgrade-list button[data-upgrade]>span:last-child{min-width:40px;padding:3px 2px;font-size:9px}
 }
+
+/* Monster collection: a fixed toolbar, equal cards, and a focused profile. */
+#monsters-screen,#monster-profile-screen{overflow:hidden;display:flex;flex-direction:column}
+#monsters-screen .page-inner,#monster-profile-screen .page-inner{display:flex;flex-direction:column;min-height:0;flex:1;max-height:100%;overflow:hidden}
+#monsters-screen .page-head,#monster-profile-screen .page-head{position:static;flex:none;padding:4px 0 8px;margin:0 0 8px;background:transparent}
+#monsters-screen .page-head h2,#monster-profile-screen .page-head h2{font-size:clamp(18px,3vw,28px);margin:0}
+.collection-tools{display:flex;gap:8px;align-items:center;flex:none;margin-bottom:8px;flex-wrap:wrap;font-size:12px}
+.collection-tools strong{margin-left:auto;color:var(--soft);font-size:11px;white-space:nowrap}
+.collection-filters{display:flex;gap:4px;flex-wrap:wrap}
+.collection-tools button,.collection-filters button{font-size:12px;padding:5px 9px;min-height:32px;border-radius:7px}
+.collection-filters button[aria-pressed=true],.monster-profile-tabs button[aria-pressed=true],.monster-form-buttons button[aria-pressed=true],.monster-ability-picker button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#334b61}
+#team-options{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 3px 6px 0}
+.collection-card{display:grid;grid-template-rows:auto auto auto;gap:5px;padding:7px;border:1px solid #456379;background:#172d43;border-radius:9px;min-width:0}
+.collection-card.selected{border-color:#d7b66d;background:#213a4c}
+.collection-card-head{display:flex;align-items:center;gap:7px;min-width:0;border:0;background:transparent;padding:0;text-align:left;border-radius:6px;width:100%}
+.collection-card-head:hover:not(:disabled){background:#24425a}
+.collection-card-head .sheet-preview,.collection-card-head .unknown-icon{width:clamp(42px,7vw,65px);height:clamp(42px,7vw,65px);flex:none}
+.collection-card-head div{min-width:0;flex:1}
+.collection-card-head strong,.collection-card-head small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.collection-card-head strong{font-size:14px;line-height:1.3}
+.collection-card-head small{color:var(--soft);font-size:11px;line-height:1.45}
+.collection-card-progress{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--soft);font-size:10px;min-width:0;white-space:nowrap}
+.collection-card-progress>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.collection-state{font-weight:700;color:#b9d0e4;flex:none}.collection-state[data-state=team]{color:var(--gold)}.collection-state[data-state=owned]{color:#8bc9a4}.collection-state[data-state=locked]{color:#9aabbd}
+.collection-card-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:stretch}
+.collection-card-actions button{font-size:11px;min-height:32px;padding:5px 3px;border-radius:6px;white-space:nowrap}
+#monster-profile-screen .monster-profile-layout{display:grid;grid-template-columns:minmax(135px,26%) minmax(0,1fr);gap:10px;flex:1;min-height:0;align-items:stretch;overflow:hidden}
+.monster-profile-summary{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:3px}
+#monster-profile-screen .monster-profile-art{min-height:0;aspect-ratio:1.5;border-radius:10px}
+#monster-profile-screen .monster-profile-art .sheet-preview{width:min(78%,190px);max-height:100%;height:auto}
+#monster-profile-screen .monster-profile-art .unknown-icon{font-size:45px;width:75px;height:75px}
+#profile-summary p{font-size:12px;line-height:1.4;color:var(--soft);margin:8px 0}
+#profile-summary .profile-tags{margin:6px 0;gap:4px}
+#profile-summary .profile-tags span{font-size:10px;padding:3px 6px}
+#profile-info{display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden;padding:8px;border-radius:10px}
+.monster-profile-tabs{display:flex;gap:5px;flex:none}
+.monster-profile-tabs button{flex:1;min-width:0;font-size:13px;padding:6px 4px;min-height:34px;border-radius:7px}
+.monster-profile-panel{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.monster-profile-panel h3{font-size:14px;margin:3px 0 7px}
+.monster-profile-panel p{font-size:12px;line-height:1.4;margin:7px 0}
+#profile-info .profile-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0}
+.monster-stat-group h4{font-size:11px;color:var(--gold);margin:0 0 3px}
+#profile-info .profile-stat{display:flex;align-items:center;justify-content:space-between;text-align:left;border-radius:0;background:transparent;border:0;border-bottom:1px solid #34536c;padding:4px 6px;min-height:24px}
+#profile-info .profile-stat strong{font-size:13px}
+#profile-info .profile-stat small{font-size:12px}
+.monster-ability-picker{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.monster-ability-picker button{flex:1 1 65px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 3px;font-size:11px;border-radius:7px;min-height:64px;min-width:0}
+.monster-ability-picker .skill-icon{width:30px;height:30px}
+.monster-ability-detail section{padding:8px;border:1px solid #3b6385;background:#13283d;border-radius:8px}
+.monster-ability-detail .monster-ability-head strong,.monster-ability-detail .monster-ability-head small{display:block}
+.monster-ability-detail .monster-ability-head small{color:var(--gold);font-size:10px}
+.monster-ability-detail section>small{font-size:11px;color:var(--soft)}
+.monster-manage-section{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;border-bottom:1px solid #34536c;padding:4px 0 8px}
+.monster-manage-section h3,.monster-manage-section small,.monster-manage-section p{flex:0 0 100%;margin:0}
+.monster-manage-section small{font-size:11px;color:var(--soft)}
+.monster-manage-section button,.monster-manage-section select{font-size:12px;padding:6px 8px;min-height:32px;border-radius:7px;max-width:100%;white-space:normal}
+.monster-form-buttons{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+@media(max-width:850px){#team-options{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-card-head .sheet-preview,.collection-card-head .unknown-icon{width:48px;height:48px}}
+@media(orientation:landscape) and (max-height:500px){#monsters-screen,#monster-profile-screen{padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}#monsters-screen .page-head,#monster-profile-screen .page-head{margin-bottom:4px;padding:2px 0 4px}.collection-tools{gap:5px;margin-bottom:5px}.collection-tools button{min-height:30px;padding:4px 7px}.collection-card{padding:5px;gap:4px}.collection-card-actions button{min-height:30px}.monster-profile-tabs button{min-height:30px}.monster-ability-picker button{min-height:52px}.monster-profile-panel p{font-size:11px}#profile-summary p{font-size:11px}.monster-profile-panel .monster-stat-group{min-width:0}#profile-info .profile-stats{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+@media(max-width:550px){#team-options{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-tools strong{margin-left:0}.collection-card-head strong{font-size:12px}.collection-card-head small{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -617,9 +678,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </section>
 <section class="app-screen" id="monster-profile-screen" hidden>
  <div class="page-inner">
-  <div class="page-head"><div><div class="eyebrow">Bestiary entry</div><h2 id="profile-name">Monster Profile</h2></div><button id="profile-back" type="button">← Bestiary</button></div>
+  <div class="page-head"><div><h2 id="profile-name">Monster Profile</h2></div><button id="profile-back" type="button">← Bestiary</button></div>
   <div class="monster-profile-layout">
-   <div class="monster-profile-art" id="profile-art" aria-label="Monster portrait"></div>
+   <aside class="monster-profile-summary"><div class="monster-profile-art" id="profile-art" aria-label="Monster portrait"></div><div id="profile-summary"></div></aside>
    <div class="monster-profile-info" id="profile-info"></div>
   </div>
  </div>
@@ -652,7 +713,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <div class="team-footer"><span class="muted">Battlefield selected automatically</span><button class="primary" id="start-game">Start Battle</button></div>
  </div>
 </section>
-<section class="app-screen" id="monsters-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Monster Collection</div><h2>Monsters</h2></div><button id="monsters-back">← Home</button></div><div class="team-slot-head"><strong id="monster-slot-count"></strong><button id="monsters-team">My Team</button></div><div class="app-grid" id="team-options"></div></div></section>
+<section class="app-screen" id="monsters-screen" hidden><div class="page-inner"><div class="page-head"><div><h2>Monsters</h2></div><div class="page-head-actions"><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span id="monster-wallet">0</span></span><span class="coin-wallet diamond-wallet">◆ <b data-diamond-balance>0</b></span><button id="monsters-back">← Home</button></div></div><div class="collection-tools"><div id="monster-filters" class="collection-filters" aria-label="Filter monsters"></div><strong id="monster-slot-count"></strong><button id="monsters-team">My Team</button></div><div class="app-grid" id="team-options"></div></div></section>
 <section class="app-screen" id="upgrades-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div><h2>Characters</h2></div></div><div class="page-head-actions"><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> Gold <span id="upgrade-wallet">0</span></span><span class="coin-wallet diamond-wallet">◆ <b data-diamond-balance>0</b></span><button id="upgrades-back" type="button">← Home</button></div></div>
@@ -1407,7 +1468,7 @@ function renderInventory(inBattle=false){
 function refreshCoinDisplays(){refreshPlayerPower();
  const label=profile.coins.toLocaleString('en-US');
  $('wallet-amount').textContent=label;$('inventory-gold').textContent=label;for(const el of document.querySelectorAll('[data-diamond-balance]'))el.textContent=profile.diamonds.toLocaleString('en-US');
- $('team-wallet-amount').textContent=label;$('upgrade-wallet').textContent=label;
+ $('team-wallet-amount').textContent=label;$('monster-wallet').textContent=label;$('upgrade-wallet').textContent=label;
  $('battle-wallet').textContent=(run.wallet||0).toLocaleString('en-US');
  $('battle-gold').textContent=label;$('battle-gold-earned').textContent='+'+(run.menuEarned||0).toLocaleString('en-US');
 }
@@ -3151,7 +3212,7 @@ function updateRoute(name,replace=false){
  try{history[replace?'replaceState':'pushState']({monsterClash:true},'',next)}
  catch(e){/* Embedded host may disallow navigation; in-game screens still work. */}
 }
-function showMonsterProfile(id,fromRoute=false,rank='normal'){
+function showMonsterProfile(id,fromRoute=false,rank='normal',tab='stats',preserveReturn=false){
  if(progression.testing_mode!==true&&playerStats().level<rankUnlockLevel(rank)&&!variantConfig(rank)){bestiaryRank=rank;openView('bestiary',fromRoute);updateRoute('bestiary',true);return;}
  const monster=(['boss','elite'].includes(rank)?specialBosses.filter(m=>(m.rank||'boss')===rank):catalog).find(m=>m.id===id);
  if(!monster)return openView('bestiary',fromRoute);
@@ -3159,51 +3220,72 @@ function showMonsterProfile(id,fromRoute=false,rank='normal'){
  selectedMonsterId=id;
  // A profile opened from My Team must return to team preparation, not the Bestiary.
  // Deep links default to Bestiary unless the player came directly from My Team.
- profileReturnView=!fromRoute&&['team','monsters'].includes(view)?view:'bestiary';
+ if(!preserveReturn)profileReturnView=!fromRoute&&['team','monsters'].includes(view)?view:'bestiary';
+ const collection=['team','monsters'].includes(profileReturnView),base=catalog.includes(monster);
  $('profile-back').textContent=profileReturnView==='team'?'← My Team':profileReturnView==='monsters'?'← Monsters':'← Bestiary';
- const known=(progression.testing_mode===true||playerStats().level>=rankUnlockLevel(rank))&&encountered(id,rank),special=rank==='boss'&&specialBosses.includes(monster);
- if(!['team','monsters'].includes(view))bestiaryRank=rank;
- $('profile-name').textContent=known?(rank==='normal'||special?monster.name:(rank[0].toUpperCase()+rank.slice(1)+' ')+monster.name):'??? · Undiscovered';
- const artwork=$('profile-art'),details=$('profile-info');
- artwork.replaceChildren();details.replaceChildren();
- if(variantConfig(rank)){const v=variantConfig(rank),owned=profile.variantOwned[rank]?.includes(id),key=rank+':'+id,fail=profile.variantFailures[key]||0,chance=Math.min(100,v.chance+fail*v.failure_bonus),req=document.createElement('p');req.textContent=(owned?'Unlocked':'Locked')+' · Player Lv '+v.level+' · Base monster owned · '+(profile.fragments[id]||0)+'/'+v.fragments+' fragments · '+(profile.essences[v.essence]||0)+'/1 '+v.essence.replaceAll('_',' ')+' · Success '+chance+'%';details.append(req);const unlock=document.createElement('button');unlock.textContent=owned?'Unlocked':'Unlock';unlock.disabled=!!owned||playerStats().level<v.level||!profile.owned.includes(id)||(profile.fragments[id]||0)<v.fragments||(profile.essences[v.essence]||0)<1;unlock.onclick=()=>{if(unlock.disabled||profile.variantOwned[rank]?.includes(id)||playerStats().level<v.level||!profile.owned.includes(id)||(profile.fragments[id]||0)<v.fragments||(profile.essences[v.essence]||0)<1)return;profile.fragments[id]-=v.fragments;profile.essences[v.essence]--;const ok=Math.random()*100<chance;if(ok){(profile.variantOwned[rank]||=[]).push(id);delete profile.variantFailures[key];}else profile.variantFailures[key]=fail+1;storeProfile();showMonsterProfile(id,true,rank);const msg=document.createElement('p');msg.textContent=ok?'Transformation successful.':'Transformation failed. Success chance increased.';details.prepend(msg);};details.append(unlock);}
- if(known&&monster.art?.sheet){artwork.append(sheetPreview(monster.id,rank));}
+ const known=(progression.testing_mode===true||playerStats().level>=rankUnlockLevel(rank))&&(encountered(id,rank)||(collection&&profile.owned.includes(id)&&permittedForm(monster,rank))),special=rank==='boss'&&specialBosses.includes(monster);
+ if(!collection)bestiaryRank=rank;
+ $('profile-name').textContent=(known||collection)?(rank==='normal'||special?monster.name:(rank[0].toUpperCase()+rank.slice(1)+' ')+monster.name):'??? · Undiscovered';
+ const artwork=$('profile-art'),details=$('profile-info'),summary=$('profile-summary');
+ artwork.replaceChildren();details.replaceChildren();summary.replaceChildren();
+ const nav=document.createElement('div');nav.className='monster-profile-tabs';nav.setAttribute('aria-label','Monster profile sections');
+ const statsPanel=document.createElement('div'),skillsPanel=document.createElement('div'),managePanel=document.createElement('div');
+ for(const p of [statsPanel,skillsPanel,managePanel])p.className='monster-profile-panel';
+ const tabs=[['stats','Stats',statsPanel],['skills','Skills',skillsPanel]];
+ if((collection&&base)||variantConfig(rank))tabs.push(['manage','Manage',managePanel]);
+ if(!known&&tabs.some(t=>t[0]==='manage'))tab='manage';
+ if(!tabs.some(t=>t[0]===tab))tab='stats';
+ const selectTab=key=>{for(const [k,_,p] of tabs){p.hidden=k!==key;}for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.tab===key));for(const [k,_,p] of tabs)if(k===key)p.scrollTop=0;};
+ for(const [key,label] of tabs){const b=monsterButton(label,()=>selectTab(key));b.dataset.tab=key;nav.append(b);}
+ details.append(nav,...tabs.map(t=>t[2]));selectTab(tab);
+ const refresh=()=>showMonsterProfile(id,true,rank,'manage',true);
+ if(collection&&base)monsterManage(managePanel,monster,rank,refresh);
+ if(variantConfig(rank)){const v=variantConfig(rank),owned=profile.variantOwned[rank]?.includes(id),key=rank+':'+id,fail=profile.variantFailures[key]||0,chance=Math.min(100,v.chance+fail*v.failure_bonus),req=document.createElement('p');req.textContent=monsterLabel(rank)+' · '+(owned?'Unlocked':'Locked')+' · Player Lv '+v.level+' · Base monster owned · '+(profile.fragments[id]||0)+'/'+v.fragments+' fragments · '+(profile.essences[v.essence]||0)+'/1 '+v.essence.replaceAll('_',' ')+' · Success '+chance+'%';const transform=document.createElement('section');transform.className='monster-manage-section';const title=document.createElement('h3');title.textContent='Transformation';transform.append(title,req);managePanel.prepend(transform);const unlock=document.createElement('button');unlock.textContent=owned?'Unlocked':'Unlock';unlock.disabled=!!owned||playerStats().level<v.level||!profile.owned.includes(id)||(profile.fragments[id]||0)<v.fragments||(profile.essences[v.essence]||0)<1;unlock.onclick=()=>{if(unlock.disabled||profile.variantOwned[rank]?.includes(id)||playerStats().level<v.level||!profile.owned.includes(id)||(profile.fragments[id]||0)<v.fragments||(profile.essences[v.essence]||0)<1)return;profile.fragments[id]-=v.fragments;profile.essences[v.essence]--;const ok=Math.random()*100<chance;if(ok){(profile.variantOwned[rank]||=[]).push(id);delete profile.variantFailures[key];}else profile.variantFailures[key]=fail+1;storeProfile();refresh();const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=ok?'Transformation successful.':'Transformation failed. Success chance increased.';$('profile-info').querySelector('.monster-profile-panel:not([hidden])')?.prepend(msg);};transform.append(unlock);}
+ if((known||(collection&&rank==='normal'))&&monster.art?.sheet){artwork.append(sheetPreview(monster.id,rank));}
  else{const unknown=document.createElement('span');unknown.className='unknown-icon';unknown.textContent='?';artwork.append(unknown)}
  if(!known){
   const description=document.createElement('p');description.textContent='This monster has not been encountered yet. Meet it in battle to reveal its profile.';
-  details.append(description);
+  summary.append(description);
+  for(const panel of [statsPanel,skillsPanel]){const p=document.createElement('p');p.textContent='Encounter this form in battle to reveal its information.';panel.append(p);}
  }else{
   const tags=document.createElement('div');tags.className='profile-tags';
   for(const entry of [(monster.elemental?.secondary?[monster.element,monster.elemental.secondary].join(' / '):monster.element)+(rank==='boss'&&!special?' / Dark':''),monster.role,({ground:'Ground',low_air:'Low Airborne',high_air:'High Airborne'})[elevation({m:monster})],monster.rarity,rank==='normal'?(owns(id)?'Owned':'Encountered'):special?'Special Boss':rank[0].toUpperCase()+rank.slice(1)]){
-   const span=document.createElement('span');span.textContent=entry;tags.append(span);
+   const span=document.createElement('span');if(entry==null)continue;span.textContent=monsterLabel(entry);tags.append(span);
   }
-  details.append(tags);
-  const p=document.createElement('p');p.textContent=monster.description||'No description available.';details.append(p);
+  summary.append(tags);
+  const p=document.createElement('p');p.textContent=monster.description||'No description available.';summary.append(p);
   const cfg=progression.defence;
   // Rank-only values: evaluate existing combat scaling at round one, without map modifiers.
   // Standalone bosses retain their authored base statistics.
   const bonus=progression.rank_bonus_pct[special?'normal':rank]||progression.rank_bonus_pct.normal;
   const level=profile.owned.includes(id)?(profile.monsterLevels[id]||1):1,n=level-1,mp=progression.monster_progression,hpFactor=(1+bonus.hp/100)*(1+n*mp.hp_per_level),attackFactor=(1+bonus.damage/100)*(1+n*mp.attack_per_level),shieldFactor=(1+bonus.skill_power/100)*(1+n*mp.attack_per_level),speedFactor=1+(bonus.attack_speed??0)/100,defFactor=(1+(bonus.defence||0)/100)*(1+n*mp.defence_per_level);
-  const heading=document.createElement('h3');heading.textContent='Combat Statistics · Monster Lv '+level;details.append(heading);
+  const heading=document.createElement('h3');heading.textContent='Monster Lv '+level;statsPanel.append(heading);
   const stats=document.createElement('div');stats.className='profile-stats';
-  for(const [label,value] of [['HP',monster.stats?.hp==null?null:Math.round(monster.stats.hp*hpFactor*100)/100],['Physical ATK',monster.attack?.damage_type==='physical'&&monster.attack?.base_damage!=null?Math.round(monster.attack.base_damage*attackFactor):'–'],['Magical ATK',['magic','magical'].includes(monster.attack?.damage_type)&&monster.attack?.base_damage!=null?Math.round(monster.attack.base_damage*attackFactor):'–'],['Attack Speed',monster.attack?.interval_seconds>0?(1/monsterAttackInterval(monster,speedFactor)).toFixed(2)+'/s':'–'],['STR',monster.stats?.str],['AGI',monster.stats?.agi],['INT',monster.stats?.int],['CON',monster.stats?.con??monster.stats?.vit],['Physical DEF',monster.stats?.def==null?'–':monster.stats.def*defFactor],['Magical DEF',monster.stats?.res==null?'–':monster.stats.res*defFactor],['Move Speed',monster.stats?.move_speed==null?'–':monster.stats.move_speed*(variantConfig(rank)?.movement||1)]]){
+  const rows=[['CON',monster.stats?.con??monster.stats?.vit],['STR',monster.stats?.str],['AGI',monster.stats?.agi],['INT',monster.stats?.int],['HP',monster.stats?.hp==null?null:Math.round(monster.stats.hp*hpFactor*100)/100],['Physical ATK',monster.attack?.damage_type==='physical'&&monster.attack?.base_damage!=null?Math.round(monster.attack.base_damage*attackFactor):'–'],['Magical ATK',['magic','magical'].includes(monster.attack?.damage_type)&&monster.attack?.base_damage!=null?Math.round(monster.attack.base_damage*attackFactor):'–'],['Physical DEF',monster.stats?.def==null?'–':monster.stats.def*defFactor],['Magical DEF',monster.stats?.res==null?'–':monster.stats.res*defFactor],['Attack Speed',monster.attack?.interval_seconds>0?(1/monsterAttackInterval(monster,speedFactor)).toFixed(2)+'/s':'–'],['Move Speed',monster.stats?.move_speed==null?'–':monster.stats.move_speed*(variantConfig(rank)?.movement||1)]];
+  const primary=document.createElement('div'),combat=document.createElement('div');primary.className='monster-stat-group';combat.className='monster-stat-group';
+  for(const [group,label] of [[primary,'Primary attributes · CSAI'],[combat,'Combat stats']]){const h=document.createElement('h4');h.textContent=label;group.append(h);}
+  stats.append(primary,combat);
+  for(const [index,[label,value]] of rows.entries()){
    const stat=document.createElement('div');stat.className='profile-stat';
    const number=document.createElement('strong');number.textContent=String(typeof value==='number'?(/speed/i.test(label)?Number(value.toFixed(2)):Math.round(value)):value??'–');
-   const name=document.createElement('small');name.textContent=label;stat.append(number,name);stats.append(stat);
+   const name=document.createElement('small');name.textContent=label;stat.append(name,number);(index<4?primary:combat).append(stat);
   }
-  details.append(stats);
-  const rankDef=Math.max(0,Number(monster.stats?.def)||0)*defFactor,rankRes=Math.max(0,Number(monster.stats?.res)||0)*defFactor;const defenceNote=document.createElement('p');defenceNote.textContent='DEF reduces physical damage by '+(100*rankDef/(100+rankDef)).toFixed(1)+'% · RES reduces magical damage by '+(100*rankRes/(100+rankRes)).toFixed(1)+'%. Before map, passive and shield protection.';details.append(defenceNote);
-  if(rank!=='normal'){const note=document.createElement('p');note.textContent=(special?'Special boss: authored base statistics.':'Rank bonuses: HP +'+bonus.hp+'% · Attack +'+bonus.damage+'% · Skill power +'+bonus.skill_power+'% · Attack speed +'+(bonus.attack_speed??0)+'% · Defence +'+(bonus.defence||0)+'% · Skill CD reduction '+(bonus.skill_cdr||0)+'%.')+' Round progression and environmental bonuses are excluded.';details.append(note);if(rank==='blighted'){const night=document.createElement('p'),n=progression.dark_night_bonus_pct;const v=variantConfig('blighted');night.textContent='Blighted: '+Math.round(monsterSustainRate(monster,true,'physical')*100)+'% Lifesteal (physical damage) · '+Math.round(monsterSustainRate(monster,true,'magical')*100)+'% Spell Vamp (magical damage) · '+Math.round(v.drain*100)+'% max HP drain/sec (nonlethal) · Night damage +'+n.damage+'% (battle only).';details.append(night);}}
-  const combatHeading=document.createElement('h3');combatHeading.textContent='Combat Abilities';details.append(combatHeading);
-   const abilities=document.createElement('div');abilities.className='monster-abilities';details.append(abilities);
-   const ability=(category,data,rows,affects,note)=>{if(!data)return;const box=document.createElement('section'),label=document.createElement('small'),name=document.createElement('strong'),desc=document.createElement('p');label.textContent=category;name.textContent=data.name||String(data.id||'None').replaceAll('_',' ');desc.textContent=data.description||'';const head=document.createElement('div'),heading=document.createElement('div');head.className='monster-ability-head';heading.append(label,name);head.append(skillIcon(semanticAbilityIcon(data,category),category),heading);box.append(head);if(desc.textContent)box.append(desc);abilityDetails(box,rows,affects,note);abilities.append(box);};
+  statsPanel.append(stats);
+  const rankDef=Math.max(0,Number(monster.stats?.def)||0)*defFactor,rankRes=Math.max(0,Number(monster.stats?.res)||0)*defFactor;const defenceNote=document.createElement('p');defenceNote.textContent='DEF reduces physical damage by '+(100*rankDef/(100+rankDef)).toFixed(1)+'% · RES reduces magical damage by '+(100*rankRes/(100+rankRes)).toFixed(1)+'%. Before map, passive and shield protection.';statsPanel.append(defenceNote);
+  if(rank!=='normal'){const note=document.createElement('p');note.textContent=(special?'Special boss: authored base statistics.':'Rank bonuses: HP +'+bonus.hp+'% · Attack +'+bonus.damage+'% · Skill power +'+bonus.skill_power+'% · Attack speed +'+(bonus.attack_speed??0)+'% · Defence +'+(bonus.defence||0)+'% · Skill CD reduction '+(bonus.skill_cdr||0)+'%.')+' Round progression and environmental bonuses are excluded.';statsPanel.append(note);if(rank==='blighted'){const night=document.createElement('p'),n=progression.dark_night_bonus_pct;const v=variantConfig('blighted');night.textContent='Blighted: '+Math.round(monsterSustainRate(monster,true,'physical')*100)+'% Lifesteal (physical damage) · '+Math.round(monsterSustainRate(monster,true,'magical')*100)+'% Spell Vamp (magical damage) · '+Math.round(v.drain*100)+'% max HP drain/sec (nonlethal) · Night damage +'+n.damage+'% (battle only).';statsPanel.append(night);}}
+  const abilities=document.createElement('div');abilities.className='monster-ability-picker';skillsPanel.append(abilities);
+   const abilityBody=document.createElement('div');abilityBody.className='monster-ability-detail';skillsPanel.append(abilityBody);
+   const ability=(category,data,rows,affects,note)=>{if(!data)return;const box=document.createElement('section'),label=document.createElement('small'),name=document.createElement('strong'),desc=document.createElement('p');label.textContent=category;name.textContent=data.name||String(data.id||'None').replaceAll('_',' ');desc.textContent=data.description||'';const head=document.createElement('div'),heading=document.createElement('div');head.className='monster-ability-head';heading.append(label,name);head.append(skillIcon(semanticAbilityIcon(data,category),category),heading);box.append(head);if(desc.textContent)box.append(desc);abilityDetails(box,rows,affects,note);
+    const tile=monsterButton('',()=>{for(const child of abilities.children)child.setAttribute('aria-pressed',String(child===tile));abilityBody.replaceChildren(box);});const caption=document.createElement('span');caption.textContent=category;tile.append(skillIcon(semanticAbilityIcon(data,category),category),caption);tile.setAttribute('aria-label',category+': '+name.textContent);tile.title=name.textContent;tile.setAttribute('aria-pressed','false');abilities.append(tile);if(abilities.children.length===1)tile.click();
+   };
    for(const [category,data] of [['Trait',monster.trait],['Passive',monster.passive]]){const v=monsterInnateInfo(data);ability(category,data,v.rows,v.a,'Automatic · no separate skill points');}
    const info=monsterAbilityInfo(monster,rank,level),next=level<mp.max_level?monsterAbilityInfo(monster,rank,level+1):null;
    const preview=(rows,after)=>rows.map(([k,v],i)=>[k,v!=null&&after?.[i]?.[0]===k&&after[i][1]!=null&&after[i][1]!==v?String(v)+' → '+after[i][1]:v]);
-   ability('Normal Attack',monster.attack,preview(info.attackRows,next?.attackRows),info.atkA,'Automatic · upgrades with monster level. Not affected by skill cooldown or critical stats.');ability('Skill',monster.skill,preview(info.skillRows,next?.skillRows),info.skillA,'Automatic · upgrades with monster level. Not affected by normal attack speed or critical stats.');const cost=document.createElement('p');cost.textContent='Summoning Cost: '+summonPowerCost(monster)+' SP · Current monster level and selected form; excludes battle/map modifiers.';details.append(cost);
+   ability('Normal Attack',monster.attack,preview(info.attackRows,next?.attackRows),info.atkA,'Automatic · upgrades with monster level. Not affected by skill cooldown or critical stats.');ability('Skill',monster.skill,preview(info.skillRows,next?.skillRows),info.skillA,'Automatic · upgrades with monster level. Not affected by normal attack speed or critical stats.');const cost=document.createElement('p');cost.textContent='Summoning Cost: '+summonPowerCost(monster)+' SP · '+Number((monster.deployment?.cooldown_seconds||0).toFixed(2))+'s summon cooldown.';summary.append(cost);
  }
  // The in-game screen is authoritative. URL linking must never block navigation.
  openView('monster-profile',true);
+ if(preserveReturn&&allowBestiaryHash){try{history.replaceState({monsterClash:true},'',profileLink(id,rank));}catch(e){}}
  if(!fromRoute&&allowBestiaryHash){
   try{history.pushState({monsterClash:true},'',profileLink(id,rank))}
   catch(e){/* Safe fallback: profile remains open without changing URL. */}
@@ -3235,46 +3317,71 @@ function renderBestiary(){
  desc.append(title,document.createElement('br'),detail,document.createElement('br'),status);node.append(icon,desc);return node;
  }));
 }
+
+let monsterCollectionFilter='all';
+function monsterLabel(v){return String(v??'').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());}
+function monsterButton(label,action,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=action;return b;}
+function monsterProgress(m){const mp=progression.monster_progression,owned=profile.owned.includes(m.id),lv=owned?(profile.monsterLevels[m.id]||1):0,fr=profile.fragments[m.id]||0,need=mp.upgrade_base+Math.floor(lv/mp.upgrade_interval)*mp.upgrade_step;return {owned,lv,fr,need,max:mp.max_level};}
+function monsterReady(m){return m.art?.status==='ready'&&!!m.art?.sheet;}
+function monsterTeamButton(m,refresh){
+ const selected=team.includes(m.id),ready=monsterReady(m);
+ const b=monsterButton(selected?'Remove':team.length>=teamCapacity()?'Team full':'+ Team',()=>{if(!monsterReady(m)||!owns(m.id))return;if(team.includes(m.id))team=team.filter(id=>id!==m.id);else if(team.length<teamCapacity())team.push(m.id);else return;profile.team=team.slice();storeProfile();refresh();},!ready||!owns(m.id)||(!selected&&team.length>=teamCapacity()));return b;
+}
+function renderMonsterCollection(){
+ const filters=$('monster-filters');filters.replaceChildren(...[['all','All'],['owned','Owned'],['team','In Team'],['locked','Locked']].map(([key,label])=>{const b=monsterButton(label,()=>{monsterCollectionFilter=key;renderMonsterCollection();});b.setAttribute('aria-pressed',String(monsterCollectionFilter===key));return b;}));
+ const list=catalog.filter(m=>monsterCollectionFilter==='all'||(monsterCollectionFilter==='owned'&&owns(m.id))||(monsterCollectionFilter==='team'&&team.includes(m.id))||(monsterCollectionFilter==='locked'&&!owns(m.id)));
+ const grid=$('team-options');grid.replaceChildren(...list.map(m=>{
+  const {owned,lv,fr,need,max}=monsterProgress(m),ready=monsterReady(m),playable=owns(m.id),selected=team.includes(m.id),rank=permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal';
+  const card=document.createElement('article');card.className='collection-card'+(selected?' selected':'');
+  const header=monsterButton('',()=>showMonsterProfile(m.id,false,rank));header.className='collection-card-head';header.setAttribute('aria-label','View '+m.name+' information');
+  const art=ready?sheetPreview(m.id,rank):document.createElement('span');if(!ready){art.className='unknown-icon';art.textContent='?';}
+  const copy=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small'),deploy=document.createElement('small'),status=document.createElement('span');name.textContent=m.name;meta.textContent=[monsterLabel(m.element),monsterLabel(m.role),rank!=='normal'?monsterLabel(rank):''].filter(Boolean).join(' · ');deploy.textContent=summonPowerCost(m)+' SP · '+Number((m.deployment?.cooldown_seconds||0).toFixed(2))+'s CD';status.className='collection-state';status.dataset.state=selected?'team':playable?'owned':'locked';status.textContent=selected?'✓ In Team':playable?(owned?'Owned':'Test access'):'Locked';copy.append(name,meta,deploy);header.append(art,copy);
+  const row=document.createElement('div');row.className='collection-card-progress';const progress=document.createElement('span');progress.textContent=owned?'Lv '+lv+' · '+(lv>=max?'MAX':fr+'/'+need+' frags'):playable?'Test Mode':!ready?'Artwork pending':'Not owned';row.append(status,progress);
+  const actions=document.createElement('div');actions.className='collection-card-actions';
+  const manage=monsterButton(playable?'Manage':'Unlock',()=>showMonsterProfile(m.id,false,rank,'manage'),!ready&&!owned);
+  if(owned&&lv<max&&fr>=need)manage.classList.add('primary');if(!playable&&ready&&[['coins',m.unlock?.gold_cost],['diamonds',m.unlock?.diamond_cost]].some(([field,price])=>Number.isInteger(price)&&price>0&&profile[field]>=price))manage.classList.add('primary');
+  actions.append(monsterButton('Info',()=>showMonsterProfile(m.id,false,rank)),manage);if(playable)actions.append(monsterTeamButton(m,renderTeam));
+  card.append(header,row,actions);return card;
+ }));
+ if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='No monsters in this filter.';grid.append(p);}
+}
+function monsterManage(panel,m,rank,refresh){
+ const {owned,lv,fr,need,max}=monsterProgress(m),ready=monsterReady(m),playable=owns(m.id);
+ const section=(label,desc)=>{const box=document.createElement('section');box.className='monster-manage-section';const h=document.createElement('h3');h.textContent=label;box.append(h);if(desc){const p=document.createElement('small');p.textContent=desc;box.append(p);}panel.append(box);return box;};
+ if(!owned&&ready){
+  const box=section('Unlock monster','Gold: '+profile.coins.toLocaleString('en-US')+' · Diamonds: '+profile.diamonds.toLocaleString('en-US'));
+  for(const [field,label,price] of [['coins','Gold',m.unlock?.gold_cost],['diamonds','Diamond',m.unlock?.diamond_cost]]){
+   if(!Number.isInteger(price)||price<=0)continue;
+   const b=monsterButton('Unlock · '+upgradeCostLabel(price,profile[field],label),()=>{if(!monsterReady(m)||profile.owned.includes(m.id)||profile[field]<price)return;profile[field]-=price;profile.owned.push(m.id);profile.monsterLevels[m.id]=Math.max(1,profile.monsterLevels[m.id]||1);markEncounter(m.id);storeProfile();refresh();},profile[field]<price);if(!b.disabled)b.classList.add('primary');box.append(b);
+  }
+ }
+ if(playable){
+  const box=section('Team',team.length+'/'+teamCapacity()+' slots used');box.append(monsterTeamButton(m,refresh));
+  const forms=section('Summon form','Choose which unlocked form to deploy.');
+  const picker=document.createElement('select');picker.setAttribute('aria-label','Summon form');for(const form of ['normal',...Object.keys(progression.variants).filter(r=>variantAllowed(m,r))]){const o=document.createElement('option');o.value=form;o.disabled=!permittedForm(m,form);o.textContent=monsterLabel(form)+(o.disabled?' · Locked':'');picker.append(o);}picker.value=permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal';picker.onchange=()=>{if(!permittedForm(m,picker.value)){refresh();return;}profile.variantSelection[m.id]=picker.value;storeProfile();showMonsterProfile(m.id,true,picker.value,'manage',true);};forms.append(picker);
+ }
+ if(owned){
+  const box=section('Monster level','Lv '+lv+' / '+max+' · '+fr+' fragments · Stats and abilities upgrade together.');
+  const b=monsterButton(lv>=max?'MAX LEVEL':'Lv '+lv+' → '+(lv+1)+' · '+upgradeCostLabel(need,fr,'fragments'),()=>{if(!profile.owned.includes(m.id)||(profile.monsterLevels[m.id]||1)!==lv||lv>=max||(profile.fragments[m.id]||0)<need)return;profile.fragments[m.id]-=need;profile.monsterLevels[m.id]=lv+1;storeProfile();refresh();},lv>=max||fr<need);if(!b.disabled)b.classList.add('primary');box.append(b);
+ }
+ const variants=section('Forms','Preview a form or see its transformation requirements.');
+ const list=document.createElement('div');list.className='monster-form-buttons';
+ for(const form of ['normal',...Object.keys(progression.variants).filter(r=>variantAllowed(m,r))]){const b=monsterButton(monsterLabel(form)+(form!=='normal'&&!permittedForm(m,form)?' · Locked':''),()=>showMonsterProfile(m.id,true,form,'manage',true));b.setAttribute('aria-pressed',String(rank===form));list.append(b);}variants.append(list);panel.prepend(variants);
+}
+
 function renderTeam(){
  const capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots;
  const count='Team: '+team.length+'/'+capacity+' used · '+capacity+'/'+progression.team.max_slots+' unlocked';
  $('team-slot-count').textContent=count;$('monster-slot-count').textContent=count;
  refreshCoinDisplays();
- $('team-options').replaceChildren(...catalog.map(m=>{
-  const ready=m.art?.status==='ready'&&!!m.art?.sheet,owned=profile.owned.includes(m.id),playable=owns(m.id),selected=team.includes(m.id);
-  const card=document.createElement('article');card.className='equipment-card'+(selected?' equipped':'');
-  const art=ready?sheetPreview(m.id,profile.variantSelection[m.id]||'normal'):document.createElement('span');if(!ready){art.className='unknown-icon';art.textContent='?';}
-  const copy=document.createElement('div');copy.className='equipment-copy';
-  const name=document.createElement('strong'),detail=document.createElement('small'),stats=document.createElement('small');
-  name.textContent=m.name;detail.textContent=[m.element,m.attack?.type,m.role,m.attack?.damage_type].filter(Boolean).join(' · ');
-  stats.textContent=summonPowerCost(m)+' SP · '+Number((m.deployment.cooldown_seconds).toFixed(2))+'s cooldown';copy.append(name,detail,stats);
-  const actions=document.createElement('div');actions.className='equipment-actions';
-  const select=document.createElement('button'),info=document.createElement('button');
-  const mp=progression.monster_progression,lv=owned?(profile.monsterLevels[m.id]||1):0,fr=profile.fragments[m.id]||0,need=mp.upgrade_base+Math.floor(lv/mp.upgrade_interval)*mp.upgrade_step;stats.textContent+=' · Lv '+lv+' / '+mp.max_level+' · '+(owned&&lv<mp.max_level?fr+'/'+need+' fragments':fr+' fragments');
-  if(!owned&&ready){
-   for(const [field,label,price] of [['coins','Gold',m.unlock?.gold_cost],['diamonds','Diamond',m.unlock?.diamond_cost]]){
-    // Zero means this currency is unavailable for purchases; starter monsters are granted separately.
-     if(!Number.isInteger(price)||price<=0)continue;
-    const buy=document.createElement('button');buy.textContent='Unlock · '+upgradeCostLabel(price,profile[field],label);buy.disabled=profile[field]<price;
-    buy.onclick=()=>{if(!Number.isInteger(price)||price<=0||profile.owned.includes(m.id)||profile[field]<price)return;profile[field]-=price;profile.owned.push(m.id);profile.monsterLevels[m.id]=Math.max(1,profile.monsterLevels[m.id]||1);markEncounter(m.id);storeProfile();renderTeam();};actions.append(buy);
-   }
-  }
-  select.textContent=!ready?'Artwork Pending':selected?'✓ In Team · Remove':team.length>=capacity?'Team Full':'+ Add to Team';
-  select.disabled=!ready||!playable||(!selected&&team.length>=capacity);
-  select.onclick=()=>{if(!ready||!owns(m.id))return;if(team.includes(m.id))team=team.filter(id=>id!==m.id);else if(team.length<capacity)team.push(m.id);profile.team=team.slice();storeProfile();renderTeam();};
-  if(playable||!ready)actions.append(select);
-  if(ready&&playable){const picker=document.createElement('select');picker.setAttribute('aria-label','Summon form for '+m.name);for(const rank of ['normal',...Object.keys(progression.variants).filter(rank=>variantAllowed(m,rank))]){const o=document.createElement('option');o.value=rank;const permitted=permittedForm(m,rank);o.disabled=!permitted;o.textContent=rank[0].toUpperCase()+rank.slice(1)+(permitted?'':' · Locked');picker.append(o);}picker.value=profile.variantSelection[m.id]||'normal';if(!picker.selectedOptions.length||picker.selectedOptions[0]?.disabled)picker.value='normal';picker.onchange=()=>{if(!permittedForm(m,picker.value)){picker.value=permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal';return;}profile.variantSelection[m.id]=picker.value;storeProfile();const b=$('card_'+m.id);if(b){b.querySelector('.sheet-preview')?.remove();b.prepend(sheetPreview(m.id,picker.value));}renderTeam();};actions.append(picker);}
-  info.textContent='View Info';info.onclick=()=>showMonsterProfile(m.id);
-  if(owned){const levelUp=document.createElement('button');levelUp.textContent=lv>=mp.max_level?'MAX LEVEL':'Lv '+lv+' → '+(lv+1)+' · '+upgradeCostLabel(need,fr,'fragments');levelUp.disabled=lv>=mp.max_level||fr<need;levelUp.onclick=()=>{if(levelUp.disabled||!profile.owned.includes(m.id)||(profile.monsterLevels[m.id]||1)!==lv||(profile.fragments[m.id]||0)<need)return;profile.fragments[m.id]-=need;profile.monsterLevels[m.id]=lv+1;storeProfile();renderTeam();};actions.append(levelUp);}
-  actions.append(info);card.append(art,copy,actions);return card;
- }));
+ renderMonsterCollection();
  const price=progression.testing_mode===true?null:nextSlotPrice(),unlock=$('unlock-team-slot');unlock.hidden=price===null;unlock.disabled=price!==null&&profile.coins<price;unlock.textContent=price===null?'All Slots Unlocked':'Unlock Slot '+(capacity+1)+' · '+price.toLocaleString('en-US')+' Gold';$('team-slot-requirement').textContent=price===null?(progression.testing_mode===true?'All '+progression.team.max_slots+' carry slots available in Test Mode.':'All '+progression.team.max_slots+' carry slots unlocked.'):profile.coins<price?'Need '+(price-profile.coins).toLocaleString('en-US')+' more Gold for slot '+(capacity+1)+'.':'Next slot: '+price.toLocaleString('en-US')+' Gold · '+(profile.coins-price).toLocaleString('en-US')+' Gold remaining after purchase.';
  $('team-slots').replaceChildren(...Array.from({length:capacity},(_,i)=>{
   const m=catalog.find(m=>m.id===team[i]),card=document.createElement('div');card.className='equipment-card'+(m?' equipped':'');
   const art=m?sheetPreview(m.id):document.createElement('span');if(!m){art.className='unknown-icon';art.textContent='+';}
   const copy=document.createElement('div');copy.className='equipment-copy';const title=document.createElement('strong'),sub=document.createElement('small');title.textContent=m?.name||'Empty Slot';sub.textContent='Slot '+(i+1)+(m?' · '+m.element+' · '+m.role:'');copy.append(title,sub);
   const actions=document.createElement('div');actions.className='equipment-actions';const b=document.createElement('button');b.textContent=m?'Remove':'+ Add Monster';b.onclick=()=>{if(!m){openView('monsters');return;}team=team.filter(id=>id!==m.id);profile.team=team.slice();storeProfile();renderTeam();};actions.append(b);
-  if(m){const info=document.createElement('button');info.textContent='View Info';info.onclick=()=>showMonsterProfile(m.id);actions.append(info);}
+  if(m){const info=document.createElement('button');info.textContent='View Info';info.onclick=()=>showMonsterProfile(m.id,false,permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal');actions.append(info);}
   card.append(art,copy,actions);return card;
  }));
  const loadout=$('team-loadout');loadout.replaceChildren();
