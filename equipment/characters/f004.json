@@ -209,7 +209,7 @@
       "name": "Twin Cataclysm",
       "id": "celestial_descent",
       "unlock_level": 15,
-      "description": "Target a location. The two orbs fuse, charge into one massive sphere, rise and crash down, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
+      "description": "Target a location. Both orbs rise above it, orbit each other while enlarging, then crash down together, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
       "icon": "ultimate",
       "implemented": true,
       "default_level": 0,
