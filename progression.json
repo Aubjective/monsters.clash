@@ -727,5 +727,27 @@
         "light"
       ]
     }
+  },
+  "map_conditions": {
+    "giant_infestation": {
+      "from_stage": 5,
+      "stage_chance_pct": 15,
+      "slime_chance_pct": 20,
+      "size": 3,
+      "hp_bonus_pct": 500,
+      "defence_bonus_pct": 100,
+      "damage_bonus_pct": 100,
+      "attack_speed_bonus_pct": -25,
+      "movement": 0.6,
+      "attack_range": 2,
+      "skill_area_bonus_pct": 100,
+      "collision_scale": 1.65,
+      "reward_multiplier": 3,
+      "gold_reward": 2
+    },
+    "elemental_twist": {
+      "from_stage": 5,
+      "stage_chance_pct": 15
+    }
   }
 }

@@ -176,3 +176,11 @@ Character stat system: keep CSAI and a single shared secondary combat-stat catal
 ### Stage enemy progression and mobile orientation
 
 Enemy spawn forms use battle stage, not player level or Test Mode. Stages 1–2 use slimes only. Spawn odds (Normal / Evolved / Mutant / Blighted) are 95/5/0/0 at stage 1, 88/12/0/0 at stage 3, 75/20/5/0 at stage 6, 61/25/10/4 at stage 10, 52/25/15/8 at stage 15 and 45/25/18/12 at stage 20 onward. Form eligibility still excludes Blighted slimes. Map-themed and visiting species are fixed for the stage and shown in Expected Enemies. The form is rolled first; 85% of eligible spawns favor map-themed species when both groups are available. Up to two visiting species diversify the stage. All phone views use landscape, including loading, settings, profiles and battle preparation; portrait phones receive a rotated fallback and inverse-mapped battle taps. Native landscape is retained across pages where supported.
+
+### Special map conditions
+
+From stage 5, a stage may roll one temporary condition: Giant Slime Infestation (15%), Elemental Twist (15%), or neither (70%). The condition is announced in battle preparation and map/enemy information. The first special encounter is guaranteed from the third successful enemy spawn if it has not appeared yet. Permanent forms, discoveries, crafting, summoning and Bestiary categories remain unchanged.
+
+Giant Slime Infestation applies only to Normal enemy slimes. At most one Giant can be alive at once; subsequent eligible Normal slime rolls have a 20% chance to become Giant. Giant stats: 3x size, 6x HP, 2x DEF/RES and attack/skill power, 75% attack speed, 60% movement/animation speed and double bounce reach. The projectile scales with sprite size but remains single-target. Giant rewards are 3x BP/XP and 2 Gold. Giant slimes occupy one enemy slot.
+
+Elemental Twist temporarily replaces one roster slime species' element, elemental resistances, art and Spit skill with those of a different existing slime. The original species ID, family, traits, passive, base stats, movement and encounter rewards remain unchanged. Map bonuses and status effects follow the new element. This condition applies to eligible forms of that species and never enables Blighted slimes. No runtime image generation or additional atlases are required.

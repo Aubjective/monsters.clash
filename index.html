@@ -433,6 +433,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  .hero{flex-wrap:nowrap}
  .page-head{align-items:center}
 }
+.map-condition-alert{padding:10px 14px;margin:12px 0;border:1px solid #d1a75b;border-radius:9px;background:#493520;color:#ffe1a0;font-size:13px;font-weight:700;line-height:1.5;text-align:left}
+#stage-info-toggle.special-condition{border-color:#e2b76f;color:#ffe1a0}
+#stage-info-toggle.special-condition .map-info-symbol{background:#c89844;color:#152333;border-color:#f6d695}
 </style>
 </head>
 <body>
@@ -528,7 +531,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button type="button" id="stage-info-close" aria-label="Close Battlefield Information">×</button>
   <h3 id="stage-info-title">Battlefield</h3>
   <div class="map-info-kind" id="stage-info-kind"></div>
-  <p class="map-info-desc" id="stage-info-desc"></p>
+  <p class="map-info-desc" id="stage-info-desc"></p><p id="stage-condition-alert" class="map-condition-alert" role="status" hidden></p>
   <div id="stage-info-details"></div>
  </aside>
  <aside id="enemy-info-panel" hidden aria-label="Enemy information"><button type="button" id="enemy-info-close" aria-label="Close enemy information">×</button><h3 id="enemy-info-title">Enemies</h3><p id="enemy-info-growth"></p><div id="enemy-info-list"></div></aside>
@@ -546,7 +549,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
     </div>
     <p id="result-reward"><img class="coin-icon battle-coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-coin-amount">+0</strong> Battle Points this round</p>
     <p id="result-gold-reward" class="gold-currency"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-gold-amount">+0</strong> Gold this round</p><p id="result-run-coins"></p>
-    <div class="prep-panel" id="prep-panel" hidden><div id="prep-banner" class="prep-banner"><img id="prep-banner-art" class="prep-banner-art" alt="Battlefield preview"><div class="prep-banner-copy"><h3 id="prep-map"></h3><p id="prep-description"></p></div></div><div class="prep-grid"><section class="prep-card"><h3>Element &amp; Environmental Effects</h3><div class="prep-details" id="prep-details"></div></section><section class="prep-card"><h3>Expected Enemies</h3><p id="prep-enemy-mix" class="enemy-mix"></p><div class="prep-enemies" id="prep-enemies"></div></section></div><section class="prep-card"><h3>Monster Team <small id="prep-team-count"></small></h3><p>Tap an empty slot to add a monster, or tap an occupied slot to change it. Your saved team stays unchanged.</p><div class="prep-team-grid" id="prep-team"></div><div id="prep-team-picker" hidden><h4 id="prep-picker-heading"></h4><div class="prep-team-grid" id="prep-team-options"></div><div class="prep-picker-actions"><button type="button" id="prep-team-remove">Remove Monster</button><button type="button" id="prep-team-cancel">Cancel</button></div></div></section><section class="prep-card"><h3>Bag &amp; Equipment</h3><div id="prep-inventory-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items</button><button data-category="equipment">Equipment</button></div><div id="prep-inventory-items"></div></section><section class="prep-card"><h3>Recovery &amp; Maintenance</h3><div id="prep-maintenance" class="prep-details"></div></section><div class="prep-budget"><strong>Available BP: <span id="prep-wallet"></span></strong><span>Prepare your character and SP using the left panel.</span></div><p id="prep-status" role="status"></p></div>
+    <div class="prep-panel" id="prep-panel" hidden><div id="prep-banner" class="prep-banner"><img id="prep-banner-art" class="prep-banner-art" alt="Battlefield preview"><div class="prep-banner-copy"><h3 id="prep-map"></h3><p id="prep-description"></p></div></div><p id="prep-condition-alert" class="map-condition-alert" role="status" hidden></p><div class="prep-grid"><section class="prep-card"><h3>Element &amp; Environmental Effects</h3><div class="prep-details" id="prep-details"></div></section><section class="prep-card"><h3>Expected Enemies</h3><p id="prep-enemy-mix" class="enemy-mix"></p><div class="prep-enemies" id="prep-enemies"></div></section></div><section class="prep-card"><h3>Monster Team <small id="prep-team-count"></small></h3><p>Tap an empty slot to add a monster, or tap an occupied slot to change it. Your saved team stays unchanged.</p><div class="prep-team-grid" id="prep-team"></div><div id="prep-team-picker" hidden><h4 id="prep-picker-heading"></h4><div class="prep-team-grid" id="prep-team-options"></div><div class="prep-picker-actions"><button type="button" id="prep-team-remove">Remove Monster</button><button type="button" id="prep-team-cancel">Cancel</button></div></div></section><section class="prep-card"><h3>Bag &amp; Equipment</h3><div id="prep-inventory-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items</button><button data-category="equipment">Equipment</button></div><div id="prep-inventory-items"></div></section><section class="prep-card"><h3>Recovery &amp; Maintenance</h3><div id="prep-maintenance" class="prep-details"></div></section><div class="prep-budget"><strong>Available BP: <span id="prep-wallet"></span></strong><span>Prepare your character and SP using the left panel.</span></div><p id="prep-status" role="status"></p></div>
     <div class="result-actions">
       <div id="drop-test-stats" hidden style="font-size:.85rem;line-height:1.6"></div><div id="stage-rewards" hidden></div><button class="primary" id="next-battle">Next Round</button>
       <button id="restart-run-result">Restart Run</button>
@@ -1092,6 +1095,67 @@ function buildEnemyRoster(pool,map,round){
  }
  return {local,all:local.length?[...local,...visitors]:pool.slice()};
 }
+// Temporary stage conditions never become permanent ranks or alter the catalog.
+function chooseMapCondition(round,local,pool,rng=Math.random){
+ const options=progression.map_conditions,slimes=pool.filter(m=>m.family==='slime');
+ if(!options||!slimes.length)return null;
+ let roll=rng()*100;
+ for(const [id,config] of Object.entries(options)){
+   if(round<config.from_stage)continue;
+   roll-=config.stage_chance_pct;if(roll>=0)continue;
+   if(id==='giant_infestation')return {id,config};
+   if(id==='elemental_twist'){
+     const preferred=local.filter(m=>m.family==='slime'),source=randomEnemy(preferred.length?preferred:slimes);
+     const target=randomEnemy(roster.filter(m=>m.family==='slime'&&m.id!==source.id&&m.skill.effect.element!==source.skill.effect.element));
+     if(target)return {id,config,source,target};
+   }
+   break;
+ }
+ return null;
+}
+function twistSlime(m,target){
+ return {...m,mapCondition:'elemental_twist',description:'Temporarily twisted to '+target.skill.effect.element+' element; retains its original body mechanics.',visualId:target.id,element:target.element,elemental:target.elemental,skill:target.skill,art:target.art};
+}
+function makeGiantSlime(m,cfg){
+ return {...m,mapCondition:'giant_infestation',stats:{...m.stats,move_speed:m.stats.move_speed*cfg.movement},attack:{...m.attack,range:m.attack.range*cfg.attack_range}};
+}
+function enemyEncounterBonus(m,rank){
+ const bonus=progression.rank_bonus_pct[specialBosses.includes(m)?'normal':rank]||progression.rank_bonus_pct.normal;
+ if(m.mapCondition!=='giant_infestation')return bonus;
+ const c=progression.map_conditions.giant_infestation;
+ return {...bonus,hp:c.hp_bonus_pct,damage:c.damage_bonus_pct,skill_power:c.damage_bonus_pct,defence:c.defence_bonus_pct,attack_speed:c.attack_speed_bonus_pct,skill_area:c.skill_area_bonus_pct};
+}
+function enemyEncounterLabel(m,rank){
+ const form=rank[0].toUpperCase()+rank.slice(1);
+ if(m.mapCondition==='giant_infestation')return 'Giant · '+form;
+ if(m.mapCondition==='elemental_twist')return 'Twisted · '+m.skill.effect.element.replace(/^./,x=>x.toUpperCase())+' · '+form;
+ return form;
+}
+function enemyEncounterKey(m,rank){return m.id+':'+rank+(m.mapCondition?':'+m.mapCondition:'');}
+function enemyPreviewEntries(){
+ const entries=(state?.enemyRoster||[]).flatMap(m=>['normal',...availableVariants(m)].map(rank=>({m,rank})));
+ for(const m of state?.giantRoster||[])entries.push({m,rank:'normal'});
+ if(state?.finalMonster)entries.push({m:state.finalMonster,rank:state.finalRank});
+ return entries;
+}
+function conditionAlert(condition){
+ if(!condition)return '';
+ if(condition.id==='giant_infestation')return 'Giant Slime Infestation — Giant Normal slimes may appear. High HP and defence; slower attacks and movement.';
+ return 'Elemental Twist — '+condition.source.name+' → '+condition.target.skill.effect.element.replace(/^./,x=>x.toUpperCase())+' element. Uses '+condition.target.skill.name+' and the new elemental affinity.';
+}
+function configureEncounterCondition(){
+ const c=chooseMapCondition(run.battle,state.enemyLocalRoster,state.enemyRoster);
+ state.mapCondition=c;state.giantRoster=[];
+ if(c?.id==='giant_infestation')state.giantRoster=state.enemyRoster.filter(m=>m.family==='slime').map(m=>makeGiantSlime(m,c.config));
+ if(c?.id==='elemental_twist'){
+   const twisted=twistSlime(c.source,c.target);
+   state.enemyRoster=state.enemyRoster.map(m=>m===c.source?twisted:m);
+   state.enemyLocalRoster=state.enemyLocalRoster.map(m=>m===c.source?twisted:m);
+ }
+ const alert=conditionAlert(c);$('prep-condition-alert').hidden=!alert;$('prep-condition-alert').textContent=alert;
+ $('stage-condition-alert').hidden=!alert;$('stage-condition-alert').textContent=alert;
+ $('stage-info-toggle').classList.toggle('special-condition',!!alert);$('stage-info-toggle').title=alert;
+}
 function rollEnemyEncounter(){
  let n=Math.random()*100,rank='normal';
  for(const [k,w] of Object.entries(enemyFormWeights())){n-=w;if(n<0){rank=k;break;}}
@@ -1099,7 +1163,16 @@ function rollEnemyEncounter(){
  if(!eligible.length){rank='normal';eligible=state.enemyRoster;}
  const local=eligible.filter(m=>state.enemyLocalRoster.includes(m)),visitors=eligible.filter(m=>!local.includes(m));
  const pool=local.length&&(!visitors.length||Math.random()<progression.enemy_progression.local_share)?local:visitors;
- return {m:randomEnemy(pool),rank};
+ let m=randomEnemy(pool);
+ const c=state.mapCondition;
+ if(c?.id==='giant_infestation'&&state.spawned>=2&&!state.units.some(u=>u.hp>0&&u.m.mapCondition==='giant_infestation')){
+   const giant=state.giantRoster.find(g=>g.id===m.id);
+   if(!state.conditionSeen||rank==='normal'&&giant&&Math.random()<c.config.slime_chance_pct/100){
+     return {m:giant||randomEnemy(state.giantRoster),rank:'normal'};
+   }
+ }
+ if(c?.id==='elemental_twist'&&state.spawned>=2&&!state.conditionSeen&&m.mapCondition!=='elemental_twist'){const twisted=state.enemyRoster.find(x=>x.mapCondition==='elemental_twist');if(twisted){m=twisted;if(!variantAllowed(m,rank))rank='normal';}}
+ return {m,rank};
 }
 function enemyMixLabel(){
  const weights=enemyFormWeights();
@@ -1476,20 +1549,19 @@ function toggleEnemyInfo(force,selection){
  if(!open)return;
  toggleStageInfo(false);if(battleMenuOpen)toggleBattleMenu(false);
  $('enemy-info-title').textContent='Stage '+run.battle+' · Enemies';
- $('enemy-info-growth').textContent='Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'% · '+enemyMixLabel()+' · Stats before temporary effects.';
+ $('enemy-info-growth').textContent='Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'% · '+(state?.mapCondition?'Base form chances: ':'')+enemyMixLabel()+' · Stats before temporary effects.'+(state?.mapCondition?' · '+conditionAlert(state.mapCondition):'');
  const list=$('enemy-info-list');list.replaceChildren();
- const entries=(state?.enemyRoster||[]).flatMap(m=>['normal',...availableVariants(m)].map(rank=>({m,rank})));
- if(state?.finalMonster)entries.push({m:state.finalMonster,rank:state.finalRank});
+ const entries=enemyPreviewEntries();
  for(const {m,rank} of entries){
-  const bonus=progression.rank_bonus_pct[specialBosses.includes(m)?'normal':rank]||progression.rank_bonus_pct.normal,b=mods(m),scale=enemyScale(),fmt=n=>Math.round(n),name=v=>String(v||'—').replaceAll('_',' ');
+  const bonus=enemyEncounterBonus(m,rank),b=mods(m),scale=enemyScale(),fmt=n=>Math.round(n),name=v=>String(v||'—').replaceAll('_',' ');
   const card=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('strong');
-  title.textContent=m.name+' · '+rank[0].toUpperCase()+rank.slice(1);summary.append(sheetPreview(m.id,rank,true),title);card.append(summary);
+  title.textContent=m.name+' · '+enemyEncounterLabel(m,rank);summary.append(sheetPreview(m.visualId||m.id,rank,true),title);card.append(summary);
   const desc=document.createElement('p');desc.textContent=[m.element,m.role,m.combat_position,m.description].filter(Boolean).join(' · ');card.append(desc);
   const dl=document.createElement('dl'),damage=fmt(m.attack.base_damage*scale*(1+bonus.damage/100)*(1+(b.outgoing_damage_bonus_pct||0)));
   const rows=[['HP',fmt(m.stats.hp*scale*(1+bonus.hp/100)*(1+(b.max_hp_bonus_pct||0)))],[m.attack.damage_type==='physical'?'Physical ATK':'Magical ATK',damage],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100))],['Attack speed',Number(((1+(bonus.attack_speed||0)/100)/m.attack.interval_seconds).toFixed(2))+'/s'],['Movement speed',fmt(m.stats.move_speed*(variantConfig(rank)?.movement||1))],['Attack range',m.attack.range],['Attack type',m.attack.name||name(m.attack.type)],...(m.attack.shots>1?[['Hits per attack',m.attack.shots]]:[]),['Skill cooldown',Number(Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)).toFixed(2))+'s']];
   for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}card.append(dl);
   for(const [label,ability] of [['Passive',m.passive],['Skill',m.skill]]){if(!ability)continue;const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+': '+(ability.name||name(ability.id));p.append(strong);const data=ability.effect||ability;const fields=Object.entries(data).filter(([k,v])=>!['id','visual','description'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>name(k)+': '+(typeof v==='number'&&(/pct|fraction|threshold/.test(k))?Math.round(v*100)+'%':typeof v==='string'?name(v):v));p.append(document.createTextNode(' · '+fields.join(' · ')));card.append(p);}
-  if(rank==='blighted'){const v=variantConfig(rank),note=document.createElement('p');note.textContent='Lifesteal '+Math.round(monsterSustainRate(m,true,'physical')*100)+'% · Spell Vamp '+Math.round(monsterSustainRate(m,true,'magical')*100)+'% · HP drain '+Math.round(v.drain*100)+'%/s · Night damage +'+progression.dark_night_bonus_pct.damage+'%';card.append(note);}card.open=selection===m.id+':'+rank;list.append(card);
+  if(rank==='blighted'){const v=variantConfig(rank),note=document.createElement('p');note.textContent='Lifesteal '+Math.round(monsterSustainRate(m,true,'physical')*100)+'% · Spell Vamp '+Math.round(monsterSustainRate(m,true,'magical')*100)+'% · HP drain '+Math.round(v.drain*100)+'%/s · Night damage +'+progression.dark_night_bonus_pct.damage+'%';card.append(note);}card.open=selection===enemyEncounterKey(m,rank);list.append(card);
  }
  panel.scrollTop=0;
 }
@@ -1510,15 +1582,15 @@ function reset(){
  towerCooldowns.ally=1;
  towerLayout.ground=402;towerAttackAnims.ally=0;state.titanAnim=null;state.flameRemaining=0;state.flameCooldown=state.skillCD.stomp||0;state.flameTick=0;state.guardianTilt=0;state.guardianRecoil=0;state.guardianFacing=1;state.guardianFlameAngle=0;state.guardianTarget=null;state.retreatUsed=0;state.retreatClear=0;towerProjectiles=[];chargeEffects=[];unitSerial=0;
  const basicPool=roster.filter(m=>m.family==='slime'),enemyPool=run.battle<=progression.starter_enemy_rounds&&basicPool.length?basicPool:roster;
- const encounterRoster=buildEnemyRoster(enemyPool,stage(),run.battle);state.enemyRoster=encounterRoster.all;state.enemyLocalRoster=encounterRoster.local;
+ const encounterRoster=buildEnemyRoster(enemyPool,stage(),run.battle);state.enemyRoster=encounterRoster.all;state.enemyLocalRoster=encounterRoster.local;configureEncounterCondition();
  const finalPool=specialBosses.filter(m=>(m.rank||'boss')===state.finalRank&&m.art?.status==='ready'&&m.art?.sheet);state.finalMonster=finalPool.length?finalPool[Math.floor(Math.random()*finalPool.length)]:null;if(!state.finalMonster)state.finalRank=null;
  $('monster-click-info').hidden=true;$('battle-bag-panel').hidden=true;$('battle-bag-toggle').setAttribute('aria-expanded','false');$('gear-detail').hidden=true;document.querySelector('.battle-sidebar').append($('gear-detail'));$('gear-detail').dataset.kind='';document.querySelectorAll('.battle-sidebar [aria-controls="gear-detail"]').forEach(b=>b.setAttribute('aria-expanded','false'));
  $('run-results').classList.add('preparing');$('run-results').hidden=false;$('run-results').scrollTop=0;$('prep-panel').hidden=false;$('result-heading').textContent='Battle Preparation';$('result-stage').textContent='Stage '+run.battle;
  for(const id of ['result-reward','result-gold-reward','result-run-coins'])$(id).hidden=true;document.querySelector('.run-result-metrics').hidden=true;
  $('restart-run-result').hidden=true;$('next-battle').hidden=false;$('next-battle').disabled=true;$('next-battle').textContent='Start Battle';
  const prepArt=$('prep-banner-art'),prepPath=stageBackgroundPath(stage());prepArt.hidden=!prepPath;prepArt.alt=(stage()?.name||'Battlefield')+' map preview';if(prepPath)prepArt.src=mapBackground(prepPath).src;else prepArt.removeAttribute('src');$('prep-map').textContent=(stage()?.name||'Battlefield')+' · '+$('stage-info-kind').textContent;$('prep-description').textContent=$('stage-info-desc').textContent;$('prep-details').replaceChildren(...Array.from($('stage-info-details').children,n=>n.cloneNode(true)));
- toggleEnemyInfo(false);$('prep-enemy-mix').textContent=enemyMixLabel();const list=$('prep-enemies');list.replaceChildren();const previews=state.enemyRoster.flatMap(m=>['normal',...availableVariants(m)].map(rank=>({m,rank})));if(state.finalMonster)previews.push({m:state.finalMonster,rank:state.finalRank});
- for(const {m,rank} of previews){const known=encountered(m.id,rank),card=document.createElement('button');card.type='button';card.className='prep-enemy '+rank;const art=sheetPreview(m.id,rank,true),name=document.createElement('small'),label=document.createElement('small');name.textContent=m.name;label.textContent=rank[0].toUpperCase()+rank.slice(1);card.onclick=()=>toggleEnemyInfo(true,m.id+':'+rank);card.append(art,name,label);list.append(card);}
+ toggleEnemyInfo(false);$('prep-enemy-mix').textContent=(state.mapCondition?'Base form chances: ':'')+enemyMixLabel();const list=$('prep-enemies');list.replaceChildren();const previews=enemyPreviewEntries();
+ for(const {m,rank} of previews){const known=encountered(m.id,rank),card=document.createElement('button');card.type='button';card.className='prep-enemy '+rank;const art=sheetPreview(m.visualId||m.id,rank,true),name=document.createElement('small'),label=document.createElement('small');name.textContent=m.name;label.textContent=enemyEncounterLabel(m,rank);card.onclick=()=>toggleEnemyInfo(true,enemyEncounterKey(m,rank));card.append(art,name,label);list.append(card);}
  const panel=$('stage-rewards');panel.hidden=run.battle<=1;if(run.battle>1){const pools=progression.stage_rewards,draw=pool=>{const a=pool.filter(r=>r.id!=='ultimate'||equipmentConfig.skillLevels?.ultimate>0);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);};state.rewardChoices||={free:draw(pools.free),paid:draw(pools.paid)};panel.replaceChildren();for(const type of ['free','paid']){const h=document.createElement('h3');h.textContent=type==='free'?'Choose one free reward':'Optional paid reward';panel.append(h);const row=document.createElement('div');row.className='prep-reward-row';for(const r of state.rewardChoices[type]){const b=document.createElement('button');b.textContent=r.label+(r.cost?' · '+r.cost+' BP':'');b.disabled=!!r.cost&&run.wallet<r.cost;b.dataset.rewardType=type;b.dataset.rewardIndex=String(state.rewardChoices[type].indexOf(r));b.setAttribute('aria-pressed',String(state.rewardChoices[type+'Selection']===r));b.onclick=()=>{if(state.countdown>0||!state.preparing||(r.cost||0)>run.wallet)return;const key=type+'Selection';state.rewardChoices[key]=type==='paid'&&state.rewardChoices[key]===r?null:r;for(const el of row.children)el.setAttribute('aria-pressed',String(el===b&&state.rewardChoices[key]===r));$('next-battle').disabled=!state.rewardChoices.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet;};row.append(b);}panel.append(row);}$('next-battle').disabled=!state.rewardChoices.freeSelection;}
  const teamPanel=$('prep-team'),capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,picker=$('prep-team-picker'),optionsPanel=$('prep-team-options'),remove=$('prep-team-remove');
  let activeSlot=-1;
@@ -1564,15 +1636,15 @@ function canSummon(m,side){
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
-function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||!canSummon(m,side))return false;if(side>0&&rank!=='normal'&&(!variantConfig(rank)||(progression.testing_mode!==true&&(!profile.variantOwned[rank]?.includes(m.id)||playerStats().level<rankUnlockLevel(rank)))))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
-const mp=progression.monster_progression,lv=side>0?Math.max(0,(profile.monsterLevels[m.id]||1)-1):0;const cfg=progression.defence,b=mods(m),bonus=progression.rank_bonus_pct[specialBosses.includes(m)?'normal':rank]||progression.rank_bonus_pct.normal,roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100)*(1+lv*mp.hp_per_level),damageScale=roundScale*(1+bonus.damage/100)*(1+lv*mp.attack_per_level),skillScale=roundScale*(1+bonus.skill_power/100)*(1+lv*mp.attack_per_level),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
+function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side))return false;if(side>0&&rank!=='normal'&&(!variantConfig(rank)||(progression.testing_mode!==true&&(!profile.variantOwned[rank]?.includes(m.id)||playerStats().level<rankUnlockLevel(rank)))))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
+const mp=progression.monster_progression,lv=side>0?Math.max(0,(profile.monsterLevels[m.id]||1)-1):0;const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100)*(1+lv*mp.hp_per_level),damageScale=roundScale*(1+bonus.damage/100)*(1+lv*mp.attack_per_level),skillScale=roundScale*(1+bonus.skill_power/100)*(1+lv*mp.attack_per_level),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
 const groundRows=[cfg.ground_min_y,(cfg.ground_min_y+cfg.ground_max_y)/2,cfg.ground_max_y];
 const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(best,Math.hypot((u.x-spawnX)*.8,(u.y-y)*1.4)),Infinity)})).sort((a,b)=>b.clearance-a.clearance)[0];
 const forward=side>0?1:-1;
 const x=side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance));
-state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(1+lv*mp.defence_per_level),skillCD:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:m.role==='tank'?27:23,hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
+state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(1+lv*mp.defence_per_level),skillCD:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(60,bonus.skill_cdr||0)/100)),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
 const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#a7d83d',poison:'#a7d83d',dark:'#b583ed',light:'#fff0a3',bleed:'#fa5965'};
 function monsterSustainRate(m,blighted,damageType,hpRatio=1){
  const key=damageType==='physical'?'lifesteal':['magic','magical'].includes(damageType)?'spellvamp':null;
@@ -1974,7 +2046,7 @@ function step(dt){
    const rank=!state.finalPhase||state.finalMinionsRemaining>0?'normal':state.finalRank&&!state.finalSpawned?state.finalRank:null;
    if(rank){
      const encounter=rank==='normal'?rollEnemyEncounter():{m:state.finalMonster,rank};
-     if(spawn(encounter.m,-1,encounter.rank)){state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,activeAllies>occupiedSlots(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
+     if(spawn(encounter.m,-1,encounter.rank)){if(encounter.m.mapCondition)state.conditionSeen=true;state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,activeAllies>occupiedSlots(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
    }
  }
  for(const u of state.units){
@@ -2011,7 +2083,7 @@ function step(dt){
    }
   }
   const gait=u.m.ai.locomotion;
-  u.phase+=dt*({gallop:14,dash:13,roll:12,walk:8,float:5,hop:11}[gait]||8);
+  u.phase+=dt*({gallop:14,dash:13,roll:12,walk:8,float:5,hop:11}[gait]||8)*(u.m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.movement:1);
   u.hit=Math.max(0,u.hit-dt);u.motion=Math.max(0,u.motion-dt);
   u.shieldImpact=Math.max(0,(u.shieldImpact||0)-dt);u.natureShieldBreak=Math.max(0,(u.natureShieldBreak||0)-dt);
   u.shieldStart=Math.max(0,(u.shieldStart||0)-dt);
@@ -2150,7 +2222,7 @@ function step(dt){
   if(t?.type==='death_burst'){const radius=t.radius;for(const v of state.units){if(v.side===death.side||v.hp<=0||unitDistance(death,v)>radius+v.radius)continue;const reach=reachMultiplier(v,t.target_layers);if(!reach)continue;const hit=dmg(v,death.m.attack.base_damage*death.damageScale*t.damage_multiplier*reach,'magical',0,true,false,'fire',false,death);if(hit>0&&v.hp>0)window.MonstersClashEnvironment?.applyCombatBurn(v,t.burn_dps*death.damageScale,t.burn_seconds,death);}towerProjectiles.push({type:'monster_area_impact',shape:'death_burst',x:death.x,y:death.y-20,range:radius,age:0,duration:.65});}
   if(t?.type==='rebirth'&&!death.traitUsed){death.traitUsed=true;death.pendingRebirth=true;(state.rebirths||=[]).push({unit:death,at:state.time+t.delay_seconds});}
  }
- for(const u of state.units){if(u.hp<=0&&!u.pendingRebirth&&u.side<0){const coins=Math.round(progression.coins.kill_base*(1+(state.coinBonus||0))*(u.rank==='boss'?progression.coins.boss_multiplier:u.rank==='elite'?progression.coins.elite_multiplier:1));run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.kills++;const ds=state.dropStats[u.rank]||=( {kills:0,orbs:0,fragmentDrops:0,fragments:0});if(variantConfig(u.rank)&&Math.random()<.25){const k=variantConfig(u.rank).essence;profile.essences[k]=(profile.essences[k]||0)+1;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+1 '+k.replaceAll('_',' '),color:'#e9b3ff',age:0,lift:0,target:20});}ds.kills++;const fd=progression.monster_progression.fragment_drops[u.rank];if(fd&&catalog.some(m=>m.id===u.m.id)&&Math.random()<fd.chance){const n=fd.min+Math.floor(Math.random()*(fd.max-fd.min+1));profile.fragments[u.m.id]=(profile.fragments[u.m.id]||0)+n;ds.fragmentDrops++;ds.fragments+=n;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-75,value:'+'+n+' fragment'+(n===1?'':'s'),color:'#e9b3ff',age:0,lift:0,target:20});}{for(const [defs,isGear] of [[itemCatalog,false],[gearCatalog,true]])for(const def of defs){const chance=def.drop_chance?.[u.rank];if(!Number.isFinite(chance)||chance<=0||Math.random()>=Math.min(1,chance))continue;const existing=!isGear&&profile.inventory.find(i=>i.item_id===def.id);if(existing)existing.quantity++;else profile.inventory.push({id:crypto.randomUUID(),item_id:def.id,quantity:1});state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+'+def.name,color:'#e9b3ff',age:0,lift:0,target:20});}}if(Math.random()<(progression.loot.chance[u.rank]||0)){const types=progression.loot.types,type=types[Math.floor(Math.random()*types.length)];state.loot.push({...type,x:u.x,y:u.y,age:0});ds.orbs++;}if(run.active&&progression.testing_mode!==true){const r=profile.records,rank=u.rank==='boss'?'boss':u.rank==='elite'?'elite':'normal';r[rank]++;const m=r.monsters[u.m.id]||(r.monsters[u.m.id]={normal:0,elite:0,boss:0});m[rank]++;}const sp=progression.player;profile.xp+=u.rank==='boss'?sp.xp_boss:u.rank==='elite'?sp.xp_elite:sp.xp_normal;storeProfile();const gold=u.rank==='boss'?progression.coins.boss_kill_gold:u.rank==='elite'?progression.coins.elite_kill_gold:0;if(gold){profile.coins+=gold;if(progression.testing_mode!==true)profile.records.goldEarned+=gold;run.menuEarned+=gold;storeProfile();}state.earnings.push({x:u.x,y:Math.max(28,u.y-(u.m.id==='m001'?134:128)*u.visualScale*.75),value:coins,life:1.35});refreshCoinDisplays();}}
+ for(const u of state.units){if(u.hp<=0&&!u.pendingRebirth&&u.side<0){const giant=u.m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation:null;const coins=Math.round(progression.coins.kill_base*(1+(state.coinBonus||0))*(giant?giant.reward_multiplier:u.rank==='boss'?progression.coins.boss_multiplier:u.rank==='elite'?progression.coins.elite_multiplier:1));run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.kills++;const ds=state.dropStats[u.rank]||=( {kills:0,orbs:0,fragmentDrops:0,fragments:0});if(variantConfig(u.rank)&&Math.random()<.25){const k=variantConfig(u.rank).essence;profile.essences[k]=(profile.essences[k]||0)+1;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+1 '+k.replaceAll('_',' '),color:'#e9b3ff',age:0,lift:0,target:20});}ds.kills++;const fd=progression.monster_progression.fragment_drops[u.rank];if(fd&&catalog.some(m=>m.id===u.m.id)&&Math.random()<fd.chance){const n=fd.min+Math.floor(Math.random()*(fd.max-fd.min+1));profile.fragments[u.m.id]=(profile.fragments[u.m.id]||0)+n;ds.fragmentDrops++;ds.fragments+=n;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-75,value:'+'+n+' fragment'+(n===1?'':'s'),color:'#e9b3ff',age:0,lift:0,target:20});}{for(const [defs,isGear] of [[itemCatalog,false],[gearCatalog,true]])for(const def of defs){const chance=def.drop_chance?.[u.rank];if(!Number.isFinite(chance)||chance<=0||Math.random()>=Math.min(1,chance))continue;const existing=!isGear&&profile.inventory.find(i=>i.item_id===def.id);if(existing)existing.quantity++;else profile.inventory.push({id:crypto.randomUUID(),item_id:def.id,quantity:1});state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+'+def.name,color:'#e9b3ff',age:0,lift:0,target:20});}}if(Math.random()<(progression.loot.chance[u.rank]||0)){const types=progression.loot.types,type=types[Math.floor(Math.random()*types.length)];state.loot.push({...type,x:u.x,y:u.y,age:0});ds.orbs++;}if(run.active&&progression.testing_mode!==true){const r=profile.records,rank=u.rank==='boss'?'boss':u.rank==='elite'?'elite':'normal';r[rank]++;const m=r.monsters[u.m.id]||(r.monsters[u.m.id]={normal:0,elite:0,boss:0});m[rank]++;}const sp=progression.player;profile.xp+=giant?sp.xp_normal*giant.reward_multiplier:u.rank==='boss'?sp.xp_boss:u.rank==='elite'?sp.xp_elite:sp.xp_normal;storeProfile();const gold=giant?giant.gold_reward:u.rank==='boss'?progression.coins.boss_kill_gold:u.rank==='elite'?progression.coins.elite_kill_gold:0;if(gold){profile.coins+=gold;if(progression.testing_mode!==true)profile.records.goldEarned+=gold;run.menuEarned+=gold;storeProfile();}state.earnings.push({x:u.x,y:Math.max(28,u.y-(u.m.id==='m001'?134:128)*u.visualScale*.75),value:coins,life:1.35});refreshCoinDisplays();}}
  for(const u of state.units)if(u.hp<=0&&u.m.animation?.frames?.death?.length){towerProjectiles.push({type:'monster_defeat',unit:u,age:0,duration:(u.m.animation.death?.duration_ms||400)/1000});}
  state.units=state.units.filter(u=>u.hp>0);
  const goal=cfg.character_goal_x,stopDistance=characterConfigs.ally?.render_mode==='walker'?Math.min(cfg.character_stop_distance,Math.max(60,CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig).range-45)):cfg.character_stop_distance,blocked=state.units.some(u=>u.hp>0&&u.side<0&&u.x<=towerLayout.x+stopDistance);
@@ -2582,7 +2654,7 @@ function draw(){
  const visibleUnits=state.units.filter(u=>{const extent=(u.m.id==='m001'?134:128)*u.visualScale*1.3+90;return u.x+extent>=cameraX&&u.x-extent<=cameraX+W;});
  for(const u of visibleUnits){actors.push({depth:u.y,draw:()=>{
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
-   const img=images[u.m.id],kind=u.m.ai.locomotion||'walk',flying=kind==='fly'||kind==='float';
+   const img=images[u.m.visualId||u.m.id],kind=u.m.ai.locomotion||'walk',flying=kind==='fly'||kind==='float';
    const hover=(flying?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0)+(u.environmentStatus?.windLift||0)+(u.m.family==='slime'&&u.anim?.type==='attack'?Math.sin(Math.PI*(1-u.anim.remaining/u.anim.duration))*15*u.visualScale:0);
    const size=(u.m.id==='m001'?134:128)*u.visualScale;
    
@@ -2613,7 +2685,7 @@ function draw(){
    }
    ctx.restore();ctx.restore();
  }});}
- for(const p of towerProjectiles){if(p.type!=='monster_defeat')continue;const u=p.unit,img=images[u.m.id],size=(u.m.id==='m001'?134:128)*u.visualScale;if(!readyImage(img))continue;actors.push({depth:u.y,draw:()=>{ctx.save();ctx.translate(u.x,u.y);ctx.scale(actorRatio*(u.facing||u.side),1);ctx.globalAlpha=Math.max(0,1-p.age/p.duration);if(u.rankStyle!=='normal')ctx.filter=rankFilter(u.rankStyle,state.time+u.phase,u.m);const h=size/Math.max(1,u.m.art?.cell_aspect||1);spriteFrame(img,u.m.animation.frames.death[0],-size/2,-h*(u.m.art?.ground_anchor??.82),size,h,u.m.art?.sheet_columns||4,u.m.art?.sheet_rows||4);ctx.restore();}});}
+ for(const p of towerProjectiles){if(p.type!=='monster_defeat')continue;const u=p.unit,img=images[u.m.visualId||u.m.id],size=(u.m.id==='m001'?134:128)*u.visualScale;if(!readyImage(img))continue;actors.push({depth:u.y,draw:()=>{ctx.save();ctx.translate(u.x,u.y);ctx.scale(actorRatio*(u.facing||u.side),1);ctx.globalAlpha=Math.max(0,1-p.age/p.duration);if(u.rankStyle!=='normal')ctx.filter=rankFilter(u.rankStyle,state.time+u.phase,u.m);const h=size/Math.max(1,u.m.art?.cell_aspect||1);spriteFrame(img,u.m.animation.frames.death[0],-size/2,-h*(u.m.art?.ground_anchor??.82),size,h,u.m.art?.sheet_columns||4,u.m.art?.sheet_rows||4);ctx.restore();}});}
  for(const p of towerProjectiles){if(p.type!=='rock'||p.groundY==null||p.age<0)continue;const q=Math.min(1,p.age/p.duration),tx=p.victim?.hp>0?p.victim.x:p.tx,px=p.x+(tx-p.x)*q,rawDepth=p.groundY+((p.victim?.hp>0?p.victim.y:p.targetGroundY)-p.groundY)*q,behindLeader=p.groundY<towerLayout.ground&&Math.abs(px-towerLayout.x)<towerLayout.height*.60*actorRatio,depth=behindLeader?Math.min(rawDepth,towerLayout.ground-.1):rawDepth;actors.push({depth,draw:()=>drawTowerAttacks(ctx,null,p)});}actors.sort((a,b)=>a.depth-b.depth);for(const actor of actors){ctx.save();ctx.globalAlpha=1-(state.portalExit||0);actor.draw();ctx.restore();}ctx.save();ctx.globalAlpha=1-(state.portalExit||0);drawDualEffects(ctx,actorRatio);ctx.restore();
  if(!state.portalUnlocked){const env=window.MonstersClashEnvironment,leader=state.characterEnvironment;if(leader&&state.allyBase>0){leader.x=towerLayout.x;leader.y=towerLayout.ground;const fp=characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose():null;const barY=fp?Math.max(48-viewOffsetY,towerLayout.hpY+(characterConfigs.ally.hp_bar_offset_y||0)+fp.y-towerLayout.ground-fp.lift):towerLayout.hpY;env?.renderIndicators(ctx,fp?{...leader,x:fp.x}:leader,barY-12);}for(let i=0;i<run.drones;i++){const aim=state.droneAim[i],v=equipmentConfig.drone_variants?.[i],c=aim?.environment;if(!c||!v)continue;const px=aim.special?.position??c.x,py=(aim.special?.positionY??c.y)-Math.max(0,aim.special?.lift||0);env?.renderIndicators(ctx,{...c,x:px,y:py},py-towerLayout.height*(v.visual_scale||.6));}}
  drawTowerAttacks();
@@ -2629,7 +2701,7 @@ function draw(){
  if(!state.portalUnlocked)for(const u of visibleUnits.sort((a,b)=>a.y-b.y)){
    ctx.save();ctx.translate(u.x,0);ctx.scale(actorRatio,1);ctx.translate(-u.x,0);
    const size=(u.m.id==='m001'?134:128)*u.visualScale,hover=(['fly','float'].includes(u.m.ai.locomotion)?(u.m.ai.flight_height||65)+Math.sin(u.phase)*6:0)+(u.environmentStatus?.windLift||0);
-   const ranked=u.rank!=='normal',w=ranked?Math.min(108,64*u.visualScale):64,hpH=ranked?9:7;
+   const special=u.m.mapCondition,ranked=u.rank!=='normal'||!!special,w=ranked?Math.min(108,64*u.visualScale):64,hpH=ranked?9:7;
    const barY=u.y-size*.82-12-hover,x=u.x-w/2,ratio=Math.max(0,Math.min(1,u.hp/u.maxhp));
    const teamColor=u.side>0?'#55c8ff':'#f36b6b',edge=u.rank==='boss'?'#c9c9ce':u.rank==='elite'?'#ffd37a':teamColor;
    ctx.save();ctx.fillStyle='#101b27';ctx.strokeStyle=edge;ctx.lineWidth=ranked?1.8:1.2;
@@ -2637,7 +2709,7 @@ function draw(){
    if(ratio>0){const grad=ctx.createLinearGradient(0,barY,0,barY+hpH);grad.addColorStop(0,u.side>0?'#a2ecff':'#ffad99');grad.addColorStop(1,u.side>0?'#278ecb':'#bd343f');ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,barY,w*ratio,hpH,2);ctx.fill();}
 
     if(u.shield>0&&u.shieldTime>0){ctx.fillStyle='#a4f4cc';ctx.fillRect(x,barY+hpH+4,w*Math.min(1,u.shield/u.maxhp),2);}
-   if(ranked)renderFormLabel(ctx,u,barY-25,edge);if(u.berserkAge!=null){ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#24130e';ctx.lineWidth=3;ctx.strokeText('BERSERK',u.x,barY-7);ctx.fillStyle='#ffb462';ctx.fillText('BERSERK',u.x,barY-7);}
+   if(u.rank!=='normal')renderFormLabel(ctx,u,barY-25,edge);if(special){const label=special==='giant_infestation'?'GIANT':'TWISTED';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.strokeStyle='#152333';ctx.lineWidth=3;ctx.fillStyle=special==='giant_infestation'?'#f5cf85':'#c8aaff';ctx.strokeText(label,u.x,barY-(u.rank==='normal'?8:40));ctx.fillText(label,u.x,barY-(u.rank==='normal'?8:40));}if(u.berserkAge!=null){ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#24130e';ctx.lineWidth=3;ctx.strokeText('BERSERK',u.x,barY-7);ctx.fillStyle='#ffb462';ctx.fillText('BERSERK',u.x,barY-7);}
    if(u.mood){ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#101722';ctx.fillStyle=u.mood.color;ctx.strokeText(u.mood.label,u.x,barY-(ranked?45:21));ctx.fillText(u.mood.label,u.x,barY-(ranked?45:21));}
    ctx.restore();window.MonstersClashEnvironment?.renderIndicators(ctx,u,barY);ctx.restore();
  }
@@ -3036,12 +3108,12 @@ function frame(t){
   const clock=t/1000,still=reducedRankMotion?.matches;
   const elapsed=u.paintedAt==null?0:Math.min(.12,(t-u.paintedAt)/1000);u.paintedAt=t;
   if(u.rankStyle==='normal'&&u.m.family==='slime'){
-   const img=images[u.m.id],g=canvas.getContext('2d');if(!readyImage(img)||!g)continue;
+   const img=images[u.m.visualId||u.m.id],g=canvas.getContext('2d');if(!readyImage(img)||!g)continue;
    const frame=4+(still?0:Math.floor(clock*1.4+u.phase)%2),cell=img.naturalWidth/4,sh=img.naturalHeight/4;
    canvas.parentElement.style.backgroundImage='none';g.clearRect(0,0,240,240);g.drawImage(img,frame%4*cell,Math.floor(frame/4)*sh,cell,sh,0,0,240,240);renderSlimeElement(g,u.m,frame,0,0,240,240,clock+u.phase);continue;
   }
   if(u.rankStyle==='evolved'){
-   const img=images[u.m.id];if(!readyImage(img))continue;const g=canvas.getContext('2d');if(!g)continue;
+   const img=images[u.m.visualId||u.m.id];if(!readyImage(img))continue;const g=canvas.getContext('2d');if(!g)continue;
    const cols=u.m.art?.sheet_columns||4,rows=u.m.art?.sheet_rows||4,frame=cols+(still?0:Math.floor(clock*1.4+u.phase)%2);
    canvas.parentElement.style.backgroundImage='none';g.clearRect(0,0,240,240);const h=240/Math.max(1,u.m.art?.cell_aspect||1);spriteFrame(img,frame,0,(240-h)/2,240,h,cols,rows,null,null,clock,g,u);renderSlimeElement(g,u.m,frame,0,(240-h)/2,240,h,clock+u.phase);continue;
   }
