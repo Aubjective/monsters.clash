@@ -1381,15 +1381,18 @@ function enemyPreviewEntries(){
 }
 function conditionAlert(condition){
  if(!condition)return '';
- if(condition.id==='giant_infestation')return 'Giant Slime Infestation — Giant Normal slimes may appear. High HP and defence; slower attacks and movement.';
+ if(condition.id==='giant_infestation')return 'Giant Slime Infestation — increased Giant Slime encounters. High HP and defence; slower attacks and movement.';
  return 'Elemental Twist — '+condition.source.name+' → '+condition.target.skill.effect.element.replace(/^./,x=>x.toUpperCase())+' element. Uses '+condition.target.skill.name+' and the new elemental affinity.';
 }
 function configureEncounterCondition(){
+ const giantConfig=progression.map_conditions?.giant_infestation,giantsAvailable=!!giantConfig&&run.battle>=giantConfig.from_stage;
  const forced=Object.values(progression.map_conditions).some(c=>c.introduction_stage===run.battle);
- if(forced&&!state.enemyRoster.some(m=>m.family==='slime')){const slime=randomEnemy(roster.filter(m=>m.family==='slime'));if(slime)state.enemyRoster.push(slime);}
+ if((forced||giantsAvailable)&&!state.enemyRoster.some(m=>m.family==='slime')){const slime=randomEnemy(roster.filter(m=>m.family==='slime'));if(slime)state.enemyRoster.push(slime);}
  const c=chooseMapCondition(run.battle,state.enemyLocalRoster,state.enemyRoster);
- state.mapCondition=c;state.giantRoster=[];
- if(c?.id==='giant_infestation')state.giantRoster=state.enemyRoster.filter(m=>m.family==='slime').map(m=>makeGiantSlime(m,c.config));
+ state.mapCondition=c;state.conditionSeen=false;
+ // Giants are permanent enemy possibilities from Stage 5; special infestations only increase their frequency.
+ // Build from original slimes before elemental twisting, so both mechanics remain separate.
+ state.giantRoster=giantsAvailable?state.enemyRoster.filter(m=>m.family==='slime').map(m=>makeGiantSlime(m,giantConfig)):[];
  if(c?.id==='elemental_twist'){
    const twisted=twistSlime(c.source,c.target);
    state.enemyRoster=state.enemyRoster.map(m=>m===c.source?twisted:m);
@@ -1397,7 +1400,7 @@ function configureEncounterCondition(){
  }
  const alert=conditionAlert(c);$('prep-condition-alert').hidden=!alert;$('prep-condition-alert').textContent=alert;
  $('stage-condition-alert').hidden=!alert;$('stage-condition-alert').textContent=alert;
- $('stage-info-toggle').classList.toggle('special-condition',!!alert);$('stage-info-toggle').title=alert;
+ $('stage-info-toggle').classList.toggle('special-condition',!!alert);$('stage-info-toggle').title=alert||(giantsAvailable?'Giant Slimes may appear.':'');
 }
 function rollEnemyEncounter(){
  let n=Math.random()*100,rank='normal';
@@ -1407,14 +1410,14 @@ function rollEnemyEncounter(){
  const local=eligible.filter(m=>state.enemyLocalRoster.includes(m)),visitors=eligible.filter(m=>!local.includes(m));
  const pool=local.length&&(!visitors.length||Math.random()<progression.enemy_progression.local_share)?local:visitors;
  let m=randomEnemy(pool);
- const c=state.mapCondition;
- if(c?.id==='giant_infestation'&&state.spawned>=2&&!state.units.some(u=>u.hp>0&&u.m.mapCondition==='giant_infestation')){
-   const giant=state.giantRoster.find(g=>g.id===m.id);
-   if(!state.conditionSeen||rank==='normal'&&giant&&Math.random()<c.config.slime_chance_pct/100){
-     return {m:giant||randomEnemy(state.giantRoster),rank:'normal'};
-   }
- }
+ const c=state.mapCondition,giantConfig=progression.map_conditions?.giant_infestation;
+ // A guaranteed Twist must not be displaced by the regular giant roll.
  if(c?.id==='elemental_twist'&&state.spawned>=2&&!state.conditionSeen&&m.mapCondition!=='elemental_twist'){const twisted=state.enemyRoster.find(x=>x.mapCondition==='elemental_twist');if(twisted){m=twisted;if(!variantAllowed(m,rank))rank='normal';}}
+ if(m.mapCondition==='elemental_twist')return {m,rank};
+ if(giantConfig&&state.giantRoster?.length&&!state.units.some(u=>u.hp>0&&u.m.mapCondition==='giant_infestation')){
+   const infestation=c?.id==='giant_infestation',forced=infestation&&state.spawned>=2&&!state.conditionSeen,chance=infestation?giantConfig.slime_chance_pct:(giantConfig.regular_chance_pct??10);
+   if(forced||rank==='normal'&&Math.random()<chance/100){const giant=state.giantRoster.find(g=>g.id===m.id)||randomEnemy(state.giantRoster);return {m:giant,rank:'normal'};}
+ }
  return {m,rank};
 }
 function enemyMixLabel(){
@@ -1980,7 +1983,7 @@ function reset(){
  for(const id of ['result-reward','result-gold-reward','result-run-coins'])$(id).hidden=true;document.querySelector('.run-result-metrics').hidden=true;
  $('restart-run-result').hidden=true;$('next-battle').hidden=false;$('next-battle').disabled=true;$('next-battle').textContent='Start Battle';
  const prepArt=$('prep-banner-art'),prepPath=stageBackgroundPath(stage());prepArt.hidden=!prepPath;prepArt.alt=(stage()?.name||'Battlefield')+' map preview';if(prepPath)prepArt.src=mapBackground(prepPath).src;else prepArt.removeAttribute('src');$('prep-map').textContent=(stage()?.name||'Battlefield')+' · '+$('stage-info-kind').textContent;$('prep-description').textContent=$('stage-info-desc').textContent;$('prep-details').replaceChildren(...Array.from($('stage-info-details').children,n=>n.cloneNode(true)));
- toggleEnemyInfo(false);$('prep-enemy-mix').textContent=(state.mapCondition?'Base form chances: ':'')+enemyMixLabel();const list=$('prep-enemies');list.replaceChildren();const previews=enemyPreviewEntries();
+ toggleEnemyInfo(false);$('prep-enemy-mix').textContent=(state.mapCondition?'Base form chances: ':'')+enemyMixLabel()+(state.giantRoster.length?' · Giant Slimes possible ('+(state.mapCondition?.id==='giant_infestation'?progression.map_conditions.giant_infestation.slime_chance_pct:(progression.map_conditions.giant_infestation.regular_chance_pct??10))+'% of normal rolls)':'');const list=$('prep-enemies');list.replaceChildren();const previews=enemyPreviewEntries();
  for(const {m,rank} of previews){const known=encountered(m.id,rank),card=document.createElement('button');card.type='button';card.className='prep-enemy '+rank;const art=sheetPreview(m.visualId||m.id,rank,true),name=document.createElement('small'),label=document.createElement('small');name.textContent=m.name;label.textContent=enemyEncounterLabel(m,rank);card.onclick=()=>toggleEnemyInfo(true,enemyEncounterKey(m,rank));card.append(art,name,label);list.append(card);}
  const panel=$('stage-rewards');panel.hidden=run.battle<=1;if(run.battle>1){const pools=progression.stage_rewards,draw=pool=>{const a=pool.filter(r=>r.id!=='ultimate'||equipmentConfig.skillLevels?.ultimate>0);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);};state.rewardChoices||={free:draw(pools.free),paid:draw(pools.paid)};panel.replaceChildren();for(const type of ['free','paid']){const h=document.createElement('h3');h.textContent=type==='free'?'Choose one free reward':'Optional paid reward';panel.append(h);const row=document.createElement('div');row.className='prep-reward-row';for(const r of state.rewardChoices[type]){const b=document.createElement('button');b.textContent=r.label+(r.cost?' · '+r.cost+' BP':'');b.disabled=!!r.cost&&run.wallet<r.cost;b.dataset.rewardType=type;b.dataset.rewardIndex=String(state.rewardChoices[type].indexOf(r));b.setAttribute('aria-pressed',String(state.rewardChoices[type+'Selection']===r));b.onclick=()=>{if(state.countdown>0||!state.preparing||(r.cost||0)>run.wallet)return;const key=type+'Selection';state.rewardChoices[key]=type==='paid'&&state.rewardChoices[key]===r?null:r;for(const el of row.children)el.setAttribute('aria-pressed',String(el===b&&state.rewardChoices[key]===r));$('next-battle').disabled=!state.rewardChoices.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet;};row.append(b);}panel.append(row);}$('next-battle').disabled=!state.rewardChoices.freeSelection;}
  const teamPanel=$('prep-team'),capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,picker=$('prep-team-picker'),optionsPanel=$('prep-team-options'),remove=$('prep-team-remove');
@@ -2453,7 +2456,7 @@ function step(dt){
    const rank=!state.finalPhase||state.finalMinionsRemaining>0?'normal':state.finalRank&&!state.finalSpawned?state.finalRank:null;
    if(rank){
      const encounter=rank==='normal'?rollEnemyEncounter():{m:state.finalMonster,rank};
-     if(spawn(encounter.m,-1,encounter.rank)){if(encounter.m.mapCondition)state.conditionSeen=true;state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,activeAllies>occupiedSlots(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
+     if(spawn(encounter.m,-1,encounter.rank)){if(encounter.m.mapCondition&&encounter.m.mapCondition===state.mapCondition?.id)state.conditionSeen=true;state.spawned++;if(state.finalPhase){if(rank==='normal')state.finalMinionsRemaining--;else state.finalSpawned=true;}const baseInterval=(state.finalPhase?cfg.final_spawn_seconds:cfg.initial_spawn_seconds-(cfg.initial_spawn_seconds-cfg.final_spawn_seconds)*Math.max(0,Math.min(1,journeyProgress/0.8)))-(run.battle-1)*cfg.spawn_acceleration;enemyTimer=Math.max(cfg.min_spawn_seconds,activeAllies>occupiedSlots(-1)?Math.min(baseInterval,cfg.enemy_reinforcement_interval_seconds/pressure):baseInterval);}
    }
  }
  for(const u of state.units){

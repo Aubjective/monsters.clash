@@ -873,7 +873,8 @@
       "collision_scale": 1.65,
       "reward_multiplier": 3,
       "gold_reward": 2,
-      "introduction_stage": 5
+      "introduction_stage": 5,
+      "regular_chance_pct": 10
     },
     "elemental_twist": {
       "from_stage": 7,
