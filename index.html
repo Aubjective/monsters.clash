@@ -2226,15 +2226,56 @@ function unitDistance(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.45)}
 // Tower collision is separate from the visual center of the castle.
 const TOWER_APPROACH={ally:235};
 const towerLayout={x:156,ground:402,height:160,width:136,hpY:213,shieldY:331,generatorX:78,generatorY:110,generatorHeight:78,droneX:270,droneSpacing:64,droneY:190};
-const TOWER_LANES=[366,388,410];
-function towerSlotFor(u){
- const same=state.units.filter(a=>a.hp>0&&a.side===u.side&&a.assaultTower).sort((a,b)=>a.uid-b.uid);
- const index=Math.max(0,same.indexOf(u));
- const row=index%TOWER_LANES.length,rank=Math.floor(index/TOWER_LANES.length);
- const frontline=TOWER_APPROACH.ally+1;
- const x=frontline-u.side*rank*86;
- return {x,y:TOWER_LANES[row],rank};
+function groundLanes(){const {ground_min_y:lo,ground_max_y:hi}=progression.defence;return [lo,(lo+hi)/2,hi];}
+function isAirUnit(u){return ['fly','float'].includes(u.m.ai.locomotion);}
+function giantUnit(u){return u.m.mapCondition==='giant_infestation';}
+// Art size is not a physical wall: keep the depth footprint smaller than one lane.
+function unitFootprint(u){const x=Math.max(10,Math.min(42,u.radius*Math.min(1.25,u.visualScale||1)));return {x,y:Math.max(5,Math.min(9,x*.28))};}
+function laneCongestion(u,y,direction,horizon=110){
+ let score=0;const own=unitFootprint(u);
+ for(const v of state.units){if(v===u||v.hp<=0||v.side!==u.side||isAirUnit(v)!==isAirUnit(u))continue;const dx=(v.x-u.x)*direction,other=unitFootprint(v);if(dx < -own.x-other.x||dx>horizon+other.x)continue;if(Math.abs(v.y-y)<own.y+other.y+2)score+=(giantUnit(v)?3:1)*(1+Math.max(0,horizon-Math.max(0,dx))/horizon);}
+ return score;
 }
+function towerSlotFor(u){
+ const lanes=groundLanes(),frontline=TOWER_APPROACH.ally+1,direction=Math.sign(frontline-u.x)||u.side;
+ if(u.towerLane==null||state.time>=(u.towerLaneUntil||0)&&Math.abs(u.x-frontline)>Math.max(32,u.m.attack.range||32)){
+   u.towerLane=lanes.reduce((best,y)=>{const cost=v=>laneCongestion(u,v,direction)*24+Math.abs(v-u.y)+(giantUnit(u)&&v!==lanes[0]?16:0);return cost(y)<cost(best)?y:best;},lanes[0]);u.towerLaneUntil=state.time+.8;
+ }
+ return {x:frontline,y:u.towerLane,rank:0};
+}
+// Choose a stable alternate lane when blocked; hold it until the blocker is passed.
+// A large unit yields toward the inner/back lane when a friendly unit is catching up.
+function monsterMovePoint(u,point){
+ if(isAirUnit(u))return point;
+ const lanes=groundLanes(),own=unitFootprint(u),dir=Math.sign(point.x-u.x)||u.side;
+ if(giantUnit(u)){
+   const follower=state.units.some(v=>v!==u&&v.hp>0&&v.side===u.side&&!isAirUnit(v)&&(u.x-v.x)*dir>=0&&(u.x-v.x)*dir<own.x+unitFootprint(v).x+65&&Math.abs(v.y-u.y)<25);
+   if(follower)u.yieldUntil=state.time+1.4;
+   if((u.yieldUntil||0)>state.time){u.passBlocker=null;u.passLane=null;return {x:point.x,y:lanes[0]};}
+ }
+ let blocker=u.passBlocker;
+ if(blocker&&(blocker.hp<=0||blocker.side!==u.side||u.passDir!==dir||(blocker.x-u.x)*dir<-(own.x+unitFootprint(blocker).x+6))){u.passBlocker=null;u.passLane=null;blocker=null;}
+ if(!blocker){
+   let best=Infinity;
+   for(const v of state.units){if(v===u||v.hp<=0||v.side!==u.side||isAirUnit(v))continue;
+     const other=unitFootprint(v),ahead=(v.x-u.x)*dir;
+     // Smaller/faster allies may pass slower bodies. Do not reserve a lane to pass a unit behind the target.
+     if(ahead<0||ahead>own.x+other.x+34||ahead>Math.abs(point.x-u.x)+other.x||Math.abs(v.y-u.y)>=own.y+other.y+2)continue;
+     if(ahead<best){best=ahead;blocker=v;}
+   }
+   if(blocker){
+     const other=unitFootprint(blocker),alternates=lanes.filter(y=>Math.abs(y-blocker.y)>=own.y+other.y+2);
+     if(alternates.length){const cost=y=>laneCongestion(u,y,dir)*25+Math.abs(y-u.y)+(giantUnit(u)&&y!==lanes[0]?15:0);u.passLane=alternates.reduce((a,b)=>cost(b)<cost(a)?b:a);u.passBlocker=blocker;u.passDir=dir;}
+   }
+ }
+ if(u.passBlocker&&u.passLane!=null){
+   // Side-step first instead of repeatedly pushing into the ally's collision radius.
+   if(Math.abs(u.y-u.passLane)>2)return {x:u.x,y:u.passLane};
+   return {x:point.x,y:u.passLane};
+ }
+ return point;
+}
+
 function markCharacterHit(element=''){if(['poison','burn','bleed'].includes(String(element).toLowerCase()))return;if(state.time>=(state.characterHitReady||0)){state.characterHitUntil=state.time+.22;state.characterHitReady=state.time+.40;}}
 function hitTower(side,amount,damageType='physical',element='',critical=false,source=null,basic=true,penetration=0,contact=false){
  const reduction=Math.max(0,Math.min(.9,Number(battleRules.characters?.common_passive?.direct_damage_reduction_pct)||0));
@@ -2302,30 +2343,21 @@ function beginCharge(u,target,point){
  return true;
 }
 function separateGroundUnits(){
-  // Preserve the five overlap passes and pair order, but skip distant pairs without
-  // square roots or temporary arrays. Finish early when no pair needed a correction.
-  const living=state.units.filter(u=>u.hp>0),air=living.map(u=>u.m.ai.locomotion==='fly'||u.m.ai.locomotion==='float'),radii=living.map(u=>u.radius*(u.visualScale||1));
-  for(let pass=0;pass<5;pass++){
-    let moved=false;
-    for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
-      if(air[i]!==air[j])continue;
-      const a=living[i],b=living[j],dx=b.x-a.x,dy=(b.y-a.y)*1.45,minimum=(radii[i]+radii[j])*1.35+12;
-      if(Math.abs(dx)>=minimum||Math.abs(dy)>=minimum||dx*dx+dy*dy>=minimum*minimum)continue;
-      const dist=Math.hypot(dx,dy);if(dist>=minimum)continue;
-      // Same-depth pairs separate horizontally; nearby rows can slide past.
-      let nx,ny;
-      if(dist<.001){nx=a.side===b.side?1:(a.side>0?1:-1);ny=(i+j)%2?1:-1}
-      else{nx=dx/dist;ny=dy/dist}
-      const ar=a.environmentStatus?.rootTime>0,br=b.environmentStatus?.rootTime>0;
-      if(ar&&br)continue;
-      const push=minimum-Math.max(dist,.001);const ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
-      a.x-=nx*ap;b.x+=nx*bp;
-      a.y-=ny*ap/1.45;b.y+=ny*bp/1.45;moved=true;
-      for(const u of [a,b]){u.x=Math.max(u.side>0?progression.defence.character_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y))}
-    }
-    if(!moved)break;
-  }
+ // Friendly units steer around one another rather than applying opposing horizontal impulses.
+ // A small bounded contact correction is used only between opponents; it cannot fill the entire depth.
+ const living=state.units.filter(u=>u.hp>0),air=living.map(isAirUnit),foot=living.map(unitFootprint),d=progression.defence;
+ for(let i=0;i<living.length;i++)for(let j=i+1;j<living.length;j++){
+   const a=living[i],b=living[j];if(a.side===b.side||air[i]!==air[j])continue;
+   const x=foot[i].x+foot[j].x,y=foot[i].y+foot[j].y,dx=b.x-a.x,dy=b.y-a.y;
+   if(Math.abs(dx)>=x||Math.abs(dy)>=y)continue;
+   const overlap=x*Math.sqrt(Math.max(0,1-(dy/y)**2))-Math.abs(dx);if(overlap<=.1)continue;
+   const ar=a.environmentStatus?.rootTime>0,br=b.environmentStatus?.rootTime>0;if(ar&&br)continue;
+   const sign=Math.abs(dx)>.01?Math.sign(dx):a.side,push=Math.min(2,overlap),ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
+   a.x-=sign*ap;b.x+=sign*bp;
+   for(const u of [a,b])u.x=Math.max(u.side>0?d.character_start_x:TOWER_APPROACH.ally+1,Math.min(d.character_goal_x-d.portal_clearance,u.x));
+ }
 }
+
 // One pose defines the sprite, weapon origins and shield centre in world coordinates.
 function guardianPose(){
  const img=towerImages.ally,height=towerLayout.height,width=readyImage(img)?height*img.naturalWidth/img.naturalHeight:height,top=towerLayout.ground-height+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),cy=top+height*.5,angle=state.guardianTilt||0;
@@ -2426,7 +2458,7 @@ function stepTowerDefense(dt){
  for(let i=0;i<(state.allyBase>0?run.drones:0);i++){
  state.droneTimers[i]=Math.max(0,(state.droneTimers[i]||0)-dt);
  const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7},phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2,x=equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.x+(equipmentConfig.drone_variants?.[i]?.formation_offset??(-(patrol.follow_gap||100)-i*(patrol.formation_spacing||78))):Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y=(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7));
- const actualX=state.droneAim[i]?.special?.position??x,actualY=state.droneAim[i]?.special?.positionY??y,companionRange=attack.droneRange*(dc.drone_variants?.[i]?.range_multiplier??1),eligibleTargets=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-actualX,(u.y-actualY)*1.45)<=companionRange),sameLane=eligibleTargets.filter(u=>Math.abs(u.y-actualY)<=progression.defence.preferred_lane_tolerance||['fly','float'].includes(u.m.ai.locomotion));const target=(sameLane.length?sameLane:eligibleTargets).sort((a,b)=>Math.hypot(a.x-actualX,(a.y-actualY)*1.45)-Math.hypot(b.x-actualX,(b.y-actualY)*1.45))[0];
+ const actualX=state.droneAim[i]?.special?.position??x,actualY=state.droneAim[i]?.special?.positionY??y,companionRange=attack.droneRange*(dc.drone_variants?.[i]?.range_multiplier??1),eligibleTargets=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-actualX,(u.y-actualY)*1.45)<=companionRange);const target=eligibleTargets.sort((a,b)=>Math.hypot(a.x-actualX,(a.y-actualY)*1.45)-Math.hypot(b.x-actualX,(b.y-actualY)*1.45))[0];
  const aim=state.droneAim[i]||(state.droneAim[i]={facing:1,tilt:0});
  const facing=target?(target.x<actualX?-1:1):dc.drone_locomotion==='ground'?1:Math.sin(phase)>=0?1:-1;
  const tilt=dc.drone_locomotion==='ground'?0:target?Math.max(-.42,Math.min(.42,Math.atan2(target.y-(target.m.ai.flight_height||0)-32-y,Math.max(1,Math.abs(target.x-x))))):0;
@@ -2548,20 +2580,19 @@ function step(dt){
    // Slimes only use projectile skills; select the same nearest eligible target without
    // allocating and sorting three temporary arrays for each slime on each simulation step.
    const effect=u.m.skill.effect,spitReady=u.skill<=0,reach=effect.range*(u.skillRange||1),layers=u.m.attack.target_layers;
-   let nearest=null,lane=null,victim=null,nearestD=Infinity,laneD=Infinity,spitD=Infinity;
+   let nearest=null,victim=null,nearestD=Infinity,spitD=Infinity;
    for(const v of state.units){
     if(v.hp<=0||v.side===u.side)continue;
     const dx=u.x-v.x,dy=(u.y-v.y)*1.45,d2=dx*dx+dy*dy;
     if(spitReady&&d2<spitD&&d2<=(reach+u.radius+v.radius)**2&&reachMultiplier(v,effect.target_layers)>0){victim=v;spitD=d2;}
     if(!reachMultiplier(v,layers))continue;
     if(d2<nearestD){nearestD=d2;nearest=v;}
-    if(d2<laneD&&(Math.abs(v.y-u.y)<=cfg.preferred_lane_tolerance||v.m.ai.locomotion==='fly'||v.m.ai.locomotion==='float')){laneD=d2;lane=v;}
    }
    if(victim){beginMonsterProjectiles(u,victim,effect);continue;}
-   target=lane||nearest;validTargets=[];
+   target=nearest;validTargets=[];
   }else{
    validTargets=state.units.filter(t=>t!==u&&t.side!==u.side&&t.hp>0&&reachMultiplier(t,u.m.attack.target_layers)>0);
-   const ownLane=validTargets.filter(v=>Math.abs(v.y-u.y)<=cfg.preferred_lane_tolerance||['fly','float'].includes(v.m.ai.locomotion));const weak=u.m.trait?.type==='weakest_target'?validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]:null;target=weak||(ownLane.length?ownLane:validTargets).sort((a,b)=>unitDistance(u,a)-unitDistance(u,b))[0];
+   const weak=u.m.trait?.type==='weakest_target'?validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0]:null;target=weak||validTargets.reduce((best,v)=>!best||unitDistance(u,v)<unitDistance(u,best)?v:best,null);
   }
   if(!characterConfigs.ally.trait&&u.side<0&&run.drones>0&&(equipmentConfig.drone_locomotion==='ground'?(u.m.attack.target_layers||['ground']).includes('ground'):u.m.ai.target_drones)){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y:(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7))};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const groundDrone=equipmentConfig.drone_locomotion==='ground',sy=u.y-(u.m.ai.flight_height||0)-34*u.visualScale,dx=d.x-u.x,dy=d.y-u.y,dist=groundDrone?Math.hypot(dx,dy*1.45):Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;const reach=u.m.attack.range+(groundDrone?u.radius+14:0);u.walking=dist>reach&&!rooted;if(u.walking){const step=Math.min(Math.max(0,dist-reach),u.m.stats.move_speed*dt*(variantConfig(u.rank)?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.stepGoalX=d.x;u.stepGoalY=groundDrone?d.y:u.y;u.x=Math.max(groundDrone?cfg.character_start_x:TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,u.x+dx/Math.max(1,dist)*step));if(groundDrone)u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y+dy/Math.max(1,dist)*step));}else if(dist<=reach&&u.atk<=0){const stats=CharacterUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale;towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),y:anchor?u.y-(u.m.ai.flight_height||0)-Math.sin(u.phase)*6-(u.environmentStatus?.windLift||0)+anchor.y*sz:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});CharacterUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=monsterAttackInterval(u.m,u.attackSpeed);u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
@@ -2585,7 +2616,7 @@ function step(dt){
   u.facing=target?(Math.abs(dx)>8?(dx>0?1:-1):u.facing):u.side;
   const distance=Math.hypot(dx,dy*1.45);
   // A melee unit must reach the tower's near-side attack slot, not the visual center.
-  const attackRange=target?Math.max((u.m.attack.range||32)+u.radius+target.radius,(u.radius*(u.visualScale||1)+target.radius*(target.visualScale||1))*1.35+13):
+  const attackRange=target?Math.max((u.m.attack.range||32)+u.radius+target.radius,unitFootprint(u).x+unitFootprint(target).x+3):
     (u.side<0&&slot.rank===0?Math.max(12,Number(u.m.attack.range)||32):10);
   const atTarget=distance<=attackRange+.5;
   const effect=u.m.skill?.effect;
@@ -2608,17 +2639,19 @@ function step(dt){
   if(canCharge&&(target||slot.rank===0)&&distance<=chargeReach&&distance>20){
     beginCharge(u,target,point);continue;
   }
+  if(atTarget&&giantUnit(u)&&!rooted&&!u.anim){const move=monsterMovePoint(u,point),dy=move.y-u.y;if((u.yieldUntil||0)>state.time&&Math.abs(dy)>2){const delta=Math.sign(dy)*Math.min(Math.abs(dy),(Number(u.m.stats.move_speed)||28)*dt*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.y+=delta;u.stepGoalX=u.x;u.stepGoalY=move.y;u.walking=Math.abs(delta)>.01;continue;}}
   u.walking=!atTarget&&!rooted;
   if(!atTarget){
    const agility=Number(u.m.stats.agi)||12;
    const bonus=Math.max(-.08,Math.min(.24,(agility-12)*.008));
    const speed=(Number(u.m.stats.move_speed)||28)*(1+bonus);
-   const travel=Math.min(Math.max(0,distance-attackRange),speed*dt*(variantConfig(u.rank)?.movement||1)*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
-   u.stepGoalX=point.x;u.stepGoalY=point.y;
+   const move=monsterMovePoint(u,point),mx=move.x-u.x,my=move.y-u.y,md=Math.hypot(mx,my*1.45),detour=move.x!==point.x||move.y!==point.y;
+   const travel=Math.min(detour?md:Math.max(0,distance-attackRange),speed*dt*(variantConfig(u.rank)?.movement||1)*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));
+   u.stepGoalX=move.x;u.stepGoalY=move.y;
    const beforeX=u.x,beforeY=u.y;
-   if(distance>.01&&travel>0){
-     u.x+=dx/distance*travel;
-     u.y+=dy*1.45/distance*travel/1.45;
+   if(!rooted&&md>.01&&travel>0){
+     u.x+=mx/md*travel;
+     u.y+=my/md*travel;
    }
    // The towers occupy protected zones, never enter their physical footprints.
    u.x=Math.max(u.side>0?progression.defence.character_start_x:TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));
