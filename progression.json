@@ -654,5 +654,78 @@
   "sustain_caps": {
     "lifesteal": 0.5,
     "spellvamp": 0.5
+  },
+  "enemy_progression": {
+    "form_bands": [
+      {
+        "from_stage": 1,
+        "evolved": 5,
+        "mutant": 0,
+        "blighted": 0
+      },
+      {
+        "from_stage": 3,
+        "evolved": 12,
+        "mutant": 0,
+        "blighted": 0
+      },
+      {
+        "from_stage": 6,
+        "evolved": 20,
+        "mutant": 5,
+        "blighted": 0
+      },
+      {
+        "from_stage": 10,
+        "evolved": 25,
+        "mutant": 10,
+        "blighted": 4
+      },
+      {
+        "from_stage": 15,
+        "evolved": 25,
+        "mutant": 15,
+        "blighted": 8
+      },
+      {
+        "from_stage": 20,
+        "evolved": 25,
+        "mutant": 18,
+        "blighted": 12
+      }
+    ],
+    "local_share": 0.85,
+    "visitor_species": 2,
+    "map_elements": {
+      "frostveil_valley": [
+        "ice",
+        "water"
+      ],
+      "tideglass_bay": [
+        "water",
+        "wind"
+      ],
+      "ember_wasteland": [
+        "fire",
+        "dark"
+      ],
+      "elderwood_grove": [
+        "nature",
+        "light"
+      ],
+      "stonefall_canyon": [
+        "earth",
+        "metal"
+      ],
+      "iron_citadel": [
+        "metal",
+        "lightning"
+      ],
+      "whisper_meadow": [
+        "wind",
+        "lightning",
+        "light"
+      ]
+    }
   }
 }
