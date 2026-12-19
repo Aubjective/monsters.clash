@@ -85,11 +85,12 @@
   "trait": {
     "name": "Toxic Skin",
     "type": "toxic_skin",
-    "description": "Melee attackers are poisoned for 4 seconds. Repeated contact refreshes poison without stacking.",
+    "description": "Melee attackers are poisoned for 4 seconds, dealing 37.5% Magical ATK per second. Repeated contact refreshes poison without stacking.",
     "unlock_level": 1,
     "icon": "physical",
     "poison_seconds": 4,
-    "damage_per_second": 9
+    "damage_per_second": 9,
+    "magical_attack_coefficient": 0.375
   },
   "upgrades": {
     "character_physical_attack": {
@@ -173,7 +174,7 @@
       "name": "Devour",
       "id": "devour",
       "unlock_level": 10,
-      "description": "Immediately executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP. Cooldown 8 seconds.",
+      "description": "Executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP at base. Healing scales with skill level; cooldown reduction applies.",
       "icon": "recovery",
       "implemented": true,
       "default_level": 0,
