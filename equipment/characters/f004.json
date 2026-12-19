@@ -89,7 +89,7 @@
     "type": "twin_guardians",
     "description": "Two permanent guardian orbs automatically attack nearby ground and airborne enemies. Light deals +50% damage during day; Dark deals +50% during night. The empowered orb launches first when both are ready.",
     "unlock_level": 1,
-    "icon": "physical",
+    "icon": "twin_guardians",
     "day_night_bonus": 0.5,
     "scaling": {
       "affects": [
@@ -184,7 +184,7 @@
       "unlock_level": 1,
       "description": "Physical tongue strike against ground and low-air enemies, plus independent Light and Dark magical orb attacks against ground and air. The orbs are always unlocked.",
       "implemented": true,
-      "icon": "physical",
+      "icon": "frog_tongue",
       "scaling": {
         "affects": [
           "Physical ATK (tongue)",
@@ -209,7 +209,7 @@
       "id": "devour",
       "unlock_level": 2,
       "description": "Executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP at base. Healing scales with skill level; cooldown reduction applies.",
-      "icon": "recovery",
+      "icon": "frog_devour",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
@@ -235,8 +235,8 @@
       "name": "Celestial Surge",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Six successful normal orb hits charge both guardians. The empowered orb launches first, the other follows after 0.2s. Both pierce enemies on one straight line to the enemy-side edge and back, damaging each enemy once per orb per journey.",
-      "icon": "area",
+      "description": "Every six successful normal orb hits automatically trigger Celestial Surge when an enemy is in range and the orbs are available. The charged skill icon fills with each hit. The empowered orb launches first, then the other follows; both pierce enemies on their way to the enemy-side edge and back.",
+      "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
@@ -256,6 +256,12 @@
         "targets": "Ground and air",
         "damageType": "Magical",
         "formula": "MATK × 85% × skill level factor per pass"
+      },
+      "activation": "charged_auto",
+      "charge_display": {
+        "counter": "dualEnergy",
+        "active_state": "dualSurge",
+        "requirement": "hits_required"
       }
     },
     {
@@ -264,7 +270,7 @@
       "id": "leaping_slam",
       "unlock_level": 1,
       "description": "Select any landing point inside the cast range. Dualis jumps there, deals physical area damage and knockback, then jumps back.",
-      "icon": "area",
+      "icon": "leap_slam",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
@@ -294,7 +300,7 @@
       "id": "celestial_guard",
       "unlock_level": 4,
       "description": "Both orbs orbit a wide area around Dualis three times over 3 seconds, damaging enemies on contact and reducing incoming non-true damage by 25%. Day/night bonuses apply per orb.",
-      "icon": "defence",
+      "icon": "orbit_guard",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
@@ -326,7 +332,7 @@
       "id": "celestial_descent",
       "unlock_level": 5,
       "description": "Target a location. Both orbs rise above it, orbit each other while enlarging, then crash down together, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
-      "icon": "ultimate",
+      "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
       "max_level": 100,
