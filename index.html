@@ -752,7 +752,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <section id="battle-tab-skills"><div class="battle-section-title"><h3>Skills</h3><small id="battle-skp"></small></div><div id="battle-skill-list" class="battle-skill-list"></div></section>
   <section id="battle-tab-stats" hidden>
     <section id="battle-attribute-upgrades"><div class="battle-section-title"><h3>CSAI · AP</h3><small id="sidebar-ap"></small></div><div id="battle-attribute-list"></div></section>
-    <section id="battle-combat-upgrades"><div class="battle-section-title"><h3>Combat · BP</h3><small id="sidebar-bp"></small></div><div id="gear-upgrade-list"></div></section>
+    <section id="battle-combat-upgrades"><div class="battle-section-title"><h3>Combat stats</h3><small id="sidebar-bp"></small></div><div id="gear-upgrade-list"></div></section>
   </section>
   <section id="battle-tab-equipment" hidden><div class="battle-section-title"><h3>Equipped</h3><small id="battle-equipment-count"></small></div><small id="battle-equipment-note"></small><div id="battle-equipped-list"></div></section>
  </div>
@@ -1340,7 +1340,7 @@ function buildEnemyRoster(pool,map,round){
 function chooseMapCondition(round,local,pool,rng=Math.random){
  const options=progression.map_conditions,slimes=pool.filter(m=>m.family==='slime');
  if(!options||!slimes.length)return null;
- const forced=Object.entries(options).find(([,c])=>c.introduction_stage===round)?.[0];let roll=rng()*100;
+ const forced=Object.entries(options).find(([,c])=>c.introduction_stage===round)?.[0];if(!forced&&round<8)return null;let roll=rng()*100;
  for(const [id,config] of Object.entries(options)){
    if(round<config.from_stage||forced&&forced!==id)continue;
    if(!forced){roll-=config.stage_chance_pct;if(roll>=0)continue;}
