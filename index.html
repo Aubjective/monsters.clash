@@ -646,6 +646,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 @keyframes giant-arrival-glow{from{box-shadow:0 2px 12px #0006}to{box-shadow:0 0 12px #e5a24788}}
 @media(max-height:450px){.giant-arrival-alert{top:4px;padding:4px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.giant-arrival-alert{animation:none!important}}
+.mode-picker{border:1px solid #506a79;border-radius:12px;padding:10px;background:#152c40;margin:0 0 12px}.mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mode-tabs button{min-height:38px;font-weight:700}.mode-tabs button[aria-pressed=true]{border-color:#f6cc7f;background:#29465a;color:#ffe1a4}.mode-picker p{margin:8px 0;font-size:.9em;color:#d2e1ee}.mode-picker .team-footer{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px}.mode-picker [hidden]{display:none!important}@media(max-height:500px){.mode-picker{padding:6px}.mode-tabs button{min-height:30px;font-size:11px}.mode-picker p{font-size:11px;margin:5px 0}.mode-picker .team-footer{gap:5px}}
 </style>
 </head>
 <body>
@@ -674,7 +675,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
  </div>
 </section>
 <section class="app-screen" id="player-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Permanent Progression</div><h2>Player</h2></div><button id="player-back">← Home</button></div><div class="profile-stat"><strong id="player-level"></strong><progress id="player-exp-bar" max="1" value="0" style="width:100%;accent-color:var(--gold)"></progress><small id="player-exp"></small></div><h3>Player Attributes</h3><div class="profile-stats" id="player-attributes"></div><h3>Lifetime Battle Records</h3><p class="page-sub" id="player-record-note"></p><div class="profile-stats" id="player-records"></div><h3>Monster Defeat Records</h3><div class="app-grid" id="player-monster-records"></div><button id="player-inventory">Inventory</button></div></section>
-<section class="app-screen" id="inventory-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Player Collection</div><h2>Inventory</h2></div><button id="inventory-back">← Player</button></div><div class="inventory-wallet"><span>Gold <b id="inventory-gold"></b></span><span class="diamond-wallet">◆ Diamond <b data-diamond-balance>0</b></span><button id="diamond-exchange"></button></div><p id="inventory-message" role="status"></p><div id="inventory-tabs" class="inventory-tabs"><button data-category="fragments">Monster Fragments</button><button data-category="items">Items</button><button data-category="equipment">Equipment</button></div><div id="inventory-items" class="app-grid"></div></div></section>
+<section class="app-screen" id="inventory-screen" hidden><div class="page-inner"><div class="page-head"><div><div class="eyebrow">Player Collection</div><h2>Inventory</h2></div><button id="inventory-back">← Player</button></div><div class="inventory-wallet"><span>Gold <b id="inventory-gold"></b></span><span class="diamond-wallet">◆ Diamond <b data-diamond-balance>0</b></span><button id="diamond-exchange"></button></div><p id="inventory-message" role="status"></p><div id="inventory-tabs" class="inventory-tabs"><button data-category="fragments">Monster Fragments</button><button data-category="items">Items &amp; Materials</button><button data-category="equipment">Equipment</button></div><div id="inventory-items" class="app-grid"></div></div></section>
 <section class="app-screen" id="bestiary-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div class="eyebrow">Monster Collection</div><h2>Bestiary</h2></div><button id="bestiary-back">← Home</button></div>
@@ -714,9 +715,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 <section class="app-screen" id="team-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div class="eyebrow">Battle Preparation</div><h2>My Team</h2></div><button id="team-back">← Home</button></div>
-  <div id="team-loadout" class="loadout-sections"></div><h3>Monster Team</h3>
+  <section class="mode-picker" aria-label="Game mode"><div class="mode-tabs"><button type="button" id="mode-casual" aria-pressed="true">Casual</button><button type="button" id="mode-endless" aria-pressed="false">Endless</button><button type="button" disabled>Story · Coming later</button></div><p id="mode-description"></p><div class="team-footer"><button class="primary" id="start-game">Start Casual</button><label for="start-stage" id="start-stage-label">Starting stage</label><select id="start-stage" aria-label="Starting stage"><option value="1">Stage 1</option></select></div></section><div id="team-loadout" class="loadout-sections"></div><h3>Monster Team</h3>
   <div class="team-slot-head"><strong id="team-slot-count"></strong><span id="team-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="team-wallet-amount">0</span> <span class="diamond-wallet">◆ <b data-diamond-balance>0</b></span></span><button id="unlock-team-slot" type="button">Unlock slot</button><small id="team-slot-requirement" class="upgrade-requirement"></small></div><div class="team-slot-grid" id="team-slots"></div><p class="muted" id="team-message" aria-live="polite"></p>
-  <div class="team-footer"><span class="muted">Battlefield selected automatically</span><button class="primary" id="start-game">Start Battle</button><label for="start-stage">Starting stage</label><select id="start-stage" aria-label="Starting stage"><option value="1">Stage 1</option></select></div>
+
  </div>
 </section>
 <section class="app-screen" id="monsters-screen" hidden><div class="page-inner"><div class="page-head"><div><h2>Monsters</h2></div><div class="page-head-actions"><span class="coin-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span id="monster-wallet">0</span></span><span class="coin-wallet diamond-wallet">◆ <b data-diamond-balance>0</b></span><button id="monsters-back">← Home</button></div></div><div class="collection-tools"><div id="monster-filters" class="collection-filters" aria-label="Filter monsters"></div><strong id="monster-slot-count"></strong><button id="monsters-team">My Team</button></div><div class="app-grid" id="team-options"></div></div></section>
@@ -773,7 +774,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
     </div>
     <p id="result-reward"><img class="coin-icon battle-coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-coin-amount">+0</strong> Battle Points this round</p>
     <p id="result-gold-reward" class="gold-currency"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-gold-amount">+0</strong> Gold this round</p><p id="result-run-coins"></p>
-    <div class="prep-panel" id="prep-panel" hidden><div id="prep-banner" class="prep-banner"><img id="prep-banner-art" class="prep-banner-art" alt="Battlefield preview"><div class="prep-banner-copy"><h3 id="prep-map"></h3><p id="prep-description"></p></div></div><p id="prep-condition-alert" class="map-condition-alert" role="status" hidden></p><div class="prep-grid"><section class="prep-card"><h3>Element &amp; Environmental Effects</h3><div class="prep-details" id="prep-details"></div></section><section class="prep-card"><h3>Expected Enemies</h3><p id="prep-enemy-mix" class="enemy-mix"></p><div class="prep-enemies" id="prep-enemies"></div></section></div><section class="prep-card"><h3>Monster Team <small id="prep-team-count"></small></h3><p>Tap an empty slot to add a monster, or tap an occupied slot to change it. Your saved team stays unchanged.</p><div class="prep-team-grid" id="prep-team"></div><div id="prep-team-picker" hidden><h4 id="prep-picker-heading"></h4><div class="prep-team-grid" id="prep-team-options"></div><div class="prep-picker-actions"><button type="button" id="prep-team-remove">Remove Monster</button><button type="button" id="prep-team-cancel">Cancel</button></div></div></section><section class="prep-card"><h3>Bag</h3><div id="prep-inventory-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items</button></div><div id="prep-inventory-items"></div></section><section class="prep-card"><h3>Recovery &amp; Maintenance</h3><div id="prep-maintenance" class="prep-details"></div></section><div class="prep-budget"><strong>Available BP: <span id="prep-wallet"></span></strong><span>Prepare your character and SP using the left panel.</span></div><p id="prep-status" role="status"></p></div>
+    <div class="prep-panel" id="prep-panel" hidden><div id="prep-banner" class="prep-banner"><img id="prep-banner-art" class="prep-banner-art" alt="Battlefield preview"><div class="prep-banner-copy"><h3 id="prep-map"></h3><p id="prep-description"></p></div></div><p id="prep-condition-alert" class="map-condition-alert" role="status" hidden></p><div class="prep-grid"><section class="prep-card"><h3>Element &amp; Environmental Effects</h3><div class="prep-details" id="prep-details"></div></section><section class="prep-card"><h3>Expected Enemies</h3><p id="prep-enemy-mix" class="enemy-mix"></p><div class="prep-enemies" id="prep-enemies"></div></section></div><section class="prep-card"><h3>Monster Team <small id="prep-team-count"></small></h3><p>Tap an empty slot to add a monster, or tap an occupied slot to change it. Your saved team stays unchanged.</p><div class="prep-team-grid" id="prep-team"></div><div id="prep-team-picker" hidden><h4 id="prep-picker-heading"></h4><div class="prep-team-grid" id="prep-team-options"></div><div class="prep-picker-actions"><button type="button" id="prep-team-remove">Remove Monster</button><button type="button" id="prep-team-cancel">Cancel</button></div></div></section><section class="prep-card"><h3>Bag</h3><div id="prep-inventory-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items &amp; Materials</button></div><div id="prep-inventory-items"></div></section><section class="prep-card"><h3>Recovery &amp; Maintenance</h3><div id="prep-maintenance" class="prep-details"></div></section><div class="prep-budget"><strong>Available BP: <span id="prep-wallet"></span></strong><span>Prepare your character and SP using the left panel.</span></div><p id="prep-status" role="status"></p></div>
     <div class="result-actions">
       <div id="drop-test-stats" hidden style="font-size:.85rem;line-height:1.6"></div><div id="stage-rewards" hidden></div><button class="primary" id="next-battle">Next Round</button>
       <button id="restart-run-result">Restart Run</button>
@@ -782,7 +783,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   </section>
  </div></div>
  <div class="battle-bottom">
-  <div class="cards" id="cards" aria-label="Monster summoning slots" tabindex="0"></div><aside class="monster-click-info" id="monster-click-info" aria-label="Monster information" hidden></aside><div class="battle-footer-tools"><button type="button" id="player-sp-toggle" class="footer-player" title="Player Summon Power · Upgrade in left panel" aria-label="Focus player upgrade panel"><span class="footer-player-top"><small id="battle-player-level">Level 1</small><small id="battle-player-regen">+0 SP/s</small></span><b id="player-power-label">0 / 0 SP</b><progress id="player-power-bar" max="1" value="0"></progress><small class="footer-player-counts"><span id="battle-carry"></span><span id="battle-deployed"></span></small></button><div class="battle-bag"><button id="battle-bag-toggle" aria-expanded="false" aria-controls="battle-bag-panel"><span id="battle-bag-icon"></span><small>Bag</small></button></div></div><div class="battle-bag-panel" id="battle-bag-panel" hidden><h3>Bag</h3><div id="battle-bag-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items</button></div><div id="battle-bag-items"></div></div>
+  <div class="cards" id="cards" aria-label="Monster summoning slots" tabindex="0"></div><aside class="monster-click-info" id="monster-click-info" aria-label="Monster information" hidden></aside><div class="battle-footer-tools"><button type="button" id="player-sp-toggle" class="footer-player" title="Player Summon Power · Upgrade in left panel" aria-label="Focus player upgrade panel"><span class="footer-player-top"><small id="battle-player-level">Level 1</small><small id="battle-player-regen">+0 SP/s</small></span><b id="player-power-label">0 / 0 SP</b><progress id="player-power-bar" max="1" value="0"></progress><small class="footer-player-counts"><span id="battle-carry"></span><span id="battle-deployed"></span></small></button><div class="battle-bag"><button id="battle-bag-toggle" aria-expanded="false" aria-controls="battle-bag-panel"><span id="battle-bag-icon"></span><small>Bag</small></button></div></div><div class="battle-bag-panel" id="battle-bag-panel" hidden><h3>Bag</h3><div id="battle-bag-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items &amp; Materials</button></div><div id="battle-bag-items"></div></div>
   <div class="battle-stats"><strong id="unit-count"></strong><button id="restart" hidden>Restart Run</button><span id="status"></span></div>
  </div>
  <button id="battle-menu-toggle" class="floating-plus" aria-label="Open battle menu" aria-expanded="false">+</button>
@@ -887,6 +888,7 @@ async function loadGameCatalog(){
  ]);
  if(!progress?.team||!progress?.coins||!progress?.defence||!progress?.rank_bonus_pct||!progress?.round_growth_pct||!Number.isFinite(progress.round_growth_pct.equipment)||!progress?.player)throw Error('Progression configuration incomplete. Reload the page.');progression=progress;progression.testing_mode=false;try{progression.testing_mode=localStorage.getItem('monsters-clash-test-mode')==='true';}catch(e){}
  if(!Array.isArray(items)||!Array.isArray(gear))throw Error('Invalid inventory catalogues');itemCatalog=items;gearCatalog=gear;
+ for(const item of [{id:'endless_health_potion',name:'Healing Potion',rarity:'common',description:'Restores 25% of maximum character HP.',effect:{type:'hp_ratio',amount:.25},phases:['ready','battle']},{id:'endless_sp_potion',name:'SP Potion',rarity:'common',description:'Restores 20 SP.',effect:{type:'sp',amount:20},phases:['ready','battle']},{id:'endless_cooldown_elixir',name:'Cooldown Elixir',rarity:'uncommon',description:'Reduces remaining character skill cooldowns by 3 seconds.',effect:{type:'cooldown',amount:3},phases:['ready','battle']}])if(!itemCatalog.some(d=>d.id===item.id))itemCatalog.push(item);
  for(const group of ['characters','shields','drones','generators'])characters[group]=await Promise.all(characters[group].map(async item=>{if(!item.file)return item;const r=await fetch(item.file,{cache:'no-store'});if(!r.ok)throw Error('Equipment catalog HTTP '+r.status);const data=await r.json();if(data.id!==item.id)throw Error('Equipment ID mismatch');return data;}));
  characterRegistry=characters;
  if(!characterRegistry?.mechanical_limits)throw Error('Equipment mechanical limits missing. Reload the page.');
@@ -1219,11 +1221,46 @@ function sheetPreview(id,rank='normal',known=true){
 const PROFILE_KEY='monsters-clash-profile-v1';
 const AUDIO_KEY='monsters-clash-audio-v1';
 let profile={xp:0,owned:[],encountered:[],coins:0,teamSlots:8,team:[],towers:['f004'],tower:'f004'};
-let run={active:false,battle:1,wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:0,menuEarned:0,};
+let menuMode='casual';
+const ENDLESS_FIRST_DAY='2026-12-20';
+const endlessDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().slice(0,10);
+function endlessMaterial(m){
+ const names={m001:'Ancient Bark',m002:'Infernal Horn',m003:'Shadow Fang',m004:'Ancient Stone Shell',m005:'Thunder Feather',m006:'Living Seed',m007:'Frost Crystal',m008:'Ember Spore',m009:'Blood Crystal',m010:'Regeneration Essence'};
+ return {id:'endless_material_'+m.id,name:names[m.id]||(m.family==='slime'?m.name.replace(' Slime','')+' Slime Core':m.name+' Essence'),rarity:'material',description:'Material from Endless Mode. Reserved for future crafting and form unlocks.'};
+}
+function registerEndlessMaterials(){for(const m of catalog){const d=endlessMaterial(m);if(!itemCatalog.some(i=>i.id===d.id))itemCatalog.push(d);}for(const v of Object.values(progression.variants||{})){const d={id:v.essence,name:v.essence.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()),rarity:'material',description:'Rare form material from Endless Mode. Reserved for future transformation recipes.'};if(!itemCatalog.some(i=>i.id===d.id))itemCatalog.push(d);}}
+function awardEndlessLoot(def,isGear=false,amount=1,source=null){
+ if(!def||!endlessMode())return;
+ const entry=!isGear&&profile.inventory.find(i=>i.item_id===def.id);
+ if(entry)entry.quantity+=amount;else for(let i=0;i<(isGear?amount:1);i++)profile.inventory.push({id:crypto.randomUUID(),item_id:def.id,quantity:isGear?1:amount});
+ state.lootEarned||={};run.lootEarned||={};state.lootEarned[def.name]=(state.lootEarned[def.name]||0)+amount;run.lootEarned[def.name]=(run.lootEarned[def.name]||0)+amount;
+ if(source)state.damageNumbers.push({id:source.uid,x:source.x,y:source.y-90,value:'+'+amount+' '+def.name,color:'#e9b3ff',age:0,lift:0,target:20});
+}
+function dailyEndlessChallenge(date=endlessDay()){
+ const dayHash=(str)=>{let n=2166136261;for(const c of str)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
+ const monsters=roster.filter(m=>m.art?.sheet).slice().sort((a,b)=>a.id.localeCompare(b.id)),maps=stages.slice().sort((a,b)=>a.id.localeCompare(b.id));
+ if(!monsters.length||!maps.length)return null;
+ const monster=date===ENDLESS_FIRST_DAY?monsters.find(m=>m.id==='m002'):null,map=date===ENDLESS_FIRST_DAY?maps.find(m=>m.id==='ember_wasteland'):null;
+ return {date,monsterId:(monster||monsters[dayHash(date+'-monster')%monsters.length]).id,mapId:(map||maps[dayHash(date+'-map')%maps.length]).id};
+}
+function endlessMode(){return run.mode==='endless';}
+function endlessWaveSize(wave){return Math.min(24,6+Math.floor((wave-1)*.75));}
+function endlessScale(stat,wave=run.battle){return Math.pow(stat==='hp'?1.25:stat==='damage'?1.18:1.12,Math.max(0,wave-1));}
+function renderModePicker(){
+ const challenge=dailyEndlessChallenge(),endless=menuMode==='endless',m=roster.find(m=>m.id===challenge?.monsterId),map=stages.find(m=>m.id===challenge?.mapId);
+ $('mode-casual').setAttribute('aria-pressed',String(!endless));$('mode-endless').setAttribute('aria-pressed',String(endless));
+ $('start-stage').hidden=endless;$('start-stage-label').hidden=endless;
+ $('start-game').textContent=endless?'Start Endless':'Start Casual';
+ $('start-game').disabled=!team.length||endless&&!challenge;
+ const best=profile.endlessRecords?.[challenge?.date]?.best||0;
+ $('mode-description').textContent=endless?(m?.name||'Monster')+' · '+(map?.name||'Battlefield')+' · '+challenge?.date+' · Daily best: '+best+' waves · Equipment, items & materials · Resets daily (Malaysia time).':'Random elemental battlefields · Earn Gold and monster fragments.';
+}
+let run={active:false,mode:'casual',battle:1,wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:0,menuEarned:0,};
 function startRun(){
  team=eligibleTeam(team);if(!team.length)return;
- const start=validCheckpoint(Number($('start-stage').value)||1);
- run={active:true,team:team.slice(),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
+ const mode=menuMode,challenge=mode==='endless'?dailyEndlessChallenge():null;if(mode==='endless'&&!challenge)return;
+ const start=mode==='endless'?1:validCheckpoint(Number($('start-stage').value)||1);
+ run={active:true,mode,challenge,lootEarned:{},team:team.slice(),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
  nextStage=null;selectEquipment(false);reset();openView('battle');launchLandscape();
 }
 function nextBattle(){
@@ -1234,30 +1271,31 @@ function nextBattle(){
 }
 function restartRun(){
  if(run.active&&state&&!state.preparing&&!state.ended&&progression.testing_mode!==true){profile.records.abandoned++;profile.records.seconds+=state.time;storeProfile();}
- nextStage=null;const start=validCheckpoint(run.startStage||1);
- run={active:true,team:team.slice(),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
+ nextStage=null;const mode=run.mode||'casual',challenge=run.challenge,start=mode==='endless'?1:validCheckpoint(run.startStage||1);
+ run={active:true,mode,challenge,lootEarned:{},team:team.slice(),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
  selectEquipment(false);reset();toggleBattleMenu(false);
 }
 function endRun(){
  run.active=false;openView('home');
 }
-function enemyScale(){return Math.pow(1+progression.round_growth_pct.enemy/100,Math.max(0,run.battle-1))}
+function enemyScale(){if(endlessMode())return endlessScale('hp');return Math.pow(1+progression.round_growth_pct.enemy/100,Math.max(0,run.battle-1))}
 function allyScale(){return Math.pow(1+progression.round_growth_pct.ally/100,Math.max(0,run.battle-1))}
 function showResult(){
  notifyGiantArrival(null);const victory=state.victory;
- if(victory&&!nextStage){const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
- $('run-results').classList.remove('preparing');$('prep-panel').hidden=true;$('next-battle').disabled=false;$('next-battle').textContent='Prepare Next Battle';
+ if(victory&&!nextStage&&!endlessMode()){const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
+ $('run-results').classList.remove('preparing');$('prep-panel').hidden=true;$('next-battle').disabled=false;$('next-battle').textContent=endlessMode()?'Prepare Next Wave':'Prepare Next Battle';
  for(const id of ['result-reward','result-gold-reward','result-run-coins'])$(id).hidden=false;document.querySelector('.run-result-metrics').hidden=false;
  $('run-results').hidden=false;$('run-results').scrollTop=0;
- $('result-heading').textContent=victory?'Victory':'Defeat';
- $('result-stage').textContent=(stage()?.name||'Battlefield')+' · Battle '+run.battle;
+ $('result-heading').textContent=endlessMode()?(victory?'Wave Cleared':'Endless Run Ended'):(victory?'Victory':'Defeat');
+ $('result-stage').textContent=(stage()?.name||'Battlefield')+(endlessMode()?' · Wave ':' · Battle ')+run.battle;
  $('result-battle').textContent=String(run.battle);
  $('result-time').textContent=Math.floor(state.time)+'s';
  $('result-streak').textContent=String(run.wins);
  $('result-reward').hidden=false;
  $('result-coin-amount').textContent='+'+(state.roundCoins||0).toLocaleString('en-US');
  $('result-gold-amount').textContent='+'+(state.menuReward||0).toLocaleString('en-US');
- $('result-run-coins').textContent=run.wins+' rounds cleared · '+run.coins.toLocaleString('en-US')+' Battle Points earned · '+run.wallet.toLocaleString('en-US')+' remaining · '+run.menuEarned.toLocaleString('en-US')+' Gold earned this run';
+ $('result-gold-reward').hidden=endlessMode();
+ $('result-run-coins').textContent=endlessMode()?run.wins+' waves cleared · '+run.wallet.toLocaleString('en-US')+' BP remaining · Loot this wave: '+(Object.entries(state.lootEarned||{}).map(([name,n])=>name+' ×'+n).join(' · ')||'None')+' · Total items: '+Object.values(run.lootEarned||{}).reduce((sum,n)=>sum+n,0):run.wins+' rounds cleared · '+run.coins.toLocaleString('en-US')+' Battle Points earned · '+run.wallet.toLocaleString('en-US')+' remaining · '+run.menuEarned.toLocaleString('en-US')+' Gold earned this run';
  const report=$('drop-test-stats');report.hidden=progression.testing_mode!==true;report.replaceChildren();if(!report.hidden){const title=document.createElement('strong');title.textContent='Drop test · this stage';report.append(title);for(const [rank,d] of Object.entries(state.dropStats)){const row=document.createElement('div');row.textContent=rank[0].toUpperCase()+rank.slice(1)+': '+d.kills+' kills · '+d.orbs+' orb drops · '+d.fragmentDrops+' fragment drops ('+d.fragments+' pieces)';report.append(row);}} $('stage-rewards').hidden=true;
  $('next-battle').hidden=!victory;
  $('restart-run-result').hidden=victory;
@@ -1269,9 +1307,11 @@ function storeProfile(){try{localStorage.setItem(profileStorageKey(),JSON.string
 function loadProfile(defaults,starterDeck=defaults){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem(profileStorageKey())||'null')}catch(e){}
+ registerEndlessMaterials();
  profile={
   owned:[...new Set(Array.isArray(saved?.owned)&&saved.owned.length?saved.owned:defaults)],
   encountered:[...new Set([...(Array.isArray(saved?.owned)&&saved.owned.length?saved.owned:defaults),...(Array.isArray(saved?.encountered)?saved.encountered:[])])],
+  endlessRecords:saved?.endlessRecords&&typeof saved.endlessRecords==='object'?saved.endlessRecords:{},
   variantEncountered:saved?.variantEncountered||{},variantOwned:saved?.variantOwned||{},essences:saved?.essences||{},variantFailures:saved?.variantFailures||{},variantSelection:saved?.variantSelection||{},
    eliteEncountered:Array.isArray(saved?.eliteEncountered)?[...new Set(saved.eliteEncountered)]:[],bossEncountered:Array.isArray(saved?.bossEncountered)?[...new Set(saved.bossEncountered)]:[],
   xp:Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(saved?.xp)||0))),
@@ -1331,6 +1371,7 @@ function renderCheckpoints(){const picker=$('start-stage'),previous=validCheckpo
 function variantConfig(rank){return progression.variants?.[rank];}
 function variantAllowed(m,rank){return !variantConfig(rank)?.excluded_families?.includes(m?.family);}
 function enemyFormWeights(round=run.battle){
+ if(endlessMode())return round<5?{normal:100,evolved:0,mutant:0,blighted:0}:round<10?{normal:70,evolved:30,mutant:0,blighted:0}:round<15?{normal:55,evolved:30,mutant:15,blighted:0}:{normal:40,evolved:30,mutant:20,blighted:10};
  const bands=progression.enemy_progression.form_bands;
  let band=bands[0];for(const b of bands){if(round>=b.from_stage)band=b;else break;}
  const weights={evolved:band.evolved,mutant:band.mutant,blighted:band.blighted};
@@ -1401,10 +1442,12 @@ function enemyPreviewEntries(){
 }
 function conditionAlert(condition){
  if(!condition)return '';
+ if(condition.id==='giant_infestation'&&endlessMode())return 'Giant '+(state?.enemyRoster[0]?.name||'monster')+' encounters possible.';
  if(condition.id==='giant_infestation')return 'Giant Slime Infestation — increased Giant Slime encounters. High HP and defence; slower attacks and movement.';
  return 'Elemental Twist — '+condition.source.name+' → '+condition.target.skill.effect.element.replace(/^./,x=>x.toUpperCase())+' element. Uses '+condition.target.skill.name+' and the new elemental affinity.';
 }
 function configureEncounterCondition(){
+ if(endlessMode()){const cfg=progression.map_conditions.giant_infestation;state.conditionSeen=false;state.giantRoster=run.battle>=20?state.enemyRoster.map(m=>makeGiantSlime(m,cfg)):[];state.mapCondition=state.giantRoster.length?{id:'giant_infestation',config:cfg}:null;const alert=state.giantRoster.length?'Giant '+state.enemyRoster[0].name+' possible in this wave.':'';for(const id of ['prep-condition-alert','stage-condition-alert']){$(id).hidden=!alert;$(id).textContent=alert;}$('stage-info-toggle').classList.toggle('special-condition',!!alert);$('stage-info-toggle').title=alert;return;}
  const giantConfig=progression.map_conditions?.giant_infestation,giantsAvailable=!!giantConfig&&run.battle>=giantConfig.from_stage;
  const forced=Object.values(progression.map_conditions).some(c=>c.introduction_stage===run.battle);
  if((forced||giantsAvailable)&&!state.enemyRoster.some(m=>m.family==='slime')){const slime=randomEnemy(roster.filter(m=>m.family==='slime'));if(slime)state.enemyRoster.push(slime);}
@@ -1443,7 +1486,7 @@ function rollEnemyEncounter(){
 function notifyGiantArrival(phase){
  const node=$('giant-arrival-alert');
  if(!phase){node.hidden=true;return;}
- node.dataset.phase=phase;$('giant-arrival-text').textContent='Giant Slime approaching!';
+ node.dataset.phase=phase;$('giant-arrival-text').textContent='Giant '+(endlessMode()?(state?.enemyRoster[0]?.name||'monster'):'Slime')+' approaching!';
  node.hidden=false;
 }
 // Reserve exactly one selected encounter before its spawn; never reroll while the warning is active.
@@ -1539,8 +1582,8 @@ function purchaseSlot(){
  $('team-message').textContent='Team Slot '+profile.teamSlots+' Unlocked!';
 }
 function settleBattle(){
- if(!state||!state.ended||state.rewarded)return;state.rewarded=true;if(run.active&&progression.testing_mode!==true){const r=profile.records;r[state.victory?'won':'lost']++;r.seconds+=state.time;if(state.victory)r.highestRound=Math.max(r.highestRound,run.battle);storeProfile();}
- if(state.victory){run.wins++;const c=progression.coins;const battleBonus=c.round_clear_battle_base+(run.battle-1)*c.round_clear_battle_growth,menuBonus=c.round_clear_menu_base+(run.battle-1)*c.round_clear_menu_growth;run.wallet+=battleBonus;run.coins+=battleBonus;state.roundCoins+=battleBonus;profile.coins+=menuBonus;if(progression.testing_mode!==true)profile.records.goldEarned+=menuBonus;profile.xp+=progression.player.xp_round;run.xp=(run.xp||0)+progression.player.xp_round;run.menuEarned+=menuBonus;state.menuReward=menuBonus;storeProfile();refreshCoinDisplays();}
+ if(!state||!state.ended||state.rewarded)return;state.rewarded=true;if(run.active&&progression.testing_mode!==true){const r=profile.records;r[state.victory?'won':'lost']++;r.seconds+=state.time;if(state.victory){if(endlessMode()&&run.challenge){profile.endlessRecords||={};const key=run.challenge.date,old=profile.endlessRecords[key];profile.endlessRecords[key]={...run.challenge,best:Math.max(old?.best||0,run.battle)};}else r.highestRound=Math.max(r.highestRound,run.battle);}storeProfile();}
+ if(state.victory){run.wins++;const c=progression.coins;const battleBonus=c.round_clear_battle_base+(run.battle-1)*c.round_clear_battle_growth,menuBonus=endlessMode()?0:c.round_clear_menu_base+(run.battle-1)*c.round_clear_menu_growth;run.wallet+=battleBonus;run.coins+=battleBonus;state.roundCoins+=battleBonus;profile.coins+=menuBonus;if(progression.testing_mode!==true)profile.records.goldEarned+=menuBonus;profile.xp+=progression.player.xp_round;run.xp=(run.xp||0)+progression.player.xp_round;run.menuEarned+=menuBonus;state.menuReward=menuBonus;if(endlessMode()){const featured=roster.find(m=>m.id===run.challenge?.monsterId);if(featured)awardEndlessLoot(endlessMaterial(featured),false,1+Math.floor((run.battle-1)/5));if(run.battle%5===0&&gearCatalog.length)awardEndlessLoot(randomEnemy(gearCatalog),true);}storeProfile();refreshCoinDisplays();}
 }
 // Resolve earned points independently of what legacy or invalid saved levels request.
 function safePointCount(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
@@ -1782,8 +1825,8 @@ function renderUpgrades(){
  $('gear-'+kind).classList.toggle('can-upgrade',run.active&&(kind==='attack'?false:!b.disabled));
  }
  $('player-sp-toggle').classList.toggle('can-upgrade',!$('upgrade-sp').disabled&&run.active);
- const journey=state.portalUnlocked?1:Math.max(0,Math.min(1,(towerLayout.x-progression.defence.character_start_x)/(progression.defence.character_goal_x-progression.defence.character_start_x)));$('journey-bar').value=journey;$('journey-label').textContent='Journey '+Math.floor(journey*100)+'%';
- const label='Stage '+run.battle+' · '+state.kills+' defeated'+(state.portalUnlocked?' · Portal open':state.finalPhase?' · Final encounter':'')+(state.preparing?' · Preparation':state.ended&&state.victory?' · Victory':'');
+ const journey=endlessMode()?Math.min(1,state.kills/Math.max(1,state.waveTotal||1)):state.portalUnlocked?1:Math.max(0,Math.min(1,(towerLayout.x-progression.defence.character_start_x)/(progression.defence.character_goal_x-progression.defence.character_start_x)));$('journey-bar').value=journey;$('journey-label').textContent=endlessMode()?state.kills+'/'+(state.waveTotal||0)+' defeated':'Journey '+Math.floor(journey*100)+'%';
+ const label=(endlessMode()?'Endless · Wave ':'Casual · Stage ')+run.battle+' · '+state.kills+' defeated'+(endlessMode()?'':state.portalUnlocked?' · Portal open':state.finalPhase?' · Final encounter':'')+(state.preparing?' · Preparation':state.ended&&state.victory?' · Victory':'');
  if($('run-progress').textContent!==label)$('run-progress').textContent=label;
  const wallet=(run.wallet||0).toLocaleString('en-US');$('prep-wallet').textContent=wallet;if($('battle-wallet').textContent!==wallet)$('battle-wallet').textContent=wallet;
  const attack=CharacterUpgrades.attackStats(characterConfigs.ally,run,cfg),maxHP=attack.maxHp;
@@ -1897,7 +1940,7 @@ function stageBackgroundPath(s){
 }
 function chooseRandomStage(){
  const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;
- currentStage=nextStage|| (choices.length?choices[Math.floor(Math.random()*choices.length)]:null);nextStage=null;
+ currentStage=endlessMode()?stages.find(s=>s.id===run.challenge?.mapId):nextStage|| (choices.length?choices[Math.floor(Math.random()*choices.length)]:null);nextStage=null;
  if(currentStage){run.lastStageId=currentStage.id;mapBackground(stageBackgroundPath(currentStage))};
  window.MonstersClashEnvironment?.configure(currentStage,run.battle,progression.trap_growth);
  window.MonstersClashDayNight?.configure(currentStage);
@@ -1982,8 +2025,8 @@ function toggleEnemyInfo(force,selection){
  panel.hidden=!open;$('enemy-info-toggle').setAttribute('aria-expanded',String(open));
  if(!open)return;
  toggleStageInfo(false);if(battleMenuOpen)toggleBattleMenu(false);
- $('enemy-info-title').textContent='Stage '+run.battle+' · Enemies';
- $('enemy-info-growth').textContent='Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'% · '+(state?.mapCondition?'Base form chances: ':'')+enemyMixLabel()+' · Stats before temporary effects.'+(state?.mapCondition?' · '+conditionAlert(state.mapCondition):'');
+ $('enemy-info-title').textContent=(endlessMode()?'Wave ':'Stage ')+run.battle+' · Enemies';
+ $('enemy-info-growth').textContent=(endlessMode()?'Wave growth · HP +'+Math.round((enemyScale()-1)*100)+'% · ATK +'+Math.round((endlessScale('damage')-1)*100)+'% · DEF +'+Math.round((endlessScale('defence')-1)*100)+'%':'Round strength bonus: +'+Math.round((enemyScale()-1)*100)+'%')+' · '+(state?.mapCondition?'Base form chances: ':'')+enemyMixLabel()+' · Stats before temporary effects.'+(state?.mapCondition?' · '+conditionAlert(state.mapCondition):'');
  const list=$('enemy-info-list');list.replaceChildren();
  const entries=enemyPreviewEntries();
  for(const {m,rank} of entries){
@@ -1991,8 +2034,8 @@ function toggleEnemyInfo(force,selection){
   const card=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('strong');
   title.textContent=m.name+' · '+enemyEncounterLabel(m,rank);summary.append(sheetPreview(m.visualId||m.id,rank,true),title);card.append(summary);
   const desc=document.createElement('p');desc.textContent=[m.element,m.role,m.combat_position,m.description].filter(Boolean).join(' · ');card.append(desc);
-  const dl=document.createElement('dl'),damage=fmt(m.attack.base_damage*scale*(1+bonus.damage/100)*(1+(b.outgoing_damage_bonus_pct||0)));
-  const rows=[['HP',fmt(m.stats.hp*scale*(1+bonus.hp/100)*(1+(b.max_hp_bonus_pct||0)))],[m.attack.damage_type==='physical'?'Physical ATK':'Magical ATK',damage],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100))],['Attack speed',Number(((1+(bonus.attack_speed||0)/100)/m.attack.interval_seconds).toFixed(2))+'/s'],['Movement speed',fmt(m.stats.move_speed*(variantConfig(rank)?.movement||1))],['Attack range',m.attack.range],['Attack type',m.attack.name||name(m.attack.type)],...(m.attack.shots>1?[['Hits per attack',m.attack.shots]]:[]),['Skill cooldown',Number(monsterSkillCooldown(m,bonus).toFixed(2))+'s']];
+  const dl=document.createElement('dl'),damage=fmt(m.attack.base_damage*(endlessMode()?endlessScale('damage'):scale)*(1+bonus.damage/100)*(1+(b.outgoing_damage_bonus_pct||0)));
+  const rows=[['HP',fmt(m.stats.hp*scale*(1+bonus.hp/100)*(1+(b.max_hp_bonus_pct||0)))],[m.attack.damage_type==='physical'?'Physical ATK':'Magical ATK',damage],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100)*(endlessMode()?endlessScale('defence'):1))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100)*(endlessMode()?endlessScale('defence'):1))],['Attack speed',Number(((1+(bonus.attack_speed||0)/100)/m.attack.interval_seconds).toFixed(2))+'/s'],['Movement speed',fmt(m.stats.move_speed*(variantConfig(rank)?.movement||1))],['Attack range',m.attack.range],['Attack type',m.attack.name||name(m.attack.type)],...(m.attack.shots>1?[['Hits per attack',m.attack.shots]]:[]),['Skill cooldown',Number(monsterSkillCooldown(m,bonus).toFixed(2))+'s']];
   for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}card.append(dl);
   for(const [label,ability] of [['Passive',m.passive],['Skill',m.skill]]){if(!ability)continue;const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+': '+(ability.name||name(ability.id));p.append(strong);const data=ability.effect||ability;const fields=Object.entries(data).filter(([k,v])=>!['id','visual','description'].includes(k)&&v!=null&&typeof v!=='object').map(([k,v])=>name(k)+': '+(typeof v==='number'&&(/pct|fraction|threshold/.test(k))?Math.round(v*100)+'%':typeof v==='string'?name(v):v));p.append(document.createTextNode(' · '+fields.join(' · ')));card.append(p);}
   if(rank==='blighted'){const v=variantConfig(rank),note=document.createElement('p');note.textContent='Lifesteal '+Math.round(monsterSustainRate(m,true,'physical')*100)+'% · Spell Vamp '+Math.round(monsterSustainRate(m,true,'magical')*100)+'% · HP drain '+Math.round(v.drain*100)+'%/s · Night damage +'+progression.dark_night_bonus_pct.damage+'%';card.append(note);}card.open=selection===enemyEncounterKey(m,rank);list.append(card);
@@ -2004,7 +2047,7 @@ function reset(){
  // The initial preview is built before an adventure starts; initialise its lineup too.
  if(!run.active)run.team=team.slice();
  // Select journey dimensions once per stage; all combat and camera bounds share these values.
- const extended=run.battle>=progression.defence.character_extended_stage;
+ const extended=!endlessMode()&&run.battle>=progression.defence.character_extended_stage;
  progression.defence.character_world_width=extended?progression.defence.character_extended_world_width:2*W;
  progression.defence.character_goal_x=extended?progression.defence.character_extended_goal_x:progression.defence.character_world_width-215;
  towerLayout.height=160*(characterConfigs.ally?.visual_scale||1);towerLayout.x=progression.defence.character_start_x;TOWER_APPROACH.ally=towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;
@@ -2017,14 +2060,15 @@ function reset(){
  towerCooldowns.ally=1;
  towerLayout.ground=402;towerAttackAnims.ally=0;state.titanAnim=null;state.flameRemaining=0;state.flameCooldown=state.skillCD.stomp||0;state.flameTick=0;state.guardianTilt=0;state.guardianRecoil=0;state.guardianFacing=1;state.guardianFlameAngle=0;state.guardianTarget=null;state.retreatUsed=0;state.retreatClear=0;towerProjectiles=[];chargeEffects=[];unitSerial=0;
  const basicPool=roster.filter(m=>m.family==='slime'),enemyPool=run.battle<=progression.starter_enemy_rounds&&basicPool.length?basicPool:roster;
- const encounterRoster=buildEnemyRoster(enemyPool,stage(),run.battle);state.enemyRoster=encounterRoster.all;state.enemyLocalRoster=encounterRoster.local;configureEncounterCondition();
+ const featured=endlessMode()?roster.find(m=>m.id===run.challenge?.monsterId):null;const encounterRoster=featured?{all:[featured],local:[featured]}:buildEnemyRoster(enemyPool,stage(),run.battle);state.enemyRoster=encounterRoster.all;state.enemyLocalRoster=encounterRoster.local;configureEncounterCondition();
+ if(endlessMode()){state.finalPhase=true;state.finalRank=null;state.finalMinionsRemaining=state.waveTotal=endlessWaveSize(run.battle);state.lootEarned={};}
  const finalPool=specialBosses.filter(m=>(m.rank||'boss')===state.finalRank&&m.art?.status==='ready'&&m.art?.sheet);state.finalMonster=finalPool.length?finalPool[Math.floor(Math.random()*finalPool.length)]:null;if(!state.finalMonster)state.finalRank=null;
  closeSkillInfo($('battle-skill-list'));setBattleManagementTab('skills',false);$('monster-click-info').hidden=true;$('battle-bag-panel').hidden=true;$('battle-bag-toggle').setAttribute('aria-expanded','false');$('gear-detail').hidden=true;document.querySelector('.battle-sidebar').append($('gear-detail'));$('gear-detail').dataset.kind='';document.querySelectorAll('#battle-screen [aria-controls="gear-detail"]').forEach(b=>b.setAttribute('aria-expanded','false'));
- $('run-results').classList.add('preparing');$('run-results').hidden=false;$('run-results').scrollTop=0;$('prep-panel').hidden=false;$('result-heading').textContent='Battle Preparation';$('result-stage').textContent='Stage '+run.battle;
+ $('run-results').classList.add('preparing');$('run-results').hidden=false;$('run-results').scrollTop=0;$('prep-panel').hidden=false;$('result-heading').textContent=endlessMode()?'Endless Preparation':'Battle Preparation';$('result-stage').textContent=(endlessMode()?'Wave ':'Stage ')+run.battle;
  for(const id of ['result-reward','result-gold-reward','result-run-coins'])$(id).hidden=true;document.querySelector('.run-result-metrics').hidden=true;
  $('restart-run-result').hidden=true;$('next-battle').hidden=false;$('next-battle').disabled=true;$('next-battle').textContent='Start Battle';
  const prepArt=$('prep-banner-art'),prepPath=stageBackgroundPath(stage());prepArt.hidden=!prepPath;prepArt.alt=(stage()?.name||'Battlefield')+' map preview';if(prepPath)prepArt.src=mapBackground(prepPath).src;else prepArt.removeAttribute('src');$('prep-map').textContent=(stage()?.name||'Battlefield')+' · '+$('stage-info-kind').textContent;$('prep-description').textContent=$('stage-info-desc').textContent;$('prep-details').replaceChildren(...Array.from($('stage-info-details').children,n=>n.cloneNode(true)));
- toggleEnemyInfo(false);$('prep-enemy-mix').textContent=(state.mapCondition?'Base form chances: ':'')+enemyMixLabel()+(state.giantRoster.length?' · Giant Slimes possible ('+(state.mapCondition?.id==='giant_infestation'?progression.map_conditions.giant_infestation.slime_chance_pct:(progression.map_conditions.giant_infestation.regular_chance_pct??10))+'% of normal rolls)':'');const list=$('prep-enemies');list.replaceChildren();const previews=enemyPreviewEntries();
+ toggleEnemyInfo(false);$('prep-enemy-mix').textContent=(state.mapCondition?'Base form chances: ':'')+enemyMixLabel()+(state.giantRoster.length?' · Giant '+(endlessMode()?state.enemyRoster[0].name:'Slimes')+' possible ('+(state.mapCondition?.id==='giant_infestation'?progression.map_conditions.giant_infestation.slime_chance_pct:(progression.map_conditions.giant_infestation.regular_chance_pct??10))+'% of normal rolls)':'');const list=$('prep-enemies');list.replaceChildren();const previews=enemyPreviewEntries();
  for(const {m,rank} of previews){const known=encountered(m.id,rank),card=document.createElement('button');card.type='button';card.className='prep-enemy '+rank;const art=sheetPreview(m.visualId||m.id,rank,true),name=document.createElement('small'),label=document.createElement('small');name.textContent=m.name;label.textContent=enemyEncounterLabel(m,rank);card.onclick=()=>toggleEnemyInfo(true,enemyEncounterKey(m,rank));card.append(art,name,label);list.append(card);}
  const panel=$('stage-rewards');panel.hidden=run.battle<=1;if(run.battle>1){const pools=progression.stage_rewards,draw=pool=>{const a=pool.filter(r=>r.id!=='ultimate'||equipmentConfig.skillLevels?.ultimate>0);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,3);};state.rewardChoices||={free:draw(pools.free),paid:draw(pools.paid)};panel.replaceChildren();for(const type of ['free','paid']){const h=document.createElement('h3');h.textContent=type==='free'?'Choose one free reward':'Optional paid reward';panel.append(h);const row=document.createElement('div');row.className='prep-reward-row';for(const r of state.rewardChoices[type]){const b=document.createElement('button');b.textContent=r.label+(r.cost?' · '+r.cost+' BP':'');b.disabled=!!r.cost&&run.wallet<r.cost;b.dataset.rewardType=type;b.dataset.rewardIndex=String(state.rewardChoices[type].indexOf(r));b.setAttribute('aria-pressed',String(state.rewardChoices[type+'Selection']===r));b.onclick=()=>{if(state.countdown>0||!state.preparing||(r.cost||0)>run.wallet)return;const key=type+'Selection';state.rewardChoices[key]=type==='paid'&&state.rewardChoices[key]===r?null:r;for(const el of row.children)el.setAttribute('aria-pressed',String(el===b&&state.rewardChoices[key]===r));$('next-battle').disabled=!state.rewardChoices.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet;};row.append(b);}panel.append(row);}$('next-battle').disabled=!state.rewardChoices.freeSelection;}
  const teamPanel=$('prep-team'),capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,picker=$('prep-team-picker'),optionsPanel=$('prep-team-options'),remove=$('prep-team-remove');
@@ -2072,14 +2116,14 @@ function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
 function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side))return false;if(side>0&&!permittedForm(m,rank))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
-const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=roundScale*(1+bonus.damage/100),skillScale=roundScale*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
+const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
 const groundRows=[cfg.ground_min_y,(cfg.ground_min_y+cfg.ground_max_y)/2,cfg.ground_max_y];
 const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(best,Math.hypot((u.x-spawnX)*.8,(u.y-y)*1.4)),Infinity)})).sort((a,b)=>b.clearance-a.clearance)[0];
 const forward=side>0?1:-1;
 const x=side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance));
-state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
+state.units.push({m,side,rank,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
 const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#a7d83d',poison:'#a7d83d',dark:'#b583ed',light:'#fff0a3',bleed:'#fa5965'};
 function monsterSustainRate(m,blighted,damageType,hpRatio=1){
  const key=damageType==='physical'?'lifesteal':['magic','magical'].includes(damageType)?'spellvamp':null;
@@ -2522,7 +2566,7 @@ function step(dt){
  const journeyProgress=(towerLayout.x-cfg.character_start_x)/(cfg.character_goal_x-cfg.character_start_x);
  if(!state.finalPhase&&cfg.character_goal_x-towerLayout.x<=cfg.final_encounter_distance){state.finalPhase=true;state.finalMinionsRemaining+=Math.max(0,activeAllies-1)*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;enemyTimer=0;const choices=stages.length>1?stages.filter(s=>s.id!==run.lastStageId):stages;nextStage=choices.length?choices[Math.floor(Math.random()*choices.length)]:null;if(nextStage)mapBackground(stageBackgroundPath(nextStage));}
  // Add a finite reinforcement allowance only when the active allied peak rises during the final phase.
- if(state.finalPhase&&activeAllies>(state.finalPressurePeak||0)){state.finalMinionsRemaining+=(Math.max(0,activeAllies-1)-Math.max(0,(state.finalPressurePeak||0)-1))*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;}
+ if(!endlessMode()&&state.finalPhase&&activeAllies>(state.finalPressurePeak||0)){state.finalMinionsRemaining+=(Math.max(0,activeAllies-1)-Math.max(0,(state.finalPressurePeak||0)-1))*cfg.enemy_final_extra_per_ally;state.finalPressurePeak=activeAllies;}
  if(activeAllies>activeEnemies&&(!state.finalPhase||state.finalMinionsRemaining>0))enemyTimer=Math.min(enemyTimer,Math.max(cfg.min_spawn_seconds,cfg.enemy_reinforcement_interval_seconds/pressure));
  // Continuous journey minions transition once to a finite final group.
  if(enemyTimer<=0&&state.enemyRoster.length&&occupiedSlots(-1)<enemyFieldLimit()){
@@ -2706,11 +2750,11 @@ function step(dt){
   if(t?.type==='death_burst'){const radius=t.radius;for(const v of state.units){if(v.side===death.side||v.hp<=0||unitDistance(death,v)>radius+v.radius)continue;const reach=reachMultiplier(v,t.target_layers);if(!reach)continue;const hit=dmg(v,death.m.attack.base_damage*death.damageScale*t.damage_multiplier*reach,'magical',0,true,false,'fire',false,death);if(hit>0&&v.hp>0)window.MonstersClashEnvironment?.applyCombatBurn(v,t.burn_dps*death.damageScale,t.burn_seconds,death);}towerProjectiles.push({type:'monster_area_impact',shape:'death_burst',x:death.x,y:death.y-20,range:radius,age:0,duration:.65});}
   if(t?.type==='rebirth'&&!death.traitUsed&&!death.devoured){death.traitUsed=true;death.pendingRebirth=true;(state.rebirths||=[]).push({unit:death,at:state.time+t.delay_seconds});}
  }
- for(const u of state.units){if(u.hp<=0&&!u.pendingRebirth&&u.side<0){const giant=u.m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation:null;const coins=Math.round(progression.coins.kill_base*(1+(state.coinBonus||0))*(giant?giant.reward_multiplier:u.rank==='boss'?progression.coins.boss_multiplier:u.rank==='elite'?progression.coins.elite_multiplier:1));run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.kills++;const ds=state.dropStats[u.rank]||=( {kills:0,orbs:0,fragmentDrops:0,fragments:0});if(variantConfig(u.rank)&&Math.random()<.25){const k=variantConfig(u.rank).essence;profile.essences[k]=(profile.essences[k]||0)+1;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+1 '+k.replaceAll('_',' '),color:'#e9b3ff',age:0,lift:0,target:20});}ds.kills++;const fd=progression.monster_progression.fragment_drops[u.rank];if(fd&&catalog.some(m=>m.id===u.m.id)&&Math.random()<fd.chance){const n=fd.min+Math.floor(Math.random()*(fd.max-fd.min+1));profile.fragments[u.m.id]=(profile.fragments[u.m.id]||0)+n;ds.fragmentDrops++;ds.fragments+=n;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-75,value:'+'+n+' fragment'+(n===1?'':'s'),color:'#e9b3ff',age:0,lift:0,target:20});}{for(const [defs,isGear] of [[itemCatalog,false],[gearCatalog,true]])for(const def of defs){const chance=def.drop_chance?.[u.rank];if(!Number.isFinite(chance)||chance<=0||Math.random()>=Math.min(1,chance))continue;const existing=!isGear&&profile.inventory.find(i=>i.item_id===def.id);if(existing)existing.quantity++;else profile.inventory.push({id:crypto.randomUUID(),item_id:def.id,quantity:1});state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-90,value:'+'+def.name,color:'#e9b3ff',age:0,lift:0,target:20});}}if(Math.random()<(progression.loot.chance[u.rank]||0)){const types=progression.loot.types,type=types[Math.floor(Math.random()*types.length)];state.loot.push({...type,x:u.x,y:u.y,age:0});ds.orbs++;}if(run.active&&progression.testing_mode!==true){const r=profile.records,rank=u.rank==='boss'?'boss':u.rank==='elite'?'elite':'normal';r[rank]++;const m=r.monsters[u.m.id]||(r.monsters[u.m.id]={normal:0,elite:0,boss:0});m[rank]++;}const sp=progression.player;const xpGain=giant?sp.xp_normal*giant.reward_multiplier:u.rank==='boss'?sp.xp_boss:u.rank==='elite'?sp.xp_elite:sp.xp_normal;profile.xp+=xpGain;run.xp=(run.xp||0)+xpGain;storeProfile();const gold=giant?giant.gold_reward:u.rank==='boss'?progression.coins.boss_kill_gold:u.rank==='elite'?progression.coins.elite_kill_gold:0;if(gold){profile.coins+=gold;if(progression.testing_mode!==true)profile.records.goldEarned+=gold;run.menuEarned+=gold;storeProfile();}state.earnings.push({x:u.x,y:Math.max(28,u.y-(u.m.id==='m001'?134:128)*u.visualScale*.75),value:coins,life:1.35});refreshCoinDisplays();}}
+ for(const u of state.units){if(u.hp<=0&&!u.pendingRebirth&&u.side<0){const giant=u.m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation:null;const coins=Math.round(progression.coins.kill_base*(1+(state.coinBonus||0))*(giant?giant.reward_multiplier:u.rank==='boss'?progression.coins.boss_multiplier:u.rank==='elite'?progression.coins.elite_multiplier:1));run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.kills++;const ds=state.dropStats[u.rank]||=( {kills:0,orbs:0,fragmentDrops:0,fragments:0});if(endlessMode()&&variantConfig(u.rank)&&Math.random()<.25){const k=variantConfig(u.rank).essence;awardEndlessLoot(itemCatalog.find(d=>d.id===k),false,1,u);}ds.kills++;const fd=progression.monster_progression.fragment_drops[u.rank];if(!endlessMode()&&fd&&catalog.some(m=>m.id===u.m.id)&&Math.random()<fd.chance){const n=fd.min+Math.floor(Math.random()*(fd.max-fd.min+1));profile.fragments[u.m.id]=(profile.fragments[u.m.id]||0)+n;ds.fragmentDrops++;ds.fragments+=n;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-75,value:'+'+n+' fragment'+(n===1?'':'s'),color:'#e9b3ff',age:0,lift:0,target:20});}if(endlessMode()){if(Math.random()<(giant?.reward_multiplier?0.5:0.14))awardEndlessLoot(endlessMaterial(u.m),false,1,u);if(Math.random()<.035)awardEndlessLoot(randomEnemy(itemCatalog.filter(d=>d.id.startsWith('endless_')&&d.effect)),false,1,u);for(const [defs,isGear] of [[itemCatalog,false],[gearCatalog,true]])for(const def of defs){const chance=def.drop_chance?.[u.rank];if(!Number.isFinite(chance)||chance<=0||Math.random()>=Math.min(1,chance))continue;awardEndlessLoot(def,isGear,1,u);}}if(Math.random()<(progression.loot.chance[u.rank]||0)){const types=progression.loot.types,type=types[Math.floor(Math.random()*types.length)];state.loot.push({...type,x:u.x,y:u.y,age:0});ds.orbs++;}if(run.active&&progression.testing_mode!==true){const r=profile.records,rank=u.rank==='boss'?'boss':u.rank==='elite'?'elite':'normal';r[rank]++;const m=r.monsters[u.m.id]||(r.monsters[u.m.id]={normal:0,elite:0,boss:0});m[rank]++;}const sp=progression.player;const xpGain=giant?sp.xp_normal*giant.reward_multiplier:u.rank==='boss'?sp.xp_boss:u.rank==='elite'?sp.xp_elite:sp.xp_normal;profile.xp+=xpGain;run.xp=(run.xp||0)+xpGain;storeProfile();const gold=endlessMode()?0:giant?giant.gold_reward:u.rank==='boss'?progression.coins.boss_kill_gold:u.rank==='elite'?progression.coins.elite_kill_gold:0;if(gold){profile.coins+=gold;if(progression.testing_mode!==true)profile.records.goldEarned+=gold;run.menuEarned+=gold;storeProfile();}state.earnings.push({x:u.x,y:Math.max(28,u.y-(u.m.id==='m001'?134:128)*u.visualScale*.75),value:coins,life:1.35});refreshCoinDisplays();}}
  for(const u of state.units)if(u.hp<=0&&u.m.animation?.frames?.death?.length){towerProjectiles.push({type:'monster_defeat',unit:u,age:0,duration:(u.m.animation.death?.duration_ms||400)/1000});}
  state.units=state.units.filter(u=>u.hp>0);
  const goal=cfg.character_goal_x,stopDistance=characterConfigs.ally?.render_mode==='walker'?Math.min(cfg.character_stop_distance,Math.max(60,CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig).range-45)):cfg.character_stop_distance,blocked=state.units.some(u=>u.hp>0&&u.side<0&&u.x<=towerLayout.x+stopDistance&&(characterConfigs.ally.basic_attack.type!=='frog_tongue'||u.x>=towerLayout.x-stopDistance));
- if(state.allyBase>0&&!state.pendingGiant&&state.finalPhase&&state.finalMinionsRemaining===0&&(!state.finalRank||state.finalSpawned)&&teamCount(-1)===0&&!(state.rebirths||[]).some(r=>r.unit.side<0)){state.portalUnlocked=true;state.characterMoving=false;state.arrivalTime=state.time;return;}
+ if(state.allyBase>0&&!state.pendingGiant&&state.finalPhase&&state.finalMinionsRemaining===0&&(!state.finalRank||state.finalSpawned)&&teamCount(-1)===0&&!(state.rebirths||[]).some(r=>r.unit.side<0)){if(endlessMode()){state.victory=true;state.ended=true;state.characterMoving=false;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Wave Cleared';showResult();return;}state.portalUnlocked=true;state.characterMoving=false;state.arrivalTime=state.time;return;}
  const stop=goal-cfg.portal_clearance-110;
  const retreat=characterConfigs.ally?.retreat,threats=retreat?state.units.filter(u=>u.hp>0&&u.side<0&&u.x>=towerLayout.x&&u.x-towerLayout.x<=retreat.trigger_distance):[];
  if(!blocked){state.retreatClear=(state.retreatClear||0)+dt;if(state.retreatClear>=(retreat?.reset_clear_seconds||3))state.retreatUsed=0;}else state.retreatClear=0;
@@ -3473,7 +3517,7 @@ function monsterManage(panel,m,rank,refresh){
 }
 
 function renderTeam(){
- renderCheckpoints();const capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots;
+ renderCheckpoints();renderModePicker();const capacity=progression.testing_mode===true?progression.team.max_slots:profile.teamSlots;
  const count='Team: '+team.length+'/'+capacity+' used · '+capacity+'/'+progression.team.max_slots+' unlocked';
  $('team-slot-count').textContent=count;$('monster-slot-count').textContent=count;
  refreshCoinDisplays();
@@ -3565,7 +3609,7 @@ function bindMenu(){
 
  $('nav-player').onclick=()=>openView('player');$('player-back').onclick=()=>openView('home');$('player-inventory').onclick=()=>openView('inventory');$('inventory-back').onclick=()=>openView('player');
  for(const b of document.querySelectorAll('[data-bestiary]'))b.onclick=()=>{bestiaryRank=b.dataset.bestiary;renderBestiary();updateRoute('bestiary',true);};
- $('menu-upgrades-home').onclick=()=>openView('upgrades');$('upgrades-back').onclick=()=>openView('home');$('upgrades-play').onclick=startRun;
+ $('menu-upgrades-home').onclick=()=>openView('upgrades');$('upgrades-back').onclick=()=>openView('home');$('upgrades-play').onclick=()=>openView('team');
  for(const button of document.querySelectorAll('[data-equipment]'))button.onclick=()=>{equipmentTab=button.dataset.equipment;$('equipment-message').textContent='';renderEquipment();};
  for(const kind of ['attack','shield','drone','generator','sp'])$('upgrade-'+kind).onclick=()=>buyUpgrade(kind);
  $('gear-attack').onclick=()=>setBattleManagementTab('stats');$('gear-attack').setAttribute('aria-controls','battle-tab-stats');$('player-sp-toggle').onclick=()=>{$('battle-player-header').focus({preventScroll:true});};$('player-sp-toggle').removeAttribute('aria-expanded');$('player-sp-toggle').setAttribute('aria-controls','battle-player-header');$('gear-close').onclick=()=>{const detail=$('gear-detail'),active=document.querySelector('#battle-screen [aria-controls="gear-detail"][aria-expanded="true"]');detail.hidden=true;if(active){active.setAttribute('aria-expanded','false');active.focus({preventScroll:true});}};
@@ -3574,7 +3618,7 @@ function bindMenu(){
  $('sfx-volume').oninput=e=>setAudioLevel('sfx',e.target.value);
  $('menu-team-home').onclick=()=>openView('team');$('monsters-team').onclick=()=>openView('team');
  $('unlock-team-slot').onclick=purchaseSlot;
- $('home-start').onclick=()=>{if(team.length===0||profile.records.highestRound>=10){openView('team');return}startRun()};
+ $('home-start').onclick=()=>{openView('team')};$('mode-casual').onclick=()=>{menuMode='casual';renderModePicker()};$('mode-endless').onclick=()=>{menuMode='endless';renderModePicker()};
 
  $('start-game').onclick=startRun;
  $('next-battle').onclick=nextBattle;
