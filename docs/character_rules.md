@@ -116,3 +116,7 @@ Dualis artwork pass v2: Mossguard is the style reference for clean hand-painted 
 Dualis minor art refinement v3: use thinner, locally coloured contours while retaining V2's character identity, pose mapping, 320px cells, ground anchor and tongue-mouth anchors. V2 stays available for comparison. Slimes retain their soft material-coloured boundaries under the shared artwork standard.
 
 Giant is unmapped pending artwork refinement. Dualis is the only playable character; existing Giant selections migrate to Dualis without resetting other progress.
+
+### Dualis — Energy Orbs and Celestial Ricochet
+
+Supersedes planet surface artwork and Celestial Descent behavior above. Light is white-gold energy; Dark is violet/black energy. Both reuse compact cached emissive textures at normal size. Celestial Guard sweeps a wider orbit (0.90 body-height horizontal radius, 0.39 vertical depth), with the same duration, contact damage and 25% mitigation. Celestial Ricochet is an instant ultimate (existing `celestial_descent` skill ID and levels retained): two staggered orbs independently pick nearby enemies, each striking at most four distinct targets within 550 world units of Dualis (maximum 320 between bounces), 150% magical ATK per hit before skill scaling, then return. No enlargement, ground impact or target cursor. Base cooldown 32s; no valid enemy means no cast or cooldown.

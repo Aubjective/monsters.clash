@@ -162,7 +162,7 @@
       "name": "Twin Orbs",
       "id": "twin_orbs",
       "unlock_level": 1,
-      "description": "Light and Dark spheres independently strike nearby ground and airborne enemies. Orb attacks pause during active orb skills.",
+      "description": "Light and Dark energy orbs independently strike nearby ground and airborne enemies. Orb attacks pause during active orb skills.",
       "icon": "physical",
       "implemented": true,
       "default_level": 1,
@@ -197,7 +197,7 @@
       "name": "Celestial Guard",
       "id": "celestial_guard",
       "unlock_level": 5,
-      "description": "Light and Dark orbs enlarge and orbit Dualis three times over 3 seconds. Each orb deals magical contact damage once per enemy per rotation. Reduces incoming non-true damage by 25% while rotating.",
+      "description": "Two normal-sized energy orbs circle a wider area around Dualis three times over 3 seconds. Each orb deals magical contact damage once per enemy per rotation. Reduces incoming non-true damage by 25% while rotating.",
       "icon": "defence",
       "implemented": true,
       "default_level": 0,
@@ -207,15 +207,15 @@
     },
     {
       "category": "Ability 3",
-      "name": "Celestial Descent",
+      "name": "Celestial Ricochet",
       "id": "celestial_descent",
       "unlock_level": 15,
-      "description": "Both orbs rise above and behind Dualis, charge and enlarge, then dive diagonally into the chosen target area in quick succession.",
+      "description": "Light and Dark energy orbs launch in quick succession and randomly ricochet between up to four different nearby enemies each, dealing magical damage before returning. Instant cast.",
       "icon": "ultimate",
       "implemented": true,
       "default_level": 0,
       "max_level": 100,
-      "cast": "targeted",
+      "cast": "instant",
       "cooldown": 32
     }
   ],
@@ -256,24 +256,14 @@
       "minimum_cooldown": 20,
       "cooldown_reduction_per_level": 0.12,
       "range": 550,
-      "radius": 155,
-      "maximum_radius": 195,
-      "radius_per_level": 0.4,
-      "damage_multiplier": 3,
-      "duration": 2.75,
-      "charge_seconds": 0.58,
-      "sequence": [
-        {
-          "launch": 0.68,
-          "impact": 1.62,
-          "return_end": 2.4
-        },
-        {
-          "launch": 0.99,
-          "impact": 1.93,
-          "return_end": 2.71
-        }
-      ]
+      "bounce_range": 320,
+      "max_hits_per_orb": 4,
+      "damage_multiplier": 1.5,
+      "duration": 2.85,
+      "launch_delay": 0.12,
+      "orb_stagger": 0.16,
+      "flight_seconds": 0.48,
+      "return_seconds": 0.45
     },
     "celestial_guard": {
       "cooldown": 14,
@@ -284,9 +274,9 @@
       "spin_seconds": 3,
       "rounds": 3,
       "return_seconds": 0.2,
-      "orbit_radius_ratio": 0.59,
-      "orbit_depth_ratio": 0.27,
-      "orb_size_multiplier": 1.75,
+      "orbit_radius_ratio": 0.9,
+      "orbit_depth_ratio": 0.39,
+      "orb_size_multiplier": 1,
       "damage_reduction": 0.25,
       "damage_multiplier": 0.4
     }
