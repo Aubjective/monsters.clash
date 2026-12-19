@@ -98,7 +98,7 @@
         "Penetration",
         "Critical chance",
         "Critical damage",
-        "Orb range",
+        "Orb reach (Celestial Surge / equipment)",
         "Day / night"
       ],
       "unaffected": [
@@ -120,61 +120,6 @@
       "label": "Magical ATK",
       "step": 0.1,
       "cost": 75
-    },
-    "character_secondary_range": {
-      "label": "Orb range",
-      "step": 5,
-      "cost": 80
-    },
-    "character_hp": {
-      "label": "Maximum HP",
-      "step": 150,
-      "cost": 80
-    },
-    "character_speed": {
-      "label": "Attack speed",
-      "step": 0.16,
-      "cost": 65
-    },
-    "character_penetration": {
-      "label": "Armour penetration",
-      "step": 5,
-      "cost": 90
-    },
-    "character_def": {
-      "label": "Physical defence",
-      "step": 2,
-      "cost": 80
-    },
-    "character_res": {
-      "label": "Magical defence",
-      "step": 2,
-      "cost": 80
-    },
-    "character_range": {
-      "label": "Tongue reach",
-      "step": 4,
-      "cost": 80
-    },
-    "character_movement": {
-      "label": "Movement speed",
-      "step": 0.03,
-      "cost": 75
-    },
-    "character_cooldown": {
-      "label": "Cooldown reduction",
-      "step": 3,
-      "cost": 90
-    },
-    "character_critical_chance": {
-      "label": "Critical chance",
-      "step": 2,
-      "cost": 90
-    },
-    "character_critical_damage": {
-      "label": "Critical damage",
-      "step": 5,
-      "cost": 90
     }
   },
   "skill_catalog": [
@@ -190,7 +135,7 @@
           "Physical ATK (tongue)",
           "Magical ATK (orbs)",
           "Attack speed",
-          "Attack range",
+          "Tongue reach (equipment); orb reach (Celestial Surge / equipment)",
           "Penetration",
           "Critical chance",
           "Critical damage"
@@ -236,7 +181,7 @@
       "name": "Celestial Surge",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Successful normal orb hits (6 required at base, minimum 4) automatically trigger Celestial Surge when an enemy is in range and the orbs are available. The charged skill icon fills with each hit. The empowered orb launches first, then the other follows; both pierce enemies on their way to the enemy-side edge and back.",
+      "description": "Successful normal orb hits (6 required at base, minimum 4) automatically trigger Celestial Surge when an enemy is in range and the orbs are available. The charged skill icon fills with each hit. The empowered orb launches first, then the other follows; both pierce enemies on their way to the enemy-side edge and back. Each additional skill level extends guardian orb attack reach by 2, capped at 430 including equipment.",
       "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
@@ -246,7 +191,8 @@
           "Magical ATK",
           "Penetration",
           "Orb attack speed (charge only)",
-          "Skill level"
+          "Skill level",
+          "Guardian orb reach (skill level / equipment; capped)"
         ],
         "unaffected": [
           "Physical ATK",
@@ -445,7 +391,8 @@
       "line_width": 38,
       "return_seconds": 0.18,
       "minimum_hits_required": 4,
-      "hits_reduction_interval": 25
+      "hits_reduction_interval": 25,
+      "orb_range_per_level": 2
     }
   },
   "hop_interval_seconds": 1.3,
