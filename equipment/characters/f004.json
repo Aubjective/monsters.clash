@@ -45,7 +45,9 @@
     "cooldown_seconds": 1.35,
     "minimum_interval_seconds": 0.45,
     "animation_seconds": 0.48,
-    "impact_fraction": 0.5
+    "impact_fraction": 0.5,
+    "critical_chance": 0.05,
+    "critical_multiplier": 1.5
   },
   "frames": {
     "idle": 4,
@@ -88,7 +90,25 @@
     "description": "Two permanent guardian orbs automatically attack nearby ground and airborne enemies. Light deals +50% damage during day; Dark deals +50% during night. The empowered orb launches first when both are ready.",
     "unlock_level": 1,
     "icon": "physical",
-    "day_night_bonus": 0.5
+    "day_night_bonus": 0.5,
+    "scaling": {
+      "affects": [
+        "Magical ATK",
+        "Attack speed",
+        "Penetration",
+        "Critical chance",
+        "Critical damage",
+        "Orb range",
+        "Day / night"
+      ],
+      "unaffected": [
+        "Physical ATK",
+        "Cooldown reduction",
+        "Movement speed"
+      ],
+      "targets": "Ground and all air",
+      "damageType": "Magical"
+    }
   },
   "upgrades": {
     "character_physical_attack": {
@@ -145,6 +165,16 @@
       "label": "Cooldown reduction",
       "step": 3,
       "cost": 90
+    },
+    "character_critical_chance": {
+      "label": "Critical chance",
+      "step": 2,
+      "cost": 90
+    },
+    "character_critical_damage": {
+      "label": "Critical damage",
+      "step": 5,
+      "cost": 90
     }
   },
   "skill_catalog": [
@@ -154,29 +184,79 @@
       "unlock_level": 1,
       "description": "Physical tongue strike against ground and low-air enemies, plus independent Light and Dark magical orb attacks against ground and air. The orbs are always unlocked.",
       "implemented": true,
-      "icon": "physical"
+      "icon": "physical",
+      "scaling": {
+        "affects": [
+          "Physical ATK (tongue)",
+          "Magical ATK (orbs)",
+          "Attack speed",
+          "Attack range",
+          "Penetration",
+          "Critical chance",
+          "Critical damage"
+        ],
+        "unaffected": [
+          "Cooldown reduction",
+          "Movement speed"
+        ],
+        "targets": "Tongue: ground / low air; orbs: ground / all air",
+        "damageType": "Physical + magical"
+      }
     },
     {
       "category": "Passive 1",
       "name": "Devour",
       "id": "devour",
-      "unlock_level": 10,
+      "unlock_level": 2,
       "description": "Executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP at base. Healing scales with skill level; cooldown reduction applies.",
       "icon": "recovery",
       "implemented": true,
-      "default_level": 0,
-      "max_level": 100
+      "default_level": 1,
+      "max_level": 100,
+      "scaling": {
+        "affects": [
+          "Maximum HP",
+          "Cooldown reduction",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Magical ATK",
+          "Attack speed",
+          "Critical chance",
+          "Penetration"
+        ],
+        "targets": "Ground and low air",
+        "formula": "Heal = maximum HP × heal ratio; execution at ≤15% HP"
+      }
     },
     {
       "category": "Passive 2",
       "name": "Celestial Surge",
       "id": "celestial_surge",
-      "unlock_level": 1,
+      "unlock_level": 3,
       "description": "Six successful normal orb hits charge both guardians. The empowered orb launches first, the other follows after 0.2s. Both pierce enemies on one straight line to the enemy-side edge and back, damaging each enemy once per orb per journey.",
       "icon": "area",
       "implemented": true,
       "default_level": 1,
-      "max_level": 100
+      "max_level": 100,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Orb attack speed (charge only)",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Cooldown reduction",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 85% × skill level factor per pass"
+      }
     },
     {
       "category": "Ability 1",
@@ -189,33 +269,86 @@
       "default_level": 1,
       "max_level": 100,
       "cast": "targeted",
-      "cooldown": 9
+      "cooldown": 9,
+      "scaling": {
+        "affects": [
+          "Physical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Magical ATK",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and low air",
+        "damageType": "Physical",
+        "formula": "PATK × 200% × skill level factor"
+      }
     },
     {
       "category": "Ability 2",
       "name": "Celestial Guard",
       "id": "celestial_guard",
-      "unlock_level": 5,
+      "unlock_level": 4,
       "description": "Both orbs orbit a wide area around Dualis three times over 3 seconds, damaging enemies on contact and reducing incoming non-true damage by 25%. Day/night bonuses apply per orb.",
       "icon": "defence",
       "implemented": true,
-      "default_level": 0,
+      "default_level": 1,
       "max_level": 100,
       "cast": "instant",
-      "cooldown": 14
+      "cooldown": 14,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Day / night",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Magical DEF",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 40% × skill level factor per orb contact; fixed 25% damage reduction"
+      }
     },
     {
       "category": "Ability 3",
       "name": "Twin Cataclysm",
       "id": "celestial_descent",
-      "unlock_level": 15,
+      "unlock_level": 5,
       "description": "Target a location. Both orbs rise above it, orbit each other while enlarging, then crash down together, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
       "icon": "ultimate",
       "implemented": true,
-      "default_level": 0,
+      "default_level": 1,
       "max_level": 100,
       "cast": "targeted",
-      "cooldown": 32
+      "cooldown": 32,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 700% (centre) / 350% (outer) × skill level factor"
+      }
     }
   ],
   "skill_progression": {
