@@ -833,5 +833,12 @@
       "from_stage": 5,
       "stage_chance_pct": 15
     }
+  },
+  "ability_category_colors": {
+    "trait": "#28765e",
+    "normal": "#526170",
+    "passive": "#7150a2",
+    "active": "#2d66ae",
+    "ultimate": "#9b6b25"
   }
 }
