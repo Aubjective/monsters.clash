@@ -802,7 +802,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 </main>
 <script src="modules/elements/environment.js?v=20261218-ice-fire"></script>
 <script src="modules/day-night/engine.js?v=20261213-original-night"></script>
-<script src="modules/characters/upgrades.js?v=20261220-clean-combat-stats"></script>
+<script src="modules/characters/upgrades.js?v=20261220-castle-health"></script>
 <script>
 const CharacterUpgrades=window.MonstersClashCharacterUpgrades;
 const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d'),W=960,H=480,ground=325;
@@ -1253,7 +1253,7 @@ function frenzyBaseHP(){return progression.monster_frenzy?.base_hp||2200;}
 // Add later defence tiers here without changing the map or collision system.
 const FRENZY_CASTLE={
  map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
- gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barY:255/887}
+ gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barX:285/1774,barY:100/887}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
@@ -2980,11 +2980,12 @@ function drawFrenzyGate(){
  ctx.restore();
 }
 function drawFrenzyBase(ratio){
- const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.anchorX,y=H*FRENZY_CASTLE.gate.barY;
- ctx.save();ctx.translate(x,y);const hudScale=Math.max(1,540/Math.max(1,cv.clientHeight));ctx.scale(ratio*hudScale,hudScale);
- ctx.fillStyle='#102230';ctx.fillRect(-45,-4,90,10);ctx.strokeStyle='#e0b968';ctx.lineWidth=1;ctx.strokeRect(-45,-4,90,10);
- ctx.fillStyle=hp/max<=.5?'#e47751':'#559fe3';ctx.fillRect(-43,-2,86*Math.min(1,hp/max),6);
- ctx.textAlign='center';ctx.font='bold 9px sans-serif';ctx.strokeStyle='#101a23';ctx.lineWidth=2.5;const label='GATE · '+Math.ceil(hp)+' / '+max;ctx.strokeText(label,0,-8);ctx.fillStyle='#fff4df';ctx.fillText(label,0,-8);ctx.restore();
+ const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.barX;
+ const hudScale=Math.max(1,Math.min(1.5,500/Math.max(1,cv.clientHeight))),y=Math.max(H*FRENZY_CASTLE.gate.barY,38*hudScale);
+ // Use the existing character-style bevelled health frame, with a castle
+ // subject and no character shield, floating above the main roof.
+ ctx.save();ctx.translate(x,y);ctx.scale(ratio*hudScale,hudScale);
+ CharacterUpgrades.renderHealth(ctx,0,0,hp,max,null,null,null,'CASTLE');ctx.restore();
 }
 function drawTower(side,x,hp){
  const maxHp=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,walker=characterConfigs[side]?.render_mode==='walker',archer=characterConfigs[side]?.basic_attack?.type==='royal_arrow',frog=characterConfigs[side]?.basic_attack?.type==='frog_tongue',frogPose=frog?dualBodyPose():null,anim=state.titanAnim,frame=frog?frogPose.frame:archer?(hp<=0?characterConfigs[side].frames.defeat:anim?characterConfigs[side].frames[anim.row===2?'basic':anim.row===3?'ability1':anim.row===4?'ability2':'ability3'][anim.age/anim.duration<.55?0:1]:state.characterMoving?characterConfigs[side].frames.walk[Math.floor(towerLayout.x/(characterConfigs[side].walk_frame_distance||4))%4]:characterConfigs[side].frames.idle_loop[Math.floor(state.time*1.5)%2]):walker?(anim?characterConfigs[side].frames[anim.row===2?'basic':anim.row===5?'ability3':anim.row===4?'ability2':'ability1'][(anim.row===3?(anim.nextImpact===0||anim.nextImpact<characterConfigs[side].skill.impact_zones.length&&anim.age>=characterConfigs[side].skill.first_impact_seconds+(anim.nextImpact-1)*characterConfigs[side].skill.impact_interval_seconds+characterConfigs[side].skill.impact_interval_seconds*.55):anim.age/anim.duration<(anim.row===2?(characterConfigs[side].basic_attack.impact_fraction||.75):.5))?0:1]:state.characterMoving?characterConfigs[side].frames.walk[Math.floor((towerLayout.x-progression.defence.character_start_x)/(characterConfigs[side].walk_frame_distance||2.6))%characterConfigs[side].frames.walk.length]:characterConfigs[side].frames.idle_loop?.[Math.floor(state.time*1.5)%2]??characterConfigs[side].frames.idle):characterConfigs[side]?.render_mode==='guardian'?0:towerDamageFrame(hp,maxHp);
