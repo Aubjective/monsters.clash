@@ -651,6 +651,15 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 .mode-picker{border:1px solid #506a79;border-radius:12px;padding:10px;background:#152c40;margin:0 0 12px} .mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mode-tabs button{display:grid;align-content:center;gap:3px;min-height:54px;padding:6px 4px;font-weight:700;white-space:normal;line-height:1.2}.mode-tabs button small{color:inherit;font-size:10px;font-weight:400;opacity:.9}.mode-tabs button strong{font-size:inherit}@media(max-width:560px){.mode-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}.mode-tabs button[aria-pressed=true]{border-color:#f6cc7f;background:#29465a;color:#ffe1a4}.mode-picker p{margin:8px 0;font-size:.9em;color:#d2e1ee}.mode-picker .team-footer{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px}.mode-picker [hidden]{display:none!important}@media(max-height:500px){.mode-picker{padding:6px}.mode-tabs button{min-height:40px;font-size:12px;padding:4px 3px;gap:2px}.mode-tabs button small{font-size:10px}.mode-picker p{font-size:11px;margin:5px 0}.mode-picker .team-footer{gap:5px}}
 @media(max-width:760px){.character-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.character-primary button{white-space:normal;min-height:32px}.character-primary .profile-stat{min-width:0}}
 [hidden]#battle-management-tabs,[hidden]#battle-management-scroll,[hidden]#gear-attack,[hidden]#team-loadout{display:none!important}
+#frenzy-starter-picker{margin:12px 0}#frenzy-starter-count{color:var(--gold);font-size:.8em;margin-left:6px}
+.frenzy-starter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.frenzy-draft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.frenzy-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:3px;padding:6px 4px;border-radius:10px;text-align:center;line-height:1.15}
+.frenzy-choice .sheet-preview{display:block;width:56px;height:56px;flex:none}.frenzy-choice strong{font-size:.85rem;overflow-wrap:anywhere}.frenzy-choice small{font-size:.7rem;color:var(--soft)}
+.frenzy-choice[aria-pressed=true],#frenzy-draft-skip[aria-pressed=true]{border-color:#e9bc6c;background:#30465a;box-shadow:inset 0 0 0 1px #e9bc6c;color:#fff4d7}
+#frenzy-draft{border-top:1px solid #4a657e;margin-top:8px;padding-top:8px}#frenzy-draft h3{margin:0;color:var(--gold);font-size:1.05rem}#frenzy-draft p{margin:5px 0;font-size:.8rem}#frenzy-draft-replace-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}#frenzy-draft-replace{min-width:0;max-width:75%}#frenzy-draft-skip{margin-top:7px;padding:5px 9px;font-size:.8rem}
+.run-results.frenzy-recruiting{width:min(620px,96%);padding:clamp(8px,1vw,16px)}.run-results.frenzy-recruiting .run-result-metrics{display:none}.run-results.frenzy-recruiting h2{margin:0;font-size:clamp(18px,2.5vw,30px)}.run-results.frenzy-recruiting #result-stage,.run-results.frenzy-recruiting #result-reward,.run-results.frenzy-recruiting #result-gold-reward,.run-results.frenzy-recruiting #result-run-coins{margin:3px 0;font-size:.8rem}.run-results.frenzy-recruiting .result-actions{margin-top:8px;position:sticky;bottom:0;background:#112943;padding:4px 0}
+@media(max-height:460px){.frenzy-choice .sheet-preview{width:42px;height:42px}.frenzy-choice strong{font-size:.75rem}.frenzy-choice small{font-size:.65rem}.run-results.frenzy-recruiting #result-run-coins{display:none}.run-results.frenzy-recruiting .result-actions button{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -719,7 +728,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 <section class="app-screen" id="team-screen" hidden>
  <div class="page-inner">
   <div class="page-head"><div><div class="eyebrow">Battle Preparation</div><h2>My Team</h2></div><button id="team-back">← Home</button></div>
-  <section class="mode-picker" aria-label="Game mode"><div class="mode-tabs"><button type="button" id="mode-adventure" aria-pressed="true"><strong>Adventure</strong><small>Random maps · Gold &amp; fragments</small></button><button type="button" id="mode-endless" aria-pressed="false"><strong>Endless</strong><small>Daily monster · Loot &amp; Mastery</small></button><button type="button" id="mode-frenzy" aria-pressed="false"><strong>Monster Frenzy</strong><small>Monster army · Defend your base</small></button><button type="button" disabled><strong>Story</strong><small>Campaign · Coming later</small></button></div><p id="mode-description"></p><div id="endless-form-row" hidden><label for="endless-form">Featured monster form</label> <select id="endless-form"></select></div><div class="team-footer"><button class="primary" id="start-game">Start Adventure</button><label for="start-stage" id="start-stage-label">Starting stage</label><select id="start-stage" aria-label="Starting stage"><option value="1">Stage 1</option></select></div></section><div id="team-loadout" class="loadout-sections"></div><div id="saved-team-section"><h3>Monster Team</h3>
+  <section class="mode-picker" aria-label="Game mode"><div class="mode-tabs"><button type="button" id="mode-adventure" aria-pressed="true"><strong>Adventure</strong><small>Random maps · Gold &amp; fragments</small></button><button type="button" id="mode-endless" aria-pressed="false"><strong>Endless</strong><small>Daily monster · Loot &amp; Mastery</small></button><button type="button" id="mode-frenzy" aria-pressed="false"><strong>Monster Frenzy</strong><small>Monster army · Defend your base</small></button><button type="button" disabled><strong>Story</strong><small>Campaign · Coming later</small></button></div><p id="mode-description"></p><div id="endless-form-row" hidden><label for="endless-form">Featured monster form</label> <select id="endless-form"></select></div><section id="frenzy-starter-picker" hidden><h3>Choose 2 starting monsters <small id="frenzy-starter-count"></small></h3><div id="frenzy-starter-list" class="frenzy-starter-grid"></div></section><div class="team-footer"><button class="primary" id="start-game">Start Adventure</button><label for="start-stage" id="start-stage-label">Starting stage</label><select id="start-stage" aria-label="Starting stage"><option value="1">Stage 1</option></select></div></section><div id="team-loadout" class="loadout-sections"></div><div id="saved-team-section"><h3>Monster Team</h3>
   <div class="team-slot-head"><strong id="team-slot-count"></strong><span id="team-wallet"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <span>Gold</span> <span id="team-wallet-amount">0</span> <span class="diamond-wallet">◆ <b data-diamond-balance>0</b></span></span><button id="unlock-team-slot" type="button">Unlock slot</button><small id="team-slot-requirement" class="upgrade-requirement"></small></div><div class="team-slot-grid" id="team-slots"></div><p class="muted" id="team-message" aria-live="polite"></p></div>
 
  </div>
@@ -779,6 +788,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
     </div>
     <p id="result-reward"><img class="coin-icon battle-coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-coin-amount">+0</strong> Battle Points this round</p>
     <p id="result-gold-reward" class="gold-currency"><img class="coin-icon" src="assets/ui/coin.svg" alt=""> <strong id="result-gold-amount">+0</strong> Gold this round</p><p id="result-run-coins"></p>
+    <section id="frenzy-draft" hidden><h3>Recruit one monster</h3><p id="frenzy-draft-description"></p><div id="frenzy-draft-options" class="frenzy-draft-grid"></div><p id="frenzy-draft-empty" hidden>No new encountered monsters available. Continue with your army.</p><label id="frenzy-draft-replace-row" hidden>Replace <select id="frenzy-draft-replace" aria-label="Monster to replace"></select></label><button id="frenzy-draft-skip" type="button" hidden>Keep current army</button></section>
     <div class="prep-panel" id="prep-panel" hidden><div id="prep-banner" class="prep-banner"><img id="prep-banner-art" class="prep-banner-art" alt="Battlefield preview"><div class="prep-banner-copy"><h3 id="prep-map"></h3><p id="prep-description"></p></div></div><p id="prep-condition-alert" class="map-condition-alert" role="status" hidden></p><div class="prep-grid"><section class="prep-card"><h3>Element &amp; Environmental Effects</h3><div class="prep-details" id="prep-details"></div></section><section class="prep-card"><h3>Expected Enemies</h3><p id="prep-enemy-mix" class="enemy-mix"></p><div class="prep-enemies" id="prep-enemies"></div></section></div><section class="prep-card" id="prep-monster-section"><h3>Monster Team <small id="prep-team-count"></small></h3><p id="prep-team-instruction">Tap an empty slot to add a monster, or tap an occupied slot to change it. Your saved team stays unchanged.</p><div id="prep-featured-form-row" hidden><label for="prep-featured-form">Summon form</label> <select id="prep-featured-form"></select></div><div class="prep-team-grid" id="prep-team"></div><div id="prep-team-picker" hidden><h4 id="prep-picker-heading"></h4><div class="prep-team-grid" id="prep-team-options"></div><div class="prep-picker-actions"><button type="button" id="prep-team-remove">Remove Monster</button><button type="button" id="prep-team-cancel">Cancel</button></div></div></section><section class="prep-card"><h3>Bag</h3><div id="prep-inventory-tabs" class="inventory-tabs"><button data-category="fragments">Fragments</button><button data-category="items">Items &amp; Materials</button></div><div id="prep-inventory-items"></div></section><section class="prep-card"><h3>Recovery &amp; Maintenance</h3><div id="prep-maintenance" class="prep-details"></div></section><div class="prep-budget"><strong>Available BP: <span id="prep-wallet"></span></strong><span>Prepare your character and SP using the left panel.</span></div><p id="prep-status" role="status"></p></div>
     <div class="result-actions">
       <div id="drop-test-stats" hidden style="font-size:.85rem;line-height:1.6"></div><div id="stage-rewards" hidden></div><button class="primary" id="next-battle">Next Round</button>
@@ -1226,7 +1236,8 @@ function sheetPreview(id,rank='normal',known=true){
 const PROFILE_KEY='monsters-clash-profile-v1';
 const AUDIO_KEY='monsters-clash-audio-v1';
 let profile={xp:0,owned:[],encountered:[],coins:0,teamSlots:8,team:[],towers:['f004'],tower:'f004'};
-let menuMode='adventure',menuEndlessForm='normal';
+let menuMode='adventure',menuEndlessForm='normal',menuFrenzyTeam=null;
+const FRENZY_STARTERS=2,FRENZY_CARRY=8;
 const ENDLESS_FIRST_DAY='2026-12-20';
 const endlessDay=(now=Date.now())=>new Date(now+8*3600000).toISOString().slice(0,10);
 function endlessMaterial(m){
@@ -1275,33 +1286,90 @@ function combinedCharacterAllocation(id,preview=false){const battle=effectiveAtt
 
 function allowedChallengeForm(m,form){return !!m&&(form==='normal'||permittedForm(m,form));}
 function fillChallengeForms(el,m,chosen){el.replaceChildren();if(!m)return;for(const form of ['normal',...Object.keys(progression.variants).filter(f=>variantAllowed(m,f))]){const o=document.createElement('option');o.value=form;o.disabled=!allowedChallengeForm(m,form);o.textContent=monsterLabel(form)+(o.disabled?' · Locked':form==='normal'&&!owns(m.id)?' · Daily loan':'');el.append(o);}el.value=allowedChallengeForm(m,chosen)?chosen:'normal';}
-function modeTeam(mode,challenge,ids=team){if(mode==='endless')return roster.some(m=>m.id===challenge?.monsterId)?[challenge.monsterId]:[];return eligibleTeam(ids);}
-function summonFormFor(m){return endlessMode()?(allowedChallengeForm(m,run.form)?run.form:'normal'):(permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal');}
-function runCanUse(m,form){if(endlessMode())return m.id===run.challenge?.monsterId&&form===summonFormFor(m)&&allowedChallengeForm(m,form);return permittedForm(m,form);}
+function modeTeam(mode,challenge,ids=team){if(mode==='endless')return roster.some(m=>m.id===challenge?.monsterId)?[challenge.monsterId]:[];if(mode==='frenzy')return frenzyStarterIds().slice();return eligibleTeam(ids);}
+function summonFormFor(m){if(frenzyMode())return run.frenzyForms?.[m.id]||'normal';return endlessMode()?(allowedChallengeForm(m,run.form)?run.form:'normal'):(permittedForm(m,profile.variantSelection[m.id])?profile.variantSelection[m.id]:'normal');}
+function runCanUse(m,form){if(endlessMode())return m.id===run.challenge?.monsterId&&form===summonFormFor(m)&&allowedChallengeForm(m,form);if(frenzyMode())return !!m&&run.team.includes(m.id)&&form===summonFormFor(m)&&variantAllowed(m,form)&&(form==='normal'||!!variantConfig(form));return permittedForm(m,form);}
 function endlessWaveSize(wave){return Math.min(24,6+Math.floor((wave-1)*.75));}
 function endlessScale(stat,wave=run.battle){return Math.pow(stat==='hp'?1.25:stat==='damage'?1.18:1.12,Math.max(0,wave-1));}
+function frenzyCarryLimit(){return FRENZY_CARRY;}
+function frenzyStarterPool(){return roster.filter(m=>owns(m.id)&&monsterReady(m));}
+function frenzyStarterIds(){
+ const ready=new Set(frenzyStarterPool().map(m=>m.id));
+ if(menuFrenzyTeam===null)menuFrenzyTeam=[...new Set([...team,...ready])].filter(id=>ready.has(id)).slice(0,FRENZY_STARTERS);
+ menuFrenzyTeam=[...new Set(menuFrenzyTeam)].filter(id=>ready.has(id)).slice(0,FRENZY_STARTERS);return menuFrenzyTeam;
+}
+function frenzyStarterForm(m){const rank=profile.variantSelection[m.id];return permittedForm(m,rank)?rank:'normal';}
+function frenzyChoiceCard(m,form,selected,onClick,disabled=false){
+ const button=document.createElement('button');button.type='button';button.className='frenzy-choice';button.setAttribute('aria-pressed',String(selected));button.disabled=disabled;
+ const name=document.createElement('strong');name.textContent=m.name;
+ const detail=document.createElement('small');detail.textContent=monsterLabel(form)+' · '+summonPowerCost(m)+' SP';
+ button.append(sheetPreview(m.id,form),name,detail);button.onclick=onClick;return button;
+}
+function renderFrenzyStarters(){
+ const ids=frenzyStarterIds(),list=$('frenzy-starter-list');$('frenzy-starter-count').textContent=ids.length+'/'+FRENZY_STARTERS;list.replaceChildren();
+ for(const m of frenzyStarterPool()){const selected=ids.includes(m.id);list.append(frenzyChoiceCard(m,frenzyStarterForm(m),selected,()=>{if(ids.includes(m.id))menuFrenzyTeam=ids.filter(id=>id!==m.id);else if(ids.length<FRENZY_STARTERS)menuFrenzyTeam=[...ids,m.id];renderModePicker();},!selected&&ids.length>=FRENZY_STARTERS));}
+}
+function initFrenzyRun(starters,forms=null){
+ run.frenzyStarters=starters.slice();run.frenzyStarterForms=forms?{...forms}:Object.fromEntries(starters.map(id=>[id,frenzyStarterForm(roster.find(m=>m.id===id))]));run.frenzyForms={...run.frenzyStarterForms};run.frenzyEncountered={};
+}
+function recordFrenzyEncounter(m,rank){
+ const base=roster.find(x=>x.id===m.id);if(!base||!monsterReady(base))return;
+ const form=m.mapCondition?'normal':rank;if(form!=='normal'&&!variantConfig(form)||!variantAllowed(base,form))return;
+ for(const pool of [run.frenzyEncountered||=( {}),state.frenzyEncountered||=( {})]){const forms=pool[m.id]||=[];if(!forms.includes(form))forms.push(form);}
+}
+function frenzyShuffle(items){const copy=items.slice();for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
+function makeFrenzyDraft(){
+ const options=[],used=new Set(run.team);
+ for(const pool of [state.frenzyEncountered||{},run.frenzyEncountered||{}]){
+  for(const id of frenzyShuffle(Object.keys(pool))){if(options.length>=3)break;if(used.has(id))continue;const m=roster.find(x=>x.id===id);if(!m||!monsterReady(m))continue;const forms=pool[id].filter(form=>variantAllowed(m,form)&&(form==='normal'||!!variantConfig(form)));if(!forms.length)continue;options.push({id,form:frenzyShuffle(forms)[0]});used.add(id);}
+ }
+ return {options,selected:null,replace:null,skip:options.length===0};
+}
+function frenzyDraftReady(d=state?.frenzyDraft){
+ if(!d)return false;if(d.skip)return !d.options.length||run.team.length>=frenzyCarryLimit();
+ return d.options.some(o=>o.id===d.selected)&&(run.team.length<frenzyCarryLimit()||run.team.includes(d.replace));
+}
+function renderFrenzyDraft(){
+ const section=$('frenzy-draft'),result=$('run-results');section.hidden=!(frenzyMode()&&state.ended&&state.victory);result.classList.toggle('frenzy-recruiting',!section.hidden);if(section.hidden)return;
+ const d=state.frenzyDraft||=(makeFrenzyDraft()),full=run.team.length>=frenzyCarryLimit(),list=$('frenzy-draft-options'),replace=$('frenzy-draft-replace'),skip=$('frenzy-draft-skip');
+ $('frenzy-draft-description').textContent='All monsters advance to Lv '+(run.battle+1)+' · Army '+run.team.length+'/'+frenzyCarryLimit();
+ $('frenzy-draft-empty').hidden=!!d.options.length;list.replaceChildren();
+ for(const o of d.options){const m=roster.find(x=>x.id===o.id);list.append(frenzyChoiceCard(m,o.form,!d.skip&&d.selected===o.id,()=>{d.selected=o.id;d.skip=false;renderFrenzyDraft();}));}
+ $('frenzy-draft-replace-row').hidden=!(full&&d.selected&&!d.skip);replace.replaceChildren(new Option('Choose monster to replace',''));
+ for(const id of run.team){const m=roster.find(x=>x.id===id);replace.add(new Option(m?.name||id,id));}
+ replace.value=d.replace||'';replace.onchange=()=>{d.replace=replace.value||null;$('next-battle').disabled=!frenzyDraftReady(d);};
+ skip.hidden=!full||!d.options.length;skip.textContent=d.skip?'✓ Keep current army':'Keep current army';skip.setAttribute('aria-pressed',String(d.skip));skip.onclick=()=>{d.skip=true;d.selected=null;d.replace=null;renderFrenzyDraft();};
+ $('next-battle').disabled=!frenzyDraftReady(d);$('next-battle').textContent='Continue to Wave '+(run.battle+1);
+}
+function applyFrenzyDraft(){
+ const d=state.frenzyDraft;if(!frenzyDraftReady(d))return false;if(d.skip)return true;
+ const choice=d.options.find(o=>o.id===d.selected);if(!choice||run.team.includes(choice.id))return false;
+ if(run.team.length>=frenzyCarryLimit()){const i=run.team.indexOf(d.replace);if(i<0)return false;delete run.frenzyForms[d.replace];run.team[i]=choice.id;}else run.team.push(choice.id);
+ run.frenzyForms[choice.id]=choice.form;return true;
+}
 function renderModePicker(){
  const challenge=dailyEndlessChallenge(),endless=menuMode==='endless',frenzy=menuMode==='frenzy',m=roster.find(m=>m.id===challenge?.monsterId),map=stages.find(m=>m.id===challenge?.mapId);
  for(const mode of ['adventure','endless','frenzy'])$('mode-'+mode).setAttribute('aria-pressed',String(menuMode===mode));
  $('start-stage').hidden=$('start-stage-label').hidden=endless||frenzy;
  $('start-game').textContent='Start '+(frenzy?'Monster Frenzy':monsterLabel(menuMode));
- $('start-game').disabled=endless?!challenge:!team.length;
- $('saved-team-section').hidden=endless;$('team-loadout').hidden=frenzy;
+ $('start-game').disabled=endless?!challenge:frenzy?frenzyStarterIds().length!==FRENZY_STARTERS:!team.length;
+ $('frenzy-starter-picker').hidden=!frenzy;if(frenzy)renderFrenzyStarters();
+ $('saved-team-section').hidden=endless||frenzy;$('team-loadout').hidden=frenzy;
  $('endless-form-row').hidden=!endless;
  if(endless){fillChallengeForms($('endless-form'),m,menuEndlessForm);menuEndlessForm=$('endless-form').value||'normal';}
 
  const best=profile.endlessRecords?.[challenge?.date]?.best||0;
- $('mode-description').textContent=endless?(m?.name||'Monster')+' only · '+(map?.name||'Battlefield')+' · Daily best: '+best+' waves · Fight increasingly stronger waves of the featured species. Normal available; higher forms require ownership.':frenzy?'Deploy your monster team without a character and defend your base against increasingly stronger waves. Best: '+(profile.frenzyBest||0)+' waves.':'Advance through random elemental battlefields with your chosen monster team.';
+ $('mode-description').textContent=endless?(m?.name||'Monster')+' only · '+(map?.name||'Battlefield')+' · Daily best: '+best+' waves · Fight increasingly stronger waves of the featured species. Normal available; higher forms require ownership.':frenzy?'Defend the castle without a character. Start with two unlocked monsters, recruit one after each wave, and level up your army. Best: '+(profile.frenzyBest||0)+' waves.':'Advance through random elemental battlefields with your chosen monster team.';
  if(endless)$('mode-description').textContent+=' Earn Mastery Points from combat EXP.';
 }
 let run={active:false,mode:'adventure',battle:1,wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:0,menuEarned:0,};
 function startRun(){
  team=eligibleTeam(team);
- const mode=menuMode,challenge=mode==='endless'?dailyEndlessChallenge():null,lineup=modeTeam(mode,challenge);if(!lineup.length)return;
+ const mode=menuMode,challenge=mode==='endless'?dailyEndlessChallenge():null,lineup=modeTeam(mode,challenge);if(!lineup.length||(mode==='frenzy'&&lineup.length!==FRENZY_STARTERS))return;
  const start=mode==='adventure'?validCheckpoint(Number($('start-stage').value)||1):1;
  const featured=roster.find(m=>m.id===challenge?.monsterId),form=allowedChallengeForm(featured,menuEndlessForm)?menuEndlessForm:'normal';
  run={active:true,mode,challenge,form,masteryEarned:0,lootEarned:{},team:lineup,battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
- nextStage=null;selectEquipment(false);reset();openView('battle');launchLandscape();
+ if(mode==='frenzy')initFrenzyRun(lineup);nextStage=null;selectEquipment(false);reset();openView('battle');launchLandscape();
 }
 function beginEndlessWave(retry=false){
  if(!waveMode()||!run.active||!state?.preparing||state.ended)return false;
@@ -1315,13 +1383,15 @@ function nextBattle(){
  if(waveMode()&&state.preparing){beginEndlessWave(true);return;}
  if(state.preparing){run.team=modeTeam(run.mode,run.challenge,run.team);if(!run.team.length)return;const img=mapBackground(stageBackgroundPath(stage()));if(!readyImage(img)){if(img?.complete){backgroundImages.delete(stageBackgroundPath(stage()));mapBackground(stageBackgroundPath(stage()),true);}return;}if(state.countdown>0)return;if(run.battle>1&&(!state.rewardChoices?.freeSelection||(state.rewardChoices.paidSelection?.cost||0)>run.wallet))return; const rewards=state.rewardChoices?[state.rewardChoices.freeSelection,...(state.rewardChoices.paidSelection?[state.rewardChoices.paidSelection]:[])]:[];const paid=state.rewardChoices?.paidSelection;if(paid)run.wallet-=paid.cost;const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,maxSP=expeditionStats().power+(run.spLevel||0)*progression.player.run_sp_per_level;for(const r of rewards){if(r.id==='heal')state.allyBase=Math.min(max,state.allyBase+max*r.value);if(r.id==='sp')state.availablePower=Math.min(maxSP,state.availablePower+r.value);if(r.id==='sp_ratio')state.availablePower=Math.max(state.availablePower,maxSP*r.value);if(r.id==='barrier')state.barrierCharges=(state.barrierCharges||0)+r.value;if(r.id==='immune')state.immuneHits=(state.immuneHits||0)+r.value;if(r.id==='regen')state.regenUntil=r.value;if(r.id==='shield'){state.skillShield=(state.skillShield||0)+max*r.value;state.shieldUntil=Infinity;if(state.time>=(state.earthBarrierVisualUntil||0))state.earthBarrierVisualUntil=0;}if(r.id==='coins')state.coinBonus=(state.coinBonus||0)+r.value;if(r.id==='ultimate'){const ult=characterConfigs.ally.skill_catalog.find(x=>x.category==='Ability 3');if(ult)state.skillCD[ult.id]=0;}if(r.id==='all_ready')for(const k in state.skillCD)state.skillCD[k]=0;if(r.id==='cooldown')for(const k in state.skillCD)state.skillCD[k]*=1-r.value;} state.flameCooldown=state.skillCD.stomp||0;refreshCoinDisplays();state.countdown=3;$('prep-featured-form').disabled=true;$('prep-team-picker').hidden=true;for(const b of $('prep-team').querySelectorAll('button'))b.disabled=true;for(const b of $('stage-rewards').querySelectorAll('button'))b.disabled=true;return;}
  if(!state.ended||!state.victory)return;
+ if(frenzyMode()&&!applyFrenzyDraft())return;
  run.characterDamage=(frenzyMode()?frenzyBaseHP():CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp)-state.allyBase;run.shieldDamage=state.towerShield.max-state.towerShield.hp;run.previousDroneMax=CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.battle+=1;reset();toggleBattleMenu(false);
 }
 function restartRun(){
  if(run.active&&state&&!state.preparing&&!state.ended&&progression.testing_mode!==true){profile.records.abandoned++;profile.records.seconds+=state.time;storeProfile();}
  nextStage=null;const mode=run.mode||'adventure',challenge=run.challenge,form=run.form||'normal',start=mode==='adventure'?validCheckpoint(run.startStage||1):1;
- run={active:true,mode,challenge,form,masteryEarned:0,lootEarned:{},team:modeTeam(mode,challenge),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
- selectEquipment(false);reset();toggleBattleMenu(false);
+ const starters=mode==='frenzy'?(run.frenzyStarters||frenzyStarterIds()).slice():null,starterForms=run.frenzyStarterForms;
+ run={active:true,mode,challenge,form,masteryEarned:0,lootEarned:{},team:starters||modeTeam(mode,challenge),battle:start,startStage:start,xp:checkpointXP(start),allocatedAttributes:{},skillLevels:{},wins:0,coins:0,totalSeconds:0,lastStageId:null,attackLevel:0,characterUpgradeLevels:{},spLevel:0,shieldLevel:0,droneLevel:0,droneStatLevel:0,dronePending:'grow',droneHp:[],drones:0,generatorLevel:0,generatorElapsed:0,wallet:progression.coins.starting_battle_coins+(start-1)*70,menuEarned:0,};
+ if(mode==='frenzy')initFrenzyRun(starters,starterForms);selectEquipment(false);reset();toggleBattleMenu(false);
 }
 function endRun(){
  run.active=false;openView('home');
@@ -1347,7 +1417,7 @@ function showResult(){
  if(masteryMode())$('result-run-coins').textContent+=' · +'+(run.masteryEarned||0)+' MP earned this run · '+(profile.masteryPoints||0)+' MP available';
  const report=$('drop-test-stats');report.hidden=progression.testing_mode!==true;report.replaceChildren();if(!report.hidden){const title=document.createElement('strong');title.textContent='Drop test · this stage';report.append(title);for(const [rank,d] of Object.entries(state.dropStats)){const row=document.createElement('div');row.textContent=rank[0].toUpperCase()+rank.slice(1)+': '+d.kills+' kills · '+d.orbs+' orb drops · '+d.fragmentDrops+' fragment drops ('+d.fragments+' pieces)';report.append(row);}} $('stage-rewards').hidden=true;
  $('next-battle').hidden=!victory;
- $('restart-run-result').hidden=victory;
+ $('restart-run-result').hidden=victory;renderFrenzyDraft();
 }
 let progression;
 function profileStorageKey(){return progression.testing_mode===true?PROFILE_KEY+'-test':PROFILE_KEY;}
@@ -1861,7 +1931,7 @@ function renderUpgrades(){
  if(!equipmentConfig||!state)return;if(equipmentConfig.player_level!==(progression.testing_mode===true?Math.max(5,expeditionStats().level):expeditionStats().level))selectEquipment(false);const cfg=equipmentConfig;
  renderBattleSkillIcons(cfg);
  $('battle-management-tabs').hidden=frenzyMode();$('battle-management-scroll').hidden=frenzyMode();$('gear-attack').hidden=frenzyMode();renderFrenzyDefence();
- $('battle-carry').textContent=frenzyMode()?'Monster army':endlessMode()?'Featured monster only':'Carry slots '+run.team.length+'/'+(progression.testing_mode===true?progression.team.max_slots:profile.teamSlots);$('battle-deployed').textContent='Deployed '+teamCount(1)+'/'+maxTeamUnits();if(!frenzyMode()&&!$('battle-tab-skills').hidden)renderCharacterSkills($('battle-skill-list'));
+ $('battle-carry').textContent=frenzyMode()?'Army '+run.team.length+'/'+frenzyCarryLimit()+' · Monster Lv '+run.battle:endlessMode()?'Featured monster only':'Carry slots '+run.team.length+'/'+(progression.testing_mode===true?progression.team.max_slots:profile.teamSlots);$('battle-deployed').textContent='Deployed '+teamCount(1)+'/'+maxTeamUnits();if(!frenzyMode()&&!$('battle-tab-skills').hidden)renderCharacterSkills($('battle-skill-list'));
 
  const sc=progression.player,spLv=run.spLevel||0,spCost=Math.round(sc.run_sp_upgrade_cost*(1+spLv*.5));for(const id of ['upgrade-sp']){const b=$(id);b.textContent=spLv>=sc.run_sp_max_level?'SP MAX':'+'+Number(sc.run_sp_per_level.toFixed(2))+' SP · '+spCost+' BP';b.title=spLv>=sc.run_sp_max_level?'Maximum SP upgrade level':'SP upgrade '+spLv+'/'+sc.run_sp_max_level+' · '+upgradeCostLabel(spCost,run.wallet,'BP');b.disabled=!canBattleManage()||spLv>=sc.run_sp_max_level||run.wallet<spCost;}
  for(const kind of ['attack','shield']){
@@ -2091,7 +2161,7 @@ function toggleEnemyInfo(force,selection){
  panel.scrollTop=0;
 }
 function reset(){
- notifyGiantArrival(null);
+ notifyGiantArrival(null);$('frenzy-draft').hidden=true;$('run-results').classList.remove('frenzy-recruiting');
  // The initial preview is built before an adventure starts; initialise its lineup too.
  if(!run.active)run.team=team.slice();
  // Select journey dimensions once per stage; all combat and camera bounds share these values.
@@ -2171,7 +2241,7 @@ function canSummon(m,side,rank='normal'){
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return !instabilityActive()&&s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
-function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0)markEncounter(m.id,rank);if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
+function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0){markEncounter(m.id,rank);if(frenzyMode())recordFrenzyEncounter(m,rank);}if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
 const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
@@ -3469,7 +3539,7 @@ function draw(){
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot)drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
- if(state.lastUiPaint!=null&&performance.now()-state.lastUiPaint<1000/progression.rendering.ui_refresh_hz)return;state.lastUiPaint=performance.now();refreshPlayerPower();if(!$('battle-bag-panel').hidden)renderInventory(true);if(state.preparing)renderInventory('prep');$('unit-count').textContent='Allied Monsters '+occupiedSlots(1)+'/'+maxTeamUnits()+(teamCount(1)>occupiedSlots(1)?' (+'+(teamCount(1)-occupiedSlots(1))+' reborn)':'');renderUpgrades();const cards=$('cards'),capacity=endlessMode()?1:progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,slotSig=JSON.stringify([run.mode,run.team,capacity,run.team.map(id=>{const m=roster.find(m=>m.id===id);return m?summonFormFor(m):'normal';})]);if(cards.dataset.slots!==slotSig){cards.dataset.slots=slotSig;for(const el of cards.querySelectorAll('.empty-monster'))el.remove();for(const id of run.team){const slot=$('slot_'+id);if(slot){cards.append(slot);const m=roster.find(m=>m.id===id),btn=$('card_'+id),preview=btn?.querySelector('.sheet-preview');if(m&&preview)preview.replaceWith(sheetPreview(id,summonFormFor(m)));}}for(let i=run.team.length;i<capacity;i++){const el=document.createElement('span');el.className='empty-monster';el.textContent='·';el.setAttribute('aria-label','Empty carry slot');cards.append(el);}}
+ if(state.lastUiPaint!=null&&performance.now()-state.lastUiPaint<1000/progression.rendering.ui_refresh_hz)return;state.lastUiPaint=performance.now();refreshPlayerPower();if(!$('battle-bag-panel').hidden)renderInventory(true);if(state.preparing)renderInventory('prep');$('unit-count').textContent='Allied Monsters '+occupiedSlots(1)+'/'+maxTeamUnits()+(teamCount(1)>occupiedSlots(1)?' (+'+(teamCount(1)-occupiedSlots(1))+' reborn)':'');renderUpgrades();const cards=$('cards'),capacity=endlessMode()?1:frenzyMode()?frenzyCarryLimit():progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,slotSig=JSON.stringify([run.mode,run.team,capacity,run.team.map(id=>{const m=roster.find(m=>m.id===id);return m?summonFormFor(m):'normal';})]);if(cards.dataset.slots!==slotSig){cards.dataset.slots=slotSig;for(const el of cards.querySelectorAll('.empty-monster'))el.remove();for(const id of run.team){const slot=$('slot_'+id);if(slot){cards.append(slot);const m=roster.find(m=>m.id===id),btn=$('card_'+id),preview=btn?.querySelector('.sheet-preview');if(m&&preview)preview.replaceWith(sheetPreview(id,summonFormFor(m)));}}for(let i=run.team.length;i<capacity;i++){const el=document.createElement('span');el.className='empty-monster';el.textContent='·';el.setAttribute('aria-label','Empty carry slot');cards.append(el);}}
  for(const m of roster){
   const btn=$('card_'+m.id);if(!btn)continue;
   $('slot_'+m.id).style.display=run.team.includes(m.id)?'flex':'none';
@@ -3756,7 +3826,7 @@ function bindMenu(){
 
  const monsterCards=$('cards'),monsterInfo=$('monster-click-info');let selectedMonsterInfo=null;
  const closeMonsterInfo=()=>{monsterInfo.hidden=true;selectedMonsterInfo=null;};
- const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const rank=summonFormFor(m),scale=allyScale(),mod=mods(m),bonus=enemyEncounterBonus(m,rank),fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · '+monsterLabel(rank);const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Form',monsterLabel(rank)],['Round strength bonus','+'+Math.round((scale-1)*100)+'%'],['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+(mod.outgoing_damage_bonus_pct||0)))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100))],['Attack speed',Number((1/monsterAttackInterval(m,1+(bonus.attack_speed||0)/100)).toFixed(2))+'/s'],['Attack range',m.attack.range],...(m.attack.target_layers?.includes('air')?[['Targets','Ground / Air']]:[]),...(m.passive?.lifesteal_pct?[['Lifesteal',Math.round(monsterSustainRate(m,false,'physical')*100)+'% (physical)']]:[]),...(m.passive?.spellvamp_pct?[['Spell Vamp',Math.round(monsterSustainRate(m,false,'magical')*100)+'% (magical)']]:[]),...(m.attack.name?[['Attack',m.attack.name+(m.attack.shots>1?' · '+m.attack.shots+' hits':'')]]:[]),['Skill',String(m.skill?.name||m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',Number(monsterSkillCooldown(m,bonus).toFixed(2))+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();const width=outer.width,x=r.left-outer.left;monsterInfo.style.left=Math.max(8,Math.min(width-monsterInfo.offsetWidth-8,x))+'px';};
+ const showMonsterInfo=id=>{const m=roster.find(x=>x.id===id),slot=$('slot_'+id);if(!m||!slot||!run.team.includes(id))return;selectedMonsterInfo=id;const rank=summonFormFor(m),scale=allyScale(),mod=mods(m),bonus=enemyEncounterBonus(m,rank),fmt=v=>Number.isFinite(v)?Math.round(v):'—';monsterInfo.replaceChildren();const close=document.createElement('button');close.type='button';close.className='monster-info-close';close.textContent='×';close.setAttribute('aria-label','Close monster information');close.onclick=closeMonsterInfo;const title=document.createElement('h3');title.textContent=m.name+' · '+monsterLabel(rank);const sub=document.createElement('small');sub.textContent=[m.element,m.role,m.combat_position].filter(Boolean).join(' · ');const desc=document.createElement('p');desc.textContent=m.description||'';const dl=document.createElement('dl'),rows=[['Form',monsterLabel(rank)],...(frenzyMode()?[['Monster level',run.battle]]:[]),['Round strength bonus','+'+Math.round((scale-1)*100)+'%'],['Summon cost',summonPowerCost(m)+' SP'],['Summon cooldown',m.deployment.cooldown_seconds+'s'],['HP',fmt(m.stats.hp*scale*(1+(bonus.hp||0)/100)*(1+(mod.max_hp_bonus_pct||0)))],[(m.attack.damage_type==='physical'?'Physical':'Magical')+' ATK',fmt(m.attack.base_damage*scale*(1+(bonus.damage||0)/100)*(1+(mod.outgoing_damage_bonus_pct||0)))],['Physical DEF',fmt(m.stats.def*(1+(bonus.defence||0)/100))],['Magical DEF',fmt(m.stats.res*(1+(bonus.defence||0)/100))],['Attack speed',Number((1/monsterAttackInterval(m,1+(bonus.attack_speed||0)/100)).toFixed(2))+'/s'],['Attack range',m.attack.range],...(m.attack.target_layers?.includes('air')?[['Targets','Ground / Air']]:[]),...(m.passive?.lifesteal_pct?[['Lifesteal',Math.round(monsterSustainRate(m,false,'physical')*100)+'% (physical)']]:[]),...(m.passive?.spellvamp_pct?[['Spell Vamp',Math.round(monsterSustainRate(m,false,'magical')*100)+'% (magical)']]:[]),...(m.attack.name?[['Attack',m.attack.name+(m.attack.shots>1?' · '+m.attack.shots+' hits':'')]]:[]),['Skill',String(m.skill?.name||m.skill?.id||'—').replaceAll('_',' ')],['Skill cooldown',Number(monsterSkillCooldown(m,bonus).toFixed(2))+'s'],['Passive',String(m.passive?.id||'—').replaceAll('_',' ')]];for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}const note=document.createElement('small');note.textContent='Current round summon stats, before temporary combat effects. Click monster to summon.';monsterInfo.append(close,title,sub,desc,dl,note);monsterInfo.hidden=false;const outer=monsterInfo.parentElement.getBoundingClientRect(),r=slot.getBoundingClientRect();const width=outer.width,x=r.left-outer.left;monsterInfo.style.left=Math.max(8,Math.min(width-monsterInfo.offsetWidth-8,x))+'px';};
  monsterCards.addEventListener('click',e=>{const b=e.target.closest('.monster-info-trigger');if(!b)return;if(!monsterInfo.hidden&&selectedMonsterInfo===b.dataset.monster)closeMonsterInfo();else showMonsterInfo(b.dataset.monster);});
  monsterCards.addEventListener('scroll',closeMonsterInfo,{passive:true});monsterCards.addEventListener('wheel',e=>{if(monsterCards.scrollWidth<=monsterCards.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();monsterCards.scrollLeft+=e.deltaY;},{passive:false});document.addEventListener('pointerdown',e=>{if(!monsterInfo.hidden&&!monsterCards.contains(e.target)&&!monsterInfo.contains(e.target))closeMonsterInfo();});
 
