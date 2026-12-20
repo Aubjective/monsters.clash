@@ -666,6 +666,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #frenzy-skill-bp{font-size:10px;color:var(--gold);white-space:nowrap}
 #cast-frenzy-volley .cast-count{font-size:clamp(8px,1.2vw,13px)}
 @media(max-height:500px){#frenzy-skill-list .skill-tile-name{font-size:9px}#frenzy-skill-list .skill-plus{font-size:9px!important}}
+#frenzy-extra-skills{display:grid;gap:4px;margin-top:7px}#frenzy-extra-skills>small{color:var(--gold);font-size:10px}.frenzy-extra-row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:3px;padding:4px;border:1px solid #42617c;border-radius:6px;background:#172d43}.frenzy-extra-row .skill-icon{width:24px;height:24px;grid-row:span 2}.frenzy-extra-row strong{font-size:10px;color:#e9d18f}.frenzy-extra-info{font-size:9px}.frenzy-extra-row button{font-size:10px;min-width:0;padding:4px 2px;grid-column:span 1}.frenzy-extra-equip[aria-pressed=true]{border-color:#e9c477;color:#f4d68b}#frenzy-addon-page{display:grid;gap:5px}#frenzy-addon-page>*{min-width:0;max-width:100%;font-size:11px}#frenzy-addon-summary{color:#f4d68b;font-weight:bold}#frenzy-addon-desc{color:#b8cade}
 </style>
 </head>
 <body>
@@ -771,7 +772,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <progress id="sidebar-xp-bar" max="1" value="0" aria-label="Player experience"></progress>
   <div class="player-sp-row"><span><b id="sidebar-sp-value">0 / 0 SP</b><small id="sidebar-sp-regen">+0 SP/s</small></span><button type="button" id="upgrade-sp" aria-label="Upgrade summon power">+ SP</button></div>
  </section>
- <section id="frenzy-defence" class="frenzy-defence" hidden aria-label="Castle defence weapons"><div class="battle-section-title"><h3>Castle Skills</h3><small id="frenzy-skill-bp"></small></div><div class="battle-skill-list" id="frenzy-skill-list"></div></section>
+ <section id="frenzy-defence" class="frenzy-defence" hidden aria-label="Castle defence weapons"><div class="battle-section-title"><h3>Castle Skills</h3><small id="frenzy-skill-bp"></small></div><div class="battle-management-tabs" id="frenzy-tabs"><button type="button" data-frenzy-tab="castle" aria-pressed="true">Castle</button><button type="button" data-frenzy-tab="addons" aria-pressed="false">Add-ons</button></div><div id="frenzy-castle-page"><div class="battle-skill-list" id="frenzy-skill-list"></div><div id="frenzy-extra-skills"></div></div><div id="frenzy-addon-page" hidden><div id="frenzy-addon-summary"></div><select id="frenzy-addon-select" aria-label="Choose front defence"><option value="spike">Wooden Spike Barricade</option><option value="rock">Giant Rock Barrier</option><option value="flame">Flamethrower Shooter</option></select><small id="frenzy-addon-desc"></small><button type="button" id="frenzy-addon-build"></button><button type="button" id="frenzy-addon-upgrade" hidden></button><button type="button" id="frenzy-addon-repair" hidden></button></div></section>
  <div id="battle-upgrades"><button class="battle-gear" id="gear-attack" title="Open character stats"><canvas width="88" height="68" id="gear-art-attack"></canvas><span id="gear-label-attack"></span></button><button class="battle-gear" id="gear-shield" hidden style="display:none"><canvas width="88" height="68" id="gear-art-shield"></canvas><span id="gear-label-shield"></span></button><button class="battle-gear" id="gear-drone" hidden style="display:none"><canvas width="88" height="68" id="gear-art-drone"></canvas><span id="gear-label-drone"></span></button></div>
  <div id="battle-management-tabs" class="battle-management-tabs" role="group" aria-label="Character management"><button type="button" data-tab="skills" aria-pressed="true" aria-controls="battle-tab-skills">Skills</button><button type="button" data-tab="stats" aria-pressed="false" aria-controls="battle-tab-stats">Stats</button><button type="button" data-tab="equipment" aria-pressed="false" aria-controls="battle-tab-equipment">Equip</button></div>
  <div class="battle-management-scroll" id="battle-management-scroll">
@@ -1277,6 +1278,46 @@ const FRENZY_CASTLE={
  archers:{windows:[[94,444],[450,422],[515,394],[568,370]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
+const FRENZY_ADDONS={
+ spike:{name:'Wooden Spike Barricade',cost:80,hp:650,reduction:0,icon:'defence',description:'Retaliates against physical contact attacks from ground enemies.',power:18},
+ rock:{name:'Giant Rock Barrier',cost:120,hp:1450,reduction:.25,icon:'earth',description:'High HP and resistance. Cannot attack.',power:0},
+ flame:{name:'Flamethrower Shooter',cost:180,hp:520,reduction:0,icon:'flame',description:'Automatically burns nearby ground enemies.',power:34}
+};
+function frenzyAddon(){return run.frontAddon?.hp>0?run.frontAddon:null;}
+function frenzyAddonPosition(){return {x:frenzyApproach()+76,y:(progression.defence.ground_min_y+progression.defence.ground_max_y)/2};}
+function frenzyFrontPoint(){const a=frenzyAddon();return a?frenzyAddonPosition():{x:towerLayout.x,y:towerLayout.ground};}
+function frenzyAddonStats(a){const d=FRENZY_ADDONS[a.id],n=Math.max(0,a.level-1);return {maxHp:Math.round(d.hp*Math.pow(1.20,n)),power:d.power*Math.pow(1.18,n),reduction:Math.min(.55,d.reduction+(a.id==='rock'?n*.02:0)),range:Math.min(155,90+n*4),cost:Math.round(d.cost*(.7+n*.25))};}
+function syncFrenzyFront(){if(frenzyMode())TOWER_APPROACH.ally=frenzyAddon()?frenzyAddonPosition().x+25:frenzyApproach();}
+function frenzyBuild(id){
+ if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0||!FRENZY_ADDONS[id])return false;
+ const d=FRENZY_ADDONS[id],a=frenzyAddon();if(a?.id===id||run.wallet<d.cost)return false;
+ // No construction underneath enemies already occupying the footprint.
+ const p=frenzyAddonPosition();if(state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+32))return false;
+ run.wallet-=d.cost;run.frontAddon={id,level:1,hp:d.hp,ready:0};syncFrenzyFront();refreshCoinDisplays();return true;
+}
+function frenzyUpgradeAddon(repair=false){
+ const a=frenzyAddon();if(!frenzyMode()||!a||!canBattleManage()||state.preparing)return false;const s=frenzyAddonStats(a);
+ const cost=repair?Math.ceil((1-a.hp/s.maxHp)*FRENZY_ADDONS[a.id].cost*.65):s.cost;
+ if(repair&&state.units.some(u=>u.side<0&&u.hp>0&&u.x<frenzyAddonPosition().x+100))return false;
+ if(cost<=0||run.wallet<cost)return false;run.wallet-=cost;
+ if(repair)a.hp=s.maxHp;else{a.level++;a.hp=Math.min(frenzyAddonStats(a).maxHp,a.hp+frenzyAddonStats(a).maxHp-s.maxHp);}
+ refreshCoinDisplays();return true;
+}
+function frenzyHitAddon(amount,type,source,contact,penetration){
+ const a=frenzyAddon();if(!a)return false;
+ const s=frenzyAddonStats(a),p=frenzyAddonPosition(),damage=Math.max(0,amount*(type==='true'?1:1-s.reduction*(1-Math.max(0,Math.min(100,penetration))/100)));
+ applyMonsterSustain(source,Math.min(a.hp,damage),type);a.hp=Math.max(0,a.hp-damage);
+ if(damage>0)state.damageNumbers.push({id:-7,x:p.x,y:p.y-72,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});
+ if(a.id==='spike'&&damage>0&&type==='physical'&&contact&&source?.hp>0&&!isAirUnit(source)&&source.m.attack?.type!=='ranged'&&source.m.combat_position!=='ranged'&&Math.abs(source.x-p.x)<=105)dmg(source,s.power,'physical',0,true,false,'',false,null);
+ if(a.hp<=0){run.frontAddon=null;syncFrenzyFront();}return true;
+}
+function stepFrenzyAddon(dt){
+ const a=frenzyAddon();if(!a||a.id!=='flame')return;const s=frenzyAddonStats(a),p=frenzyAddonPosition();a.ready=Math.max(0,(a.ready||0)-dt);
+ if(a.ready>0)return;const victims=state.units.filter(u=>u.hp>0&&u.side<0&&reachMultiplier(u,['ground'])>0&&u.x>=p.x-12&&Math.hypot(u.x-p.x,(u.y-p.y)*1.45)<=s.range+u.radius);
+ if(!victims.length)return;a.ready=1.5;const env=window.MonstersClashEnvironment;
+ for(const u of victims){const actual=dmg(u,s.power*reachMultiplier(u,['ground']),'magical',0,true,false,'fire');if(actual>0&&u.hp>0)env?.applyCombatBurn(u,s.power*.18,3,null);}
+ towerProjectiles.push({type:'castle_flame',x:p.x+23,y:p.y-38,tx:p.x+s.range,ty:p.y-22,age:0,duration:.30,scale:1});
+}
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
 function frenzyGateState(hp,max){return hp<=0?'destroyed':hp/max<=FRENZY_CASTLE.gate.damageThreshold?'damaged':'intact';}
 function casualMode(){return !waveMode();}
@@ -2174,7 +2215,7 @@ function reset(){
  const extended=!waveMode()&&run.battle>=progression.defence.character_extended_stage;
  progression.defence.character_world_width=frenzyMode()?W:extended?progression.defence.character_extended_world_width:2*W;
  progression.defence.character_goal_x=frenzyMode()?W+progression.defence.portal_clearance-20:extended?progression.defence.character_extended_goal_x:progression.defence.character_world_width-215;
- towerLayout.height=frenzyMode()?100:160*(characterConfigs.ally?.visual_scale||1);towerLayout.x=frenzyMode()?W*FRENZY_CASTLE.gate.anchorX:progression.defence.character_start_x;TOWER_APPROACH.ally=frenzyMode()?frenzyApproach():towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;
+ towerLayout.height=frenzyMode()?100:160*(characterConfigs.ally?.visual_scale||1);towerLayout.x=frenzyMode()?W*FRENZY_CASTLE.gate.anchorX:progression.defence.character_start_x;TOWER_APPROACH.ally=frenzyMode()?frenzyApproach():towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;syncFrenzyFront();
  chooseRandomStage();
  const cfg=progression.defence;
  state={preparing:true,countdown:0,characterMoving:false,availablePower:Math.min(frenzyMode()?(progression.monster_frenzy?.starting_sp||20):progression.player.starting_power,expeditionStats().power+(run.spLevel||0)*progression.player.run_sp_per_level),units:[],allyBase:frenzyMode()?frenzyBaseHP():CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,towerShield:CharacterUpgrades.createShield(run,equipmentConfig),shieldAttackTimer:0,time:0,ended:false,victory:false,rewarded:false,roundCoins:0,kills:0,spawned:0,finalRank:run.battle>=cfg.first_elite_round?(run.battle>=cfg.first_boss_round&&run.battle%cfg.boss_every===0?'boss':'elite'):null,finalSpawned:false,portalUnlocked:false,portalAge:0,portalExit:0,finalPhase:false,finalMinionsRemaining:run.battle>=cfg.character_extended_stage?cfg.final_minions_extended:cfg.final_minions_short,arrivalTime:null,breakLeft:cfg.round_break_seconds,droneTimers:[],droneAim:[],earnings:[],generatorPulse:0};
@@ -2248,7 +2289,7 @@ function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return !instabilityActive()&&s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
 function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0){markEncounter(m.id,rank);if(frenzyMode())recordFrenzyEncounter(m,rank);}if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
-const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?TOWER_APPROACH.ally+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
+const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?(frenzyMode()?frenzyApproach():TOWER_APPROACH.ally)+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
 const groundRows=[cfg.ground_min_y,(cfg.ground_min_y+cfg.ground_max_y)/2,cfg.ground_max_y];
@@ -2386,7 +2427,7 @@ function advanceMonsterProjectiles(u,dt){
    if(v)a.target=v;
    else if(randomTarget||(a.skill&&config.range>0)){a.launched++;continue;}
   }
-  const aim=v?.hp>0?v:a.target,tx=a.tower?towerLayout.x:(aim?.x??u.x+(u.facing||u.side)*attack.range),ty=a.tower?towerLayout.ground-towerLayout.height*.42:(aim?aim.y-(aim.m.ai.flight_height||0)-34*aim.visualScale:u.y-34*u.visualScale);
+  const aim=v?.hp>0?v:a.target,front=frenzyMode()&&a.tower&&frenzyAddon()?frenzyFrontPoint():null,tx=a.tower?(front?.x??towerLayout.x):(aim?.x??u.x+(u.facing||u.side)*attack.range),ty=a.tower?(front?front.y-35:towerLayout.ground-towerLayout.height*.42):(aim?aim.y-(aim.m.ai.flight_height||0)-34*aim.visualScale:u.y-34*u.visualScale);
   u.facing=tx>=u.x?1:-1;
   const sz=128*u.visualScale,anchor=config.emission_anchor||attack.emission_anchor||{x:.25,y:-.4},x=u.x+anchor.x*sz*u.facing,y=u.y-(u.m.ai.flight_height||0)-(u.environmentStatus?.windLift||0)+anchor.y*sz;
   const damage=(a.skill?config.damage*u.skillScale:attack.base_damage*u.damageScale/a.count)*(1+(u.mod.outgoing_damage_bonus_pct||0))*(a.skill?(u.mood?.skill_power||1):(u.mood?.damage||1))*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
@@ -2395,7 +2436,7 @@ function advanceMonsterProjectiles(u,dt){
   const curve=curveLimit?(Math.random()<.5?-1:1)*curveLimit*(.45+Math.random()*.55):0,wobble=wobbleLimit?wobbleLimit*(.5+Math.random()*.5):0,flightPhase=config.projectile_shape==='bat'?Math.random()*Math.PI*2:0;
   const speed=(config.projectile_speed||attack.projectile_speed||480)*(variance?1+(Math.random()*2-1)*variance:1),distance=Math.hypot(tx-x,ty-y);
   const flightDuration=Math.max(.06,Number(config.projectile_min_flight_seconds)||0,Math.hypot(distance,2*Math.abs(curve))/speed);
-  towerProjectiles.push({type:'monster_projectile',image:config.projectile||u.m.art.projectile,shape:config.projectile_shape,rect:config.projectile_rect||u.m.art.projectile_rect,x,y,tx,ty,age:0,duration:flightDuration,curve,wobble,flightPhase,victim:v?.hp>0?v:null,tower:a.tower,source:u,side:u.side,damage,damageType:config.damage_type||attack.damage_type,element:config.element||attack.element||u.m.element,basic:!a.skill,penetration,length:(config.projectile_length||36)*u.visualScale,config,impactRadius:a.skill&&config.type==='area_magic'?config.radius*(u.skillArea||1):0,impactHeight:aim?.m.ai.flight_height||0,impactGround:aim?.y??towerLayout.ground,targetLayers:config.target_layers||attack.target_layers||['ground']});
+  towerProjectiles.push({type:'monster_projectile',image:config.projectile||u.m.art.projectile,shape:config.projectile_shape,rect:config.projectile_rect||u.m.art.projectile_rect,x,y,tx,ty,age:0,duration:flightDuration,curve,wobble,flightPhase,victim:v?.hp>0?v:null,tower:a.tower,frontAddon:front?frenzyAddon():null,source:u,side:u.side,damage,damageType:config.damage_type||attack.damage_type,element:config.element||attack.element||u.m.element,basic:!a.skill,penetration,length:(config.projectile_length||36)*u.visualScale,config,impactRadius:a.skill&&config.type==='area_magic'?config.radius*(u.skillArea||1):0,impactHeight:aim?.m.ai.flight_height||0,impactGround:aim?.y??towerLayout.ground,targetLayers:config.target_layers||attack.target_layers||['ground']});
   a.launched++;soundEffect('attack');
  }
  if(a.elapsed>=a.duration){u.projectileAction=null;u.anim=null;return true;}
@@ -2403,10 +2444,11 @@ function advanceMonsterProjectiles(u,dt){
  return true;
 }
 function resolveMonsterProjectile(p,impacts){
+ if(p.castleArrow){resolveFrenzyExtra(p,impacts);return;}
  const v=p.victim,live=v?.hp>0&&v.side!==p.side,config=p.config||{},passive=p.source?.m.passive,env=window.MonstersClashEnvironment;
- if(p.tower&&state.allyBase>0){const before=state.allyBase;hitTower(p.side,p.damage,p.damageType,p.element,false,p.source,p.basic,p.penetration);if(state.allyBase<before&&state.characterEnvironment){state.characterEnvironment.hp=state.allyBase;applySpitStatus(state.characterEnvironment,p);}}
+ if(p.tower&&state.allyBase>0&&(!p.frontAddon||p.frontAddon===frenzyAddon())){const before=state.allyBase;hitTower(p.side,p.damage,p.damageType,p.element,false,p.source,p.basic,p.penetration);if(state.allyBase<before&&state.characterEnvironment){state.characterEnvironment.hp=state.allyBase;applySpitStatus(state.characterEnvironment,p);}}
  if(p.impactRadius>0){
-  const ix=p.tower?towerLayout.x:live?v.x:p.tx,ground=p.tower?towerLayout.ground:live?v.y:p.impactGround,height=live?(v.m.ai.flight_height||0):p.impactHeight||0;
+  const ix=p.tower?(frenzyMode()?p.tx:towerLayout.x):live?v.x:p.tx,ground=p.tower?(frenzyMode()&&p.frontAddon?frenzyAddonPosition().y:towerLayout.ground):live?v.y:p.impactGround,height=live?(v.m.ai.flight_height||0):p.impactHeight||0;
   const targets=state.units.filter(t=>t.hp>0&&t.side!==p.side&&reachMultiplier(t,p.targetLayers)>0&&Math.hypot(t.x-ix,(t.y-ground)*1.45,(t.m.ai.flight_height||0)-height)<=p.impactRadius+t.radius);
   for(const t of targets){const actual=dmg(t,p.damage*reachMultiplier(t,p.targetLayers),p.damageType,p.penetration,true,false,p.element,false,p.source);if(t.hp>0&&actual>0&&passive?.type==='burn_on_area_hit'&&!unstableElement(p.element||p.source?.m?.element))env?.applyCombatBurn(t,passive.damage_per_second*(p.damage/(config.damage||p.damage)),passive.duration_seconds,p.source);if(t.hp>0&&config.knockback_distance>0&&!knockbackImmune(t)){const push=Math.min(config.max_knockback_distance??Infinity,config.knockback_distance*(p.source?.skillKnockback||1)),dir=Math.sign(ix-p.x)||p.side;const cfg=progression.defence;t.x=Math.max(t.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,t.x+dir*push));}}
   impacts.push({type:'monster_area_impact',image:config.impact_art,shape:config.impact_shape,rect:config.impact_rect,x:ix,y:config.impact_shape==='shadow_burst'?(live?v.y-height-34*v.visualScale:p.ty):ground-height,range:p.impactRadius,age:0,duration:.65});soundEffect('impact');
@@ -2469,7 +2511,7 @@ function monsterMovePoint(u,point){
 
 function markCharacterHit(element=''){if(['poison','burn','bleed'].includes(String(element).toLowerCase()))return;if(state.time>=(state.characterHitReady||0)){state.characterHitUntil=state.time+.22;state.characterHitReady=state.time+.40;}}
 function hitTower(side,amount,damageType='physical',element='',critical=false,source=null,basic=true,penetration=0,contact=false){
- if(frenzyMode()){if(side>0)return;const damage=Math.max(0,amount);applyMonsterSustain(source,Math.min(state.allyBase,damage),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0){state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-100,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});soundEffect('tower_hit');}return;}
+ if(frenzyMode()){if(side>0)return;if(frenzyHitAddon(amount,damageType,source,contact,penetration))return;const damage=Math.max(0,amount);applyMonsterSustain(source,Math.min(state.allyBase,damage),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0){state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-100,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});soundEffect('tower_hit');}return;}
  ({amount,element}=neutralisedDamage(amount,element||source?.m?.element||''));
  const reduction=Math.max(0,Math.min(.9,Number(battleRules.characters?.common_passive?.direct_damage_reduction_pct)||0));
  const amountDone=Math.max(0,amount*Math.max(1-(characterRegistry.mechanical_limits.maximum_damage_reduction_pct??80)/100,(damageType==='true'?1:1-reduction)*(1-dualGuardReduction(damageType)))*(window.MonstersClashEnvironment?.lightningMultiplier(state.characterEnvironment,element)??1));
@@ -2570,6 +2612,36 @@ function frenzyArrowStats(){
   penetration:Math.min(40,(normal-1)*2),shots:Math.min(12,6+Math.floor((volley-1)/2)),shotDamage:22*Math.pow(1.18,volley-1),volleyInterval:.17,cooldown:Math.max(12.6,18-(volley-1)*.45),
   normalCost:Math.round(65*(1+(normal-1)*.3)),volleyCost:Math.round(90*(1+(volley-1)*.3))};
 }
+const FRENZY_ARROW_SKILLS={
+ fire:{name:'Fire Arrow',icon:'flame',element:'fire',cost:120,damage:48,cd:12,description:'Burns its target for 3 seconds.'},
+ poison:{name:'Poison Arrow',icon:'nature',element:'nature',cost:120,damage:35,cd:14,description:'Poisons its target for 5 seconds.'},
+ frost:{name:'Frost Arrow',icon:'ice',element:'ice',cost:120,damage:42,cd:14,description:'Slows its target for 3 seconds.'},
+ explosive:{name:'Explosive Arrow',icon:'area',element:'fire',cost:160,damage:70,cd:18,description:'Explodes on impact, damaging nearby enemies.'},
+ piercing:{name:'Piercing Arrow',icon:'projectile',element:'',cost:140,damage:66,cd:15,description:'Hits up to 3 aligned enemies at 100%, 50%, 25% damage.'}
+};
+function frenzyArrowLevel(id){return run.castleArrowLevels?.[id]||0;}
+function frenzyEquippedArrows(){return run.castleEquippedArrows||=['volley'];}
+function frenzyExtraStats(id){const d=FRENZY_ARROW_SKILLS[id],lv=frenzyArrowLevel(id),n=Math.max(0,lv-1),s=frenzyArrowStats();return {...d,lv,damage:d.damage*Math.pow(1.18,n),cooldown:Math.max(d.cd*.7,d.cd-n*.35),radius:Math.min(100,42+n*3),range:s.range,penetration:s.penetration,cost:lv?Math.round(d.cost*(.65+n*.25)):d.cost};}
+function frenzySkillManage(){return frenzyMode()&&canBattleManage()&&!state.preparing&&state.allyBase>0;}
+function frenzyBuyArrow(id){if(!FRENZY_ARROW_SKILLS[id]||!frenzySkillManage())return false;const s=frenzyExtraStats(id);if(run.wallet<s.cost)return false;run.wallet-=s.cost;(run.castleArrowLevels||={})[id]=s.lv+1;const eq=frenzyEquippedArrows();if(!s.lv&&eq.length<3&&!eq.includes(id))eq.push(id);refreshCoinDisplays();return true;}
+function frenzyToggleArrow(id){if(!frenzySkillManage()||(id!=='volley'&&!frenzyArrowLevel(id)))return false;const eq=frenzyEquippedArrows(),i=eq.indexOf(id);if(i>=0)eq.splice(i,1);else if(eq.length<3)eq.push(id);else return false;return true;}
+function frenzyExtraReady(id){return frenzySkillManage()&&frenzyEquippedArrows().includes(id)&&frenzyArrowLevel(id)>0&&!(run.castleArrowCooldowns?.[id]>0)&&!!frenzyArrowTarget(frenzyExtraStats(id));}
+function castFrenzyExtra(id){if(!FRENZY_ARROW_SKILLS[id]||!frenzyExtraReady(id))return false;const s=frenzyExtraStats(id),aim=frenzyArrowTarget(s);if(!aim)return false;
+ const {target:u,origin:o,index}=aim,tx=u.x,ty=u.y-(u.m.ai.flight_height||0)-34*u.visualScale;state.windowCursor=(index+1)%FRENZY_CASTLE.archers.windows.length;
+ (run.castleArrowCooldowns||={})[id]=s.cooldown;towerProjectiles.push({type:'monster_projectile',windowShot:true,castleArrow:id,arrowRadius:s.radius,image:FRENZY_CASTLE.archers.projectile,rect:FRENZY_CASTLE.archers.projectileRect,x:o.x,y:o.y,tx,ty,impactGround:u.y,impactHeight:u.m.ai.flight_height||0,age:0,duration:Math.max(.12,Math.hypot(tx-o.x,ty-o.y)/620),victim:u,source:null,side:1,damage:s.damage,damageType:'physical',element:s.element,basic:false,penetration:s.penetration,length:34,config:{},targetLayers:['ground','air'],impactRadius:0});soundEffect('arrow');return true;
+}
+function resolveFrenzyExtra(p,impacts){
+ const v=p.victim,env=window.MonstersClashEnvironment,id=p.castleArrow;
+ const hit=(u,mult=1)=>{if(!u||u.hp<=0||u.side>=0||reachMultiplier(u,['ground','air'])<=0)return;const actual=dmg(u,p.damage*mult*reachMultiplier(u,['ground','air']),p.damageType,p.penetration,true,false,p.element);if(!(actual>0&&u.hp>0)||unstableElement(p.element))return;
+ if(id==='fire')env?.applyCombatBurn(u,p.damage*.2,3,null);
+ if(id==='frost')env?.applyCombatSlow(u,.35,3);
+ if(id==='poison'&&!u.m.elemental?.status_immunities?.includes('poison')){u.castlePoison={damage:Math.max(u.castlePoison?.damage||0,p.damage*.15),remaining:5,tick:1};}
+ };
+ if(id==='explosive'){const x=v?.hp>0?v.x:p.tx,y=v?.hp>0?v.y:p.impactGround,alt=v?.hp>0?(v.m.ai.flight_height||0):p.impactHeight;for(const u of state.units){if(u.hp>0&&u.side<0&&Math.hypot(u.x-x,(u.y-y)*1.45,(u.m.ai.flight_height||0)-alt)<=p.arrowRadius+u.radius)hit(u);}impacts.push({type:'monster_area_impact',x,y:y-alt,range:p.arrowRadius,age:0,duration:.4});soundEffect('impact');}
+ else if(id==='piercing'){if(v?.hp>0){const x=v.x,y=v.y,alt=v.m.ai.flight_height||0;hit(v);const others=state.units.filter(u=>u!==v&&u.side<0&&u.hp>0&&u.x>=x&&u.x-x<=170&&Math.abs(u.y-y)<=24&&Math.abs((u.m.ai.flight_height||0)-alt)<=30).sort((a,b)=>a.x-b.x).slice(0,2);others.forEach((u,i)=>hit(u,i===0?.5:.25));}}
+ else hit(v);
+}
+function stepFrenzyArrowPoison(dt){for(const u of state.units){const p=u.castlePoison;if(!p||u.hp<=0)continue;const elapsed=Math.min(p.remaining,dt);p.remaining-=elapsed;p.tick-=elapsed;if(p.tick<=1e-8){p.tick+=1;dmg(u,p.damage,'magical',0,false,false,'nature');}if(p.remaining<=1e-8)delete u.castlePoison;}}
 function frenzyWindowOrigins(){return FRENZY_CASTLE.archers.windows.map(([x,y])=>({x:W*x/1774,y:H*y/887}));}
 function frenzyArrowTarget(stats){
  const origins=frenzyWindowOrigins(),cursor=state.windowCursor||0;
@@ -2593,13 +2665,14 @@ function fireFrenzyArrow(stats,volley=false){
  soundEffect('arrow');return true;
 }
 function castFrenzyVolley(){
- if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0)return false;
+ if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0||!frenzyEquippedArrows().includes('volley'))return false;
  const s=frenzyArrowStats();if((run.windowVolleyCooldown||0)>0||state.windowVolleyShots>0||!frenzyArrowTarget(s))return false;
  run.windowVolleyCooldown=s.cooldown;state.windowVolleyShots=s.shots;state.windowVolleyTimer=0;renderFrenzyDefence();return true;
 }
 function stepFrenzyDefence(dt){
  if(state.allyBase<=0)return;
- const s=frenzyArrowStats();
+ stepFrenzyAddon(dt);stepFrenzyArrowPoison(dt);const s=frenzyArrowStats();
+ for(const id of Object.keys(run.castleArrowCooldowns||{}))run.castleArrowCooldowns[id]=Math.max(0,run.castleArrowCooldowns[id]-dt);
  run.windowVolleyCooldown=Math.max(0,(run.windowVolleyCooldown||0)-dt);
  state.windowArrowTimer=Math.max(0,(state.windowArrowTimer??.5)-dt);
  if(state.windowVolleyShots>0){state.windowVolleyTimer=Math.max(0,(state.windowVolleyTimer||0)-dt);
@@ -2614,9 +2687,22 @@ function buyFrenzyArrowUpgrade(kind){
  run.wallet-=cost;if(kind==='arrow')run.windowArrowLevel=s.normal+1;else run.windowVolleyLevel=s.volley+1;
  refreshCoinDisplays();renderFrenzyDefence();return true;
 }
+function renderFrenzyExtras(ready){
+ const list=$('frenzy-extra-skills'),eq=frenzyEquippedArrows(),signature=JSON.stringify([ready,run.wallet,run.castleArrowLevels,run.windowVolleyLevel,run.windowArrowLevel,eq]);if(list.dataset.sig===signature)return;list.dataset.sig=signature;if(!list.children.length){const title=document.createElement('small');title.id='frenzy-equip-count';list.append(title);
+  for(const id of ['volley',...Object.keys(FRENZY_ARROW_SKILLS)]){const d=FRENZY_ARROW_SKILLS[id],row=document.createElement('div');row.className='frenzy-extra-row';row.dataset.arrow=id;const icon=skillIcon(d?.icon||'charge','Ability 1'),name=document.createElement('strong');name.textContent=d?.name||'Rapid Volley';const info=document.createElement('small');info.className='frenzy-extra-info';const buy=document.createElement('button');buy.type='button';buy.className='frenzy-extra-buy';buy.onclick=()=>frenzyBuyArrow(id);const equip=document.createElement('button');equip.type='button';equip.className='frenzy-extra-equip';equip.onclick=()=>frenzyToggleArrow(id);row.append(icon,name,info,buy,equip);list.append(row);}
+ }
+ $('frenzy-equip-count').textContent='Equipped active skills '+eq.length+'/3';
+ for(const row of list.querySelectorAll('[data-arrow]')){const id=row.dataset.arrow,volley=id==='volley',s=volley?frenzyArrowStats():frenzyExtraStats(id),lv=volley?s.volley:s.lv,buy=row.querySelector('.frenzy-extra-buy'),equip=row.querySelector('.frenzy-extra-equip'),info=row.querySelector('.frenzy-extra-info');buy.hidden=volley;buy.textContent=(lv?'+1':'Unlock')+' · '+s.cost+' BP';buy.disabled=!ready||run.wallet<s.cost;equip.hidden=!lv;equip.textContent=eq.includes(id)?'Equipped':'Equip';equip.setAttribute('aria-pressed',String(eq.includes(id)));equip.disabled=!ready||!lv||(!eq.includes(id)&&eq.length>=3);info.textContent=(lv?'Lv '+lv+' · ':'Locked · ')+(volley?'Rapid shots':Math.round(s.damage)+' DMG · '+s.cooldown.toFixed(1)+'s CD');row.title=volley?'Equip or unequip Rapid Volley':s.description;}
+}
+function renderFrenzyAddon(ready){
+ const page=$('frenzy-addon-page'),select=$('frenzy-addon-select'),a=frenzyAddon(),d=FRENZY_ADDONS[select.value]||FRENZY_ADDONS.spike,summary=$('frenzy-addon-summary'),build=$('frenzy-addon-build'),up=$('frenzy-addon-upgrade'),repair=$('frenzy-addon-repair');
+ if(!page.dataset.bound){page.dataset.bound='1';for(const b of $('frenzy-tabs').children)b.onclick=()=>{const addon=b.dataset.frenzyTab==='addons';$('frenzy-castle-page').hidden=addon;page.hidden=!addon;for(const v of $('frenzy-tabs').children)v.setAttribute('aria-pressed',String(v===b));closeSkillInfo($('frenzy-skill-list'));};build.onclick=()=>frenzyBuild(select.value);up.onclick=()=>frenzyUpgradeAddon();repair.onclick=()=>frenzyUpgradeAddon(true);}
+ $('frenzy-addon-desc').textContent=d.description;build.textContent=(a?'Replace':'Build')+' · '+d.cost+' BP';const p=frenzyAddonPosition(),blocked=state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+32);build.disabled=!ready||run.wallet<d.cost||a?.id===select.value||blocked;build.title=blocked?'Enemies too close to build':a?'Replacing removes the current add-on without refund':'Build front defence';
+ up.hidden=repair.hidden=!a;if(a){const s=frenzyAddonStats(a),cost=Math.ceil((1-a.hp/s.maxHp)*FRENZY_ADDONS[a.id].cost*.65);summary.textContent=FRENZY_ADDONS[a.id].name+' · Lv '+a.level+' · '+Math.ceil(a.hp)+' / '+s.maxHp+' HP';up.textContent='+1 · '+s.cost+' BP';up.disabled=!ready||run.wallet<s.cost;repair.textContent='Repair · '+cost+' BP';repair.disabled=!ready||cost<=0||run.wallet<cost||state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+100);repair.title='Repair when no enemy is close to the structure';}else summary.textContent='Front slot empty';
+}
 function renderFrenzyDefence(){
  const panel=$('frenzy-defence');panel.hidden=!frenzyMode();if(panel.hidden||!state)return;
- const list=$('frenzy-skill-list'),s=frenzyArrowStats(),ready=canBattleManage()&&!state.preparing&&state.allyBase>0;
+ const list=$('frenzy-skill-list'),s=frenzyArrowStats(),ready=canBattleManage()&&!state.preparing&&state.allyBase>0;renderFrenzyExtras(ready);renderFrenzyAddon(ready);
  if((state.ended||battleMenuOpen)&&list.dataset.openSkill!=null)closeSkillInfo(list);
  const set=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
  set($('frenzy-skill-bp'),Math.floor(run.wallet).toLocaleString('en-US')+' BP');
@@ -2643,15 +2729,15 @@ function renderFrenzyDefence(){
  }
 }
 function renderFrenzySkillBar(bar){
- if(bar.dataset.sig!=='castle-volley'){
-  bar.dataset.sig='castle-volley';bar.replaceChildren();const button=document.createElement('button');button.type='button';button.id='cast-frenzy-volley';button.dataset.key='1';button.setAttribute('aria-label','Fire Rapid Volley');button.onclick=()=>{if(!button.disabled)castFrenzyVolley();};
-  const mask=document.createElement('span'),count=document.createElement('span'),key=document.createElement('small');mask.className='cast-mask';count.className='cast-count';key.className='cast-key';key.textContent='1';button.append(skillIcon('charge','Ability 1'),mask,count,key);bar.append(button);
+ const equipped=frenzyEquippedArrows(),sig='castle:'+equipped.join(',');
+ if(bar.dataset.sig!==sig){bar.dataset.sig=sig;bar.replaceChildren();
+  for(const [i,id] of equipped.entries()){const d=id==='volley'?{name:'Rapid Volley',icon:'charge'}:FRENZY_ARROW_SKILLS[id];if(!d)continue;const button=document.createElement('button');button.type='button';button.id='cast-frenzy-'+id;button.dataset.key=String(i+1);button.dataset.castleArrow=id;button.setAttribute('aria-label','Cast '+d.name);button.onclick=()=>{if(!button.disabled){if(id==='volley')castFrenzyVolley();else castFrenzyExtra(id);}};const mask=document.createElement('span'),count=document.createElement('span'),key=document.createElement('small');mask.className='cast-mask';count.className='cast-count';key.className='cast-key';key.textContent=i+1;button.append(skillIcon(d.icon,'Ability 1'),mask,count,key);bar.append(button);}
  }
  bar.hidden=state.preparing||state.ended||battleMenuOpen;
- const button=$('cast-frenzy-volley'),s=frenzyArrowStats(),cd=run.windowVolleyCooldown||0,firing=state.windowVolleyShots>0;
- button.querySelector('.cast-mask').style.height=(firing?100:Math.min(100,Math.max(0,cd/s.cooldown*100)))+'%';button.querySelector('.cast-count').textContent=firing?'FIRING':cd>0?Math.ceil(cd):'';
- button.disabled=bar.hidden||!canBattleManage()||state.allyBase<=0||cd>0||firing||!frenzyArrowTarget(s);
- button.title='Rapid Volley · Lv '+s.volley+(firing?' · Firing':cd>0?' · '+Math.ceil(cd)+'s cooldown':button.disabled?' · No target':' · Ready');
+ for(const id of equipped){const button=$('cast-frenzy-'+id);if(!button)continue;const volley=id==='volley',s=volley?frenzyArrowStats():frenzyExtraStats(id),cd=volley?(run.windowVolleyCooldown||0):(run.castleArrowCooldowns?.[id]||0),firing=volley&&state.windowVolleyShots>0;
+  button.querySelector('.cast-mask').style.height=(firing?100:Math.min(100,Math.max(0,cd/s.cooldown*100)))+'%';button.querySelector('.cast-count').textContent=firing?'FIRING':cd>0?Math.ceil(cd):'';
+  button.disabled=bar.hidden||!frenzySkillManage()||cd>0||firing||!frenzyArrowTarget(s);button.title=(volley?'Rapid Volley':s.name)+' · Lv '+(volley?s.volley:s.lv)+(cd>0?' · '+Math.ceil(cd)+'s cooldown':'');
+ }
 }
 function stepTowerDefense(dt){
  if(frenzyMode()){stepFrenzyDefence(dt);return;}
@@ -2948,7 +3034,7 @@ function step(dt){
    if(u.m.attack.visual==='monster_projectile'&&(u.m.art.projectile||u.m.attack.projectile_shape)){beginMonsterProjectiles(u,target);continue;}
    const amount=u.m.attack.base_damage*(1+(u.mod.outgoing_damage_bonus_pct||0))*u.damageScale*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1);
    if(target)dmg(target,amount*reachMultiplier(target,u.m.attack.target_layers),u.m.attack.damage_type,u.m.trait?.type==='defense_ignore_fraction'?100*u.m.trait.value:0,true,true,u.m.attack.element||u.m.element,false,u);else hitTower(u.side,amount,u.m.attack.damage_type,u.m.attack.element||u.m.element,false,u,true,0,(Number(u.m.attack.range)||0)<=155);
-   if(u.m.attack.visual&&u.m.attack.visual!=='slime_bounce'){const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale,sy=u.y-(u.m.ai.flight_height||0)-(anchor?Math.sin(u.phase)*6+(u.environmentStatus?.windLift||0)-anchor.y*sz:34*u.visualScale),sx=u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),ty=target?target.y-(target.m.ai.flight_height||0)-34*target.visualScale:335;towerProjectiles.push({type:u.m.attack.visual,x:sx,y:sy,tx:target?.x??towerLayout.x,ty,age:0,duration:u.m.attack.visual==='stone_crush'?.20:.36,scale:u.visualScale});}
+   if(u.m.attack.visual&&u.m.attack.visual!=='slime_bounce'){const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale,sy=u.y-(u.m.ai.flight_height||0)-(anchor?Math.sin(u.phase)*6+(u.environmentStatus?.windLift||0)-anchor.y*sz:34*u.visualScale),sx=u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),ty=target?target.y-(target.m.ai.flight_height||0)-34*target.visualScale:335;towerProjectiles.push({type:u.m.attack.visual,x:sx,y:sy,tx:target?.x??(frenzyMode()?frenzyFrontPoint().x:towerLayout.x),ty,age:0,duration:u.m.attack.visual==='stone_crush'?.20:.36,scale:u.visualScale});}
    if(target)soundEffect('attack');
    u.atk=monsterAttackInterval(u.m,u.attackSpeed);
    // Mossguard uses a short shell/body lunge; Cinderhorn uses a horn-first thrust.
@@ -3155,6 +3241,16 @@ function drawFrenzyGate(){
  ctx.fillStyle=shadow;ctx.fillRect(193,373,125,322);
  ctx.restore();
 }
+function drawFrenzyAddon(){
+ const a=frenzyAddon();if(!a)return;const s=frenzyAddonStats(a),p=frenzyAddonPosition();ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#161a1b55';ctx.beginPath();ctx.ellipse(0,0,43,10,0,0,Math.PI*2);ctx.fill();
+ // Trial silhouettes: final transparent art can be installed later using these same anchors.
+ ctx.strokeStyle='#332b22';ctx.lineWidth=2;
+ if(a.id==='spike'){for(let i=-2;i<=2;i++){const x=i*15;ctx.fillStyle='#886044';ctx.beginPath();ctx.moveTo(x-7,-3);ctx.lineTo(x-7,-31);ctx.lineTo(x+5,-49);ctx.lineTo(x+8,-31);ctx.lineTo(x+8,-3);ctx.closePath();ctx.fill();ctx.stroke();}ctx.fillStyle='#a67a49';ctx.fillRect(-39,-20,78,9);ctx.strokeRect(-39,-20,78,9);}
+ else if(a.id==='rock'){ctx.fillStyle='#777a76';ctx.beginPath();ctx.moveTo(-40,-4);ctx.lineTo(-45,-30);ctx.lineTo(-20,-64);ctx.lineTo(8,-74);ctx.lineTo(37,-47);ctx.lineTo(43,-6);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#9da09a';ctx.beginPath();ctx.moveTo(-20,-64);ctx.lineTo(8,-74);ctx.lineTo(37,-47);ctx.lineTo(3,-36);ctx.closePath();ctx.fill();}
+ else{ctx.fillStyle='#686e70';ctx.fillRect(-32,-13,64,13);ctx.strokeRect(-32,-13,64,13);ctx.fillStyle='#8b693e';ctx.fillRect(-20,-44,40,34);ctx.strokeRect(-20,-44,40,34);ctx.fillStyle='#4d4d50';ctx.fillRect(-4,-42,39,17);ctx.strokeRect(-4,-42,39,17);ctx.fillStyle='#f7ae4d';ctx.fillRect(29,-39,6,11);}
+ if(a.hp<=s.maxHp*.5){ctx.strokeStyle='#282220';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-49);ctx.lineTo(4,-35);ctx.lineTo(-5,-24);ctx.lineTo(11,-12);ctx.stroke();}
+ ctx.fillStyle='#17212a';ctx.fillRect(-36,-85,72,7);ctx.fillStyle='#65c6f1';ctx.fillRect(-35,-84,70*Math.max(0,a.hp/s.maxHp),5);ctx.restore();
+}
 function drawFrenzyBase(ratio){
  const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.barX;
  const hudScale=Math.max(1,Math.min(1.5,500/Math.max(1,cv.clientHeight))),y=Math.max(H*FRENZY_CASTLE.gate.barY,38*hudScale);
@@ -3287,8 +3383,9 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
  const dust=ctx.createRadialGradient(-r*.2,-r*.2,0,0,0,r);dust.addColorStop(0,'rgba(190,168,136,.8)');dust.addColorStop(.48,'rgba(159,135,106,.5)');dust.addColorStop(1,'rgba(148,123,95,0)');ctx.fillStyle=dust;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
  }
  }else if(['lightning','chain_lightning'].includes(p.type)){ctx.globalAlpha=1-progress;const chain=p.type==='chain_lightning';ctx.strokeStyle=chain?'#aa8aff':'#62c9ff';ctx.shadowColor=chain?'#9164ff':'#4c8aff';ctx.shadowBlur=chain?16:12;ctx.lineWidth=chain?7:4;ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<8;i++){const q=i/8;ctx.lineTo(p.x+(p.tx-p.x)*q,p.y+(p.ty-p.y)*q+Math.sin(i*8+p.age*70)*10*Math.sin(q*Math.PI));}ctx.lineTo(p.tx,p.ty);ctx.stroke();ctx.strokeStyle=chain?'#f2ecff':'#e7faff';ctx.lineWidth=chain?2:1;ctx.stroke();}else if(p.type==='shadow_dodge'){ctx.translate(p.tx??p.x,p.ty??p.y);ctx.globalAlpha=(1-progress)*.6;ctx.strokeStyle='#bbc1f7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,12+progress*15,20+progress*7,0,0,Math.PI*2);ctx.stroke();}else if(p.type==='rock'){const tx=p.victim?.hp>0?p.victim.x:p.tx,ty=p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-32:p.ty;ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress-Math.sin(progress*Math.PI)*((p.arcHeight??35)+(p.spread||0)));ctx.rotate(progress*5+(p.spinOffset||0));if(readyImage(droneArrowImage)&&equipmentConfig.drone_projectile_frames){const frames=equipmentConfig.drone_projectile_frames.flight;spriteFrame(droneArrowImage,frames[Math.floor(progress*8)%frames.length],-18,-18,36,36,equipmentConfig.drone_projectile_columns,equipmentConfig.drone_projectile_rows);ctx.restore();continue;}ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-3,-6);ctx.lineTo(4,-5);ctx.lineTo(7,1);ctx.lineTo(2,6);ctx.lineTo(-5,4);ctx.closePath();ctx.fillStyle='#95816d';ctx.fill();ctx.strokeStyle='#504438';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-6);ctx.lineTo(4,-5);ctx.lineTo(0,0);ctx.closePath();ctx.fillStyle='#c4ad91';ctx.fill();}else if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
+  }else if(p.type==='castle_flame'){const length=Math.max(1,(p.tx-p.x)*Math.min(1,progress*3));ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.globalAlpha=1-progress*.65;const g=ctx.createLinearGradient(0,0,length,0);g.addColorStop(0,'#fff6bb');g.addColorStop(.35,'#ffb23c');g.addColorStop(1,'#ed4b1600');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(length*.5,-30,length,-14);ctx.lineTo(length,20);ctx.quadraticCurveTo(length*.5,22,0,4);ctx.closePath();ctx.fill();
   }else if(p.type==='monster_projectile'){
-   const tx=p.tower?towerLayout.x:(p.victim?.hp>0?p.victim.x:p.tx),ty=p.tower?towerLayout.ground-towerLayout.height*.42:(p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-34*p.victim.visualScale:p.ty);
+   const tx=p.tower?(frenzyMode()?p.tx:towerLayout.x):(p.victim?.hp>0?p.victim.x:p.tx),ty=p.tower?(frenzyMode()?p.ty:towerLayout.ground-towerLayout.height*.42):(p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-34*p.victim.visualScale:p.ty);
    const img=images[p.image],w=p.length;
    if(p.shape==='bat'){
     const big=!p.basic,dx=tx-p.x,dy=ty-p.y,distance=Math.max(1,Math.hypot(dx,dy)),nx=-dy/distance,ny=dx/distance;
@@ -3481,7 +3578,7 @@ function draw(){
  }
  // Draw all combatant bodies back to front using their ground contact depth, never their elevation.
  const actors=[];
- if(frenzyMode())actors.push({depth:towerLayout.ground,draw:()=>drawFrenzyBase(actorRatio)});
+ if(frenzyMode()){actors.push({depth:towerLayout.ground,draw:()=>drawFrenzyBase(actorRatio)});if(frenzyAddon())actors.push({depth:frenzyAddonPosition().y,draw:drawFrenzyAddon});}
  if(!frenzyMode()&&(state.allyBase>0||characterConfigs.ally.basic_attack.type==='frog_tongue'))actors.push({depth:characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose().y:towerLayout.ground,draw:()=>{
  ctx.save();ctx.translate(towerLayout.x,0);ctx.scale(actorRatio,1);ctx.translate(-towerLayout.x,0);
  if(characterConfigs.ally?.render_mode==='guardian'){const pose=guardianPose();CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x+(pose.core.x-towerLayout.x)/pose.actorRatio,pose.core.y,false);}else CharacterUpgrades.renderShield(ctx,state.towerShield,run.shieldLevel,equipmentConfig,towerLayout.x,towerLayout.shieldY+(state.allyBase>0?-12+Math.sin(state.time*2.2)*3:0),false);ctx.restore();
@@ -3870,7 +3967,7 @@ function bindMenu(){
  const bar=$('active-skills');$('battle-bag-icon').append(skillIcon('bag'));$('battle-bag-toggle').onclick=()=>{const panel=$('battle-bag-panel');panel.hidden=!panel.hidden;if(!panel.hidden&&$('gear-detail').dataset.kind==='sp'){$('gear-detail').hidden=true;$('player-sp-toggle').setAttribute('aria-expanded','false');}$('battle-bag-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)renderInventory(true);};
  const point=e=>{const r=cv.getBoundingClientRect(),camera=Math.max(0,Math.min(progression.defence.character_world_width-W,towerLayout.x-progression.defence.character_start_x)),hs=cv.width/W,ws=Math.min(hs,cv.height/(Math.min(cv.clientWidth,cv.clientHeight)<=500?450:H));const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;return {x:px*W+camera,y:py*cv.height/ws-(cv.height/ws-H)*.5,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};};
  const cast=(id,target)=>{if(!characterConfigs.ally.skill_catalog?.some(x=>x.id===id&&x.cast)||!skillCastReady(id))return false;const rules=characterConfigs.ally.skill_progression,lv=equipmentConfig.skillLevels[id];if(characterConfigs.ally.basic_attack.type==='frog_tongue'){const q=rules[id],row={leaping_slam:3,celestial_guard:4,celestial_descent:5}[id];if(!q||!row)return false;const originX=towerLayout.x,originY=towerLayout.ground;let aim={originX,originY};if(id==='celestial_guard'){aim.guardHits=Array.from({length:q.rounds},()=>[new Set(),new Set()]);}else{const spot=skillTargetInfo(id,target);if(!spot?.valid)return false;aim.targetX=spot.x;aim.targetY=spot.y;state.guardianFacing=Math.sign(spot.x-originX)||1;}state.titanAnim={row,id,age:0,duration:q.duration,hit:false,...aim};state.skillRecoveryUntil=state.time+q.duration;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(characterConfigs.ally.basic_attack.type==='royal_arrow'){const q=rules[id],row={piercing:3,multishot:4,arrow_rain:5}[id];if(!q||!row)return false;let aim={};if(id==='arrow_rain'){const spot=skillTargetInfo(id,target);if(!spot?.valid)return false;aim={targetX:spot.x,targetY:spot.y};state.guardianFacing=Math.sign(target.x-towerLayout.x)||1;}else{const foe=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.ground)*.6)<=q.range+u.radius).sort((a,b)=>Math.abs(a.x-towerLayout.x)-Math.abs(b.x-towerLayout.x))[0];if(!foe)return false;state.guardianFacing=Math.sign(foe.x-towerLayout.x)||1;}state.titanAnim={row,id,age:0,duration:q.duration,hit:false,...aim};state.skillRecoveryUntil=state.time+q.duration;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(id==='stomp'){const skill=CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig).skill;const target=state.units.filter(u=>u.hp>0&&u.side<0&&!['fly','float'].includes(u.m.ai.locomotion)&&Math.abs(u.x-towerLayout.x)<=skill.range+u.radius).sort((a,b)=>Math.abs(a.x-towerLayout.x)-Math.abs(b.x-towerLayout.x))[0];if(target)state.guardianFacing=Math.sign(target.x-towerLayout.x)||1;state.titanAnim={row:3,age:0,duration:skill.duration_seconds,nextImpact:0,hitCounts:new Map(),facing:state.guardianFacing||1};state.skillCD.stomp=skill.cooldown_seconds;state.flameCooldown=state.skillCD.stomp||0;state.skillRecoveryUntil=state.time+skill.duration_seconds+skill.recovery_seconds;return true;}if(id==='barrier'){const q=rules.barrier;state.titanAnim={row:4,age:0,duration:q.cast_duration,hit:false};state.skillRecoveryUntil=state.time+q.cast_duration+q.recovery_seconds;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}if(id==='ultimate'){const q=rules.ultimate,spot=skillTargetInfo(id,target);if(!spot?.valid)return false;state.guardianFacing=Math.sign(spot.x-towerLayout.x)||1;state.titanAnim={row:5,age:0,duration:q.duration,hit:false,targetX:spot.x,targetY:spot.y};state.skillRecoveryUntil=state.time+q.duration+q.recovery_seconds;state.skillCD[id]=CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,id);return true;}return false;};
- const choose=button=>{if(!button||button.disabled)return;if(button.id==='cast-frenzy-volley'){castFrenzyVolley();return;}const id=button.dataset.skill,item=characterConfigs.ally.skill_catalog.find(x=>x.id===id);if(item.cast==='targeted'){state.skillAim=state.skillAim?.id===id?null:{id,x:towerLayout.x+(state.guardianFacing||1)*100,y:towerLayout.ground,inside:true};}else{state.skillAim=null;cast(id);}};
+ const choose=button=>{if(!button||button.disabled)return;if(button.dataset.castleArrow){const id=button.dataset.castleArrow;if(id==='volley')castFrenzyVolley();else castFrenzyExtra(id);return;}const id=button.dataset.skill,item=characterConfigs.ally.skill_catalog.find(x=>x.id===id);if(item.cast==='targeted'){state.skillAim=state.skillAim?.id===id?null:{id,x:towerLayout.x+(state.guardianFacing||1)*100,y:towerLayout.ground,inside:true};}else{state.skillAim=null;cast(id);}};
  let drag=null;bar.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-skill]');if(!button||button.disabled)return;const item=characterConfigs.ally.skill_catalog.find(x=>x.id===button.dataset.skill);if(item.cast!=='targeted')return;e.preventDefault();button.setPointerCapture(e.pointerId);drag={id:item.id,x:e.clientX,y:e.clientY,pointer:e.pointerId,moved:false};});
  bar.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(drag.moved)state.skillAim={id:drag.id,...point(e)};});
  bar.addEventListener('pointerup',e=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;drag=null;e.preventDefault();if(d.moved){if(cast(d.id,point(e)))state.skillAim=null;else state.skillAim={id:d.id,...point(e)};}else choose($('cast-'+d.id));});
