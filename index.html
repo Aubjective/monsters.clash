@@ -1268,7 +1268,7 @@ function frenzyBaseHP(){return progression.monster_frenzy?.base_hp||2200;}
 const FRENZY_CASTLE={
  map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
  gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barX:285/1774,barY:100/887},
- archers:{windows:[[94,440],[451,417],[516,389],[568,365]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]}
+ archers:{windows:[[94,444],[450,422],[515,394],[568,370]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
@@ -2583,7 +2583,7 @@ function fireFrenzyArrow(stats,volley=false){
  const aim=frenzyArrowTarget(stats);if(!aim)return false;
  const {target:u,origin:o,index}=aim,tx=u.x,ty=u.y-(u.m.ai.flight_height||0)-34*u.visualScale;
  state.windowCursor=(index+1)%FRENZY_CASTLE.archers.windows.length;
- towerProjectiles.push({type:'monster_projectile',image:FRENZY_CASTLE.archers.projectile,rect:FRENZY_CASTLE.archers.projectileRect,x:o.x,y:o.y,tx,ty,age:0,duration:Math.max(.12,Math.hypot(tx-o.x,ty-o.y)/620),victim:u,source:null,side:1,damage:volley?stats.shotDamage:stats.damage,damageType:'physical',element:'',basic:!volley,penetration:stats.penetration,length:30,config:{},targetLayers:['ground','air'],impactRadius:0});
+ towerProjectiles.push({type:'monster_projectile',windowShot:true,image:FRENZY_CASTLE.archers.projectile,rect:FRENZY_CASTLE.archers.projectileRect,x:o.x,y:o.y,tx,ty,age:0,duration:Math.max(.12,Math.hypot(tx-o.x,ty-o.y)/620),victim:u,source:null,side:1,damage:volley?stats.shotDamage:stats.damage,damageType:'physical',element:'',basic:!volley,penetration:stats.penetration,length:30,config:{},targetLayers:['ground','air'],impactRadius:0});
  soundEffect('arrow');return true;
 }
 function castFrenzyVolley(){
@@ -3293,8 +3293,12 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
     for(let i=0;i<5;i++){ctx.globalAlpha=.7-i*.1;ctx.fillStyle=i%2?'#91a17c':'#9b734b';ctx.beginPath();ctx.ellipse(-.25-i*.13,Math.sin(i*2.4)*.12,.085-i*.009,.06-i*.006,0,0,Math.PI*2);ctx.fill();}
     ctx.globalAlpha=1;const mud=ctx.createLinearGradient(-.1,-.29,.12,.25);mud.addColorStop(0,'#c2ac79');mud.addColorStop(.4,'#967047');mud.addColorStop(1,'#503722');ctx.fillStyle=mud;ctx.strokeStyle='#493623';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.37,-.02);ctx.bezierCurveTo(-.21,-.12,-.29,-.29,-.02,-.25);ctx.bezierCurveTo(.14,-.32,.37,-.13,.38,.04);ctx.bezierCurveTo(.42,.23,.16,.3,-.07,.22);ctx.bezierCurveTo(-.23,.25,-.25,.09,-.37,-.02);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='#a4d5bd';ctx.lineWidth=.036;ctx.beginPath();ctx.moveTo(-.09,-.16);ctx.quadraticCurveTo(.12,-.23,.24,-.10);ctx.stroke();
-   }else{ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));if(readyImage(img)){const [sx,sy,sw,sh]=p.rect||[0,0,img.naturalWidth,img.naturalHeight],h=w*sh/sw;ctx.drawImage(img,sx,sy,sw,sh,-w/2,-h/2,w,h);}
-   else{ctx.strokeStyle='#80b346';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-w/2,0);ctx.lineTo(w/2,0);ctx.stroke();}}
+   }else{ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));
+    // Window shots lead with the arrow tip and reveal the shaft only after it leaves the opening.
+    const left=p.windowShot?-w:-w/2;
+    if(p.windowShot){const emerged=Math.min(w,Math.hypot(tx-p.x,ty-p.y)*progress);ctx.beginPath();ctx.rect(-emerged,-w,emerged,w*2);ctx.clip();}
+    if(readyImage(img)){const [sx,sy,sw,sh]=p.rect||[0,0,img.naturalWidth,img.naturalHeight],h=w*sh/sw;ctx.drawImage(img,sx,sy,sw,sh,left,-h/2,w,h);}
+    else{ctx.strokeStyle='#80b346';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(left,0);ctx.lineTo(left+w,0);ctx.stroke();}}
   }else if(p.type==='arrow'){
    const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;
    const angle=Math.atan2(p.ty-p.y,p.tx-p.x);
