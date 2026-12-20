@@ -660,13 +660,36 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #frenzy-draft{border-top:1px solid #4a657e;margin-top:8px;padding-top:8px}#frenzy-draft h3{margin:0;color:var(--gold);font-size:1.05rem}#frenzy-draft p{margin:5px 0;font-size:.8rem}#frenzy-draft-replace-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}#frenzy-draft-replace{min-width:0;max-width:75%}#frenzy-draft-skip{margin-top:7px;padding:5px 9px;font-size:.8rem}
 .run-results.frenzy-recruiting{width:min(620px,96%);padding:clamp(8px,1vw,16px)}.run-results.frenzy-recruiting .run-result-metrics{display:none}.run-results.frenzy-recruiting h2{margin:0;font-size:clamp(18px,2.5vw,30px)}.run-results.frenzy-recruiting #result-stage,.run-results.frenzy-recruiting #result-reward,.run-results.frenzy-recruiting #result-gold-reward,.run-results.frenzy-recruiting #result-run-coins{margin:3px 0;font-size:.8rem}.run-results.frenzy-recruiting .result-actions{margin-top:8px;position:sticky;bottom:0;background:#112943;padding:4px 0}
 @media(max-height:460px){.frenzy-choice .sheet-preview{width:42px;height:42px}.frenzy-choice strong{font-size:.75rem}.frenzy-choice small{font-size:.65rem}.run-results.frenzy-recruiting #result-run-coins{display:none}.run-results.frenzy-recruiting .result-actions button{padding:6px 8px}}
-#frenzy-skill-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#frenzy-skill-list .skill-tile-name{display:-webkit-box;-webkit-line-clamp:2;font-size:10px;min-height:2.3em}
-#frenzy-skill-list .skill-plus{font-size:10px!important;white-space:normal;min-height:28px}
+/* Castle weapon management: one full-width item per row, no narrow grid cells. */
+#frenzy-skill-list{grid-template-columns:minmax(0,1fr);gap:5px}
+.frenzy-section-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:6px 0 3px;color:var(--gold);font-size:11px;font-weight:700;line-height:1.3}
+.frenzy-section-heading small{font-size:10px;font-weight:400;white-space:nowrap;color:#b8cade}
+#frenzy-skill-list .character-skill-card.compact-skill{padding:4px}
+#frenzy-skill-list .character-skill-card.compact-skill .skill-row{grid-template-columns:minmax(0,1fr) minmax(76px,auto);gap:4px;align-items:stretch}
+#frenzy-skill-list .character-skill-card.compact-skill .skill-read{flex-direction:row;justify-content:flex-start;text-align:left;gap:6px;padding:4px 16px 4px 3px;background:transparent}
+#frenzy-skill-list .skill-tile-label{align-items:flex-start;gap:2px}
+#frenzy-skill-list .skill-tile-name{display:block;min-height:0;font-size:11px;text-align:left;line-height:1.2;overflow-wrap:normal}
+#frenzy-skill-list .skill-tile-level{font-size:10px!important}
+#frenzy-skill-list .skill-read .skill-icon{width:27px;height:27px}
+#frenzy-skill-list .skill-info-mark{right:1px;top:1px}
+#frenzy-skill-list .skill-plus{font-size:11px!important;white-space:nowrap;min-height:31px;padding:5px 7px}
+#frenzy-skill-list .frenzy-volley-equip{grid-column:1/-1}
 #frenzy-skill-bp{font-size:10px;color:var(--gold);white-space:nowrap}
 #cast-frenzy-volley .cast-count{font-size:clamp(8px,1.2vw,13px)}
-@media(max-height:500px){#frenzy-skill-list .skill-tile-name{font-size:9px}#frenzy-skill-list .skill-plus{font-size:9px!important}}
-#frenzy-extra-skills{display:grid;gap:4px;margin-top:7px}#frenzy-extra-skills>small{color:var(--gold);font-size:10px}.frenzy-extra-row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:3px;padding:4px;border:1px solid #42617c;border-radius:6px;background:#172d43}.frenzy-extra-row .skill-icon{width:24px;height:24px;grid-row:span 2}.frenzy-extra-row strong{font-size:10px;color:#e9d18f}.frenzy-extra-info{font-size:9px}.frenzy-extra-row button{font-size:10px;min-width:0;padding:4px 2px;grid-column:span 1}.frenzy-extra-equip[aria-pressed=true]{border-color:#e9c477;color:#f4d68b}#frenzy-addon-page{display:grid;gap:5px}#frenzy-addon-page>*{min-width:0;max-width:100%;font-size:11px}#frenzy-addon-summary{color:#f4d68b;font-weight:bold}#frenzy-addon-desc{color:#b8cade}
+#frenzy-extra-skills{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:3px}
+.frenzy-extra-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:5px;border:1px solid #42617c;border-radius:6px;background:#172d43;min-width:0}
+.frenzy-extra-header{display:flex;align-items:center;gap:6px;min-width:0}
+.frenzy-extra-header .skill-icon{width:26px;height:26px;flex:none}
+.frenzy-extra-label{display:grid;gap:2px;min-width:0}
+.frenzy-extra-row strong{font-size:11px;line-height:1.2;color:#e9d18f}
+.frenzy-extra-info{font-size:10px;line-height:1.25;color:#bfd0e1;white-space:normal}
+.frenzy-extra-actions{display:flex;gap:4px;min-width:0}
+.frenzy-extra-actions button,.frenzy-volley-equip{flex:1 1 0;min-width:0;min-height:30px;padding:5px 7px;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:normal;word-break:normal}
+.frenzy-extra-buy:not(:disabled){background:#d0a55f;color:#172b3d;border-color:#f7d89a;font-weight:800}
+.frenzy-extra-equip[aria-pressed=true]{border-color:#e9c477;color:#f4d68b}
+@media(min-height:501px) and (min-width:1100px){.frenzy-extra-row:not([data-unlocked="true"]){grid-template-columns:minmax(0,1fr) auto;align-items:center}.frenzy-extra-row:not([data-unlocked="true"]) .frenzy-extra-buy{min-width:84px;white-space:nowrap;padding:5px 7px}}
+@media(max-height:500px),(max-width:1099px){#frenzy-skill-list .character-skill-card.compact-skill .skill-row{grid-template-columns:minmax(0,1fr)}#frenzy-skill-list .skill-read .skill-icon,.frenzy-extra-header .skill-icon{width:23px;height:23px}#frenzy-skill-list .skill-plus,.frenzy-extra-actions button,.frenzy-volley-equip{min-height:29px;font-size:10px!important}.frenzy-extra-info{font-size:10px}.frenzy-extra-actions{flex-wrap:wrap}.frenzy-extra-actions button{flex-basis:65px}}
+#frenzy-addon-page{display:grid;gap:5px}#frenzy-addon-page>*{min-width:0;max-width:100%;font-size:11px}#frenzy-addon-summary{color:#f4d68b;font-weight:bold}#frenzy-addon-desc{color:#b8cade}
 
 /* Frenzy is a sibling of character management; give it the same bounded scroll body. */
 .battle-sidebar > #frenzy-defence{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;gap:5px}
@@ -780,7 +803,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <progress id="sidebar-xp-bar" max="1" value="0" aria-label="Player experience"></progress>
   <div class="player-sp-row"><span><b id="sidebar-sp-value">0 / 0 SP</b><small id="sidebar-sp-regen">+0 SP/s</small></span><button type="button" id="upgrade-sp" aria-label="Upgrade summon power">+ SP</button></div>
  </section>
- <section id="frenzy-defence" class="frenzy-defence" hidden aria-label="Castle defence weapons"><div class="battle-section-title"><h3>Castle Skills</h3><small id="frenzy-skill-bp"></small></div><div class="battle-management-tabs" id="frenzy-tabs"><button type="button" data-frenzy-tab="castle" aria-pressed="true">Castle</button><button type="button" data-frenzy-tab="addons" aria-pressed="false">Add-ons</button></div><div id="frenzy-castle-page"><div class="battle-skill-list" id="frenzy-skill-list"></div><div id="frenzy-extra-skills"></div></div><div id="frenzy-addon-page" hidden><div id="frenzy-addon-summary"></div><select id="frenzy-addon-select" aria-label="Choose front defence"><option value="spike">Wooden Spike Barricade</option><option value="rock">Giant Rock Barrier</option><option value="flame">Flamethrower Shooter</option></select><small id="frenzy-addon-desc"></small><button type="button" id="frenzy-addon-build"></button><button type="button" id="frenzy-addon-upgrade" hidden></button><button type="button" id="frenzy-addon-repair" hidden></button></div></section>
+ <section id="frenzy-defence" class="frenzy-defence" hidden aria-label="Castle defence weapons"><div class="battle-section-title"><h3>Castle Skills</h3><small id="frenzy-skill-bp"></small></div><div class="battle-management-tabs" id="frenzy-tabs"><button type="button" data-frenzy-tab="castle" aria-pressed="true">Castle</button><button type="button" data-frenzy-tab="addons" aria-pressed="false">Add-ons</button></div><div id="frenzy-castle-page"><div class="frenzy-section-heading">Castle defence</div><div class="battle-skill-list" id="frenzy-skill-list"></div><div class="frenzy-section-heading"><span>Arrow skills</span><small id="frenzy-equip-count"></small></div><div id="frenzy-extra-skills"></div></div><div id="frenzy-addon-page" hidden><div id="frenzy-addon-summary"></div><select id="frenzy-addon-select" aria-label="Choose front defence"><option value="spike">Wooden Spike Barricade</option><option value="rock">Giant Rock Barrier</option><option value="flame">Flamethrower Shooter</option></select><small id="frenzy-addon-desc"></small><button type="button" id="frenzy-addon-build"></button><button type="button" id="frenzy-addon-upgrade" hidden></button><button type="button" id="frenzy-addon-repair" hidden></button></div></section>
  <div id="battle-upgrades"><button class="battle-gear" id="gear-attack" title="Open character stats"><canvas width="88" height="68" id="gear-art-attack"></canvas><span id="gear-label-attack"></span></button><button class="battle-gear" id="gear-shield" hidden style="display:none"><canvas width="88" height="68" id="gear-art-shield"></canvas><span id="gear-label-shield"></span></button><button class="battle-gear" id="gear-drone" hidden style="display:none"><canvas width="88" height="68" id="gear-art-drone"></canvas><span id="gear-label-drone"></span></button></div>
  <div id="battle-management-tabs" class="battle-management-tabs" role="group" aria-label="Character management"><button type="button" data-tab="skills" aria-pressed="true" aria-controls="battle-tab-skills">Skills</button><button type="button" data-tab="stats" aria-pressed="false" aria-controls="battle-tab-stats">Stats</button><button type="button" data-tab="equipment" aria-pressed="false" aria-controls="battle-tab-equipment">Equip</button></div>
  <div class="battle-management-scroll" id="battle-management-scroll">
@@ -2736,11 +2759,25 @@ function buyFrenzyArrowUpgrade(kind){
  refreshCoinDisplays();renderFrenzyDefence();return true;
 }
 function renderFrenzyExtras(ready){
- const list=$('frenzy-extra-skills'),eq=frenzyEquippedArrows(),signature=JSON.stringify([ready,run.wallet,run.castleArrowLevels,run.windowVolleyLevel,run.windowArrowLevel,eq]);if(list.dataset.sig===signature)return;list.dataset.sig=signature;if(!list.children.length){const title=document.createElement('small');title.id='frenzy-equip-count';list.append(title);
-  for(const id of ['volley',...Object.keys(FRENZY_ARROW_SKILLS)]){const d=FRENZY_ARROW_SKILLS[id],row=document.createElement('div');row.className='frenzy-extra-row';row.dataset.arrow=id;const icon=skillIcon(d?.icon||'charge','Ability 1'),name=document.createElement('strong');name.textContent=d?.name||'Rapid Volley';const info=document.createElement('small');info.className='frenzy-extra-info';const buy=document.createElement('button');buy.type='button';buy.className='frenzy-extra-buy';buy.onclick=()=>frenzyBuyArrow(id);const equip=document.createElement('button');equip.type='button';equip.className='frenzy-extra-equip';equip.onclick=()=>frenzyToggleArrow(id);row.append(icon,name,info,buy,equip);list.append(row);}
+ const list=$('frenzy-extra-skills'),eq=frenzyEquippedArrows(),signature=JSON.stringify([ready,run.wallet,run.castleArrowLevels,run.windowArrowLevel,eq]);if(list.dataset.sig===signature)return;list.dataset.sig=signature;
+ if(!list.children.length){
+  for(const [id,d] of Object.entries(FRENZY_ARROW_SKILLS)){
+   const row=document.createElement('div');row.className='frenzy-extra-row';row.dataset.arrow=id;
+   const header=document.createElement('div');header.className='frenzy-extra-header';
+   const label=document.createElement('div');label.className='frenzy-extra-label';const name=document.createElement('strong');name.textContent=d.name;const info=document.createElement('small');info.className='frenzy-extra-info';label.append(name,info);header.append(skillIcon(d.icon,'Ability 1'),label);
+   const actions=document.createElement('div');actions.className='frenzy-extra-actions';
+   const buy=document.createElement('button');buy.type='button';buy.className='frenzy-extra-buy';buy.onclick=()=>{frenzyBuyArrow(id);renderFrenzyDefence();};
+   const equip=document.createElement('button');equip.type='button';equip.className='frenzy-extra-equip';equip.onclick=()=>{frenzyToggleArrow(id);renderFrenzyDefence();};
+   actions.append(buy,equip);row.append(header,actions);list.append(row);
+  }
  }
- $('frenzy-equip-count').textContent='Equipped active skills '+eq.length+'/3';
- for(const row of list.querySelectorAll('[data-arrow]')){const id=row.dataset.arrow,volley=id==='volley',s=volley?frenzyArrowStats():frenzyExtraStats(id),lv=volley?s.volley:s.lv,buy=row.querySelector('.frenzy-extra-buy'),equip=row.querySelector('.frenzy-extra-equip'),info=row.querySelector('.frenzy-extra-info');buy.hidden=volley;buy.textContent=(lv?'+1':'Unlock')+' · '+s.cost+' BP';buy.disabled=!ready||run.wallet<s.cost;equip.hidden=!lv;equip.textContent=eq.includes(id)?'Equipped':'Equip';equip.setAttribute('aria-pressed',String(eq.includes(id)));equip.disabled=!ready||!lv||(!eq.includes(id)&&eq.length>=3);info.textContent=(lv?'Lv '+lv+' · ':'Locked · ')+(volley?'Rapid shots':Math.round(s.damage)+' DMG · '+s.cooldown.toFixed(1)+'s CD');row.title=volley?'Equip or unequip Rapid Volley':s.description;}
+ $('frenzy-equip-count').textContent=eq.length+'/3 equipped';
+ for(const row of list.querySelectorAll('[data-arrow]')){
+  const id=row.dataset.arrow,s=frenzyExtraStats(id),lv=s.lv,buy=row.querySelector('.frenzy-extra-buy'),equip=row.querySelector('.frenzy-extra-equip'),info=row.querySelector('.frenzy-extra-info');
+  row.dataset.unlocked=String(lv>0);buy.textContent=(lv?'+1':'Unlock')+' · '+s.cost+' BP';buy.disabled=!ready||run.wallet<s.cost;buy.setAttribute('aria-label',s.name+' · '+buy.textContent);buy.title=upgradeCostLabel(s.cost,run.wallet,'BP');
+  equip.hidden=!lv;equip.textContent=eq.includes(id)?'Equipped':'Equip';equip.setAttribute('aria-pressed',String(eq.includes(id)));equip.setAttribute('aria-label',(eq.includes(id)?'Unequip ':'Equip ')+s.name);equip.disabled=!ready||!lv||(!eq.includes(id)&&eq.length>=3);
+  info.textContent=(lv?'Lv '+lv+' · ':'Locked · ')+Math.round(s.damage)+' DMG · '+s.cooldown.toFixed(1)+'s CD';row.title=s.description;
+ }
 }
 function renderFrenzyAddon(ready){
  const page=$('frenzy-addon-page'),select=$('frenzy-addon-select'),a=frenzyAddon(),d=FRENZY_ADDONS[select.value]||FRENZY_ADDONS.spike,summary=$('frenzy-addon-summary'),build=$('frenzy-addon-build'),up=$('frenzy-addon-upgrade'),repair=$('frenzy-addon-repair');
@@ -2761,7 +2798,7 @@ function renderFrenzyDefence(){
    const card=document.createElement('article');card.className='character-skill-card compact-skill';card.dataset.weapon=item.id;
    const row=document.createElement('div');row.className='skill-row';const read=document.createElement('button');read.type='button';read.className='skill-read';read.setAttribute('aria-label','View '+item.name+' information');
    const label=document.createElement('span');label.className='skill-tile-label';const name=document.createElement('strong');name.className='skill-tile-name';name.textContent=item.name;const level=document.createElement('small');level.className='skill-tile-level';level.id='frenzy-'+item.id+'-level';label.append(name,level);const mark=document.createElement('span');mark.className='skill-info-mark';mark.textContent='i';mark.setAttribute('aria-hidden','true');read.append(skillIcon(item.icon,item.category),mark,label);
-   const upgrade=document.createElement('button');upgrade.type='button';upgrade.className='skill-plus';upgrade.id='frenzy-'+item.id+'-upgrade';upgrade.onclick=()=>buyFrenzyArrowUpgrade(item.id);row.append(read,upgrade);
+   const upgrade=document.createElement('button');upgrade.type='button';upgrade.className='skill-plus';upgrade.id='frenzy-'+item.id+'-upgrade';upgrade.onclick=()=>buyFrenzyArrowUpgrade(item.id);row.append(read,upgrade);if(item.id==='volley'){const equip=document.createElement('button');equip.type='button';equip.className='frenzy-extra-equip frenzy-volley-equip';equip.id='frenzy-volley-equip';equip.onclick=()=>{frenzyToggleArrow('volley');renderFrenzyDefence();};row.append(equip);}
    const info=document.createElement('div');info.className='skill-info-box skill-info-popover';info.id='frenzy-'+item.id+'-info';info.hidden=true;info.setAttribute('role','dialog');info.setAttribute('aria-label',item.name+' information');read.setAttribute('aria-expanded','false');read.setAttribute('aria-controls',info.id);
    const head=document.createElement('div');head.className='skill-info-head';const title=document.createElement('div');title.className='skill-info-title';const heading=document.createElement('strong');heading.textContent=item.name;const sub=document.createElement('small');sub.id='frenzy-'+item.id+'-info-level';title.append(heading,sub);const close=document.createElement('button');close.type='button';close.className='skill-info-close';close.textContent='×';close.setAttribute('aria-label','Close '+item.name+' information');head.append(skillIcon(item.icon,item.category),title,close);
    const desc=document.createElement('p');desc.textContent=item.description;const detail=document.createElement('div');detail.id='frenzy-'+item.id+'-stats';info.append(head,desc,detail);
@@ -2771,6 +2808,7 @@ function renderFrenzyDefence(){
  }
  for(const item of items){
   set($('frenzy-'+item.id+'-level'),'Lv '+item.level);
+  if(item.id==='volley'){const eq=frenzyEquippedArrows(),enabled=eq.includes('volley'),equip=$('frenzy-volley-equip');set(equip,enabled?'Equipped':'Equip');equip.setAttribute('aria-pressed',String(enabled));equip.setAttribute('aria-label',(enabled?'Unequip ':'Equip ')+'Rapid Volley');equip.disabled=!ready||(!enabled&&eq.length>=3);}
   set($('frenzy-'+item.id+'-info-level'),(item.id==='arrow'?'Normal Attack · Auto':'Skill 1 · Active')+' · Lv '+item.level);
   const upgrade=$('frenzy-'+item.id+'-upgrade');set(upgrade,'+1 · '+item.cost+' BP');upgrade.disabled=!ready||run.wallet<item.cost;upgrade.title='Upgrade to Lv '+(item.level+1)+' · '+upgradeCostLabel(item.cost,run.wallet,'BP');upgrade.setAttribute('aria-label',item.name+' · '+upgrade.title);
   const detail=$('frenzy-'+item.id+'-stats'),sig=JSON.stringify([item.rows,item.cost]);if(detail.dataset.sig!==sig){detail.dataset.sig=sig;detail.replaceChildren();abilityDetails(detail,[...item.rows,['Upgrade cost',item.cost+' BP']],item.id==='arrow'?['Archer level']:['Volley level','Archer range and penetration']);}
