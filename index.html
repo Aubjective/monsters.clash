@@ -1310,9 +1310,9 @@ function frenzyBaseHP(){return progression.monster_frenzy?.base_hp||2200;}
 // Castle components share the background's original 1774 x 887 coordinates.
 // Add later defence tiers here without changing the map or collision system.
 const FRENZY_CASTLE={
- map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate-clear.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
+ map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate-ports.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
  gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barX:285/1774,barY:100/887},
- archers:{windows:[[94,444],[450,422],[515,394],[568,370]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]},
+ archers:{windows:[[81,445],[456,419],[525,386],[575,362]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]},
  weapons:{spear:'assets/castles/weapons/spear.webp',bomb:'assets/castles/weapons/bomb.webp'}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
@@ -3410,19 +3410,23 @@ function drawDualEffects(ctx,actorRatio=1){
 
 }
 // Decorative roof torches: map-space anchors on crenellation tops, not weapon slots.
-const FRENZY_TORCHES=[[140,265,1],[387,243,1],[542,303,.83]];
+const FRENZY_TORCHES=[[140,265,1.43],[387,243,1.38],[542,303,1.16]];
 function drawFrenzyTorchFixtures(){
  ctx.save();ctx.scale(W/1774,H/887);
  for(const [x,y,size] of FRENZY_TORCHES){
   ctx.save();ctx.translate(x,y);ctx.scale(size,size);
-  ctx.fillStyle='rgba(20,15,12,.27)';ctx.beginPath();ctx.ellipse(3,1,11,3.5,0,0,Math.PI*2);ctx.fill();
-  const metal=ctx.createLinearGradient(-8,0,8,0);metal.addColorStop(0,'#282c2f');metal.addColorStop(.38,'#71716a');metal.addColorStop(.62,'#4d4a42');metal.addColorStop(1,'#272625');ctx.fillStyle=metal;
-  ctx.beginPath();ctx.ellipse(0,0,8,3,0,0,Math.PI*2);ctx.fill();
-  ctx.fillRect(-2.8,-24,5.6,24);ctx.fillRect(-4.5,-8,9,3);
-  ctx.beginPath();ctx.moveTo(-9,-31);ctx.lineTo(9,-31);ctx.lineTo(5,-22);ctx.lineTo(-5,-22);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#1e1a16';ctx.beginPath();ctx.ellipse(0,-31,9,3.5,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#ad9369';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,-31,9,3.5,0,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#b0a18b';ctx.beginPath();ctx.moveTo(-1,-21);ctx.lineTo(-1,-10);ctx.stroke();
+  // Broad bronze fire-baskets remain recognizable even when completely unlit.
+  ctx.fillStyle='rgba(20,15,12,.36)';ctx.beginPath();ctx.ellipse(4,2,13,4,0,0,Math.PI*2);ctx.fill();
+  const metal=ctx.createLinearGradient(-12,0,12,0);metal.addColorStop(0,'#302a26');metal.addColorStop(.23,'#79705f');metal.addColorStop(.46,'#b09b72');metal.addColorStop(.66,'#695744');metal.addColorStop(1,'#342b25');
+  ctx.fillStyle=metal;ctx.beginPath();ctx.ellipse(0,-1,10,3.8,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-3,-19);ctx.lineTo(3,-19);ctx.lineTo(6,-2);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#b89866';ctx.fillRect(-4,-10,8,3);
+  ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(-12,-31);ctx.bezierCurveTo(-10,-22,-7,-18,0,-18);ctx.bezierCurveTo(7,-18,10,-22,12,-31);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#cbb287';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-8,-29);ctx.lineTo(-5,-21);ctx.moveTo(0,-28);ctx.lineTo(0,-20);ctx.moveTo(8,-29);ctx.lineTo(5,-21);ctx.stroke();
+  ctx.fillStyle='#291e17';ctx.beginPath();ctx.ellipse(0,-31,12,4.4,0,0,Math.PI*2);ctx.fill();
+  // A dark cavity with exposed split wood; no glowing pixels during the day.
+  ctx.lineCap='round';ctx.strokeStyle='#875330';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(-7,-31);ctx.lineTo(6,-34);ctx.moveTo(-4,-34);ctx.lineTo(7,-30);ctx.stroke();ctx.strokeStyle='#c48a50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-7,-32);ctx.lineTo(5,-34);ctx.stroke();
+  ctx.strokeStyle='#e1bd82';ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,-31,12,4.4,0,0,Math.PI*2);ctx.stroke();
   ctx.restore();
  }
  ctx.restore();
