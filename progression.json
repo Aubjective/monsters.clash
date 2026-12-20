@@ -155,7 +155,7 @@
   "round_growth_pct": {
     "ally": 12,
     "enemy": 12,
-    "equipment": 12
+    "equipment": 0
   },
   "dark_night_bonus_pct": {
     "hp": 0,
@@ -259,7 +259,7 @@
   "player": {
     "max_level": 9007199254740991,
     "base_power": 40,
-    "power_per_level": 0.5,
+    "power_per_level": 0,
     "xp_base": 100,
     "xp_growth": 20,
     "xp_normal": 10,
@@ -401,7 +401,43 @@
     "run_sp_upgrade_cost": 70,
     "run_sp_max_level": 10,
     "starting_power": 1,
-    "skill_points_per_level": 1
+    "run_sp_regen_per_level": 0.1,
+    "summoning_upgrades": {
+      "capacity": {
+        "label": "Maximum SP",
+        "step": 3,
+        "max_level": 10,
+        "base_cost": 200,
+        "cost_growth": 0.35
+      },
+      "starting": {
+        "label": "Starting SP",
+        "step": 2,
+        "max_level": 10,
+        "base_cost": 150,
+        "cost_growth": 0.35
+      },
+      "regen": {
+        "label": "SP regeneration",
+        "step": 0.1,
+        "max_level": 10,
+        "base_cost": 300,
+        "cost_growth": 0.35
+      },
+      "deployment": {
+        "label": "Deployment slots",
+        "step": 1,
+        "max_level": 4,
+        "base_cost": 750,
+        "cost_growth": 0.5
+      }
+    },
+    "skill_upgrade_costs": {
+      "passive": 50,
+      "active": 65,
+      "ultimate": 100,
+      "growth": 0.3
+    }
   },
   "character_attributes": {
     "points_per_player_level": 5,
