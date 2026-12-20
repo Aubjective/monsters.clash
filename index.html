@@ -1329,12 +1329,12 @@ const FRENZY_CASTLE={
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
 const FRENZY_ADDONS={
- spike:{name:'Wooden Spike Barricade',cost:80,hp:650,reduction:0,icon:'defence',description:'Retaliates against physical contact attacks from ground enemies.',power:18,intact:'assets/castles/addons/wooden-spike/intact.webp',damaged:'assets/castles/addons/wooden-spike/damaged.webp'}
+ spike:{name:'Wooden Spike Barricade',cost:80,hp:650,reduction:0,icon:'defence',description:'Retaliates against physical contact attacks from ground enemies.',power:18,intact:'assets/castles/addons/wooden-spike/perspective-intact.webp',damaged:'assets/castles/addons/wooden-spike/perspective-damaged.webp'}
 };
 function frenzyAddon(){const a=run.frontAddon;return a?.hp>0&&FRENZY_ADDONS[a.id]?a:null;}
 // Anchor the barricade's supporting feet on the stone gate's outward ground axis.
 // Coordinates use the same source map as the gate, not the monster lane midpoint.
-const FRENZY_FRONT_MOUNT={x:410/1774,y:704/887,width:128,height:85,offsetX:-39,shear:-.32,frontOffset:75,shadowAngle:-.46,shadowWidth:48,shadowDepth:10};
+const FRENZY_FRONT_MOUNT={x:410/1774,y:730/887,width:135,height:88,offsetX:-57,frontOffset:78,shadowAngle:-.35,shadowWidth:58,shadowDepth:14};
 function frenzyAddonPosition(){return {x:W*FRENZY_FRONT_MOUNT.x,y:H*FRENZY_FRONT_MOUNT.y};}
 function frenzyAddonFrontX(){return frenzyAddonPosition().x+FRENZY_FRONT_MOUNT.frontOffset;}
 function frenzyFrontPoint(){const a=frenzyAddon();return a?frenzyAddonPosition():{x:towerLayout.x,y:towerLayout.ground};}
@@ -3457,11 +3457,11 @@ function drawFrenzyAddon(){
  const a=frenzyAddon();if(!a)return;const s=frenzyAddonStats(a),p=frenzyAddonPosition(),d=FRENZY_ADDONS[a.id],ratio=a.hp/s.maxHp,m=FRENZY_FRONT_MOUNT;
  const img=mapBackground(ratio<=.5?d.damaged:d.intact);ctx.save();ctx.translate(p.x,p.y);
  // Soft contact shadow is centered on the supporting feet, not on the floating spike tips.
- ctx.save();ctx.translate(-4,1);ctx.rotate(m.shadowAngle);ctx.scale(m.shadowWidth,m.shadowDepth);const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba(30,23,15,.30)');shade.addColorStop(.55,'rgba(30,23,15,.17)');shade.addColorStop(1,'rgba(30,23,15,0)');ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
- // Shear the baseline to follow the angled gate threshold. The footing is
- // the origin for both HP states, and the tips face the incoming monsters.
- if(readyImage(img)){ctx.save();ctx.transform(1,m.shear,0,1,0,0);ctx.drawImage(img,img.naturalWidth*84/768,img.naturalHeight*14/512,img.naturalWidth*580/768,img.naturalHeight*490/512,m.offsetX,-m.height,m.width,m.height);ctx.restore();}
- ctx.fillStyle='#17212a';ctx.fillRect(-36,-m.height-14,72,7);ctx.fillStyle='#65c6f1';ctx.fillRect(-35,-m.height-13,70*Math.max(0,ratio),5);ctx.restore();
+ ctx.save();ctx.translate(-5,-12);ctx.rotate(m.shadowAngle);ctx.scale(m.shadowWidth,m.shadowDepth);const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba(30,23,15,.38)');shade.addColorStop(.55,'rgba(30,23,15,.22)');shade.addColorStop(1,'rgba(30,23,15,0)');ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Artwork itself provides the perspective; do not skew the spikes or posts.
+ // Both damage states have identical canvas dimensions and ground anchors.
+ if(readyImage(img))ctx.drawImage(img,m.offsetX,-m.height,m.width,m.height);
+ ctx.fillStyle='#17212a';ctx.fillRect(-28,-m.height-14,72,7);ctx.fillStyle='#65c6f1';ctx.fillRect(-27,-m.height-13,70*Math.max(0,ratio),5);ctx.restore();
 }
 function drawFrenzyBase(ratio){
  const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.barX;
