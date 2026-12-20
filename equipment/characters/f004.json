@@ -248,7 +248,7 @@
       "name": "Celestial Guard",
       "id": "celestial_guard",
       "unlock_level": 4,
-      "description": "Both orbs orbit a wide area around Dualis three times over 3 seconds, damaging enemies on contact and reducing incoming non-true damage by 25% at base (up to 40%). Day/night bonuses apply per orb.",
+      "description": "Both orbs start in a wide orbit around Dualis and gradually enlarge while spiralling inward over three rotations in 3 seconds, damaging enemies on contact and reducing incoming non-true damage by 25% at base (up to 40%). Day/night bonuses apply per orb.",
       "icon": "orbit_guard",
       "implemented": true,
       "default_level": 1,
@@ -381,7 +381,10 @@
       "damage_reduction": 0.25,
       "damage_multiplier": 0.4,
       "damage_reduction_per_level": 0.003,
-      "maximum_damage_reduction": 0.4
+      "maximum_damage_reduction": 0.4,
+      "orbit_final_radius_ratio": 0.85,
+      "orbit_final_depth_ratio": 0.33,
+      "orb_final_size_multiplier": 1.55
     },
     "celestial_surge": {
       "hits_required": 6,
