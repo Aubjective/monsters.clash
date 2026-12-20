@@ -3,7 +3,7 @@
   "id": "m010",
   "name": "Mirewell",
   "family": "monster",
-  "description": "A water and earth salamander that fires mud and heals wounded allies with Healing Spring.",
+  "description": "A water and earth salamander that fires scattered mud stones and sustains injured allies with water healing.",
   "rarity": "common",
   "element": "water",
   "elemental": {
@@ -52,11 +52,11 @@
     "targeting": "nearest_enemy",
     "area_radius": 0,
     "projectile_speed": 260,
-    "name": "Mud Shot",
+    "name": "Mud Scatter",
     "element": "earth",
     "visual": "monster_projectile",
-    "projectile_shape": "mud",
-    "projectile_length": 37,
+    "projectile_shape": "mud_scatter",
+    "projectile_length": 12,
     "emission_anchor": {
       "x": 0.43,
       "y": -0.29
@@ -64,15 +64,18 @@
     "impact_shape": "mud_splash",
     "target_layers": [
       "ground"
-    ]
+    ],
+    "shots": 5,
+    "scatter_degrees": 24
   },
   "passive": {
-    "id": "healing_presence",
-    "type": "healing_received_ally_bonus",
-    "value": 0.12,
-    "radius": 160,
-    "name": "Healing Presence",
-    "description": "Nearby allies receive 12% more healing from healing skills (non-stacking)."
+    "id": "healing_droplet",
+    "type": "healing_droplet",
+    "name": "Healing Droplet",
+    "heal_pct": 0.08,
+    "range": 180,
+    "cooldown_seconds": 5,
+    "description": "Automatically fires a healing water droplet at the nearby ally with the lowest HP percentage, prioritizing the closest on a tie. Restores 8% of their maximum HP on impact. Cannot target itself."
   },
   "skill": {
     "id": "healing_spring",
@@ -82,10 +85,13 @@
       "amount": 90,
       "target": "lowest_hp_fraction",
       "range": 180,
-      "visual": "healing_spring"
+      "visual": "healing_spring",
+      "radius": 90,
+      "duration_seconds": 5
     },
     "trigger": "automatic",
-    "name": "Healing Spring"
+    "name": "Healing Spring",
+    "description": "Creates a stationary healing spring around the most wounded nearby ally. Allies inside recover HP each second for 5 seconds; overlapping springs do not stack."
   },
   "ai": {
     "locomotion": "walk",
@@ -175,7 +181,7 @@
     "sheet_rows": 4,
     "ground_anchor": 0.82
   },
-  "notes": "Mud Shot and Healing Spring use separate procedural Canvas effects; the body sheet contains animation poses only.",
+  "notes": "Mud Scatter, Healing Droplet and Healing Spring use procedural Canvas effects; the body sheet contains animation poses only.",
   "trait": {
     "id": "rebirth",
     "name": "Rebirth",
