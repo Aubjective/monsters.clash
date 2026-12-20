@@ -883,10 +883,11 @@
       "introduction_stage": 5,
       "regular_chance_pct": 10
     },
-    "elemental_twist": {
+    "instability": {
       "from_stage": 7,
       "stage_chance_pct": 15,
-      "introduction_stage": 7
+      "introduction_stage": 7,
+      "elemental_damage_multiplier": 0.75
     }
   },
   "ability_category_colors": {
