@@ -293,7 +293,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 /* Expedition: a persistent left control panel and a clear full-width deployment row. */
 .battle-middle{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
 .battle-sidebar{box-sizing:border-box;width:clamp(210px,19%,280px);flex:none;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;background:#14293c;border-right:1px solid #3a5871;padding:8px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
-.battle-sidebar>*{flex-shrink:0;min-width:0}.battle-sidebar h3{font-size:12px;margin:4px 0;color:#f2d08a}
+.battle-sidebar>*{flex-shrink:0;min-width:0}
+.frenzy-defence{display:grid;gap:5px}.frenzy-weapon{background:#1c344b;border:1px solid #41617a;border-radius:7px;padding:6px;display:grid;gap:4px}.frenzy-weapon strong{font-size:11px;display:flex;justify-content:space-between;gap:3px;color:#f4d78e}.frenzy-weapon strong span{color:#dcecff;white-space:nowrap}.frenzy-weapon small{font-size:10px;line-height:1.25;color:#b8cede}.frenzy-weapon button{min-height:29px;padding:4px 3px;font-size:11px;line-height:1.15;border-radius:5px;white-space:normal}.frenzy-weapon button:last-child:not(:disabled){background:#cfa455;color:#142339;border-color:#e6c077;font-weight:700}
+.battle-sidebar h3{font-size:12px;margin:4px 0;color:#f2d08a}
 .skill-slots,.battle-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.skill-slots button,.battle-items button{min-width:0;padding:3px;font-size:15px;min-height:29px}.skill-slots small,.battle-items small{display:block;font-size:9px;overflow-wrap:anywhere}.battle-sidebar #battle-upgrades .battle-gear{display:flex;align-items:center;gap:4px;min-height:40px;padding:3px;text-align:left}.battle-gear canvas{width:42px;height:34px;object-fit:contain;flex:none}.battle-gear span{font-size:10px;overflow-wrap:anywhere}.gear-detail{background:#112236;border:1px solid #617b95;border-radius:7px;padding:5px;font-size:10px}.gear-heading{display:flex;align-items:center;justify-content:space-between;gap:3px}.gear-heading button{padding:2px 5px}.gear-detail dl{margin:5px 0}.gear-detail dt{color:#a9c6df}.gear-detail dd{margin:0 0 4px;color:#fff}#gear-upgrade-list{display:grid;gap:4px}#gear-upgrade-list .upgrade-section-heading{margin:9px 0 3px;color:#e9c477}#gear-upgrade-list button[data-upgrade]{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left}#gear-upgrade-list button[data-upgrade]>span:first-child{display:grid;gap:3px;text-align:left;min-width:0}#gear-upgrade-list button[data-upgrade] small{font-weight:400;opacity:.9}#gear-upgrade-list button[data-upgrade]>span:last-child{flex:none;white-space:nowrap}#gear-upgrade-list button{width:100%;font-size:10px;padding:5px;white-space:normal}.gear-detail>button{width:100%;font-size:10px;padding:4px}.gear-detail[hidden],.gear-detail button[hidden]{display:none!important}
 .battle-sidebar .player-power{display:flex;flex-shrink:0;flex-direction:column;align-items:stretch;gap:4px;text-align:center;font-size:11px}
 #battle-hero{display:block;width:100%;height:clamp(65px,20vh,155px);object-fit:contain;background:radial-gradient(ellipse at 50% 65%,#304b60,#14293c 72%);border-radius:8px}
@@ -754,6 +756,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <progress id="sidebar-xp-bar" max="1" value="0" aria-label="Player experience"></progress>
   <div class="player-sp-row"><span><b id="sidebar-sp-value">0 / 0 SP</b><small id="sidebar-sp-regen">+0 SP/s</small></span><button type="button" id="upgrade-sp" aria-label="Upgrade summon power">+ SP</button></div>
  </section>
+ <section id="frenzy-defence" class="frenzy-defence" hidden aria-label="Castle defence weapons"><h3>Castle Defence</h3><div class="frenzy-weapon"><strong>Window Archers <span id="frenzy-arrow-level"></span></strong><small>Auto · Ground &amp; air</small><small id="frenzy-arrow-stats"></small><button type="button" id="frenzy-arrow-upgrade">Upgrade</button></div><div class="frenzy-weapon"><strong>Rapid Volley <span id="frenzy-volley-level"></span></strong><small id="frenzy-volley-stats"></small><button type="button" id="frenzy-volley-cast">Fire volley</button><button type="button" id="frenzy-volley-upgrade">Upgrade</button></div></section>
  <div id="battle-upgrades"><button class="battle-gear" id="gear-attack" title="Open character stats"><canvas width="88" height="68" id="gear-art-attack"></canvas><span id="gear-label-attack"></span></button><button class="battle-gear" id="gear-shield" hidden style="display:none"><canvas width="88" height="68" id="gear-art-shield"></canvas><span id="gear-label-shield"></span></button><button class="battle-gear" id="gear-drone" hidden style="display:none"><canvas width="88" height="68" id="gear-art-drone"></canvas><span id="gear-label-drone"></span></button></div>
  <div id="battle-management-tabs" class="battle-management-tabs" role="group" aria-label="Character management"><button type="button" data-tab="skills" aria-pressed="true" aria-controls="battle-tab-skills">Skills</button><button type="button" data-tab="stats" aria-pressed="false" aria-controls="battle-tab-stats">Stats</button><button type="button" data-tab="equipment" aria-pressed="false" aria-controls="battle-tab-equipment">Equip</button></div>
  <div class="battle-management-scroll" id="battle-management-scroll">
@@ -1253,7 +1256,8 @@ function frenzyBaseHP(){return progression.monster_frenzy?.base_hp||2200;}
 // Add later defence tiers here without changing the map or collision system.
 const FRENZY_CASTLE={
  map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
- gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barX:285/1774,barY:100/887}
+ gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barX:285/1774,barY:100/887},
+ archers:{windows:[[94,440],[451,417],[516,389],[568,365]],projectile:'assets/monsters/m006/reedbow-arrow.webp',projectileRect:[90,540,1074,174]}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
@@ -1856,7 +1860,7 @@ function renderBattleCombatStats(attack,cfg){
 function renderUpgrades(){
  if(!equipmentConfig||!state)return;if(equipmentConfig.player_level!==(progression.testing_mode===true?Math.max(5,expeditionStats().level):expeditionStats().level))selectEquipment(false);const cfg=equipmentConfig;
  renderBattleSkillIcons(cfg);
- $('battle-management-tabs').hidden=frenzyMode();$('battle-management-scroll').hidden=frenzyMode();$('gear-attack').hidden=frenzyMode();
+ $('battle-management-tabs').hidden=frenzyMode();$('battle-management-scroll').hidden=frenzyMode();$('gear-attack').hidden=frenzyMode();renderFrenzyDefence();
  $('battle-carry').textContent=frenzyMode()?'Monster army':endlessMode()?'Featured monster only':'Carry slots '+run.team.length+'/'+(progression.testing_mode===true?progression.team.max_slots:profile.teamSlots);$('battle-deployed').textContent='Deployed '+teamCount(1)+'/'+maxTeamUnits();if(!frenzyMode()&&!$('battle-tab-skills').hidden)renderCharacterSkills($('battle-skill-list'));
 
  const sc=progression.player,spLv=run.spLevel||0,spCost=Math.round(sc.run_sp_upgrade_cost*(1+spLv*.5));for(const id of ['upgrade-sp']){const b=$(id);b.textContent=spLv>=sc.run_sp_max_level?'SP MAX':'+'+Number(sc.run_sp_per_level.toFixed(2))+' SP · '+spCost+' BP';b.title=spLv>=sc.run_sp_max_level?'Maximum SP upgrade level':'SP upgrade '+spLv+'/'+sc.run_sp_max_level+' · '+upgradeCostLabel(spCost,run.wallet,'BP');b.disabled=!canBattleManage()||spLv>=sc.run_sp_max_level||run.wallet<spCost;}
@@ -2482,8 +2486,72 @@ function dualCombatFacing(center,range){
  let nearest=null,best=Infinity;for(const u of state.units){if(u.hp<=0||u.side>=0)continue;const d=Math.hypot(u.x-center.x,(u.y-center.y)*.75);if(d<=range+u.radius&&d<best){nearest=u;best=d;}}
  return nearest?Math.sign(nearest.x-center.x)||1:1;
 }
+// Shared volley state lives on the run; only the firing sequence resets per wave.
+function frenzyArrowStats(){
+ const normal=Math.max(1,run.windowArrowLevel||1),volley=Math.max(1,run.windowVolleyLevel||1);
+ const damage=28*Math.pow(1.18,normal-1),range=Math.min(430,300+(normal-1)*8);
+ return {normal,volley,damage,range,interval:Math.max(.5,1.4/(1+(normal-1)*.07)),
+  penetration:Math.min(40,(normal-1)*2),shots:Math.min(12,6+Math.floor((volley-1)/2)),shotDamage:22*Math.pow(1.18,volley-1),volleyInterval:.17,cooldown:Math.max(12.6,18-(volley-1)*.45),
+  normalCost:Math.round(65*(1+(normal-1)*.3)),volleyCost:Math.round(90*(1+(volley-1)*.3))};
+}
+function frenzyWindowOrigins(){return FRENZY_CASTLE.archers.windows.map(([x,y])=>({x:W*x/1774,y:H*y/887}));}
+function frenzyArrowTarget(stats){
+ const origins=frenzyWindowOrigins(),cursor=state.windowCursor||0;
+ let target=null,eligible=null,best=Infinity;
+ for(const u of state.units){
+  if(u.side>=0||u.hp<=0||reachMultiplier(u,['ground','air'])<=0)continue;
+  const y=u.y-(u.m.ai.flight_height||0)-34*u.visualScale;
+  const available=origins.map((o,i)=>({o,i})).filter(({o})=>u.x>=o.x&&Math.hypot(u.x-o.x,(y-o.y)*.5)<=stats.range+u.radius);
+  if(!available.length)continue;
+  const score=Math.abs(u.x-frenzyApproach());if(score<best){best=score;target=u;eligible=available;}
+ }
+ if(!target)return null;
+ const entry=eligible.reduce((a,b)=>((b.i-cursor+origins.length)%origins.length)<((a.i-cursor+origins.length)%origins.length)?b:a);
+ return {target,origin:entry.o,index:entry.i};
+}
+function fireFrenzyArrow(stats,volley=false){
+ const aim=frenzyArrowTarget(stats);if(!aim)return false;
+ const {target:u,origin:o,index}=aim,tx=u.x,ty=u.y-(u.m.ai.flight_height||0)-34*u.visualScale;
+ state.windowCursor=(index+1)%FRENZY_CASTLE.archers.windows.length;
+ towerProjectiles.push({type:'monster_projectile',image:FRENZY_CASTLE.archers.projectile,rect:FRENZY_CASTLE.archers.projectileRect,x:o.x,y:o.y,tx,ty,age:0,duration:Math.max(.12,Math.hypot(tx-o.x,ty-o.y)/620),victim:u,source:null,side:1,damage:volley?stats.shotDamage:stats.damage,damageType:'physical',element:'',basic:!volley,penetration:stats.penetration,length:30,config:{},targetLayers:['ground','air'],impactRadius:0});
+ soundEffect('arrow');return true;
+}
+function castFrenzyVolley(){
+ if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0)return false;
+ const s=frenzyArrowStats();if((run.windowVolleyCooldown||0)>0||state.windowVolleyShots>0||!frenzyArrowTarget(s))return false;
+ run.windowVolleyCooldown=s.cooldown;state.windowVolleyShots=s.shots;state.windowVolleyTimer=0;renderFrenzyDefence();return true;
+}
+function stepFrenzyDefence(dt){
+ if(state.allyBase<=0)return;
+ const s=frenzyArrowStats();
+ run.windowVolleyCooldown=Math.max(0,(run.windowVolleyCooldown||0)-dt);
+ state.windowArrowTimer=Math.max(0,(state.windowArrowTimer??.5)-dt);
+ if(state.windowVolleyShots>0){state.windowVolleyTimer=Math.max(0,(state.windowVolleyTimer||0)-dt);
+  if(state.windowVolleyTimer<=0){if(fireFrenzyArrow(s,true)){state.windowVolleyShots--;state.windowVolleyTimer=s.volleyInterval;}else state.windowVolleyShots=0;}
+  return;
+ }
+ if(state.windowArrowTimer<=0&&fireFrenzyArrow(s))state.windowArrowTimer=s.interval;
+}
+function buyFrenzyArrowUpgrade(kind){
+ if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0||!['arrow','volley'].includes(kind))return false;
+ const s=frenzyArrowStats(),cost=kind==='arrow'?s.normalCost:s.volleyCost;if(run.wallet<cost)return false;
+ run.wallet-=cost;if(kind==='arrow')run.windowArrowLevel=s.normal+1;else run.windowVolleyLevel=s.volley+1;
+ refreshCoinDisplays();renderFrenzyDefence();return true;
+}
+function renderFrenzyDefence(){
+ const panel=$('frenzy-defence');panel.hidden=!frenzyMode();if(panel.hidden||!state)return;
+ const s=frenzyArrowStats(),cd=run.windowVolleyCooldown||0,ready=canBattleManage()&&!state.preparing&&state.allyBase>0;
+ const set=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t;};
+ set('frenzy-arrow-level','Lv '+s.normal);set('frenzy-arrow-stats',Math.round(s.damage)+' ATK · '+(1/s.interval).toFixed(2)+'/s · '+s.range+' range · '+s.penetration+'% PEN');
+ set('frenzy-volley-level','Lv '+s.volley);set('frenzy-volley-stats',s.shots+' × '+Math.round(s.shotDamage)+' DMG · '+s.cooldown.toFixed(1)+'s CD');
+ set('frenzy-arrow-upgrade','+1 · '+s.normalCost+' BP');set('frenzy-volley-upgrade','+1 · '+s.volleyCost+' BP');
+ set('frenzy-volley-cast',state.windowVolleyShots>0?'Firing · '+state.windowVolleyShots+' left':cd>0?'Cooldown · '+Math.ceil(cd)+'s':'Fire Rapid Volley');
+ $('frenzy-arrow-upgrade').disabled=!ready||run.wallet<s.normalCost;$('frenzy-volley-upgrade').disabled=!ready||run.wallet<s.volleyCost;
+ $('frenzy-volley-cast').disabled=!ready||cd>0||state.windowVolleyShots>0||!frenzyArrowTarget(s);
+ if(!panel.dataset.bound){panel.dataset.bound='1';$('frenzy-arrow-upgrade').onclick=()=>buyFrenzyArrowUpgrade('arrow');$('frenzy-volley-upgrade').onclick=()=>buyFrenzyArrowUpgrade('volley');$('frenzy-volley-cast').onclick=castFrenzyVolley;}
+}
 function stepTowerDefense(dt){
- if(frenzyMode())return;
+ if(frenzyMode()){stepFrenzyDefence(dt);return;}
  const attack=CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig);
  if(!attack||state.allyBase<=0)return;
  const shieldMode=equipmentConfig.shield_attack.behavior;state.shieldAttackTimer=Math.max(0,state.shieldAttackTimer-dt);if(state.towerShield.hp>0&&run.shieldLevel>0&&(attack.shieldPhysical>0||attack.shieldMagical>0)&&['contact','pulse','projectile'].includes(shieldMode)&&state.shieldAttackTimer<=0){const targets=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.shieldY)*.6)<=attack.shieldRange).sort((a,b)=>Math.hypot(a.x-towerLayout.x,(a.y-towerLayout.shieldY)*.6)-Math.hypot(b.x-towerLayout.x,(b.y-towerLayout.shieldY)*.6));if(targets.length){for(const u of shieldMode==='projectile'?targets.slice(0,1):targets){if(attack.shieldPhysical>0)dmg(u,attack.shieldPhysical,'physical',attack.shieldPenetration);if(u.hp>0&&attack.shieldMagical>0)dmg(u,attack.shieldMagical,'magical',attack.shieldPenetration);if(shieldMode==='projectile')towerProjectiles.push({type:'arrow',x:towerLayout.x,y:towerLayout.shieldY,tx:u.x,ty:u.y-34,age:0,duration:.25});}state.shieldAttackTimer=attack.shieldInterval;state.towerShield.flash=.35;}}
@@ -2968,15 +3036,15 @@ function drawFrenzyGate(){
  // the original inner arch, right-hand masonry and angled doorstep visible.
  // Both states share this exact perspective and aperture mask.
  ctx.beginPath();ctx.moveTo(201,454);ctx.bezierCurveTo(205,420,230,380,269,376);
- ctx.bezierCurveTo(298,379,319,411,325,444);ctx.lineTo(325,650);
- ctx.lineTo(195,674);ctx.lineTo(193,487);ctx.lineTo(201,478);ctx.closePath();ctx.clip();
+ ctx.bezierCurveTo(295,379,313,411,318,444);ctx.lineTo(318,646);
+ ctx.lineTo(195,667);ctx.lineTo(193,487);ctx.lineTo(201,478);ctx.closePath();ctx.clip();
  const sw=img.naturalWidth,sh=img.naturalHeight;
- ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,191,371,134,302);
+ ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,190,374,131,294);
  // Soft jamb shadows make the door look installed inside the opening.
- const shadow=ctx.createLinearGradient(193,0,325,0);
+ const shadow=ctx.createLinearGradient(193,0,318,0);
  shadow.addColorStop(0,'rgba(20,12,8,.32)');shadow.addColorStop(.12,'rgba(20,12,8,.12)');
  shadow.addColorStop(.7,'rgba(20,12,8,.06)');shadow.addColorStop(1,'rgba(20,12,8,.32)');
- ctx.fillStyle=shadow;ctx.fillRect(193,373,132,304);
+ ctx.fillStyle=shadow;ctx.fillRect(193,373,125,298);
  ctx.restore();
 }
 function drawFrenzyBase(ratio){
