@@ -1787,7 +1787,7 @@ function selectEquipment(reloadArtwork=true,masteryPreview=false){
 }
 function semanticAbilityIcon(data,category){
  if(data?.icon&&progression.skill_icons[data.icon])return data.icon;
- const e=data?.effect||data||{},t=e.type||'',element=e.element||data?.element,byType={heal_ally:'recovery',healing_received_ally_bonus:'recovery',threshold_regen:'recovery',kill_heal:'recovery',lifesteal:'recovery',blood_hunger:'recovery',rebirth:'recovery',shield_self:'defence',physical_damage_resistance:'defence',physical_damage_taken_multiplier:'defence',knockback_immunity:'defence',impact_absorption:'defence',defense_ignore_fraction:'target',weakest_target:'target',threshold_berserk:'flame',double_charge:'charge',dash_hit:'charge',dodge_chance:'wind',slow_aura:'ice',slow_on_hit:'ice',paralysis_on_hit:'lightning',chain_hit:'lightning',overcharge:'lightning',burn_on_area_hit:'flame',death_burst:'flame',single_hit:'claw',area_hit:'earth',projectile_burst:'projectile',stagger_on_hit:'earth'};
+ const e=data?.effect||data||{},t=e.type||'',element=e.element||data?.element,byType={heal_ally:'recovery',healing_droplet:'recovery',healing_received_ally_bonus:'recovery',threshold_regen:'recovery',kill_heal:'recovery',lifesteal:'recovery',blood_hunger:'recovery',rebirth:'recovery',shield_self:'defence',physical_damage_resistance:'defence',physical_damage_taken_multiplier:'defence',knockback_immunity:'defence',impact_absorption:'defence',defense_ignore_fraction:'target',weakest_target:'target',threshold_berserk:'flame',double_charge:'charge',dash_hit:'charge',dodge_chance:'wind',slow_aura:'ice',slow_on_hit:'ice',paralysis_on_hit:'lightning',chain_hit:'lightning',overcharge:'lightning',burn_on_area_hit:'flame',death_burst:'flame',single_hit:'claw',area_hit:'earth',projectile_burst:'projectile',stagger_on_hit:'earth'};
  if(byType[t])return byType[t];
  const elementIcon={fire:'flame',water:'water',ice:'ice',nature:'nature',wood:'nature',earth:'earth',lightning:'lightning',dark:'dark',light:'light',wind:'wind',metal:'metal'}[element];
  if(elementIcon)return elementIcon;
@@ -1823,8 +1823,8 @@ function monsterAttackInterval(m,speed=1){return Math.max(characterRegistry.mech
 function monsterSkillCooldown(m,bonus){return Math.max(.1,m.skill.cooldown_seconds*(1-Math.min(characterRegistry.mechanical_limits.maximum_character_cooldown_reduction_pct,Math.max(0,bonus.skill_cdr||0))/100));}
 function monsterAbilityInfo(m,rank='normal',roundScale=1){
  const b=enemyEncounterBonus(m,rank),factor=roundScale,atk=m.attack||{},skill=m.skill||{},e=skill.effect||{},damage=atk.base_damage*factor*(1+b.damage/100),power=factor*(1+b.skill_power/100),speed=1+(b.attack_speed||0)/100,kind=t=>t==='physical'?'Physical':t==='true'?'True':'Magical',targets=layers=>(layers||['ground']).map(l=>l.replaceAll('_',' ')).join(' + '),pct=v=>Math.round(v*100)+'%',fmt=v=>Math.round(v),range=Math.min(e.max_range??Infinity,(e.range??atk.range)*(1+(b.skill_range||0)/100)),radius=e.radius!=null?fmt(e.radius*(1+(b.skill_area||0)/100)):null;
- const sustain=monsterSustainRate(m,rank==='blighted',atk.damage_type),skillSustain=monsterSustainRate(m,rank==='blighted',e.damage_type||atk.damage_type),attackRows=[['Damage',atk.shots>1?atk.shots+' × '+fmt(damage/atk.shots):fmt(damage)],['Damage type',kind(atk.damage_type)],['Targets',targets(atk.target_layers)],['Range',atk.range],['Attack speed',abilityValue(1/monsterAttackInterval(m,speed))+'/s'],['Interval',abilityValue(monsterAttackInterval(m,speed))+'s'],['Sustain',sustain?pct(sustain):null]];
- const skillRows=[['Activation','Automatic'],['Cooldown',abilityValue(monsterSkillCooldown(m,b))+'s'],['Damage type',e.damage!=null||e.damage_multiplier!=null?kind(e.damage_type||atk.damage_type):null],['Targets',e.type==='shield_self'?'Self':e.type==='heal_ally'?'Lowest HP ally':targets(e.target_layers||atk.target_layers)],['Range',e.type==='shield_self'?null:fmt(range)],['Area radius',radius],['Damage',e.damage!=null?(e.shots?e.shots+' × ':'')+fmt(e.damage*power):e.damage_multiplier!=null?fmt(atk.base_damage*e.damage_multiplier*power):null],['Shield HP',e.type==='shield_self'?fmt(e.amount*power):null],['Healing',e.type==='heal_ally'?fmt(e.amount*power):null],['Duration',e.duration_seconds!=null?e.duration_seconds+'s':null],['Status',e.status?.replaceAll('_',' ')],['Slow',e.slow_pct!=null?pct(e.slow_pct):null],['Penetration',e.penetration_pct!=null?e.penetration_pct+'%':null],['Knockback',e.knockback_distance!=null?fmt(Math.min(e.max_knockback_distance??Infinity,e.knockback_distance*(1+(b.skill_knockback||0)/100))):null],['Max targets',e.max_targets],['Bleed',e.bleed_damage_pct!=null?pct(e.bleed_damage_pct)+' over '+e.bleed_seconds+'s':null],['Sustain',e.damage!=null&&skillSustain?pct(skillSustain):null]];
+ const sustain=monsterSustainRate(m,rank==='blighted',atk.damage_type),skillSustain=monsterSustainRate(m,rank==='blighted',e.damage_type||atk.damage_type),attackRows=[['Damage',atk.projectile_shape==='mud_scatter'?fmt(damage)+' total · '+atk.shots+' stones':atk.shots>1?atk.shots+' × '+fmt(damage/atk.shots):fmt(damage)],['Damage type',kind(atk.damage_type)],['Targets',targets(atk.target_layers)],['Range',atk.range],['Attack speed',abilityValue(1/monsterAttackInterval(m,speed))+'/s'],['Interval',abilityValue(monsterAttackInterval(m,speed))+'s'],['Sustain',sustain?pct(sustain):null]];
+ const skillRows=[['Activation','Automatic'],['Cooldown',abilityValue(monsterSkillCooldown(m,b))+'s'],['Damage type',e.damage!=null||e.damage_multiplier!=null?kind(e.damage_type||atk.damage_type):null],['Targets',e.type==='shield_self'?'Self':e.type==='heal_ally'?(e.radius?'Allies in area · ground & air':'Lowest HP ally'):targets(e.target_layers||atk.target_layers)],['Range',e.type==='shield_self'?null:fmt(range)],['Area radius',radius],['Damage',e.damage!=null?(e.shots?e.shots+' × ':'')+fmt(e.damage*power):e.damage_multiplier!=null?fmt(atk.base_damage*e.damage_multiplier*power):null],['Shield HP',e.type==='shield_self'?fmt(e.amount*power):null],['Healing',e.type==='heal_ally'?fmt(e.amount*power)+(e.duration_seconds?' over '+e.duration_seconds+'s per ally':''):null],['Duration',e.duration_seconds!=null?e.duration_seconds+'s':null],['Status',e.status?.replaceAll('_',' ')],['Slow',e.slow_pct!=null?pct(e.slow_pct):null],['Penetration',e.penetration_pct!=null?e.penetration_pct+'%':null],['Knockback',e.knockback_distance!=null?fmt(Math.min(e.max_knockback_distance??Infinity,e.knockback_distance*(1+(b.skill_knockback||0)/100))):null],['Max targets',e.max_targets],['Bleed',e.bleed_damage_pct!=null?pct(e.bleed_damage_pct)+' over '+e.bleed_seconds+'s':null],['Sustain',e.damage!=null&&skillSustain?pct(skillSustain):null]];
  const atkA=[kind(atk.damage_type)+' attack power','Attack speed','Attack range','Stage progression / form'];if(sustain)atkA.push(atk.damage_type==='physical'?'Lifesteal':'Spellvamp');if(m.trait?.type==='defense_ignore_fraction')atkA.push('Penetration');
  const skillA=['Skill power','Cooldown reduction','Stage progression / form'];if(e.radius!=null)skillA.push('Area modifier');if(e.range!=null)skillA.push('Skill range modifier');if(skillSustain&&e.damage!=null)skillA.push((e.damage_type||atk.damage_type)==='physical'?'Lifesteal':'Spellvamp');
  return {attackRows,skillRows,atkA,skillA};
@@ -1836,6 +1836,7 @@ function monsterInnateInfo(data){
  if(t==='double_charge'||t==='burn_on_area_hit')a.push('Skill power / form');
  if(['overcharge','stagger_on_hit','paralysis_on_hit','slow_on_hit'].includes(t))a.push('Normal attack frequency (trigger frequency only)');
  if(['lifesteal','blood_hunger'].includes(t))a.push('Actual HP damage dealt');
+ if(t==='healing_droplet'){a.push('Target maximum HP');add('Target','Lowest HP %, nearest on tie · excludes self');add('Range',data.range);add('Targets','Ground & air');}
  if(data?.threshold!=null)add('HP threshold',Math.round(data.threshold*100)+'%');
  if(data?.chance!=null)add('Trigger chance',Math.round(data.chance*100)+'%');
  if(data?.cooldown_seconds!=null)add('Internal cooldown',data.cooldown_seconds+'s');
@@ -2382,6 +2383,31 @@ function activateShield(u){
  u.atk=Math.max(u.atk,.4);u.skill=u.skillCD??u.m.skill.cooldown_seconds;
  soundEffect('shield');
 }
+function lowestHealingAlly(u,range,includeSelf){
+ let best=null,ratio=1,dist=Infinity;
+ for(const v of state.units){if(v.side!==u.side||v.hp<=0||v.hp>=v.maxhp||(!includeSelf&&v===u))continue;const d=unitDistance(u,v),r=v.hp/v.maxhp;if(d<=range&&(r<ratio||(r===ratio&&d<dist))){best=v;ratio=r;dist=d;}}
+ return best;
+}
+function activateHealingDroplet(u){
+ const p=u.m.passive;if(p?.type!=='healing_droplet'||state.time<(u.healingDropletReadyAt||0))return;
+ const v=lowestHealingAlly(u,p.range,false);if(!v)return;
+ u.healingDropletReadyAt=state.time+p.cooldown_seconds;
+ const x=u.x+Math.sign(v.x-u.x)*30*u.visualScale,y=u.y-(u.m.ai.flight_height||0)-30*u.visualScale,tx=v.x,ty=v.y-(v.m.ai.flight_height||0)-30*v.visualScale;
+ towerProjectiles.push({type:'monster_heal',shape:'healing_droplet',source:u,victim:v,x,y,tx,ty,age:0,duration:Math.max(.18,Math.hypot(tx-x,ty-y)/380),amount:v.maxhp*p.heal_pct,range:18});
+}
+function stepHealingSprings(){
+ const pools=state.healingSprings;if(!pools?.length)return;
+ const now=state.time;
+ for(const v of state.units){if(v.hp<=0||v.hp>=v.maxhp||now+1e-6<(v.springHealAt||0))continue;
+  let amount=0,due=false;for(const p of pools){if(p.side===v.side&&now+1e-6>=p.start+1&&now<=p.expires+.1&&unitDistance(v,p)<=p.radius){amount=Math.max(amount,p.amount);if(now+1e-6>=p.nextTick)due=true;}}
+  if(due&&amount>0){healMonsterAmount(v,amount);v.springHealAt=now+.94;}
+ }
+ for(const p of pools)if(now+1e-6>=p.nextTick)p.nextTick+=1;
+ state.healingSprings=pools.filter(p=>now<p.expires+.1);
+}
+function drawHealingSprings(){
+ for(const p of state.healingSprings||[]){const t=state.time-p.start,fade=Math.min(1,Math.max(0,(p.expires-state.time)*3));ctx.save();ctx.strokeStyle='#a9fff0';ctx.lineWidth=1.35;for(let i=0;i<3;i++){const k=1-i*.10-.025*Math.sin(t*2+i);ctx.globalAlpha=fade*(.65-i*.13);ctx.beginPath();ctx.ellipse(p.x,p.y,p.radius*k,p.radius*k/1.45,0,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+}
 function activateAllyHeal(u){
  const effect=u.m.skill?.effect;if(effect?.type!=='heal_ally')return false;
  const range=Math.min(effect.max_range??Infinity,effect.range*(u.skillRange||1));
@@ -2391,27 +2417,32 @@ function activateAllyHeal(u){
  u.skill=u.skillCD??u.m.skill.cooldown_seconds;u.atk=Math.max(u.atk,duration);
  u.anim={type:'skill',duration,remaining:duration};u.healCast=duration;u.walking=false;u.motion=0;
  if(ally!==u)u.facing=ally.x>=u.x?1:-1;
+ if(effect.radius&&effect.duration_seconds){const start=state.time;
+  (state.healingSprings||=[]).push({x:ally.x,y:ally.y,side:u.side,radius:effect.radius*(u.skillArea||1),amount:effect.amount*u.skillScale*(u.mood?.skill_power||1)/effect.duration_seconds,start,nextTick:start+1,expires:start+effect.duration_seconds});return true;}
  towerProjectiles.push({type:'monster_heal',shape:effect.visual,source:u,victim:ally,x:u.x,y:u.y-(u.m.ai.flight_height||0),tx:ally.x,ty:ally.y-(ally.m.ai.flight_height||0),age:0,duration,amount:effect.amount*u.skillScale*(u.mood?.skill_power||1),range:36*ally.visualScale});
  return true;
 }
 function resolveMonsterHeal(p,impacts){
  const v=p.victim;if(v?.hp<=0||!v||p.source.hp<=0||v.side!==p.source.side)return;
+ healMonsterAmount(v,p.amount);if(p.shape==='healing_spring'||p.shape==='healing_droplet')impacts.push({type:'monster_area_impact',shape:'healing_ripple',x:v.x,y:v.y-(v.m.ai.flight_height||0),range:p.range,age:0,duration:.45});
+}
+function healMonsterAmount(v,amount){
  const bonus=state.units.reduce((max,a)=>{
   const passive=a.m.passive;
   return a.side===v.side&&a.hp>0&&passive?.type==='healing_received_ally_bonus'&&unitDistance(a,v)<=passive.radius?Math.max(max,Math.max(0,Number(passive.value)||0)):max;
  },0);
- const actual=Math.min(v.maxhp-v.hp,Math.max(0,p.amount*(1+bonus)*healingMultiplier(v)));
+ const actual=Math.min(v.maxhp-v.hp,Math.max(0,amount*(1+bonus)*healingMultiplier(v)));
  if(actual<=0)return;
  v.hp+=actual;
  for(const f of state.damageNumbers)if(f.id===v.uid)f.target+=19;
  state.damageNumbers.push({id:v.uid,x:v.x,y:v.y-(v.m.ai.flight_height||0)-90*v.visualScale,value:'+'+Math.max(1,Math.round(actual))+' HP',color:'#91f9b2',critical:false,age:0,lift:0,target:0});
- if(p.shape==='healing_spring')impacts.push({type:'monster_area_impact',shape:'healing_ripple',x:v.x,y:v.y-(v.m.ai.flight_height||0),range:p.range,age:0,duration:.85});
+
 }
 function beginMonsterProjectiles(u,target,effect=null){
  const skill=!!effect,attack=u.m.attack,config=effect||attack;
  const count=Math.max(1,Math.floor(config.shots||1));
  const animDuration=Math.max(.1,(u.m.animation[skill?'skill':'attack']?.duration_ms||(skill?480:320))/1000);
- const interval=skill?Math.max(.05,config.shot_interval_seconds||animDuration):count>1?Math.max(.05,config.shot_interval_seconds||animDuration/count):animDuration;
+ const interval=config.projectile_shape==='mud_scatter'?0:skill?Math.max(.05,config.shot_interval_seconds||animDuration):count>1?Math.max(.05,config.shot_interval_seconds||animDuration/count):animDuration;
  const firstShot=!skill&&count>1?animDuration*.5:interval*.5;
  const duration=skill?interval*count:Math.max(animDuration,firstShot+(count-1)*interval+.05);
  u.projectileAction={target,tower:!target&&u.side<0,skill,config,count,interval,firstShot,duration,elapsed:0,launched:0};
@@ -2444,14 +2475,16 @@ function advanceMonsterProjectiles(u,dt){
   const curve=curveLimit?(Math.random()<.5?-1:1)*curveLimit*(.45+Math.random()*.55):0,wobble=wobbleLimit?wobbleLimit*(.5+Math.random()*.5):0,flightPhase=config.projectile_shape==='bat'?Math.random()*Math.PI*2:0;
   const speed=(config.projectile_speed||attack.projectile_speed||480)*(variance?1+(Math.random()*2-1)*variance:1),distance=Math.hypot(tx-x,ty-y);
   const flightDuration=Math.max(.06,Number(config.projectile_min_flight_seconds)||0,Math.hypot(distance,2*Math.abs(curve))/speed);
-  towerProjectiles.push({type:'monster_projectile',image:config.projectile||u.m.art.projectile,shape:config.projectile_shape,rect:config.projectile_rect||u.m.art.projectile_rect,x,y,tx,ty,age:0,duration:flightDuration,curve,wobble,flightPhase,victim:v?.hp>0?v:null,tower:a.tower,frontAddon:front?frenzyAddon():null,source:u,side:u.side,damage,damageType:config.damage_type||attack.damage_type,element:config.element||attack.element||u.m.element,basic:!a.skill,penetration,length:(config.projectile_length||36)*u.visualScale,config,impactRadius:a.skill&&config.type==='area_magic'?config.radius*(u.skillArea||1):0,impactHeight:aim?.m.ai.flight_height||0,impactGround:aim?.y??towerLayout.ground,targetLayers:config.target_layers||attack.target_layers||['ground']});
-  a.launched++;soundEffect('attack');
+  const scatter=config.projectile_shape==='mud_scatter'&&!a.skill,angle=Math.atan2(ty-y,tx-x)+(scatter?(a.launched/(Math.max(2,a.count)-1)-.5)*(config.scatter_degrees||24)*Math.PI/180:0),length=scatter&&!a.tower?Math.max(distance,reach):distance,endX=scatter?x+Math.cos(angle)*length:tx,endY=scatter?y+Math.sin(angle)*length:ty;
+  towerProjectiles.push({type:'monster_projectile',scatter,image:config.projectile||u.m.art.projectile,shape:config.projectile_shape,rect:config.projectile_rect||u.m.art.projectile_rect,x,y,tx:endX,ty:endY,age:0,duration:scatter?Math.max(.06,length/speed):flightDuration,curve,wobble,flightPhase,victim:v?.hp>0?v:null,tower:a.tower,frontAddon:front?frenzyAddon():null,source:u,side:u.side,damage,damageType:config.damage_type||attack.damage_type,element:config.element||attack.element||u.m.element,basic:!a.skill,penetration,length:(config.projectile_length||36)*u.visualScale,config,impactRadius:a.skill&&config.type==='area_magic'?config.radius*(u.skillArea||1):0,impactHeight:aim?.m.ai.flight_height||0,impactGround:aim?.y??towerLayout.ground,targetLayers:config.target_layers||attack.target_layers||['ground']});
+  a.launched++;if(!scatter||a.launched===1)soundEffect('attack');
  }
  if(a.elapsed>=a.duration){u.projectileAction=null;u.anim=null;return true;}
  const phase=a.skill?a.elapsed%a.interval:a.elapsed,animDuration=a.skill?a.interval:a.duration;u.anim={type:a.skill?'skill':'attack',duration:animDuration,remaining:animDuration-phase};
  return true;
 }
 function resolveMonsterProjectile(p,impacts){
+ if(p.scatter&&!p.tower)return;
  if(p.castleArrow){resolveFrenzyExtra(p,impacts);return;}
  const v=p.victim,live=v?.hp>0&&v.side!==p.side,config=p.config||{},passive=p.source?.m.passive,env=window.MonstersClashEnvironment;
  if(p.tower&&state.allyBase>0&&(!p.frontAddon||p.frontAddon===frenzyAddon())){const before=state.allyBase;hitTower(p.side,p.damage,p.damageType,p.element,false,p.source,p.basic,p.penetration);if(state.allyBase<before&&state.characterEnvironment){state.characterEnvironment.hp=state.allyBase;applySpitStatus(state.characterEnvironment,p);}}
@@ -2462,6 +2495,13 @@ function resolveMonsterProjectile(p,impacts){
   impacts.push({type:'monster_area_impact',image:config.impact_art,shape:config.impact_shape,rect:config.impact_rect,x:ix,y:config.impact_shape==='shadow_burst'?(live?v.y-height-34*v.visualScale:p.ty):ground-height,range:p.impactRadius,age:0,duration:.65});soundEffect('impact');
  }else if(!p.tower&&live&&reachMultiplier(v,p.targetLayers)>0){const actual=dmg(v,p.damage*reachMultiplier(v,p.targetLayers),p.damageType,p.penetration,true,p.basic,p.element,false,p.source);if(v.hp>0&&actual>0){const slow=p.basic&&passive?.type==='slow_on_hit'?passive:!p.basic&&config.slow_pct>0?config:null;if(slow&&!unstableElement(p.element||p.source?.m?.element))env?.applyCombatSlow(v,slow.slow_pct,slow.duration_seconds);applySpitStatus(v,p);}if(p.shape==='bat')impacts.push({type:'monster_area_impact',shape:'shadow_burst',x:v.x,y:v.y-(v.m.ai.flight_height||0)-34*v.visualScale,range:15,age:0,duration:.26});}
  if(config.impact_shape==='mud_splash'&&(live||p.tower))impacts.push({type:'monster_area_impact',shape:'mud_splash',x:live?v.x:p.tx,y:live?v.y-(v.m.ai.flight_height||0)-34*v.visualScale:p.ty,range:p.length*.7,age:0,duration:.36});
+}
+function advanceMudScatter(p,dt,impacts){
+ const a=Math.max(0,(p.age-dt)/p.duration),b=Math.min(1,p.age/p.duration),dx=p.tx-p.x,dy=p.ty-p.y,x=p.x+dx*a,y=p.y+dy*a,ex=p.x+dx*b,ey=p.y+dy*b,vx=ex-x,vy=ey-y,len=vx*vx+vy*vy;let hit=null,best=Infinity;
+ for(const v of state.units){if(v.hp<=0||v.side===p.side||!reachMultiplier(v,p.targetLayers))continue;const cx=v.x,cy=v.y-(v.m.ai.flight_height||0)-34*v.visualScale,q=Math.max(0,Math.min(1,len?((cx-x)*vx+(cy-y)*vy)/len:0));if(Math.hypot(cx-x-q*vx,cy-y-q*vy)<=Math.max(10,20*v.visualScale)&&q<best){hit=v;best=q;}}
+ if(!hit)return false;
+ dmg(hit,p.damage*reachMultiplier(hit,p.targetLayers),p.damageType,p.penetration,true,p.basic,p.element,false,p.source);
+ impacts.push({type:'monster_area_impact',shape:'mud_splash',x:x+vx*best,y:y+vy*best,range:10,age:0,duration:.25});return true;
 }
 function unitDistance(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.45)}
 // Tower collision is separate from the visual center of the castle.
@@ -2948,6 +2988,7 @@ function step(dt){
   if(window.MonstersClashEnvironment&&!window.MonstersClashEnvironment.canAct(u)){u.walking=false;u.motion=0;u.anim=null;u.charge=null;u.projectileAction=null;continue;}
   const rooted=u.environmentStatus?.rootTime>0;
   if(u.charge&&(rooted||(u.side>0&&u.charge.target&&u.charge.target.hp<=0&&u.charge.phase!=='recover'))){u.charge=null;if(u.anim?.type==='skill')u.anim=null;}
+  activateHealingDroplet(u);
   if(u.charge&&performCharge(u,dt))continue;
   if(u.projectileAction&&advanceMonsterProjectiles(u,dt))continue;
   if(u.healCast>0){u.healCast=Math.max(0,u.healCast-dt);u.walking=false;u.motion=0;continue;}
@@ -3065,8 +3106,8 @@ function step(dt){
   else u.walkDistance=(u.walkDistance||0)+Math.max(0,forward);
  }
  chargeEffects=chargeEffects.filter(p=>(p.life-=dt)>0);
- stepTowerDefense(dt);
- const impacts=[];towerProjectiles=towerProjectiles.filter(p=>{p.age+=dt;if(p.royal&&p.pierce){for(const h of p.pierce){if(!h.hit&&p.age>=h.at){h.hit=true;if(h.victim.hp>0)dmg(h.victim,h.damage,'physical',p.penetration);}}}if(p.age<p.duration)return true;if(p.royal&&p.victim?.hp>0)dmg(p.victim,p.damage,p.damageType,p.penetration,true,p.basic,'',p.critical);if(p.type==='monster_projectile'){resolveMonsterProjectile(p,impacts);return false;}if(p.type==='monster_heal'){resolveMonsterHeal(p,impacts);return false;}if(p.type==='rock'){const v=p.victim,ix=v?.hp>0?v.x:p.tx,iy=v?.hp>0?v.y-(v.m.ai.flight_height||0)-32:p.ty;if(p.impactRadius){for(const u of state.units){if(u.side<0&&u.hp>0&&Math.hypot(u.x-ix,u.y-(u.m.ai.flight_height||0)-32-iy)<=p.impactRadius)dmg(u,p.damage,p.damageType,p.penetration);}impacts.push({type:'companion_impact',x:ix,y:iy,range:p.impactRadius,age:0,duration:.35});}else if(v?.hp>0)dmg(v,p.damage,p.damageType,p.penetration);soundEffect('impact');}return false;});towerProjectiles.push(...impacts);
+ stepHealingSprings();stepTowerDefense(dt);
+ const impacts=[];towerProjectiles=towerProjectiles.filter(p=>{p.age+=dt;if(p.scatter&&advanceMudScatter(p,dt,impacts))return false;if(p.royal&&p.pierce){for(const h of p.pierce){if(!h.hit&&p.age>=h.at){h.hit=true;if(h.victim.hp>0)dmg(h.victim,h.damage,'physical',p.penetration);}}}if(p.age<p.duration)return true;if(p.royal&&p.victim?.hp>0)dmg(p.victim,p.damage,p.damageType,p.penetration,true,p.basic,'',p.critical);if(p.type==='monster_projectile'){resolveMonsterProjectile(p,impacts);return false;}if(p.type==='monster_heal'){resolveMonsterHeal(p,impacts);return false;}if(p.type==='rock'){const v=p.victim,ix=v?.hp>0?v.x:p.tx,iy=v?.hp>0?v.y-(v.m.ai.flight_height||0)-32:p.ty;if(p.impactRadius){for(const u of state.units){if(u.side<0&&u.hp>0&&Math.hypot(u.x-ix,u.y-(u.m.ai.flight_height||0)-32-iy)<=p.impactRadius)dmg(u,p.damage,p.damageType,p.penetration);}impacts.push({type:'companion_impact',x:ix,y:iy,range:p.impactRadius,age:0,duration:.35});}else if(v?.hp>0)dmg(v,p.damage,p.damageType,p.penetration);soundEffect('impact');}return false;});towerProjectiles.push(...impacts);
  // Trigger death effects once and queue rebirth before rewards; resolve chain explosions before cleanup.
  let death;while((death=state.units.find(u=>u.hp<=0&&!u.deathProcessed))){death.deathProcessed=true;const t=death.m.trait;
   if(t?.type==='death_burst'){const radius=t.radius;for(const v of state.units){if(v.side===death.side||v.hp<=0||unitDistance(death,v)>radius+v.radius)continue;const reach=reachMultiplier(v,t.target_layers);if(!reach)continue;const hit=dmg(v,death.m.attack.base_damage*death.damageScale*t.damage_multiplier*reach,'magical',0,true,false,'fire',false,death);if(hit>0&&v.hp>0&&!unstableElement('fire'))window.MonstersClashEnvironment?.applyCombatBurn(v,t.burn_dps*death.damageScale,t.burn_seconds,death);}towerProjectiles.push({type:'monster_area_impact',shape:'death_burst',x:death.x,y:death.y-20,range:radius,age:0,duration:.65});}
@@ -3328,7 +3369,8 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
    for(let i=0;i<8;i++){const a=i*2.39996,x=Math.cos(a)*r*.7,y=Math.sin(a)*r*.25-progress*r*1.5;ctx.fillStyle=i%2?'#abffe0':'#43c9d3';ctx.beginPath();ctx.ellipse(x,y,2.4,4.4,0,0,Math.PI*2);ctx.fill();}
   }ctx.restore();continue;}
   if(p.type==='monster_heal'){
-   if(p.shape==='healing_spring'){
+   if(p.shape==='healing_droplet'){const v=p.victim,tx=v.hp>0?v.x:p.tx,ty=v.hp>0?v.y-(v.m.ai.flight_height||0)-30*v.visualScale:p.ty,x=p.x+(tx-p.x)*progress,y=p.y+(ty-p.y)*progress-Math.sin(Math.PI*progress)*22;ctx.translate(x,y);ctx.fillStyle='#49ccd9';ctx.strokeStyle='#c4ffed';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-10);ctx.bezierCurveTo(9,0,8,8,0,8);ctx.bezierCurveTo(-8,8,-9,0,0,-10);ctx.fill();ctx.stroke();ctx.fillStyle='#e9ffff';ctx.beginPath();ctx.ellipse(-2,-1,2,3,0,0,Math.PI*2);ctx.fill();}
+   else if(p.shape==='healing_spring'){
     const v=p.victim,tx=v.hp>0?v.x:p.tx,ty=v.hp>0?v.y-(v.m.ai.flight_height||0):p.ty,r=p.range;
     const sx=p.x,sy=p.y,fade=Math.sin(Math.PI*progress);
     ctx.globalAlpha=.65+.35*fade;ctx.strokeStyle='#a6ffdf';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(sx,sy,r*(.35+.55*progress),r*(.15+.22*progress),0,0,Math.PI*2);ctx.stroke();
@@ -3393,7 +3435,7 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
  }else if(['lightning','chain_lightning'].includes(p.type)){ctx.globalAlpha=1-progress;const chain=p.type==='chain_lightning';ctx.strokeStyle=chain?'#aa8aff':'#62c9ff';ctx.shadowColor=chain?'#9164ff':'#4c8aff';ctx.shadowBlur=chain?16:12;ctx.lineWidth=chain?7:4;ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<8;i++){const q=i/8;ctx.lineTo(p.x+(p.tx-p.x)*q,p.y+(p.ty-p.y)*q+Math.sin(i*8+p.age*70)*10*Math.sin(q*Math.PI));}ctx.lineTo(p.tx,p.ty);ctx.stroke();ctx.strokeStyle=chain?'#f2ecff':'#e7faff';ctx.lineWidth=chain?2:1;ctx.stroke();}else if(p.type==='shadow_dodge'){ctx.translate(p.tx??p.x,p.ty??p.y);ctx.globalAlpha=(1-progress)*.6;ctx.strokeStyle='#bbc1f7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,12+progress*15,20+progress*7,0,0,Math.PI*2);ctx.stroke();}else if(p.type==='rock'){const tx=p.victim?.hp>0?p.victim.x:p.tx,ty=p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-32:p.ty;ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress-Math.sin(progress*Math.PI)*((p.arcHeight??35)+(p.spread||0)));ctx.rotate(progress*5+(p.spinOffset||0));if(readyImage(droneArrowImage)&&equipmentConfig.drone_projectile_frames){const frames=equipmentConfig.drone_projectile_frames.flight;spriteFrame(droneArrowImage,frames[Math.floor(progress*8)%frames.length],-18,-18,36,36,equipmentConfig.drone_projectile_columns,equipmentConfig.drone_projectile_rows);ctx.restore();continue;}ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-3,-6);ctx.lineTo(4,-5);ctx.lineTo(7,1);ctx.lineTo(2,6);ctx.lineTo(-5,4);ctx.closePath();ctx.fillStyle='#95816d';ctx.fill();ctx.strokeStyle='#504438';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(-3,-6);ctx.lineTo(4,-5);ctx.lineTo(0,0);ctx.closePath();ctx.fillStyle='#c4ad91';ctx.fill();}else if(p.type==='laser'){const x=p.x+(p.tx-p.x)*progress,y=p.y+(p.ty-p.y)*progress;ctx.translate(x,y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.strokeStyle='#6be9ff';ctx.shadowColor='#34c9ff';ctx.shadowBlur=7;const length=p.length||14;ctx.lineWidth=p.drone?2:3;ctx.beginPath();ctx.moveTo(-length*.64,0);ctx.lineTo(length*.36,0);ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.5,0);ctx.lineTo(length*.36,0);ctx.stroke();
   }else if(p.type==='castle_flame'){const length=Math.max(1,(p.tx-p.x)*Math.min(1,progress*3));ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.ty-p.y,p.tx-p.x));ctx.globalAlpha=1-progress*.65;const g=ctx.createLinearGradient(0,0,length,0);g.addColorStop(0,'#fff6bb');g.addColorStop(.35,'#ffb23c');g.addColorStop(1,'#ed4b1600');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(length*.5,-30,length,-14);ctx.lineTo(length,20);ctx.quadraticCurveTo(length*.5,22,0,4);ctx.closePath();ctx.fill();
   }else if(p.type==='monster_projectile'){
-   const tx=p.tower?(frenzyMode()?p.tx:towerLayout.x):(p.victim?.hp>0?p.victim.x:p.tx),ty=p.tower?(frenzyMode()?p.ty:towerLayout.ground-towerLayout.height*.42):(p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-34*p.victim.visualScale:p.ty);
+   const tx=p.scatter?p.tx:p.tower?(frenzyMode()?p.tx:towerLayout.x):(p.victim?.hp>0?p.victim.x:p.tx),ty=p.scatter?p.ty:p.tower?(frenzyMode()?p.ty:towerLayout.ground-towerLayout.height*.42):(p.victim?.hp>0?p.victim.y-(p.victim.m.ai.flight_height||0)-34*p.victim.visualScale:p.ty);
    const img=images[p.image],w=p.length;
    if(p.shape==='bat'){
     const big=!p.basic,dx=tx-p.x,dy=ty-p.y,distance=Math.max(1,Math.hypot(dx,dy)),nx=-dy/distance,ny=dx/distance;
@@ -3426,7 +3468,9 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
     // Glowing eyes and tiny fangs distinguish the spectral vampire bat from a plain icon.
     ctx.fillStyle='#ff4665';for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(.205,side*.043,.026,.014,side*.26,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd5d6';ctx.beginPath();ctx.arc(.218,side*.043,.009,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff4665';}
     if(big){ctx.fillStyle='#e8bac6';for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(.27,side*.046);ctx.lineTo(.315,side*.033);ctx.lineTo(.26,side*.02);ctx.closePath();ctx.fill();}}
-   }else if(p.shape==='slime_glob'){ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));const color=p.source?.m.art.primary_color||'#88b86c';ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,w*.39,w*.26,.18,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.56;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-w*.1,-w*.09,w*.17,w*.06,0,0,Math.PI*2);ctx.fill();}else if(p.shape==='mud'){
+   }else if(p.shape==='slime_glob'){ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));const color=p.source?.m.art.primary_color||'#88b86c';ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,w*.39,w*.26,.18,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.56;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-w*.1,-w*.09,w*.17,w*.06,0,0,Math.PI*2);ctx.fill();}else if(p.shape==='mud_scatter'){
+    ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));ctx.fillStyle='#806242';ctx.strokeStyle='#4e3827';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-w*.46,0);ctx.lineTo(-w*.17,-w*.36);ctx.lineTo(w*.36,-w*.25);ctx.lineTo(w*.48,w*.12);ctx.lineTo(w*.05,w*.36);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#c2a77a';ctx.beginPath();ctx.ellipse(-w*.06,-w*.13,w*.19,w*.09,0,0,Math.PI*2);ctx.fill();
+   }else if(p.shape==='mud'){
     ctx.translate(p.x+(tx-p.x)*progress,p.y+(ty-p.y)*progress);ctx.rotate(Math.atan2(ty-p.y,tx-p.x));ctx.scale(w,w);
     for(let i=0;i<5;i++){ctx.globalAlpha=.7-i*.1;ctx.fillStyle=i%2?'#91a17c':'#9b734b';ctx.beginPath();ctx.ellipse(-.25-i*.13,Math.sin(i*2.4)*.12,.085-i*.009,.06-i*.006,0,0,Math.PI*2);ctx.fill();}
     ctx.globalAlpha=1;const mud=ctx.createLinearGradient(-.1,-.29,.12,.25);mud.addColorStop(0,'#c2ac79');mud.addColorStop(.4,'#967047');mud.addColorStop(1,'#503722');ctx.fillStyle=mud;ctx.strokeStyle='#493623';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(-.37,-.02);ctx.bezierCurveTo(-.21,-.12,-.29,-.29,-.02,-.25);ctx.bezierCurveTo(.14,-.32,.37,-.13,.38,.04);ctx.bezierCurveTo(.42,.23,.16,.3,-.07,.22);ctx.bezierCurveTo(-.23,.25,-.25,.09,-.37,-.02);ctx.closePath();ctx.fill();ctx.stroke();
@@ -3532,6 +3576,7 @@ function draw(){
  // Emissive lava and smoke retain their existing independent animation.
  if(readyImage(backdrop)&&!frenzyMode()){for(let tile=Math.floor(cameraX/W);tile<=Math.floor((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}window.MonstersClashEnvironment?.renderLava(ctx,backdrop,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderSmoke(ctx,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderWater(ctx,0,-viewOffsetY,W,viewHeight);window.MonstersClashEnvironment?.renderNightLights(ctx,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
  window.MonstersClashEnvironment?.render(ctx,'background',-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);
+ drawHealingSprings();
  // Procedural liquid exit: all energy is drawn in Canvas, with no portal artwork.
  if(state.portalUnlocked&&!state.ended){
  ctx.save();ctx.translate(towerLayout.x,towerLayout.ground);ctx.scale(actorRatio,1);
@@ -4064,23 +4109,26 @@ function lobbyUse(b,u,target,e,skill){
  u.face=target.x>=u.x?1:-1;u.pose=skill?'skill':'attack';u.poseAt=time;u.busy=time+(skill?.65:.43);
  const damage=e.damage??(atk.base_damage*(e.damage_multiplier||1)),color=lobbyColors[e.element||atk.element]||'#e7f4ff';
  if(kind==='shield_self'){u.shield=e.amount;u.shieldUntil=time+(e.duration_seconds||3);lobbyEffect(b,u.x,u.y-u.air-u.size*.30,'#a5ed86',u.size*.45,'ring');return;}
- if(kind==='heal_ally'){target.hp=Math.min(target.maxHp,target.hp+e.amount);lobbyEffect(b,target.x,target.y-target.air-target.size*.25,'#8df7ad',target.size*.55,'ring');return;}
+ if(kind==='heal_ally'){if(e.radius){(b.springs||=[]).push({x:target.x,y:target.y,side:u.side,radius:e.radius,amount:e.amount/e.duration_seconds,next:time+1,end:time+e.duration_seconds});}else{target.hp=Math.min(target.maxHp,target.hp+e.amount);lobbyEffect(b,target.x,target.y-target.air-target.size*.25,'#8df7ad',target.size*.55,'ring');}return;}
  if(kind==='area_hit'){for(const v of b.units)if(v.side!==u.side&&v.hp>0&&lobbyCanHit(u,v,e.target_layers)&&lobbyDistance(u,v)<=e.radius+v.r)lobbyDamage(b,u,v,damage,e);lobbyEffect(b,u.x,u.y,'#e8d3aa',e.radius,'ring');return;}
  if(kind==='chain_hit'||e.visual==='lightning'){
   let v=target,from=u;const hit=new Set();for(let i=0;v&&i<(e.max_targets||1);i++){hit.add(v);lobbyEffect(b,from.x,from.y-from.air-from.size*.35,'#8bc9ff',18,'line',v.x,v.y-v.air-v.size*.35);lobbyDamage(b,u,v,damage*Math.pow(e.falloff||1,i),e);from=v;v=b.units.filter(o=>o.side!==u.side&&o.hp>0&&!hit.has(o)&&lobbyDistance(from,o)<=(e.jump_range||0)).sort((a,c)=>lobbyDistance(from,a)-lobbyDistance(from,c))[0];}return;
  }
  if(kind==='dash_hit'){u.x+=u.face*Math.min(e.distance||65,Math.max(0,Math.abs(target.x-u.x)-u.r-target.r));lobbyDamage(b,u,target,damage,e);return;}
  if(kind==='projectile'||kind==='projectile_burst'||kind==='area_magic'||kind==='ranged'){
-  const shots=e.shots||1;for(let i=0;i<shots;i++)lobbyShoot(b,u,target,e,damage,i*(e.shot_interval_seconds||.16));return;
+  const shots=e.shots||1;for(let i=0;i<shots;i++)lobbyShoot(b,u,target,e,e.projectile_shape==='mud_scatter'?damage/shots:damage,e.projectile_shape==='mud_scatter'?i*.015:i*(e.shot_interval_seconds||.16));return;
  }
  lobbyDamage(b,u,target,damage,e);
 }
 function stepLobbyBattle(b,dt){
  b.time+=dt;const t=b.time,alive=b.units.filter(u=>u.hp>0);
+ if(b.springs?.length){for(const v of alive){let heal=0;for(const p of b.springs)if(p.side===v.side&&t>=p.next&&t<=p.end+.1&&lobbyDistance(v,p)<=p.radius)heal=Math.max(heal,p.amount);if(heal&&t>=(v.springAt||0)){v.hp=Math.min(v.maxHp,v.hp+heal);v.springAt=t+.94;}}for(const p of b.springs)if(t>=p.next)p.next+=1;b.springs=b.springs.filter(p=>t<p.end+.1);}
  if(!alive.some(u=>u.side===1)||!alive.some(u=>u.side===-1)||t>55){if(!b.over)b.over=t;if(t-b.over>2)return false;}
  for(const u of alive){
   if(u.hp<=0)continue;if(t>=u.shieldUntil)u.shield=0;
-  if(t<u.busy||t<u.stunUntil)continue;
+  if(t<u.stunUntil)continue;
+  const passive=u.m.passive;if(passive?.type==='healing_droplet'&&t>=(u.dropletAt||0)){const ally=alive.filter(v=>v!==u&&v.side===u.side&&v.hp>0&&v.hp<v.maxHp&&lobbyDistance(u,v)<=passive.range).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp||lobbyDistance(u,a)-lobbyDistance(u,c))[0];if(ally){u.dropletAt=t+passive.cooldown_seconds;lobbyShoot(b,u,ally,{type:'healing_droplet',projectile_length:14,projectile_speed:380,element:'water'},ally.maxHp*passive.heal_pct);}}
+  if(t<u.busy)continue;
   u.pose='idle';
   const a=u.m.attack,s=u.m.skill?.effect;
   const enemies=alive.filter(v=>v.side!==u.side&&v.hp>0).sort((p,q)=>lobbyDistance(u,p)-lobbyDistance(u,q));
@@ -4112,7 +4160,7 @@ function stepLobbyBattle(b,dt){
   if(!p.launched){if(p.u.hp<=0||p.target.hp<=0){p.done=true;continue;}p.launched=true;p.x=p.u.x;p.y=p.u.y-p.u.air-p.u.size*.35;}
   const tx=p.target.x,ty=p.target.y-p.target.air-p.target.size*.33,dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),step=(p.e.projectile_speed||350)*dt;
   if(d<=step+5){p.done=true;
-   if(p.e.type==='area_magic'){for(const v of b.units)if(v.side!==p.u.side&&v.hp>0&&lobbyCanHit(p.u,v,p.e.target_layers||p.u.m.attack.target_layers)&&lobbyDistance(v,p.target)<=(p.e.radius||60))lobbyDamage(b,p.u,v,p.damage,p.e);lobbyEffect(b,tx,ty,lobbyColors[p.e.element]||'#ffdca1',p.e.radius||60,'ring');}
+   if(p.e.type==='healing_droplet'){if(p.target.hp>0)p.target.hp=Math.min(p.target.maxHp,p.target.hp+p.damage);}else if(p.e.type==='area_magic'){for(const v of b.units)if(v.side!==p.u.side&&v.hp>0&&lobbyCanHit(p.u,v,p.e.target_layers||p.u.m.attack.target_layers)&&lobbyDistance(v,p.target)<=(p.e.radius||60))lobbyDamage(b,p.u,v,p.damage,p.e);lobbyEffect(b,tx,ty,lobbyColors[p.e.element]||'#ffdca1',p.e.radius||60,'ring');}
    else lobbyDamage(b,p.u,p.target,p.damage,p.e);
   }else{p.x+=dx/d*step;p.y+=dy/d*step;}
  }
@@ -4122,6 +4170,7 @@ function stepLobbyBattle(b,dt){
 function paintLobbyBattle(g,b){
  const t=b.time;
  g.clearRect(0,0,b.w,b.h);
+ for(const p of b.springs||[]){g.save();g.strokeStyle='#a9fff0';g.lineWidth=1.2;for(let i=0;i<3;i++){g.globalAlpha=.6-i*.14;g.beginPath();g.ellipse(p.x,p.y,p.radius*(1-i*.1),p.radius*.48*(1-i*.1),0,0,Math.PI*2);g.stroke();}g.restore();}
  const units=b.units.filter(u=>u.hp>0||t-u.deadAt<.85).sort((a,c)=>a.y-c.y);
  for(const u of units){g.fillStyle='#14271d44';g.beginPath();g.ellipse(u.x,u.y,u.size*.29,u.size*.078,0,0,Math.PI*2);g.fill();}
  for(const u of units){
