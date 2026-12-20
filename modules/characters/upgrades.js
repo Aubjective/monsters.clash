@@ -1,20 +1,20 @@
 /* Authoritative tower upgrade rules, shield lifecycle and shield rendering. */
 (function(global){
 'use strict';
-// One ordered stat catalogue is shared by profile, battle details, and BP upgrades.
+// Shared character-wide combat statistics; skill-specific mechanics are shown in skill information.
 const combatDefinitions=Object.freeze([
  ['character_hp','Maximum HP','maxHp'],['character_physical_attack','Physical ATK','physicalAttack'],['character_magical_attack','Magical ATK','magicalAttack'],
  ['character_def','Physical DEF','characterDef'],['character_res','Magical DEF','characterRes'],['character_speed','Attack speed','attackSpeed','rate'],
- ['character_range','Attack range','range'],['character_movement','Movement speed','moveSpeed','decimal'],
+ ['character_movement','Movement speed','moveSpeed','decimal'],
  ['character_penetration','Penetration','penetration','pct'],['character_cooldown','Cooldown reduction','cooldownReduction','pct'],
  ['character_critical_chance','Critical chance','criticalChancePct','pct'],['character_critical_damage','Critical damage','criticalDamagePct','pct'],
- ['character_lifesteal','Lifesteal','lifestealPct','pct'],['character_spell_vamp','Spell Vamp','spellVampPct','pct'],['character_projectiles','Projectiles per attack','projectileCount'],['character_stun','Stun duration','stunDuration','seconds']
+ ['character_lifesteal','Lifesteal','lifestealPct','pct'],['character_spell_vamp','Spell Vamp','spellVampPct','pct']
 ].map(([key,label,stat,format='integer'])=>Object.freeze({key,label,stat,format})));
 function formatCombatStat(def,stats){const v=stats?.[def.stat];if(v==null||!Number.isFinite(v))return 'N/A';if(def.format==='rate')return Number(v.toFixed(2))+'/s';if(def.format==='decimal')return String(Number(v.toFixed(2)));if(def.format==='pct')return Number(v.toFixed(2))+'%';if(def.format==='seconds')return Number(v.toFixed(2))+'s';return String(Math.round(v));}
 // Character cards use the same stat catalogue and show unallocated, unupgraded values.
 function baseCombatStats(tower){
  const a=tower.basic_attack||{},orb=tower.skill_progression?.twin_orbs,magic=['magic','magical'].includes(a.damage_type),critical=Number.isFinite(a.critical_chance);
- return {maxHp:tower.max_hp,physicalAttack:magic?null:a.damage,magicalAttack:orb?.damage??(magic?a.damage:null),characterDef:tower.def,characterRes:tower.res,attackSpeed:a.cooldown_seconds>0?1/a.cooldown_seconds:null,range:a.range,moveSpeed:tower.move_speed,penetration:0,cooldownReduction:(tower.skill_catalog||[]).some(s=>s.cast)||tower.skill_progression?.devour?0:null,criticalChancePct:critical?a.critical_chance*100:null,criticalDamagePct:critical?(a.critical_multiplier||1.5)*100:null,projectileCount:tower.upgrades?.character_projectiles?1:null,stunDuration:tower.upgrades?.character_stun?0:null};
+ return {maxHp:tower.max_hp,physicalAttack:magic?null:a.damage,magicalAttack:orb?.damage??(magic?a.damage:null),characterDef:tower.def,characterRes:tower.res,attackSpeed:a.cooldown_seconds>0?1/a.cooldown_seconds:null,range:a.range,moveSpeed:tower.move_speed,penetration:0,cooldownReduction:(tower.skill_catalog||[]).some(s=>s.cast)||tower.skill_progression?.devour?0:null,criticalChancePct:critical?a.critical_chance*100:null,criticalDamagePct:critical?(a.critical_multiplier||1.5)*100:null,lifestealPct:0,spellVampPct:0,projectileCount:tower.upgrades?.character_projectiles?1:null,stunDuration:tower.upgrades?.character_stun?0:null};
 }
 function selectEquipment(registry,profile,base){
  const pick=(group,key,def)=>{const list=registry[group];const entry=list.find(x=>x.available!==false&&x.id===profile[key]&&profile[group].includes(x.id))||list.find(x=>x.available!==false&&x.id===def);if(!entry)throw Error('No default '+key);profile[key]=entry.id;return entry;};
