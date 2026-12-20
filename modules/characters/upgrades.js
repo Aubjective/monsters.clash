@@ -155,7 +155,7 @@ function renderShield(ctx,s,level,cfg,x,y,front){
  }
  if(front&&s.broken>0){const q=1-s.broken/.65;ctx.save();ctx.globalAlpha=1-q;ctx.fillStyle=cfg.shield_render_mode==='healing_cross'?'#a6f8ba':'#a9eaff';for(let i=0;i<22;i++){const a=i*2.399963+s.hitAngle;const px=x+Math.cos(a)*(rx+45*q),py=y+Math.sin(a)*(orbitY*.7+45*q);ctx.save();ctx.translate(px,py);ctx.rotate(a+q*5);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,1);ctx.lineTo(-3,5);ctx.closePath();ctx.fill();ctx.restore();}ctx.restore();}
 }
-function renderHealth(ctx,x,y,hp,maxHp,shield,art,fillBounds){
+function renderHealth(ctx,x,y,hp,maxHp,shield,art,fillBounds,subject='CHARACTER'){
  const ratio=Math.max(0,Math.min(1,hp/Math.max(1,maxHp))),breached=hp<=0;
  const sr=shield?.max>0?Math.max(0,Math.min(1,shield.hp/shield.max)):0;
  if(art?.complete&&art.naturalWidth>0){
@@ -185,7 +185,7 @@ function renderHealth(ctx,x,y,hp,maxHp,shield,art,fillBounds){
  ctx.fillStyle='#e8c681';for(const px of [-61,61]){ctx.beginPath();ctx.arc(px,3,1.6,0,Math.PI*2);ctx.fill();}
  ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(8,-16);ctx.lineTo(0,-8);ctx.lineTo(-8,-16);ctx.closePath();ctx.fillStyle=metal;ctx.fill();ctx.strokeStyle='#4d3924';ctx.stroke();
  ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(5,-16);ctx.lineTo(0,-11);ctx.lineTo(-5,-16);ctx.closePath();ctx.fillStyle=breached?'#a74742':'#5dc8ff';ctx.fill();
- ctx.font='bold 9px sans-serif';ctx.fillStyle=breached?'#ff9b82':ratio<=.3?'#ffc095':'#e8c984';ctx.textBaseline='bottom';ctx.strokeStyle='#10202f';ctx.lineWidth=2;const title=breached?'CHARACTER BREACHED':ratio<=.3?'CRITICAL':'CHARACTER';ctx.strokeText(title,0,-27);ctx.fillText(title,0,-27);
+ ctx.font='bold 9px sans-serif';ctx.fillStyle=breached?'#ff9b82':ratio<=.3?'#ffc095':'#e8c984';ctx.textBaseline='bottom';ctx.strokeStyle='#10202f';ctx.lineWidth=2;const title=breached?subject+' BREACHED':ratio<=.3?(subject==='CHARACTER'?'CRITICAL':subject+' · CRITICAL'):subject;ctx.strokeText(title,0,-27);ctx.fillText(title,0,-27);
  if(shield?.max>0){ctx.font='bold 9px sans-serif';ctx.textBaseline='top';ctx.fillStyle='#b0ebff';ctx.strokeText('Shield '+Math.ceil(shield.hp)+' / '+Math.ceil(shield.max),0,24);ctx.fillText('Shield '+Math.ceil(shield.hp)+' / '+Math.ceil(shield.max),0,24);}
  ctx.restore();
 }
