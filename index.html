@@ -1332,15 +1332,19 @@ const FRENZY_ADDONS={
  spike:{name:'Wooden Spike Barricade',cost:80,hp:650,reduction:0,icon:'defence',description:'Retaliates against physical contact attacks from ground enemies.',power:18,intact:'assets/castles/addons/wooden-spike/intact.webp',damaged:'assets/castles/addons/wooden-spike/damaged.webp'}
 };
 function frenzyAddon(){const a=run.frontAddon;return a?.hp>0&&FRENZY_ADDONS[a.id]?a:null;}
-function frenzyAddonPosition(){return {x:frenzyApproach()+76,y:(progression.defence.ground_min_y+progression.defence.ground_max_y)/2};}
+// Anchor the barricade's supporting feet on the stone gate's outward ground axis.
+// Coordinates use the same source map as the gate, not the monster lane midpoint.
+const FRENZY_FRONT_MOUNT={x:454/1774,y:725/887,width:108,height:76,shear:-.20,frontOffset:64};
+function frenzyAddonPosition(){return {x:W*FRENZY_FRONT_MOUNT.x,y:H*FRENZY_FRONT_MOUNT.y};}
+function frenzyAddonFrontX(){return frenzyAddonPosition().x+FRENZY_FRONT_MOUNT.frontOffset;}
 function frenzyFrontPoint(){const a=frenzyAddon();return a?frenzyAddonPosition():{x:towerLayout.x,y:towerLayout.ground};}
 function frenzyAddonStats(a){const d=FRENZY_ADDONS[a.id],n=Math.max(0,a.level-1);return {maxHp:Math.round(d.hp*Math.pow(1.20,n)),power:d.power*Math.pow(1.18,n),reduction:d.reduction,cost:Math.round(d.cost*(.7+n*.25))};}
-function syncFrenzyFront(){if(frenzyMode())TOWER_APPROACH.ally=frenzyAddon()?frenzyAddonPosition().x+25:frenzyApproach();}
+function syncFrenzyFront(){if(frenzyMode())TOWER_APPROACH.ally=frenzyAddon()?frenzyAddonFrontX():frenzyApproach();}
 function frenzyBuild(id){
  if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0||!FRENZY_ADDONS[id])return false;
  const d=FRENZY_ADDONS[id],a=frenzyAddon();if(a?.id===id||run.wallet<d.cost)return false;
  // No construction underneath enemies already occupying the footprint.
- const p=frenzyAddonPosition();if(state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+32))return false;
+ const p=frenzyAddonPosition();if(state.units.some(u=>u.side<0&&u.hp>0&&u.x<frenzyAddonFrontX()+7))return false;
  run.wallet-=d.cost;run.frontAddon={id,level:1,hp:d.hp,ready:0};syncFrenzyFront();refreshCoinDisplays();return true;
 }
 function frenzyUpgradeAddon(repair=false){
@@ -2480,8 +2484,29 @@ function stepHealingSprings(){
  for(const p of pools)if(now+1e-6>=p.nextTick)p.nextTick+=1;
  state.healingSprings=pools.filter(p=>now<p.expires+.1);
 }
+// Healing water lies on the ground, not around the body. Soft gradient crests
+// expand across the real healing ellipse and fade out before reaching its edge.
+function drawHealingWater(g,x,y,r,t,opacity=1,continuous=true){
+ if(!(r>0&&opacity>0))return;
+ g.save();g.translate(x,y);g.scale(r,r/1.45);
+ const pool=g.createRadialGradient(0,0,0,0,0,1);
+ pool.addColorStop(0,'rgba(182,255,218,.20)');pool.addColorStop(.48,'rgba(91,222,190,.15)');pool.addColorStop(.85,'rgba(47,186,166,.09)');pool.addColorStop(1,'rgba(47,186,166,0)');
+ g.globalAlpha=opacity;g.fillStyle=pool;g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.fill();
+ for(let i=0;i<(continuous?3:2);i++){
+  const phase=continuous?((t*.78+i/3)%1+1)%1:Math.max(0,Math.min(1,t-i*.20));
+  if(phase<=.001||phase>=.999)continue;
+  const crest=.12+.85*phase,half=.13;
+  const outer=Math.min(1,crest+half),inner=Math.max(0,crest-half);
+  const wave=g.createRadialGradient(0,0,0,0,0,outer);
+  const k=crest/outer;wave.addColorStop(0,'rgba(104,233,203,0)');wave.addColorStop(inner/outer,'rgba(104,233,203,0)');
+  wave.addColorStop(Math.max(inner/outer, k-.055),'rgba(104,233,203,.22)');
+  wave.addColorStop(k,'rgba(195,255,232,.77)');wave.addColorStop(Math.min(1,k+.065),'rgba(98,228,207,.25)');wave.addColorStop(1,'rgba(98,228,207,0)');
+  g.globalAlpha=opacity*(.68+.22*Math.sin(Math.PI*phase))*Math.sin(Math.PI*phase);g.fillStyle=wave;g.beginPath();g.arc(0,0,outer,0,Math.PI*2);g.fill();
+ }
+ g.restore();
+}
 function drawHealingSprings(){
- for(const p of state.healingSprings||[]){const t=state.time-p.start,fade=Math.min(1,Math.max(0,(p.expires-state.time)*3));ctx.save();ctx.strokeStyle='#a9fff0';ctx.lineWidth=1.35;for(let i=0;i<3;i++){const k=1-i*.10-.025*Math.sin(t*2+i);ctx.globalAlpha=fade*(.65-i*.13);ctx.beginPath();ctx.ellipse(p.x,p.y,p.radius*k,p.radius*k/1.45,0,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+ for(const p of state.healingSprings||[]){const t=Math.max(0,state.time-p.start),fade=Math.min(1,t*4,Math.max(0,(p.expires-state.time)*3));drawHealingWater(ctx,p.x,p.y,p.radius,t,fade);}
 }
 function activateAllyHeal(u){
  const effect=u.m.skill?.effect;if(effect?.type!=='heal_ally')return false;
@@ -2876,7 +2901,7 @@ function renderFrenzyEnhancements(ready){
 function renderFrenzyAddon(ready){
  const page=$('frenzy-addon-page'),select=$('frenzy-addon-select'),a=frenzyAddon(),d=FRENZY_ADDONS[select.value]||FRENZY_ADDONS.spike,summary=$('frenzy-addon-summary'),build=$('frenzy-addon-build'),up=$('frenzy-addon-upgrade'),repair=$('frenzy-addon-repair');
  if(!page.dataset.bound){page.dataset.bound='1';for(const b of $('frenzy-tabs').children)b.onclick=()=>{const tab=b.dataset.frenzyTab;$('frenzy-castle-page').hidden=tab!=='castle';$('frenzy-enhance-page').hidden=tab!=='enhance';page.hidden=tab!=='addons';for(const v of $('frenzy-tabs').children)v.setAttribute('aria-pressed',String(v===b));closeSkillInfo($('frenzy-skill-list'));};build.onclick=()=>frenzyBuild(select.value);up.onclick=()=>frenzyUpgradeAddon();repair.onclick=()=>frenzyUpgradeAddon(true);}
- $('frenzy-addon-desc').textContent=d.description;build.textContent=(a?'Replace':'Build')+' · '+d.cost+' BP';const p=frenzyAddonPosition(),blocked=state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+32);build.disabled=!ready||run.wallet<d.cost||a?.id===select.value||blocked;build.title=blocked?'Enemies too close to build':a?'Replacing removes the current add-on without refund':'Build front defence';
+ $('frenzy-addon-desc').textContent=d.description;build.textContent=(a?'Replace':'Build')+' · '+d.cost+' BP';const p=frenzyAddonPosition(),blocked=state.units.some(u=>u.side<0&&u.hp>0&&u.x<frenzyAddonFrontX()+7);build.disabled=!ready||run.wallet<d.cost||a?.id===select.value||blocked;build.title=blocked?'Enemies too close to build':a?'Replacing removes the current add-on without refund':'Build front defence';
  up.hidden=repair.hidden=!a;if(a){const s=frenzyAddonStats(a),cost=Math.ceil((1-a.hp/s.maxHp)*FRENZY_ADDONS[a.id].cost*.65);summary.textContent=FRENZY_ADDONS[a.id].name+' · Lv '+a.level+' · '+Math.ceil(a.hp)+' / '+s.maxHp+' HP';up.textContent='+1 · '+s.cost+' BP';up.disabled=!ready||run.wallet<s.cost;repair.textContent='Repair · '+cost+' BP';repair.disabled=!ready||cost<=0||run.wallet<cost||state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+100);repair.title='Repair when no enemy is close to the structure';}else summary.textContent='Front slot empty';
 }
 function renderFrenzyDefence(){
@@ -3429,12 +3454,14 @@ function castleProjectileBounds(img){
  cache.set(img,result);return result;
 }
 function drawFrenzyAddon(){
- const a=frenzyAddon();if(!a)return;const s=frenzyAddonStats(a),p=frenzyAddonPosition(),d=FRENZY_ADDONS[a.id],ratio=a.hp/s.maxHp;
+ const a=frenzyAddon();if(!a)return;const s=frenzyAddonStats(a),p=frenzyAddonPosition(),d=FRENZY_ADDONS[a.id],ratio=a.hp/s.maxHp,m=FRENZY_FRONT_MOUNT;
  const img=mapBackground(ratio<=.5?d.damaged:d.intact);ctx.save();ctx.translate(p.x,p.y);
- // Both artwork states share identical source coordinates and ground anchor.
- ctx.fillStyle='#161a1b55';ctx.beginPath();ctx.ellipse(-8,0,40,10,0,0,Math.PI*2);ctx.fill();
- if(readyImage(img)){const w=96,h=w*490/580;ctx.drawImage(img,img.naturalWidth*84/768,img.naturalHeight*14/512,img.naturalWidth*580/768,img.naturalHeight*490/512,-w*.58,-h,w,h);}
- ctx.fillStyle='#17212a';ctx.fillRect(-36,-94,72,7);ctx.fillStyle='#65c6f1';ctx.fillRect(-35,-93,70*Math.max(0,ratio),5);ctx.restore();
+ // Soft contact shadow is centered on the supporting feet, not on the floating spike tips.
+ ctx.save();ctx.rotate(-.12);ctx.scale(29,6.5);const shade=ctx.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'rgba(30,23,15,.38)');shade.addColorStop(.58,'rgba(30,23,15,.25)');shade.addColorStop(1,'rgba(30,23,15,0)');ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Shear the baseline to follow the angled gate threshold. The footing is
+ // the origin for both HP states, and the tips face the incoming monsters.
+ if(readyImage(img)){ctx.save();ctx.transform(1,m.shear,0,1,0,0);ctx.drawImage(img,img.naturalWidth*84/768,img.naturalHeight*14/512,img.naturalWidth*580/768,img.naturalHeight*490/512,-27,-m.height,m.width,m.height);ctx.restore();}
+ ctx.fillStyle='#17212a';ctx.fillRect(-36,-m.height-14,72,7);ctx.fillStyle='#65c6f1';ctx.fillRect(-35,-m.height-13,70*Math.max(0,ratio),5);ctx.restore();
 }
 function drawFrenzyBase(ratio){
  const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.barX;
@@ -3501,8 +3528,8 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
    for(let i=0;i<9;i++){const a=i*2.39996,dist=r*(.15+.95*progress)*(0.55+(i%4)*.16),x=Math.cos(a)*dist,y=Math.sin(a)*dist*.7-Math.sin(Math.PI*progress)*r*.4;ctx.fillStyle=i%3===0?'#a39668':'#795232';ctx.strokeStyle='#493824';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,Math.max(1.5,r*.16*fade),Math.max(1,r*.10*fade),a,0,Math.PI*2);ctx.fill();ctx.stroke();}
    ctx.strokeStyle='#b4a878';ctx.lineWidth=2.5*fade;ctx.beginPath();ctx.ellipse(0,0,r*(.25+progress*.75),r*(.13+progress*.4),0,0,Math.PI*2);ctx.stroke();
   }else if(p.shape==='healing_ripple'){
+   drawHealingWater(ctx,p.x,p.y,r*1.25,progress,1-progress,false);
    ctx.translate(p.x,p.y);const fade=1-progress;ctx.globalAlpha=fade;
-   for(let i=0;i<3;i++){const q=Math.max(.05,progress-i*.16),radius=r*(.4+q*.85);ctx.strokeStyle=i===0?'#d3ffeb':'#54d8ba';ctx.lineWidth=3-i*.6;ctx.beginPath();ctx.ellipse(0,0,radius,radius*.43,0,0,Math.PI*2);ctx.stroke();}
    for(let i=0;i<8;i++){const a=i*2.39996,x=Math.cos(a)*r*.7,y=Math.sin(a)*r*.25-progress*r*1.5;ctx.fillStyle=i%2?'#abffe0':'#43c9d3';ctx.beginPath();ctx.ellipse(x,y,2.4,4.4,0,0,Math.PI*2);ctx.fill();}
   }ctx.restore();continue;}
   if(p.type==='monster_heal'){
@@ -3510,7 +3537,7 @@ function drawTowerAttacks(target=ctx,flame=null,onlyRock=null){
    else if(p.shape==='healing_spring'){
     const v=p.victim,tx=v.hp>0?v.x:p.tx,ty=v.hp>0?v.y-(v.m.ai.flight_height||0):p.ty,r=p.range;
     const sx=p.x,sy=p.y,fade=Math.sin(Math.PI*progress);
-    ctx.globalAlpha=.65+.35*fade;ctx.strokeStyle='#a6ffdf';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(sx,sy,r*(.35+.55*progress),r*(.15+.22*progress),0,0,Math.PI*2);ctx.stroke();
+    drawHealingWater(ctx,sx,sy,r,progress,fade,false);
     const point=q=>({x:sx+(tx-sx)*q,y:sy+(ty-sy)*q-Math.sin(Math.PI*q)*Math.max(35,Math.abs(tx-sx)*.25)-12});
     for(let i=0;i<9;i++){const q=Math.max(0,progress-i*.037),pos=point(q),size=(i===0?8:5-i*.23)*Math.max(.8,r/36);ctx.globalAlpha=(1-i/10)*.95;const gradient=ctx.createRadialGradient(pos.x-size*.3,pos.y-size*.3,0,pos.x,pos.y,size);gradient.addColorStop(0,'#f1fff4');gradient.addColorStop(.4,'#7deed6');gradient.addColorStop(.83,'#259fb3');gradient.addColorStop(1,'#14788a00');ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(pos.x,pos.y,size,0,Math.PI*2);ctx.fill();}
    }ctx.restore();continue;}
