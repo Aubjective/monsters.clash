@@ -1253,7 +1253,7 @@ function frenzyBaseHP(){return progression.monster_frenzy?.base_hp||2200;}
 // Add later defence tiers here without changing the map or collision system.
 const FRENZY_CASTLE={
  map:{id:'castle_gate',name:'Castle Bastion',element:'neutral',affinity:'neutral',environment_theme:'fortress',background:'assets/castles/castle-gate.webp',description:'Defend the castle gate against waves of monsters. If the gate is destroyed, the run ends.',modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0},time_of_day:{mode:'outdoor_dynamic',supported_phases:['day','night']}},
- gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barY:350/887}
+ gate:{intact:'assets/castles/series-01/wooden-gate/intact.webp',damaged:'assets/castles/series-01/wooden-gate/damaged.webp',damageThreshold:.5,anchorX:270/1774,approachX:390/1774,barY:255/887}
 };
 function frenzyApproach(){return W*FRENZY_CASTLE.gate.approachX;}
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
@@ -2964,21 +2964,27 @@ function drawFrenzyGate(){
  if(condition==='destroyed')return; // The empty arch is built into the map.
  const img=mapBackground(gate[condition]);if(!readyImage(img))return;
  ctx.save();ctx.scale(W/1774,H/887);
- // Keep the masonry visible and fit both gate states behind the exact same arch.
- ctx.beginPath();ctx.moveTo(193,455);ctx.bezierCurveTo(195,413,224,377,270,375);
- ctx.bezierCurveTo(310,374,339,405,348,445);ctx.lineTo(348,662);
- ctx.lineTo(200,704);ctx.lineTo(193,648);ctx.closePath();ctx.clip();
- // Source normalized bounds retain the sprite's transparent borders and damaged hole.
+ // Recess the gate behind the near stone jamb and gold trim, leaving
+ // the original inner arch, right-hand masonry and angled doorstep visible.
+ // Both states share this exact perspective and aperture mask.
+ ctx.beginPath();ctx.moveTo(201,454);ctx.bezierCurveTo(205,420,230,380,269,376);
+ ctx.bezierCurveTo(298,379,319,411,325,444);ctx.lineTo(325,650);
+ ctx.lineTo(195,674);ctx.lineTo(193,487);ctx.lineTo(201,478);ctx.closePath();ctx.clip();
  const sw=img.naturalWidth,sh=img.naturalHeight;
- ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,189,366,163,342);
+ ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,191,371,134,302);
+ // Soft jamb shadows make the door look installed inside the opening.
+ const shadow=ctx.createLinearGradient(193,0,325,0);
+ shadow.addColorStop(0,'rgba(20,12,8,.32)');shadow.addColorStop(.12,'rgba(20,12,8,.12)');
+ shadow.addColorStop(.7,'rgba(20,12,8,.06)');shadow.addColorStop(1,'rgba(20,12,8,.32)');
+ ctx.fillStyle=shadow;ctx.fillRect(193,373,132,304);
  ctx.restore();
 }
 function drawFrenzyBase(ratio){
  const hp=Math.max(0,state.allyBase),max=frenzyBaseHP(),x=W*FRENZY_CASTLE.gate.anchorX,y=H*FRENZY_CASTLE.gate.barY;
- ctx.save();ctx.translate(x,y);ctx.scale(ratio,1);
- ctx.fillStyle='#102230';ctx.fillRect(-59,-4,118,14);ctx.strokeStyle='#e0b968';ctx.lineWidth=1.5;ctx.strokeRect(-59,-4,118,14);
- ctx.fillStyle=hp/max<=.5?'#e47751':'#559fe3';ctx.fillRect(-57,-2,114*Math.min(1,hp/max),10);
- ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.strokeStyle='#101a23';ctx.lineWidth=3;const label='GATE · '+Math.ceil(hp)+' / '+max;ctx.strokeText(label,0,-9);ctx.fillStyle='#fff4df';ctx.fillText(label,0,-9);ctx.restore();
+ ctx.save();ctx.translate(x,y);const hudScale=Math.max(1,540/Math.max(1,cv.clientHeight));ctx.scale(ratio*hudScale,hudScale);
+ ctx.fillStyle='#102230';ctx.fillRect(-45,-4,90,10);ctx.strokeStyle='#e0b968';ctx.lineWidth=1;ctx.strokeRect(-45,-4,90,10);
+ ctx.fillStyle=hp/max<=.5?'#e47751':'#559fe3';ctx.fillRect(-43,-2,86*Math.min(1,hp/max),6);
+ ctx.textAlign='center';ctx.font='bold 9px sans-serif';ctx.strokeStyle='#101a23';ctx.lineWidth=2.5;const label='GATE · '+Math.ceil(hp)+' / '+max;ctx.strokeText(label,0,-8);ctx.fillStyle='#fff4df';ctx.fillText(label,0,-8);ctx.restore();
 }
 function drawTower(side,x,hp){
  const maxHp=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,walker=characterConfigs[side]?.render_mode==='walker',archer=characterConfigs[side]?.basic_attack?.type==='royal_arrow',frog=characterConfigs[side]?.basic_attack?.type==='frog_tongue',frogPose=frog?dualBodyPose():null,anim=state.titanAnim,frame=frog?frogPose.frame:archer?(hp<=0?characterConfigs[side].frames.defeat:anim?characterConfigs[side].frames[anim.row===2?'basic':anim.row===3?'ability1':anim.row===4?'ability2':'ability3'][anim.age/anim.duration<.55?0:1]:state.characterMoving?characterConfigs[side].frames.walk[Math.floor(towerLayout.x/(characterConfigs[side].walk_frame_distance||4))%4]:characterConfigs[side].frames.idle_loop[Math.floor(state.time*1.5)%2]):walker?(anim?characterConfigs[side].frames[anim.row===2?'basic':anim.row===5?'ability3':anim.row===4?'ability2':'ability1'][(anim.row===3?(anim.nextImpact===0||anim.nextImpact<characterConfigs[side].skill.impact_zones.length&&anim.age>=characterConfigs[side].skill.first_impact_seconds+(anim.nextImpact-1)*characterConfigs[side].skill.impact_interval_seconds+characterConfigs[side].skill.impact_interval_seconds*.55):anim.age/anim.duration<(anim.row===2?(characterConfigs[side].basic_attack.impact_fraction||.75):.5))?0:1]:state.characterMoving?characterConfigs[side].frames.walk[Math.floor((towerLayout.x-progression.defence.character_start_x)/(characterConfigs[side].walk_frame_distance||2.6))%characterConfigs[side].frames.walk.length]:characterConfigs[side].frames.idle_loop?.[Math.floor(state.time*1.5)%2]??characterConfigs[side].frames.idle):characterConfigs[side]?.render_mode==='guardian'?0:towerDamageFrame(hp,maxHp);
