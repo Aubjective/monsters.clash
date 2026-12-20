@@ -813,7 +813,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <section id="battle-tab-skills"><div class="battle-section-title"><h3>Skills</h3><small id="battle-skp"></small></div><div id="battle-skill-list" class="battle-skill-list"></div></section>
   <section id="battle-tab-stats" hidden>
     <section id="battle-attribute-upgrades"><div class="battle-section-title"><h3>CSAI · AP</h3><small id="sidebar-ap"></small></div><div id="battle-attribute-list"></div></section>
-    <section id="battle-combat-upgrades"><div class="battle-section-title"><h3>Combat stats</h3><small id="sidebar-bp"></small></div><div id="gear-upgrade-list"></div></section>
+    <section id="battle-combat-upgrades"><div class="battle-section-title"><h3>Combat stats</h3></div><div id="gear-upgrade-list"></div></section>
   </section>
   <section id="battle-tab-equipment" hidden><div class="battle-section-title"><h3>Equipped</h3><small id="battle-equipment-count"></small></div><small id="battle-equipment-note"></small><div id="battle-equipped-list"></div></section>
  </div>
@@ -2030,7 +2030,7 @@ function renderBattleEquipment(){
  $('battle-equipment-count').textContent=count+'/'+slots.length;$('battle-equipment-note').textContent=editable?'Choose equipment before battle.':'Equipment can be changed during preparation.';
 }
 function renderBattleCombatStats(attack,cfg){
- const list=$('gear-upgrade-list'),defs=CharacterUpgrades.combatDefinitions.filter(d=>attack[d.stat]!=null),sig=JSON.stringify(defs.map(d=>[d.label,CharacterUpgrades.formatCombatStat(d,attack)]));$('sidebar-bp').textContent=Math.floor(run.wallet)+' BP';if(list.dataset.sig===sig)return;list.dataset.sig=sig;
+ const list=$('gear-upgrade-list'),defs=CharacterUpgrades.combatDefinitions.filter(d=>attack[d.stat]!=null),sig=JSON.stringify(defs.map(d=>[d.label,CharacterUpgrades.formatCombatStat(d,attack)]));if(list.dataset.sig===sig)return;list.dataset.sig=sig;
  list.replaceChildren(...defs.map(d=>{const row=document.createElement('div');row.className='combat-readonly-row';const name=document.createElement('span'),value=document.createElement('strong');name.textContent=d.label;value.textContent=CharacterUpgrades.formatCombatStat(d,attack);row.append(name,value);return row;}));
 }
 
