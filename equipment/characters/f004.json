@@ -181,7 +181,7 @@
       "name": "Celestial Surge",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Successful normal orb hits (6 required at base, minimum 4) automatically trigger Celestial Surge when an enemy is in range and the orbs are available. The charged skill icon fills with each hit. The empowered orb launches first, then the other follows; both pierce enemies on their way to the enemy-side edge and back. Each additional skill level extends guardian orb attack reach by 2, capped at 430 including equipment.",
+      "description": "Successful normal orb hits (6 required at base, minimum 4) automatically trigger Celestial Surge when an enemy is in range and the orbs are available. The charged skill icon fills with each hit. The empowered orb launches first, then the other follows; both pierce enemies on their way to the enemy-side edge and back. Each orb deals 100% damage to its first outgoing target, 50% to its second, and 25% to all further targets. Every return hit deals 25% damage. Each additional skill level extends guardian orb attack reach by 2, capped at 430 including equipment.",
       "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
@@ -202,7 +202,7 @@
         ],
         "targets": "Ground and air",
         "damageType": "Magical",
-        "formula": "MATK × 85% × skill level factor per pass"
+        "formula": "MATK × 85% × skill level factor × hit multiplier (out: 100% / 50% / 25%; return: 25%)"
       },
       "activation": "charged_auto",
       "charge_display": {
@@ -392,7 +392,13 @@
       "return_seconds": 0.18,
       "minimum_hits_required": 4,
       "hits_reduction_interval": 25,
-      "orb_range_per_level": 2
+      "orb_range_per_level": 2,
+      "outgoing_damage_multipliers": [
+        1,
+        0.5,
+        0.25
+      ],
+      "return_damage_multiplier": 0.25
     }
   },
   "hop_interval_seconds": 1.3,
