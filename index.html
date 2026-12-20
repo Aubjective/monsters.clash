@@ -1320,9 +1320,9 @@ const FRENZY_ADDONS={
  spike:{name:'Wooden Spike Barricade',cost:80,hp:650,reduction:0,icon:'defence',description:'Retaliates against physical contact attacks from ground enemies.',power:18,intact:'assets/castles/addons/wooden-spike/perspective-intact.webp',damaged:'assets/castles/addons/wooden-spike/perspective-damaged.webp'}
 };
 function frenzyAddon(){const a=run.frontAddon;return a?.hp>0&&FRENZY_ADDONS[a.id]?a:null;}
-// Anchor the barricade's supporting feet on the stone gate's outward ground axis.
-// Coordinates use the same source map as the gate, not the monster lane midpoint.
-const FRENZY_FRONT_MOUNT={x:410/1774,y:730/887,width:135,height:88,offsetX:-57,frontOffset:78,shadowAngle:-.35,shadowWidth:58,shadowDepth:14};
+// Shared add-on mount: center the ground footprint on the gate's outward entrance axis.
+// The y anchor includes the sprite's near-foot depth; keep this same ground slot for future add-ons.
+const FRENZY_FRONT_MOUNT={x:410/1774,y:770/887,width:135,height:88,offsetX:-57,frontOffset:78,shadowAngle:-.35,shadowWidth:58,shadowDepth:14};
 function frenzyAddonPosition(){return {x:W*FRENZY_FRONT_MOUNT.x,y:H*FRENZY_FRONT_MOUNT.y};}
 function frenzyAddonFrontX(){return frenzyAddonPosition().x+FRENZY_FRONT_MOUNT.frontOffset;}
 function frenzyFrontPoint(){const a=frenzyAddon();return a?frenzyAddonPosition():{x:towerLayout.x,y:towerLayout.ground};}
