@@ -858,6 +858,13 @@
     }
   },
   "map_conditions": {
+    "overpopulation": {
+      "from_stage": 3,
+      "introduction_stage": 3,
+      "stage_chance_pct": 15,
+      "extra_units": 2,
+      "spawn_interval_multiplier": 0.7
+    },
     "giant_infestation": {
       "from_stage": 5,
       "stage_chance_pct": 15,
@@ -888,5 +895,9 @@
     "passive": "#7150a2",
     "active": "#2d66ae",
     "ultimate": "#9b6b25"
+  },
+  "monster_frenzy": {
+    "base_hp": 2200,
+    "starting_sp": 20
   }
 }
