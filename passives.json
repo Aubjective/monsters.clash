@@ -55,6 +55,11 @@
       "id": "impact_absorption",
       "name": "Impact Absorption",
       "type": "impact_absorption"
+    },
+    {
+      "id": "healing_droplet",
+      "name": "Healing Droplet",
+      "type": "healing_droplet"
     }
   ]
 }
