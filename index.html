@@ -866,7 +866,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 <script src="modules/characters/upgrades.js?v=20261220-castle-health"></script>
 <script>
 const CharacterUpgrades=window.MonstersClashCharacterUpgrades;
-const $=id=>document.getElementById(id);const cv=$('game'),ctx=cv.getContext('2d'),W=960,H=480,ground=325;
+const $=id=>document.getElementById(id);const cv=$('game'),battleDisplayContext=cv.getContext('2d'),W=960,H=480,ground=325;let ctx=battleDisplayContext;
 const backgroundImages=new Map(),towerImages={ally:new Image()},droneImage=new Image(),companionImages=[],companionCombatImages=[],characterCombatImage=new Image(),generatorImage=new Image(),hpBarImage=new Image(),towerArrowImage=new Image(),droneArrowImage=new Image(),characterEffectsImage=new Image();
 const towerCooldowns={ally:0},towerAttackAnims={ally:0};
 let towerProjectiles=[],unitSerial=0,chargeEffects=[];
@@ -1325,6 +1325,33 @@ function frenzyAddon(){const a=run.frontAddon;return a?.hp>0&&FRENZY_ADDONS[a.id
 const FRENZY_FRONT_MOUNT={x:410/1774,y:770/887,width:135,height:88,offsetX:-57,frontOffset:78,shadowAngle:-.35,shadowWidth:58,shadowDepth:14};
 function frenzyAddonPosition(){return {x:W*FRENZY_FRONT_MOUNT.x,y:H*FRENZY_FRONT_MOUNT.y};}
 function frenzyAddonFrontX(){return frenzyAddonPosition().x+FRENZY_FRONT_MOUNT.frontOffset;}
+function frenzyBodyClearance(u){
+ const ratio=Math.max(.75,Math.min(2,(cv.clientHeight/H)/(cv.clientWidth/W||1)));
+ return Math.max(unitFootprint(u).x,(u.m?.id==='m001'?134:128)*(u.visualScale||1)*.32*ratio)+5;
+}
+function frenzyFrontOccupied(){
+ return state.units.some(u=>u.hp>0&&u.x<frenzyAddonFrontX()+frenzyBodyClearance(u)&&u.x>frenzyAddonPosition().x+FRENZY_FRONT_MOUNT.offsetX-frenzyBodyClearance(u));
+}
+function frenzyUnitFront(u){return frenzyAddon()?frenzyAddonFrontX()+frenzyBodyClearance(u):frenzyApproach()+(u.side<0?1:0);}
+function unitMovementMin(u){return frenzyMode()?frenzyUnitFront(u):(u.side>0?allyMovementMin():TOWER_APPROACH.ally+1);}
+function enforceFrenzyFrontage(){
+ if(!frenzyMode()||!frenzyAddon())return;
+ for(const u of state.units)if(u.hp>0&&u.x<frenzyUnitFront(u)){u.x=frenzyUnitFront(u);u.walking=false;}
+}
+function frenzySummonPosition(m,rank){
+ const cfg=progression.defence,visualScale=cfg.normal_sprite_scale*(variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1));
+ const probe={m,side:1,visualScale,radius:m.role==='tank'?27:23};
+ const first=Math.max(frenzyApproach()+28,frenzyUnitFront(probe)+8),last=Math.min(W-45,cfg.character_goal_x-cfg.portal_clearance),own=frenzyBodyClearance(probe),rows=groundLanes();
+ for(let x=first;x<=last;x+=Math.max(20,own*.75)){
+  const candidates=rows.map(y=>({x,y,clearance:state.units.reduce((best,u)=>{
+   if(u.hp<=0||isAirUnit(u)!==isAirUnit(probe))return best;
+   const gap=own+frenzyBodyClearance(u),depth=Math.max(12,Math.min(23,gap*.24));
+   return Math.min(best,Math.hypot((u.x-x)/gap,(u.y-y)/depth));
+  },Infinity)})).sort((a,b)=>b.clearance-a.clearance);
+  if(candidates[0].clearance>=1)return candidates[0];
+ }
+ return null;
+}
 function frenzyFrontPoint(){const a=frenzyAddon();return a?frenzyAddonPosition():{x:towerLayout.x,y:towerLayout.ground};}
 function frenzyAddonStats(a){const d=FRENZY_ADDONS[a.id],n=Math.max(0,a.level-1);return {maxHp:Math.round(d.hp*Math.pow(1.20,n)),power:d.power*Math.pow(1.18,n),reduction:d.reduction,cost:Math.round(d.cost*(.7+n*.25))};}
 function syncFrenzyFront(){if(frenzyMode())TOWER_APPROACH.ally=frenzyAddon()?frenzyAddonFrontX():frenzyApproach();}
@@ -1332,7 +1359,7 @@ function frenzyBuild(id){
  if(!frenzyMode()||!canBattleManage()||state.preparing||state.allyBase<=0||!FRENZY_ADDONS[id])return false;
  const d=FRENZY_ADDONS[id],a=frenzyAddon();if(a?.id===id||run.wallet<d.cost)return false;
  // No construction underneath enemies already occupying the footprint.
- const p=frenzyAddonPosition();if(state.units.some(u=>u.side<0&&u.hp>0&&u.x<frenzyAddonFrontX()+7))return false;
+ if(frenzyFrontOccupied())return false;
  run.wallet-=d.cost;run.frontAddon={id,level:1,hp:d.hp,ready:0};syncFrenzyFront();refreshCoinDisplays();return true;
 }
 function frenzyUpgradeAddon(repair=false){
@@ -1348,7 +1375,7 @@ function frenzyHitAddon(amount,type,source,contact,penetration){
  const s=frenzyAddonStats(a),p=frenzyAddonPosition(),damage=Math.max(0,amount*(type==='true'?1:1-s.reduction*(1-Math.max(0,Math.min(100,penetration))/100)));
  applyMonsterSustain(source,Math.min(a.hp,damage),type);a.hp=Math.max(0,a.hp-damage);
  if(damage>0)state.damageNumbers.push({id:-7,x:p.x,y:p.y-72,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});
- if(a.id==='spike'&&damage>0&&type==='physical'&&contact&&source?.hp>0&&!isAirUnit(source)&&source.m.attack?.type!=='ranged'&&source.m.combat_position!=='ranged'&&Math.abs(source.x-p.x)<=105)dmg(source,s.power,'physical',0,true,false,'',false,null);
+ if(a.id==='spike'&&damage>0&&type==='physical'&&contact&&source?.hp>0&&!isAirUnit(source)&&source.m.attack?.type!=='ranged'&&source.m.combat_position!=='ranged'&&source.x<=frenzyAddonFrontX()+frenzyBodyClearance(source)+Math.max(12,Number(source.m.attack.range)||32)+8)dmg(source,s.power,'physical',0,true,false,'',false,null);
  if(a.hp<=0){run.frontAddon=null;syncFrenzyFront();}return true;
 }
 function allyMovementMin(){return frenzyMode()?frenzyApproach():progression.defence.character_start_x;}
@@ -2359,20 +2386,20 @@ function summonPowerCost(m){return Math.max(1,Number(m.deployment?.summon_power_
 function canSummon(m,side,rank='normal'){
  if(side<0)return !state.ended&&enemyFits(m,rank);
  if(view!=='battle'||battleMenuOpen||state.portalUnlocked||state.preparing||!runCanUse(m,summonFormFor(m))||!run.team.includes(m.id))return false;
- return !state.ended&&state.availablePower>=summonPowerCost(m)&&occupiedSlots(side)<maxTeamUnits()&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0);
+ return !state.ended&&state.availablePower>=summonPowerCost(m)&&occupiedSlots(side)<maxTeamUnits()&&!(cooldowns[side>0?'ally':'enemy'][m.id]>0)&&(!frenzyMode()||!!frenzySummonPosition(m,summonFormFor(m)));
 }
 function deployCooldown(m,side){cooldowns[side>0?'ally':'enemy'][m.id]=Math.max(0,Number(m.deployment?.cooldown_seconds)||0)}
 
 function stage(){return currentStage||stages[0]}function mods(m){const s=stage();return !instabilityActive()&&s&&window.MonstersClashEnvironment?.matchesElement(m)?s.modifier:{outgoing_damage_bonus_pct:0,incoming_damage_reduction_pct:0,max_hp_bonus_pct:0}}
-function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0){markEncounter(m.id,rank);if(frenzyMode())recordFrenzyEncounter(m,rank);}if(side===1&&!run.team.includes(m.id))return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
+function spawn(m,side,rank='normal'){if(!m||!variantAllowed(m,rank)||m.mapCondition&&side>0||!canSummon(m,side,rank))return false;if(side>0&&!runCanUse(m,rank))return false;if(side<0){markEncounter(m.id,rank);if(frenzyMode())recordFrenzyEncounter(m,rank);}if(side===1&&!run.team.includes(m.id))return false;const deployment=side>0&&frenzyMode()?frenzySummonPosition(m,rank):null;if(side>0&&frenzyMode()&&!deployment)return false;deployCooldown(m,side);if(side===1){if(run.active&&progression.testing_mode!==true){profile.records.summoned++;storeProfile();}state.availablePower=Math.max(0,state.availablePower-summonPowerCost(m));soundEffect('summon');refreshPlayerPower();}
 const cfg=progression.defence,b=mods(m),bonus=enemyEncounterBonus(m,rank),roundScale=side>0?allyScale():enemyScale(),scale=roundScale*(1+bonus.hp/100),damageScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.damage/100),skillScale=(side<0&&endlessMode()?endlessScale('damage'):roundScale)*(1+bonus.skill_power/100),attackSpeed=1+(bonus.attack_speed??0)/100,hp=m.stats.hp*(1+(b.max_hp_bonus_pct||0))*scale,spawnX=side>0?(frenzyMode()?frenzyApproach():TOWER_APPROACH.ally)+28:Math.min(cfg.character_goal_x-cfg.portal_clearance,Math.max(0,Math.min(cfg.character_world_width-W,towerLayout.x-cfg.character_start_x))+W-35);
 // Deploy just beyond the visible tower art (not behind or inside the castle).
 // Prefer a clear depth lane and shift *toward the battlefield* when occupied.
 const groundRows=[cfg.ground_min_y,(cfg.ground_min_y+cfg.ground_max_y)/2,cfg.ground_max_y];
 const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(best,Math.hypot((u.x-spawnX)*.8,(u.y-y)*1.4)),Infinity)})).sort((a,b)=>b.clearance-a.clearance)[0];
 const forward=side>0?1:-1;
-const x=side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance));
-state.units.push({m,side,rank,enemyCapacityCost:side<0&&weightedEnemyMode()?Math.min(enemyFieldLimit(),enemyFormCost(m,rank)):1,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
+const x=deployment?.x??(side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance)));
+state.units.push({m,side,rank,enemyCapacityCost:side<0&&weightedEnemyMode()?Math.min(enemyFieldLimit(),enemyFormCost(m,rank)):1,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:deployment?.y??row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
 const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#a7d83d',poison:'#a7d83d',dark:'#b583ed',light:'#fff0a3',bleed:'#fa5965'};
 function monsterSustainRate(m,blighted,damageType,hpRatio=1){
  const key=damageType==='physical'?'lifesteal':['magic','magical'].includes(damageType)?'spellvamp':null;
@@ -2579,7 +2606,7 @@ function resolveMonsterProjectile(p,impacts){
  if(p.impactRadius>0){
   const ix=p.tower?(frenzyMode()?p.tx:towerLayout.x):live?v.x:p.tx,ground=p.tower?(frenzyMode()&&p.frontAddon?frenzyAddonPosition().y:towerLayout.ground):live?v.y:p.impactGround,height=live?(v.m.ai.flight_height||0):p.impactHeight||0;
   const targets=state.units.filter(t=>t.hp>0&&t.side!==p.side&&reachMultiplier(t,p.targetLayers)>0&&Math.hypot(t.x-ix,(t.y-ground)*1.45,(t.m.ai.flight_height||0)-height)<=p.impactRadius+t.radius);
-  for(const t of targets){const actual=dmg(t,p.damage*reachMultiplier(t,p.targetLayers),p.damageType,p.penetration,true,false,p.element,false,p.source);if(t.hp>0&&actual>0&&passive?.type==='burn_on_area_hit'&&!unstableElement(p.element||p.source?.m?.element))env?.applyCombatBurn(t,passive.damage_per_second*(p.damage/(config.damage||p.damage)),passive.duration_seconds,p.source);if(t.hp>0&&config.knockback_distance>0&&!knockbackImmune(t)){const push=Math.min(config.max_knockback_distance??Infinity,config.knockback_distance*(p.source?.skillKnockback||1)),dir=Math.sign(ix-p.x)||p.side;const cfg=progression.defence;t.x=Math.max(t.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,t.x+dir*push));}}
+  for(const t of targets){const actual=dmg(t,p.damage*reachMultiplier(t,p.targetLayers),p.damageType,p.penetration,true,false,p.element,false,p.source);if(t.hp>0&&actual>0&&passive?.type==='burn_on_area_hit'&&!unstableElement(p.element||p.source?.m?.element))env?.applyCombatBurn(t,passive.damage_per_second*(p.damage/(config.damage||p.damage)),passive.duration_seconds,p.source);if(t.hp>0&&config.knockback_distance>0&&!knockbackImmune(t)){const push=Math.min(config.max_knockback_distance??Infinity,config.knockback_distance*(p.source?.skillKnockback||1)),dir=Math.sign(ix-p.x)||p.side;const cfg=progression.defence;t.x=Math.max(unitMovementMin(t),Math.min(cfg.character_goal_x-cfg.portal_clearance,t.x+dir*push));}}
   impacts.push({type:'monster_area_impact',image:config.impact_art,shape:config.impact_shape,rect:config.impact_rect,x:ix,y:config.impact_shape==='shadow_burst'?(live?v.y-height-34*v.visualScale:p.ty):ground-height,range:p.impactRadius,age:0,duration:.65});soundEffect('impact');
  }else if(!p.tower&&live&&reachMultiplier(v,p.targetLayers)>0){const actual=dmg(v,p.damage*reachMultiplier(v,p.targetLayers),p.damageType,p.penetration,true,p.basic,p.element,false,p.source);if(v.hp>0&&actual>0){const slow=p.basic&&passive?.type==='slow_on_hit'?passive:!p.basic&&config.slow_pct>0?config:null;if(slow&&!unstableElement(p.element||p.source?.m?.element))env?.applyCombatSlow(v,slow.slow_pct,slow.duration_seconds);applySpitStatus(v,p);}if(p.shape==='bat')impacts.push({type:'monster_area_impact',shape:'shadow_burst',x:v.x,y:v.y-(v.m.ai.flight_height||0)-34*v.visualScale,range:15,age:0,duration:.26});}
  if(config.impact_shape==='mud_splash'&&(live||p.tower))impacts.push({type:'monster_area_impact',shape:'mud_splash',x:live?v.x:p.tx,y:live?v.y-(v.m.ai.flight_height||0)-34*v.visualScale:p.ty,range:p.length*.7,age:0,duration:.36});
@@ -2606,7 +2633,7 @@ function laneCongestion(u,y,direction,horizon=110){
  return score;
 }
 function towerSlotFor(u){
- const lanes=groundLanes(),frontline=TOWER_APPROACH.ally+1,direction=Math.sign(frontline-u.x)||u.side;
+ const lanes=groundLanes(),frontline=frenzyMode()?frenzyUnitFront(u):TOWER_APPROACH.ally+1,direction=Math.sign(frontline-u.x)||u.side;
  if(u.towerLane==null||state.time>=(u.towerLaneUntil||0)&&Math.abs(u.x-frontline)>Math.max(32,u.m.attack.range||32)){
    u.towerLane=lanes.reduce((best,y)=>{const cost=v=>laneCongestion(u,v,direction)*24+Math.abs(v-u.y)+(giantUnit(u)&&v!==lanes[0]?16:0);return cost(y)<cost(best)?y:best;},lanes[0]);u.towerLaneUntil=state.time+.8;
  }
@@ -2676,7 +2703,7 @@ function performCharge(u,dt){
   if(delta>0&&distance>0){
    u.x+=dx/distance*delta;
    u.y+=dy/distance*delta;
-   u.x=Math.max(u.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y));
+   u.x=Math.max(unitMovementMin(u),Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y));
    c.travel+=delta;
   }
   chargeEffects.push({x:u.x-u.facing*24*u.visualScale,y:u.y-20*u.visualScale,scale:u.visualScale,life:.24,maxLife:.24,side:u.side});
@@ -2688,7 +2715,7 @@ function performCharge(u,dt){
     let landed=false;
     if(c.target&&c.target.hp>0&&unitDistance(u,c.target)<u.radius+c.target.radius+18*(u.skillArea||1)){
      dmg(c.target,power,u.m.skill.effect.damage_type||u.m.attack.damage_type,0,true,false,u.m.skill.effect.element||u.m.element,false,u);landed=true;
-     const effect=u.m.skill.effect,push=(Number(effect.knockback_distance)||0)*(u.skillKnockback||1)*(c.second?(u.m.passive.knockback_multiplier||.5):1);if(push>0&&c.target.hp>0&&!knockbackImmune(c.target)){const dx=c.target.x-u.x,dy=(c.target.y-u.y)*1.45,len=Math.hypot(dx,dy)||1;c.target.x=Math.max(c.target.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,c.target.x+dx/len*push));c.target.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,c.target.y+dy/len*push/1.45));}
+     const effect=u.m.skill.effect,push=(Number(effect.knockback_distance)||0)*(u.skillKnockback||1)*(c.second?(u.m.passive.knockback_multiplier||.5):1);if(push>0&&c.target.hp>0&&!knockbackImmune(c.target)){const dx=c.target.x-u.x,dy=(c.target.y-u.y)*1.45,len=Math.hypot(dx,dy)||1;c.target.x=Math.max(unitMovementMin(c.target),Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,c.target.x+dx/len*push));c.target.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,c.target.y+dy/len*push/1.45));}
     }else if(!c.target&&unitDistance(u,c.destination)<18){
      hitTower(u.side,power,u.m.attack.damage_type,u.m.element,false,u,false,0,true);landed=true;
     }
@@ -2725,7 +2752,7 @@ function separateGroundUnits(){
    const ar=a.environmentStatus?.rootTime>0,br=b.environmentStatus?.rootTime>0;if(ar&&br)continue;
    const sign=Math.abs(dx)>.01?Math.sign(dx):a.side,push=Math.min(2,overlap),ap=ar?0:br?push:push*.5,bp=br?0:ar?push:push*.5;
    a.x-=sign*ap;b.x+=sign*bp;
-   for(const u of [a,b])u.x=Math.max(u.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(d.character_goal_x-d.portal_clearance,u.x));
+   for(const u of [a,b])u.x=Math.max(unitMovementMin(u),Math.min(d.character_goal_x-d.portal_clearance,u.x));
  }
 }
 
@@ -2889,7 +2916,7 @@ function renderFrenzyEnhancements(ready){
 function renderFrenzyAddon(ready){
  const page=$('frenzy-addon-page'),select=$('frenzy-addon-select'),a=frenzyAddon(),d=FRENZY_ADDONS[select.value]||FRENZY_ADDONS.spike,summary=$('frenzy-addon-summary'),build=$('frenzy-addon-build'),up=$('frenzy-addon-upgrade'),repair=$('frenzy-addon-repair');
  if(!page.dataset.bound){page.dataset.bound='1';for(const b of $('frenzy-tabs').children)b.onclick=()=>{const tab=b.dataset.frenzyTab;$('frenzy-castle-page').hidden=tab!=='castle';$('frenzy-enhance-page').hidden=tab!=='enhance';page.hidden=tab!=='addons';for(const v of $('frenzy-tabs').children)v.setAttribute('aria-pressed',String(v===b));closeSkillInfo($('frenzy-skill-list'));};build.onclick=()=>frenzyBuild(select.value);up.onclick=()=>frenzyUpgradeAddon();repair.onclick=()=>frenzyUpgradeAddon(true);}
- $('frenzy-addon-desc').textContent=d.description;build.textContent=(a?'Replace':'Build')+' · '+d.cost+' BP';const p=frenzyAddonPosition(),blocked=state.units.some(u=>u.side<0&&u.hp>0&&u.x<frenzyAddonFrontX()+7);build.disabled=!ready||run.wallet<d.cost||a?.id===select.value||blocked;build.title=blocked?'Enemies too close to build':a?'Replacing removes the current add-on without refund':'Build front defence';
+ $('frenzy-addon-desc').textContent=d.description;build.textContent=(a?'Replace':'Build')+' · '+d.cost+' BP';const p=frenzyAddonPosition(),blocked=frenzyFrontOccupied();build.disabled=!ready||run.wallet<d.cost||a?.id===select.value||blocked;build.title=blocked?'Front slot occupied by a monster':a?'Replacing removes the current add-on without refund':'Build front defence';
  up.hidden=repair.hidden=!a;if(a){const s=frenzyAddonStats(a),cost=Math.ceil((1-a.hp/s.maxHp)*FRENZY_ADDONS[a.id].cost*.65);summary.textContent=FRENZY_ADDONS[a.id].name+' · Lv '+a.level+' · '+Math.ceil(a.hp)+' / '+s.maxHp+' HP';up.textContent='+1 · '+s.cost+' BP';up.disabled=!ready||run.wallet<s.cost;repair.textContent='Repair · '+cost+' BP';repair.disabled=!ready||cost<=0||run.wallet<cost||state.units.some(u=>u.side<0&&u.hp>0&&u.x<p.x+100);repair.title='Repair when no enemy is close to the structure';}else summary.textContent='Front slot empty';
 }
 function renderFrenzyDefence(){
@@ -3219,7 +3246,7 @@ function step(dt){
      u.y+=my/md*travel;
    }
    // The towers occupy protected zones, never enter their physical footprints.
-   u.x=Math.max(u.side>0?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));
+   u.x=Math.max(unitMovementMin(u),Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x));
    u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y));
    u.walking=Math.hypot(u.x-beforeX,u.y-beforeY)>.01;
    if(!u.walking&&u.side>0)u.waiting=true;
@@ -3240,6 +3267,7 @@ function step(dt){
 
  }
  separateGroundUnits();
+ enforceFrenzyFrontage(); // Includes rebirth, charge, knockback and environment displacement.
  for(const u of state.units){
   if(!u.walking||u.charge)continue;
   const x0=u.stepStartX??u.x,y0=u.stepStartY??u.y,dx=u.x-x0,dy=(u.y-y0)*1.45;
@@ -3754,24 +3782,23 @@ function drawSkillLanding(g,x,y,radius,valid=true,committed=false){
  for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const px=sx*radius*.72,py=sy*ry*.72;g.beginPath();g.moveTo(px-sx*radius*.23,py);g.lineTo(px,py);g.lineTo(px,py-sy*ry*.30);g.stroke();}
  const d=9*k;g.beginPath();g.moveTo(0,-d*.7);g.lineTo(d,0);g.lineTo(0,d*.7);g.lineTo(-d,0);g.closePath();g.stroke();g.beginPath();for(const [sx,sy] of [[-1,0],[1,0],[0,-1],[0,1]]){g.moveTo(sx*d*1.5,sy*d);g.lineTo(sx*d*2.1,sy*d*1.45);}g.stroke();g.restore();
 }
-function draw(){
- resizeBattleCanvas();
+function paintBattleScene(renderWidth,renderHeight){
  // The full logical combat width spans the display; no centered empty side gutters.
  // Horizontal positions adapt to screen width, but sprites retain uniform proportions.
  const phone= Math.min(cv.clientWidth,cv.clientHeight)<=500;
- const horizontalScale=cv.width/W;
- const worldScale=frenzyMode()?cv.height/H:Math.min(horizontalScale,cv.height/(phone?450:H));
- const viewWidth=W,viewHeight=cv.height/worldScale;
+ const horizontalScale=renderWidth/W;
+ const worldScale=frenzyMode()?renderHeight/H:Math.min(horizontalScale,renderHeight/(phone?450:H));
+ const viewWidth=W,viewHeight=renderHeight/worldScale;
  const cameraX=Math.max(0,Math.min(progression.defence.character_world_width-W,towerLayout.x-progression.defence.character_start_x));
  const viewOffsetX=-cameraX,viewOffsetY=(viewHeight-H)*.5;
  const actorRatio=worldScale/horizontalScale;
  const daylight=1-(window.MonstersClashDayNight?.getState()?.nightBlend||0),shadowCfg=progression.defence.shadow,shadowOpacity=shadowCfg.night_opacity+(shadowCfg.day_opacity-shadowCfg.night_opacity)*daylight;
  ctx.setTransform(1,0,0,1,0,0);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
- ctx.clearRect(0,0,cv.width,cv.height);
+ ctx.clearRect(0,0,renderWidth,renderHeight);
  ctx.save();ctx.setTransform(horizontalScale,0,0,worldScale,viewOffsetX*horizontalScale,viewOffsetY*worldScale);
  const s=stage(),colors={nature:['#78ceff','#95cb79','#7dbe57'],fire:['#f87b52','#a84c35','#b75c3d'],ice:['#b6e7ff','#a5d3e5','#cceaf5'],earth:['#b5c5cf','#9b927f','#bfae85'],neutral:['#93cce7','#81a081','#9eb982']}[s?.affinity]||['#8ed1ef','#89bd73','#92c269'];
- const backdrop=state.preparing?null:mapBackground(stageBackgroundPath(s));
+ const backdrop=state.preparing&&!frenzyMode()?null:mapBackground(stageBackgroundPath(s));
  if(readyImage(backdrop)&&frenzyMode()){ctx.drawImage(backdrop,0,0,W,H);drawFrenzyGate();drawFrenzyTorchFixtures();}
  else if(readyImage(backdrop)){for(let tile=Math.floor(cameraX/W);tile<Math.ceil((cameraX+W)/W);tile++){ctx.save();ctx.translate(tile*W,0);if(tile%2){ctx.translate(W,0);ctx.scale(-1,1);}drawMapBackground(backdrop,0,-viewOffsetY,W,viewHeight);ctx.restore();}}
  else{const grad=ctx.createLinearGradient(0,0,0,ground);grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);ctx.fillStyle=grad;ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight);ctx.fillStyle=colors[2];ctx.fillRect(-viewOffsetX,ground,viewWidth,Math.max(0,viewHeight-viewOffsetY-ground));ctx.fillStyle='#446b48';ctx.fillRect(-viewOffsetX,ground,viewWidth,5)}
@@ -3931,6 +3958,26 @@ function draw(){
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot)drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
+}
+let frenzyFrameBuffer=null,lastFrenzyPaintError=0;
+function draw(){
+ if(cv.clientWidth<1||cv.clientHeight<1)return;
+ if(frenzyMode()){
+  if(cv.dataset.frenzyBackdrop!=='1'){cv.dataset.frenzyBackdrop='1';cv.style.backgroundImage='url("'+FRENZY_CASTLE.map.background+'")';cv.style.backgroundSize='100% 100%';cv.style.backgroundRepeat='no-repeat';}
+  const density=Math.min(progression.rendering.max_pixel_ratio,Math.max(1,window.devicePixelRatio||1),1.25,Math.sqrt(1500000/(cv.clientWidth*cv.clientHeight)));
+  const w=Math.max(1,Math.round(cv.clientWidth*density)),h=Math.max(1,Math.round(cv.clientHeight*density));
+  const buffer=frenzyFrameBuffer||=(document.createElement('canvas'));
+  if(buffer.width!==w)buffer.width=w;if(buffer.height!==h)buffer.height=h;
+  ctx=buffer.getContext('2d');
+  let complete=false;
+  try{if(ctx&&!ctx.isContextLost?.()){paintBattleScene(w,h);complete=true;}}
+  catch(e){if(performance.now()-lastFrenzyPaintError>2000){lastFrenzyPaintError=performance.now();console.warn('Frenzy frame retained after rendering error',e);}buffer.width=w;}
+  finally{ctx=battleDisplayContext;}
+  if(complete&&!ctx.isContextLost?.()){
+   if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='copy';ctx.drawImage(buffer,0,0,w,h);ctx.globalCompositeOperation='source-over';
+  }
+ }else{if(cv.dataset.frenzyBackdrop==='1'){delete cv.dataset.frenzyBackdrop;cv.style.backgroundImage='';cv.style.backgroundSize='';cv.style.backgroundRepeat='';}resizeBattleCanvas();paintBattleScene(cv.width,cv.height);}
  if(state.lastUiPaint!=null&&performance.now()-state.lastUiPaint<1000/progression.rendering.ui_refresh_hz)return;state.lastUiPaint=performance.now();refreshPlayerPower();if(!$('battle-bag-panel').hidden)renderInventory(true);if(state.preparing)renderInventory('prep');$('unit-count').textContent='Allied Monsters '+occupiedSlots(1)+'/'+maxTeamUnits()+(teamCount(1)>occupiedSlots(1)?' (+'+(teamCount(1)-occupiedSlots(1))+' reborn)':'');renderUpgrades();const cards=$('cards'),capacity=endlessMode()?1:frenzyMode()?frenzyCarryLimit():progression.testing_mode===true?progression.team.max_slots:profile.teamSlots,slotSig=JSON.stringify([run.mode,run.team,capacity,run.team.map(id=>{const m=roster.find(m=>m.id===id);return m?summonFormFor(m):'normal';})]);if(cards.dataset.slots!==slotSig){cards.dataset.slots=slotSig;for(const el of cards.querySelectorAll('.empty-monster'))el.remove();for(const id of run.team){const slot=$('slot_'+id);if(slot){cards.append(slot);const m=roster.find(m=>m.id===id),btn=$('card_'+id),preview=btn?.querySelector('.sheet-preview');if(m&&preview)preview.replaceWith(sheetPreview(id,summonFormFor(m)));}}for(let i=run.team.length;i<capacity;i++){const el=document.createElement('span');el.className='empty-monster';el.textContent='·';el.setAttribute('aria-label','Empty carry slot');cards.append(el);}}
  for(const m of roster){
   const btn=$('card_'+m.id);if(!btn)continue;
@@ -4292,7 +4339,7 @@ function frame(t){
   }else frame.simDebt=0;
   // Reduce backing-buffer density temporarily if a device consistently misses frame
   // deadlines. Do not alter game speed, sprite/actor geometry or combat effects.
-  if(!battleMenuOpen&&!state.preparing&&!state.ended){
+  if(!frenzyMode()&&!battleMenuOpen&&!state.preparing&&!state.ended){
    const slow=elapsed>(battleRenderHz===30?.041:.030),fast=elapsed<(battleRenderHz===30?.037:.024);
    frame.slowFrames=slow?(frame.slowFrames||0)+1:Math.max(0,(frame.slowFrames||0)-1);
    frame.fastFrames=fast?(frame.fastFrames||0)+1:0;
