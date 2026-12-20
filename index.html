@@ -667,6 +667,14 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
 #cast-frenzy-volley .cast-count{font-size:clamp(8px,1.2vw,13px)}
 @media(max-height:500px){#frenzy-skill-list .skill-tile-name{font-size:9px}#frenzy-skill-list .skill-plus{font-size:9px!important}}
 #frenzy-extra-skills{display:grid;gap:4px;margin-top:7px}#frenzy-extra-skills>small{color:var(--gold);font-size:10px}.frenzy-extra-row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:3px;padding:4px;border:1px solid #42617c;border-radius:6px;background:#172d43}.frenzy-extra-row .skill-icon{width:24px;height:24px;grid-row:span 2}.frenzy-extra-row strong{font-size:10px;color:#e9d18f}.frenzy-extra-info{font-size:9px}.frenzy-extra-row button{font-size:10px;min-width:0;padding:4px 2px;grid-column:span 1}.frenzy-extra-equip[aria-pressed=true]{border-color:#e9c477;color:#f4d68b}#frenzy-addon-page{display:grid;gap:5px}#frenzy-addon-page>*{min-width:0;max-width:100%;font-size:11px}#frenzy-addon-summary{color:#f4d68b;font-weight:bold}#frenzy-addon-desc{color:#b8cade}
+
+/* Frenzy is a sibling of character management; give it the same bounded scroll body. */
+.battle-sidebar > #frenzy-defence{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;gap:5px}
+#frenzy-defence > .battle-section-title,#frenzy-defence > #frenzy-tabs{flex:0 0 auto}
+#frenzy-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#frenzy-defence > #frenzy-castle-page,#frenzy-defence > #frenzy-addon-page{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px}
+#frenzy-addon-page{align-content:start}
+#frenzy-castle-page button,#frenzy-addon-page button{touch-action:pan-y}
 </style>
 </head>
 <body>
