@@ -3036,20 +3036,20 @@ function drawFrenzyGate(){
  // the original inner arch, right-hand masonry and angled doorstep visible.
  // Both states share this exact perspective and aperture mask.
  ctx.beginPath();ctx.moveTo(201,454);ctx.bezierCurveTo(205,420,230,380,269,376);
- ctx.bezierCurveTo(295,379,313,411,318,444);ctx.lineTo(318,654);
- ctx.lineTo(195,693);ctx.lineTo(193,487);ctx.lineTo(201,478);ctx.closePath();ctx.clip();
+ ctx.bezierCurveTo(295,379,313,411,318,444);ctx.lineTo(318,659);
+ ctx.lineTo(195,703);ctx.lineTo(193,487);ctx.lineTo(201,478);ctx.closePath();ctx.clip();
  const sw=img.naturalWidth,sh=img.naturalHeight;
  // Match the angled stone threshold: extend the base to floor height and
  // shear the entire door slightly so its bottom follows the tile perspective.
  // Use this identical transform for every intact and damaged gate asset.
- ctx.save();ctx.transform(1,-.075,0,1,0,23);
- ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,190,374,131,309);
+ ctx.save();ctx.transform(1,-.14,0,1,0,46);
+ ctx.drawImage(img,sw*.08,sh*.025,sw*.845,sh*.955,190,368,131,315);
  ctx.restore();
  // Soft jamb shadows make the door look installed inside the opening.
  const shadow=ctx.createLinearGradient(193,0,318,0);
  shadow.addColorStop(0,'rgba(20,12,8,.32)');shadow.addColorStop(.12,'rgba(20,12,8,.12)');
  shadow.addColorStop(.7,'rgba(20,12,8,.06)');shadow.addColorStop(1,'rgba(20,12,8,.32)');
- ctx.fillStyle=shadow;ctx.fillRect(193,373,125,322);
+ ctx.fillStyle=shadow;ctx.fillRect(193,373,125,330);
  ctx.restore();
 }
 function drawFrenzyBase(ratio){
