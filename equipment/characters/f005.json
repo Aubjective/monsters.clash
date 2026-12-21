@@ -44,10 +44,11 @@
     "damage": 32,
     "cooldown_seconds": 1.35,
     "minimum_interval_seconds": 0.45,
-    "animation_seconds": 0.55,
+    "animation_seconds": 0.62,
     "impact_fraction": 0.5,
     "critical_chance": 0.05,
-    "critical_multiplier": 1.5
+    "critical_multiplier": 1.5,
+    "leap_distance": 85
   },
   "frames": {
     "idle": 4,
@@ -125,9 +126,9 @@
   "skill_catalog": [
     {
       "category": "Normal Attack",
-      "name": "Bunny Stomp",
+      "name": "Bunny Strike",
       "unlock_level": 1,
-      "description": "The rabbit raises its front paws and stomps in front without moving from its position, dealing physical damage to a nearby ground or low-air enemy. The swords attack independently.",
+      "description": "The rabbit makes a short leap to strike a nearby enemy, then hops back to its starting position. Normal attacks do not advance the battle line. The two swords attack independently.",
       "implemented": true,
       "icon": "leap_slam",
       "scaling": {
