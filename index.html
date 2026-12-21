@@ -861,7 +861,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button id="battle-menu-home">Main Menu</button>
  </nav>
 </main>
-<script src="modules/elements/environment.js?v=20261222-sanctuary"></script>
+<script src="modules/elements/environment.js?v=20261222-curses"></script>
 <script src="modules/day-night/engine.js?v=20261213-original-night"></script>
 <script src="modules/characters/upgrades.js?v=20261220-castle-health"></script>
 <script>
@@ -1249,7 +1249,7 @@ function paintSlimeSign(g,type,osc){
  g.restore();
 }
 function healingMultiplier(u){return window.MonstersClashEnvironment?.healingMultiplier(u)??1;}
-function applySpitStatus(v,p){if(!v||v.hp<=0||!p.config?.status||unstableElement(p.element||p.source?.m?.element))return;const c=p.config,env=window.MonstersClashEnvironment,d=c.duration_seconds;if(c.status==='burn')env?.applyCombatBurn(v,p.damage*c.burn_coefficient,d,p.source);else if(c.status==='chilled')env?.applyCombatSlow(v,c.value,d);else if(c.status==='wet')env?.applyWet(v,c.value,d);else if(c.status==='curse')env?.applyCurse(v,c.value,d);else if(c.status==='seeded')env?.applySeed(v,p.damage*c.damage_coefficient,d,p.source);else if(c.status==='paralysis')env?.applyParalysis(v,d,d,1.5);}
+function applySpitStatus(v,p){if(!v||v.hp<=0||!p.config?.status||unstableElement(p.element||p.source?.m?.element))return;const c=p.config,env=window.MonstersClashEnvironment,d=c.duration_seconds;if(c.status==='burn')env?.applyCombatBurn(v,p.damage*c.burn_coefficient,d,p.source);else if(c.status==='chilled')env?.applyCombatSlow(v,c.value,d);else if(c.status==='wet')env?.applyWet(v,c.value,d);else if(c.status==='curse'){if(c.curse_type)env?.applyNamedCurse(v,c.curse_type,{strength:c.value,duration:d,radius:c.radius,damagePerSecond:p.damage*(c.damage_per_second_coefficient||0),damage:p.damage*(c.damage_coefficient||0),healRatio:c.heal_ratio,source:p.source});else env?.applyCurse(v,c.value,d);}else if(c.status==='seeded')env?.applySeed(v,p.damage*c.damage_coefficient,d,p.source);else if(c.status==='paralysis')env?.applyParalysis(v,d,d,1.5);}
 
 function sheetPreview(id,rank='normal',known=true){
  const m=[...catalog,...specialBosses].find(item=>item.id===id),el=document.createElement('span');el.className='sheet-preview';el.dataset.rank=rank;
@@ -2023,7 +2023,7 @@ function renderBattleSkillIcons(cfg){
   const button=$('cast-'+item.id),lv=cfg.skillLevels[item.id]||0,cd=state.skillCD?.[item.id]||0,duration=CharacterUpgrades.skillCooldown(character,run,cfg,item.id)||item.cooldown||1;
   button.querySelector('.cast-mask').style.height=(!lv?100:Math.min(100,cd/Math.max(1,duration)*100))+'%';
   button.querySelector('.cast-count').textContent=!lv?'🔒':cd>0?Math.ceil(cd):'';
-  button.disabled=!lv||cd>0||bar.hidden||(!isGeminaSanctuary(item.id)&&(!!state.dualSurge||!!(state.titanAnim&&state.titanAnim.row!==2)||state.time<(state.skillRecoveryUntil||0)||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false));button.dataset.aiming=String(state.skillAim?.id===item.id);
+  button.disabled=!lv||cd>0||bar.hidden||(!isGeminaSanctuary(item.id)&&(!!state.dualSurge||!!(state.titanAnim&&state.titanAnim.row!==2)||state.time<(state.skillRecoveryUntil||0)||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false||window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)===false));button.dataset.aiming=String(state.skillAim?.id===item.id);
  }
  for(const item of automatic){
   const tile=$('charge-'+item.id),v=chargedSkillStatus(item,cfg,state,character.skill_progression),detail=v.phase==='locked'?'Unlocks at Player Lv '+item.unlock_level:v.phase==='casting'?'Auto-casting':v.phase==='ready'?'Charged — waiting for an enemy and available '+(isGemina()?'guardians':'orbs'):v.charge+'/'+v.need+' successful '+(isGemina()?'energy':'orb')+' hits';
@@ -2427,13 +2427,14 @@ function dualDamage(u,amount,type='physical',penetration=0,hitReaction=true,basi
  const actual=dmg(u,amount,type,penetration,hitReaction,basic,element,critical)||0,gear=equipmentConfig.gear_bonus||{},rate=Math.min(20,basic?(gear.lifesteal_pct||0):(gear.spell_vamp_pct||0))/100;
  if(actual>0&&rate>0&&state.allyBase>0){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp;state.allyBase=Math.min(max,state.allyBase+actual*rate*healingMultiplier(state.characterEnvironment));}return actual;
 }
-function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true,basic=false,element='',critical=false,source=null,environmental=false){
+function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true,basic=false,element='',critical=false,source=null,environmental=false,curseEvent=false){
  if(!Number.isFinite(amount)||amount<=0||u.hp<=0)return;
  if(!environmental)({amount,element}=neutralisedDamage(amount,element||source?.m?.element||''));
+ if(!curseEvent&&!environmental)amount*=window.MonstersClashEnvironment?.outgoingCurseMultiplier(source||(!frenzyMode()&&u.side<0?state.characterEnvironment:null),damageType)??1;
  if(basic&&u.m.passive?.type==='impact_absorption'&&Math.random()<Math.min(.5,u.m.passive.value||0)){state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-(u.m.ai.flight_height||0)-90*u.visualScale,value:'ABSORB',color:'#a9deba',age:0,lift:0,target:0});return 0;}
  if(basic&&u.m.passive?.type==='dodge_chance'&&Math.random()<Math.min(.5,u.m.passive.value||0)){towerProjectiles.push({type:'shadow_dodge',x:u.x,y:u.y-48*u.visualScale,age:0,duration:.35});return;}
  // DEF and RES mitigate direct hits before existing map, passive and shield protection.
- if(damageType!=='true'){const magical=damageType==='magic'||damageType==='magical',stat=magical?u.m.stats?.res:u.m.stats?.def;amount*=100/(100+Math.max(0,(Number(stat)||0)*(u.defenceScale||1)*(u.mood?.defence||1))*(1-Math.max(0,Math.min(characterRegistry.mechanical_limits.maximum_penetration_pct,penetration))/100));}
+ if(damageType!=='true'){const magical=damageType==='magic'||damageType==='magical',stat=magical?u.m.stats?.res:u.m.stats?.def;amount*=100/(100+Math.max(0,(Number(stat)||0)*(u.defenceScale||1)*(u.mood?.defence||1)*(window.MonstersClashEnvironment?.defenceCurseMultiplier(u)??1))*(1-Math.max(0,Math.min(characterRegistry.mechanical_limits.maximum_penetration_pct,penetration))/100));}
  let multiplier=(source&&damageType==='true')?1:1-(u.mod.incoming_damage_reduction_pct||0);if(damageType==='physical'&&u.m.trait?.type==='physical_damage_resistance')multiplier*=1-u.m.trait.value;
  if(damageType==='physical'&&u.m.passive?.type==='physical_damage_taken_multiplier')multiplier*=u.m.passive.value;else if(u.m.passive?.id==='bark_shell'&&u.hp/u.maxhp>.5&&damageType==='physical')multiplier*=.88;
  amount*=Math.max(1-(characterRegistry.mechanical_limits.maximum_damage_reduction_pct??80)/100,multiplier)*(window.MonstersClashEnvironment?.lightningMultiplier(u,String(element).toLowerCase())??1);
@@ -2445,7 +2446,7 @@ function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true,basic
  if(shield>0){u.shieldImpact=.32;if(u.shield<=0)u.natureShieldBreak=.55;}
  const actual=Math.min(u.hp,Math.max(0,amount-shield));u.hp-=amount-shield;applyMonsterSustain(source,actual,damageType);if(hitReaction)u.hit=.15;for(const f of state.damageNumbers)if(f.id===u.uid)f.target+=19;state.damageNumbers.push({id:u.uid,x:u.x,y:u.y-(u.m.ai.flight_height||0)-90*u.visualScale,value:actual>0?String(Math.max(1,Math.round(actual))):'BLOCK',color:damageElementColors[String(element).toLowerCase()]||'#ffffff',critical,age:0,lift:0,target:0});
  if(damageType!=='true'&&hitReaction)soundEffect(shield>0?'shield_hit':'impact');if(shield>0&&u.shield<=0)soundEffect('shield_break');if(u.hp<=0){soundEffect('collapse');if(source?.hp>0&&source.m.trait?.type==='kill_heal'&&!(u.m.trait?.type==='rebirth'&&!u.traitUsed))source.hp=Math.min(source.maxhp,source.hp+source.maxhp*source.m.trait.heal_pct*healingMultiplier(source));}
- if(basic&&actual>0&&source?.hp>0)onMonsterBasicHit(source,u);return actual;
+ if(basic&&actual>0&&source?.hp>0)onMonsterBasicHit(source,u);if(actual>0&&hitReaction&&!curseEvent&&!environmental)echoCurseDamage(u,actual);return actual;
 }
 // Common elevation rules and reusable monster mechanics.
 function elevation(u){return u.m?.ai?.elevation||({fly:'high_air',float:'low_air'}[u.m?.ai?.locomotion]||'ground');}
@@ -2695,14 +2696,19 @@ function advanceGroundSupport(u,opponent,dt,rooted){
 }
 
 function markCharacterHit(element=''){if(['poison','burn','bleed'].includes(String(element).toLowerCase()))return;if(state.time>=(state.characterHitReady||0)){state.characterHitUntil=state.time+.22;state.characterHitReady=state.time+.40;}}
-function hitTower(side,amount,damageType='physical',element='',critical=false,source=null,basic=true,penetration=0,contact=false){
+function hitTower(side,amount,damageType='physical',element='',critical=false,source=null,basic=true,penetration=0,contact=false,curseEvent=false){
+ if(!curseEvent)amount*=window.MonstersClashEnvironment?.outgoingCurseMultiplier(source,damageType)??1;
  if(frenzyMode()){if(side>0)return;if(frenzyHitAddon(amount,damageType,source,contact,penetration,element))return;const damage=Math.max(0,amount);applyMonsterSustain(source,Math.min(state.allyBase,damage),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0){state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-100,value:String(Math.round(damage)),color:damageElementColors[String(element).toLowerCase()]||'#ffccbb',age:0,lift:0,target:0});soundEffect('tower_hit');}return;}
  ({amount,element}=neutralisedDamage(amount,element||source?.m?.element||''));
  const reduction=Math.max(0,Math.min(.9,Number(battleRules.characters?.common_passive?.direct_damage_reduction_pct)||0));
  const amountDone=Math.max(0,amount*Math.max(1-(characterRegistry.mechanical_limits.maximum_damage_reduction_pct??80)/100,(damageType==='true'?1:1-reduction)*(1-dualGuardReduction(damageType)))*(window.MonstersClashEnvironment?.lightningMultiplier(state.characterEnvironment,element)??1));
  if(side>0)return;
  if(state.immuneHits>0){state.immuneHits--;for(const f of state.damageNumbers)if(f.id===-1)f.target+=19;state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-towerLayout.height,value:'IMMUNE',color:'#ffe19b',age:0,lift:0,target:0});soundEffect('shield_hit');return;}
- const before=state.towerShield.hp;const guardianStats=CharacterUpgrades.equipmentStats(run,equipmentConfig);let damage=CharacterUpgrades.absorb(state.towerShield,amountDone*100/(100+(damageType==='true'?0:(damageType==='magical'||damageType==='magic'?guardianStats.characterRes:guardianStats.characterDef)*(1-Math.min(characterRegistry.mechanical_limits.maximum_penetration_pct,Math.max(0,penetration))/100))),guardianStats.shieldDelay,run,damageType==='true'?0:damageType==='magical'||damageType==='magic'?guardianStats.shieldRes:guardianStats.shieldDef);const mb=equipmentConfig.skillLevels?.mountain_blood||0,mp=characterConfigs.ally.skill_progression?.mountain_blood;if(damageType!=='true'&&mb&&mp&&state.allyBase<guardianStats.maxHp*mp.threshold)damage*=1-Math.min(mp.reduction_cap,mp.reduction+(mb-1)*mp.reduction_per_level);if(state.barrierCharges>0&&damage>0){state.barrierCharges--;damage=Math.max(0,damage-guardianStats.maxHp*progression.stage_rewards.barrier_charge_ratio);}const absorbed=Math.min(state.skillShield||0,damage);state.skillShield=(state.skillShield||0)-absorbed;if(state.skillShield<=0)state.earthBarrierVisualUntil=0;damage-=absorbed;for(const f of state.damageNumbers)if(f.id===-1)f.target+=19;state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-towerLayout.height,value:damage>0?String(Math.max(1,Math.round(Math.min(damage,state.allyBase)))):'BLOCK',color:damageElementColors[String(element).toLowerCase()]||'#ffffff',critical,age:0,lift:0,target:0});applyMonsterSustain(source,Math.min(state.allyBase,Math.max(0,damage)),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0)markCharacterHit(element);if(before>state.towerShield.hp)soundEffect(state.towerShield.hp<=0?'shield_break':'shield_hit');if(damage>0)soundEffect('tower_hit');
+ const before=state.towerShield.hp;const guardianStats=CharacterUpgrades.equipmentStats(run,equipmentConfig);let damage=CharacterUpgrades.absorb(state.towerShield,amountDone*100/(100+(damageType==='true'?0:(damageType==='magical'||damageType==='magic'?guardianStats.characterRes:guardianStats.characterDef)*(window.MonstersClashEnvironment?.defenceCurseMultiplier(state.characterEnvironment)??1)*(1-Math.min(characterRegistry.mechanical_limits.maximum_penetration_pct,Math.max(0,penetration))/100))),guardianStats.shieldDelay,run,damageType==='true'?0:damageType==='magical'||damageType==='magic'?guardianStats.shieldRes:guardianStats.shieldDef);const mb=equipmentConfig.skillLevels?.mountain_blood||0,mp=characterConfigs.ally.skill_progression?.mountain_blood;if(damageType!=='true'&&mb&&mp&&state.allyBase<guardianStats.maxHp*mp.threshold)damage*=1-Math.min(mp.reduction_cap,mp.reduction+(mb-1)*mp.reduction_per_level);if(state.barrierCharges>0&&damage>0){state.barrierCharges--;damage=Math.max(0,damage-guardianStats.maxHp*progression.stage_rewards.barrier_charge_ratio);}const absorbed=Math.min(state.skillShield||0,damage);state.skillShield=(state.skillShield||0)-absorbed;if(state.skillShield<=0)state.earthBarrierVisualUntil=0;damage-=absorbed;for(const f of state.damageNumbers)if(f.id===-1)f.target+=19;state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-towerLayout.height,value:damage>0?String(Math.max(1,Math.round(Math.min(damage,state.allyBase)))):'BLOCK',color:damageElementColors[String(element).toLowerCase()]||'#ffffff',critical,age:0,lift:0,target:0});const actual=Math.min(state.allyBase,Math.max(0,damage));applyMonsterSustain(source,actual,damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(state.characterEnvironment)state.characterEnvironment.hp=state.allyBase;if(actual>0&&!curseEvent)echoCurseDamage(state.characterEnvironment,actual);if(damage>0)markCharacterHit(element);if(before>state.towerShield.hp)soundEffect(state.towerShield.hp<=0?'shield_break':'shield_hit');if(damage>0)soundEffect('tower_hit');return actual;
+}
+function echoCurseDamage(victim,actual){
+ const env=window.MonstersClashEnvironment,c=env?.curseOf(victim,'agony');if(!c||actual<=0)return;const leader=state.characterEnvironment,units=(!frenzyMode()&&leader&&state.allyBase>0)?[...state.units,leader]:state.units;
+ for(const v of env.curseNearby(victim,units,c.radius,env.curseRules.agony.maxTargets)){if(v===leader)hitTower(-1,actual*c.strength,'magical','dark',false,null,false,0,false,true);else dmg(v,actual*c.strength,'magical',0,false,false,'dark',false,null,true,true);}
 }
 function performCharge(u,dt){
  const c=u.charge;if(!c)return false;
@@ -2995,7 +3001,7 @@ function stepTowerDefense(dt){
   const a=state.titanAnim,orbSkill=a?.id==='celestial_guard'||a?.id==='celestial_descent',surgeRules=rules.celestial_surge,surgeLv=levels.celestial_surge||0;
   if(orbSkill){for(const o of orbs)o.flight=null;state.dualNextOrbAt=state.time+attack.orbInterval*.5;}
   else if(state.dualSurge){stepDualSurge(dt,surgeRules);}
-  else if(canAct&&!state.skillAim&&surgeLv>0&&(state.dualEnergy||0)>=surgeHits(surgeRules,surgeLv)&&targets(attack.secondaryRange??rules.twin_orbs.range).length){
+  else if(canAct&&window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)!==false&&!state.skillAim&&surgeLv>0&&(state.dualEnergy||0)>=surgeHits(surgeRules,surgeLv)&&targets(attack.secondaryRange??rules.twin_orbs.range).length){
    const foe=targets(attack.secondaryRange??rules.twin_orbs.range)[0];for(const o of orbs)o.flight=null;
    state.dualEnergy=0;startDualSurge(foe,surgeRules,attack,surgeLv);
   }else{
@@ -3108,7 +3114,16 @@ function step(dt){
  window.MonstersClashDayNight?.updateLabel($('day-night-label'));
  const env=window.MonstersClashEnvironment,ecfg=progression.defence,leader=state.characterEnvironment||(state.characterEnvironment={uid:-1,side:1,environmentRole:'character',m:characterConfigs.ally,environmentMinX:ecfg.character_start_x});Object.assign(leader,{x:towerLayout.x,y:towerLayout.ground,hp:state.allyBase,maxhp:gearStats.maxHp});env?.setStatusImmunity?.(leader,!frenzyMode()&&sanctuaryActive());const companions=[];
  for(let i=0;i<run.drones;i++){const v=equipmentConfig.drone_variants?.[i];if(!v)continue;const aim=state.droneAim[i]||(state.droneAim[i]={facing:1,tilt:0}),a=aim.special,c=aim.environment||(aim.environment={uid:-2-i,side:1,environmentRole:'companion',m:v,hp:1,maxhp:1,environmentMinX:0});const fx=towerLayout.x+(v.formation_offset||0),fy=towerLayout.ground+(v.formation_depth||0);Object.assign(c,{x:a?.position??(c.followX??fx),y:a?.positionY??fy,environmentLift:a?.lift||0});companions.push(c);}
- env?.update(dt,frenzyMode()?state.units:[...state.units,leader,...companions],(u,amount,type,element,source=null)=>{if(u===leader){if(source){hitTower(-1,amount,type,element,false,source,false);leader.hp=state.allyBase;return;}amount*=1-dualGuardReduction(type);for(const f of state.damageNumbers)if(f.id===-1)f.target+=19;state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-towerLayout.height,value:String(Math.max(1,Math.round(Math.min(amount,state.allyBase)))),color:damageElementColors[String(element).toLowerCase()]||'#ffffff',age:0,lift:0,target:0});state.allyBase=Math.max(0,state.allyBase-amount);if(amount>0)markCharacterHit(element);leader.hp=state.allyBase;soundEffect('tower_hit');}else if(u.environmentRole!=='companion')dmg(u,amount,type,0,false,false,element,false,source,!source);},soundEffect,TOWER_APPROACH.ally+1,ecfg.character_goal_x-ecfg.portal_clearance,ecfg.ground_min_y,ecfg.ground_max_y);
+ env?.update(dt,frenzyMode()?state.units:[...state.units,leader,...companions],(u,amount,type,element,source=null,meta=null)=>{
+ let actual=0;
+ if(u===leader){
+  if(source||meta?.curse){actual=hitTower(-1,amount,type,element,false,source,false,0,false,true)||0;}
+  else{amount*=1-dualGuardReduction(type);actual=Math.min(amount,state.allyBase);for(const f of state.damageNumbers)if(f.id===-1)f.target+=19;state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-towerLayout.height,value:String(Math.max(1,Math.round(actual))),color:damageElementColors[String(element).toLowerCase()]||'#ffffff',age:0,lift:0,target:0});state.allyBase=Math.max(0,state.allyBase-amount);if(amount>0)markCharacterHit(element);soundEffect('tower_hit');}
+  leader.hp=state.allyBase;
+ }else if(u.environmentRole!=='companion')actual=dmg(u,amount,type,0,false,false,element,false,source,!source,!!meta?.curse)||0;
+ const healer=meta?.healSource;if(actual>0&&healer?.hp>0&&meta.healRatio>0){const gain=actual*meta.healRatio*healingMultiplier(healer);if(healer===leader){state.allyBase=Math.min(gearStats.maxHp,state.allyBase+gain);leader.hp=state.allyBase;}else if(healer.environmentRole!=='companion')healer.hp=Math.min(healer.maxhp,healer.hp+gain);}
+ return actual;
+},soundEffect,TOWER_APPROACH.ally+1,ecfg.character_goal_x-ecfg.portal_clearance,ecfg.ground_min_y,ecfg.ground_max_y);
  if(!frenzyMode()){towerLayout.x=leader.x;towerLayout.ground=leader.y;TOWER_APPROACH.ally=towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;}
  for(let i=0;i<run.drones;i++){const aim=state.droneAim[i],v=equipmentConfig.drone_variants?.[i],c=aim?.environment;if(!c||!v)continue;const fx=towerLayout.x+(v.formation_offset||0),fy=towerLayout.ground+(v.formation_depth||0),a=aim.special,mult=env?.movementMultiplier(c)??1;if(a){if(a.returning){a.position=c.x;a.positionY=c.y;}else if(!env?.canAct(c)&&a.lift<=12){a.returning=true;a.jumpBack=v.ability?.return_mode==='jump';a.position=c.x;a.positionY=c.y;a.lift=0;a.recovery=0;a.walked=0;}}else if(Math.abs(c.x-fx)>.05||Math.abs(c.y-fy)>.05){if(mult<1||Math.abs(c.x-fx)>2||Math.abs(c.y-fy)>2){aim.special={returning:true,jumpBack:v.ability?.return_mode==='jump',position:c.x,positionY:c.y,offset:c.x-fx,lift:0,recovery:0,walked:0,attackFacing:aim.facing};}}c.followX=fx;}
  const heartbeatRank=state.units.some(u=>u.hp>0&&u.side<0&&u.rank==='boss')?'boss':state.units.some(u=>u.hp>0&&u.side<0&&u.rank==='elite')?'elite':null;
@@ -3186,15 +3201,15 @@ function step(dt){
   if(u.charge&&performCharge(u,dt))continue;
   if(u.projectileAction&&advanceMonsterProjectiles(u,dt))continue;
   if(u.healCast>0){u.healCast=Math.max(0,u.healCast-dt);u.walking=false;u.motion=0;continue;}
-  if(u.skill<=0&&u.m.skill?.effect?.type==='heal_ally'&&activateAllyHeal(u))continue;
-  if(u.skill<=0&&u.m.skill?.effect?.type==='shield_self'){
+  if(u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true)&&u.m.skill?.effect?.type==='heal_ally'&&activateAllyHeal(u))continue;
+  if(u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true)&&u.m.skill?.effect?.type==='shield_self'){
     activateShield(u);continue;
   }
   let validTargets,target;
   if(u.m.family==='slime'){
    // Slimes only use projectile skills; select the same nearest eligible target without
    // allocating and sorting three temporary arrays for each slime on each simulation step.
-   const effect=u.m.skill.effect,spitReady=u.skill<=0,reach=effect.range*(u.skillRange||1),layers=u.m.attack.target_layers;
+   const effect=u.m.skill.effect,spitReady=u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true),reach=effect.range*(u.skillRange||1),layers=u.m.attack.target_layers;
    let nearest=null,victim=null,nearestD=Infinity,spitD=Infinity;
    for(const v of state.units){
     if(v.hp<=0||v.side===u.side)continue;
@@ -3212,7 +3227,7 @@ function step(dt){
   if(!characterConfigs.ally.trait&&u.side<0&&run.drones>0&&(equipmentConfig.drone_locomotion==='ground'?(u.m.attack.target_layers||['ground']).includes('ground'):u.m.ai.target_drones)){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y:(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7))};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const groundDrone=equipmentConfig.drone_locomotion==='ground',sy=u.y-(u.m.ai.flight_height||0)-34*u.visualScale,dx=d.x-u.x,dy=d.y-u.y,dist=groundDrone?Math.hypot(dx,dy*1.45):Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;const reach=u.m.attack.range+(groundDrone?u.radius+14:0);u.walking=dist>reach&&!rooted;if(u.walking){const step=Math.min(Math.max(0,dist-reach),u.m.stats.move_speed*dt*(variantConfig(u.rank)?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.stepGoalX=d.x;u.stepGoalY=groundDrone?d.y:u.y;u.x=Math.max(groundDrone?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,u.x+dx/Math.max(1,dist)*step));if(groundDrone)u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y+dy/Math.max(1,dist)*step));}else if(dist<=reach&&u.atk<=0){const stats=CharacterUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale;towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),y:anchor?u.y-(u.m.ai.flight_height||0)-Math.sin(u.phase)*6-(u.environmentStatus?.windLift||0)+anchor.y*sz:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});CharacterUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=monsterAttackInterval(u.m,u.attackSpeed);u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
   const effect=u.m.skill?.effect;
-  if(u.skill<=0&&effect?.type==='area_hit'&&state.units.some(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=(effect.radius||65)*(u.skillArea||1)+u.radius+v.radius)){
+  if(u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true)&&effect?.type==='area_hit'&&state.units.some(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=(effect.radius||65)*(u.skillArea||1)+u.radius+v.radius)){
    const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=state.units.filter(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=radius+v.radius);
    for(const v of victims){dmg(v,effect.damage*reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)*u.skillScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1),effect.damage_type||u.m.attack.damage_type,0,true,false,effect.element||u.m.element,false,u);if(v.hp>0&&effect.stagger_seconds>0){v.environmentStatus=v.environmentStatus||{slowTime:0,slowPct:0,freezeTime:0};v.environmentStatus.staggerTime=Math.max(v.environmentStatus.staggerTime||0,Math.min(effect.max_stagger_seconds??Infinity,effect.stagger_seconds*(u.skillControl||1)));}}
    towerProjectiles.push({type:effect.visual,x:u.x,y:u.y,range:radius,age:0,duration:1.35,scale:u.visualScale,side:u.side,seed:Math.random()*1000,hits:victims.map(v=>({x:v.x,y:v.y,radius:v.radius}))});
@@ -3247,14 +3262,14 @@ function step(dt){
     (u.side<0&&slot.rank===0?Math.max(12,Number(u.m.attack.range)||32):10);
   const atTarget=distance<=attackRange+.5;
   const skillReach=effect?.range>0?Math.min(effect.max_range??Infinity,effect.range*(u.skillRange||1)):0,atSkillTarget=atTarget||(skillReach>0&&distance<=skillReach+(target?u.radius+target.radius:0)+.5);
-  if(atSkillTarget&&(target||slot?.rank===0)&&u.skill<=0&&['projectile_burst','projectile','area_magic'].includes(effect?.type)&&(u.m.art.projectile||effect.projectile||effect.projectile_shape)){beginMonsterProjectiles(u,target,effect);continue;}
-  if(atTarget&&target&&u.skill<=0&&['single_hit','chain_hit'].includes(effect?.type)){
+  if(atSkillTarget&&(target||slot?.rank===0)&&u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true)&&['projectile_burst','projectile','area_magic'].includes(effect?.type)&&(u.m.art.projectile||effect.projectile||effect.projectile_shape)){beginMonsterProjectiles(u,target,effect);continue;}
+  if(atTarget&&target&&u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true)&&['single_hit','chain_hit'].includes(effect?.type)){
    const eligible=validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius);let victim=effect.type==='single_hit'?eligible.sort((a,b)=>a.hp-b.hp)[0]:target;
    const struck=new Set();let source=u;const count=effect.type==='chain_hit'?effect.max_targets:1;
    for(let i=0;i<count&&victim;i++){const amount=(effect.damage??u.m.attack.base_damage*(effect.damage_multiplier||1))*u.skillScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*Math.pow(effect.falloff??1,i);const anchor=i===0?effect.emission_anchor:null,sz=128*source.visualScale,sy=source.y-(source.m.ai.flight_height||0)-(anchor?Math.sin(source.phase)*6+(source.environmentStatus?.windLift||0)-anchor.y*sz:34*source.visualScale),sx=source.x+(anchor?anchor.x*sz*(source.facing||source.side):0),ty=victim.y-(victim.m.ai.flight_height||0)-34*victim.visualScale;towerProjectiles.push({type:effect.visual,x:sx,y:sy,tx:victim.x,ty,age:0,duration:.65,scale:u.visualScale});const actual=dmg(victim,amount,effect.damage_type||u.m.attack.damage_type,0,true,false,effect.element||u.m.element,false,u);if(victim.hp>0){if(effect.bleed_damage_pct>0&&actual>0)window.MonstersClashEnvironment?.applyCombatBleed(victim,actual*effect.bleed_damage_pct,effect.bleed_seconds);if(effect.paralysis_seconds>0&&!unstableElement(effect.element||u.m.element))window.MonstersClashEnvironment?.applyParalysis(victim,effect.paralysis_seconds*(u.skillControl||1),effect.max_paralysis_seconds,effect.paralysis_immunity_seconds);}struck.add(victim);source=victim;victim=validTargets.filter(v=>v.hp>0&&!struck.has(v)&&unitDistance(source,v)<=effect.jump_range*(u.skillRange||1)).sort((a,b)=>unitDistance(source,a)-unitDistance(source,b))[0];}
    const duration=(u.m.animation.skill?.duration_ms||480)/1000;u.anim={type:'skill',duration,remaining:duration};u.skill=u.skillCD;u.atk=Math.max(u.atk,duration);u.walking=false;soundEffect(effect.type==='chain_hit'?'lightning':'attack');continue;
   }
-  const canCharge=!rooted&&effect?.type==='dash_hit'&&u.skill<=0;
+  const canCharge=!rooted&&effect?.type==='dash_hit'&&u.skill<=0&&(window.MonstersClashEnvironment?.canUseSkill(u)??true);
   const chargeReach=(Number(u.m.skill?.effect?.distance)||0)*(u.skillCharge||1)+(target?u.radius+target.radius+15:17)*(u.skillRange||1);
   if(canCharge&&(target||slot.rank===0)&&distance<=chargeReach&&distance>20){
     beginCharge(u,target,point);continue;
@@ -3355,7 +3370,7 @@ function geminaEnergyHit(u,amount,i,penetration,basic=false,critical=false){
  let actual=dualDamage(u,amount-truePart,'magical',penetration,true,basic,i?'dark':'light',critical);
  if(truePart&&actual>0&&u.hp>0)actual+=dualDamage(u,truePart,'true',0,false,false,'light',critical);
  if(i&&empowered&&actual>0){
-  if(u.hp>0)window.MonstersClashEnvironment?.applyCurse(u,q.curse_healing_reduction,q.curse_seconds);
+  if(u.hp>0)window.MonstersClashEnvironment?.applyNamedCurse(u,'agony',{strength:q.curse_share_ratio,duration:q.curse_seconds,radius:q.curse_radius,source:state.characterEnvironment});
   if(state.allyBase>0){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp;state.allyBase=Math.min(max,state.allyBase+actual*q.demonic_drain_ratio*healingMultiplier(state.characterEnvironment));}
  }return actual;
 }
@@ -3924,7 +3939,7 @@ function isGeminaSanctuary(id){return id==='celestial_guard'&&isGemina();}
 function sanctuaryDuration(q,lv){return Math.min(q.maximum_duration,q.duration+Math.max(0,lv-1)*q.duration_per_level);}
 function sanctuaryActive(){return isGemina()&&state.allyBase>0&&state.time<(state.sanctuaryUntil||0);}
 function skillCastReady(id){
- return !frenzyMode()&&!!(state&&!state.preparing&&!state.ended&&!battleMenuOpen&&!state.portalUnlocked&&state.allyBase>0&&(equipmentConfig.skillLevels?.[id]>0)&&!(state.skillCD[id]>0)&&(isGeminaSanctuary(id)||(!state.dualSurge&&(!state.titanAnim||state.titanAnim.row===2)&&state.time>=(state.skillRecoveryUntil||0)&&window.MonstersClashEnvironment?.canAct(state.characterEnvironment)!==false)));
+ return !frenzyMode()&&!!(state&&!state.preparing&&!state.ended&&!battleMenuOpen&&!state.portalUnlocked&&state.allyBase>0&&(equipmentConfig.skillLevels?.[id]>0)&&!(state.skillCD[id]>0)&&(isGeminaSanctuary(id)||(!state.dualSurge&&(!state.titanAnim||state.titanAnim.row===2)&&state.time>=(state.skillRecoveryUntil||0)&&window.MonstersClashEnvironment?.canAct(state.characterEnvironment)!==false&&window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)!==false)));
 }
 function skillCooldownLabel(character,run,cfg,id){const cd=CharacterUpgrades.skillCooldown(character,run,cfg,id);return Number(cd.toFixed(2))+'s'+(cd<=character.skill_progression[id].minimum_cooldown?' · MAX':'');}
 function skillRange(q,lv,cfg=equipmentConfig){return Math.min(q.maximum_range??q.range,q.range+Math.max(0,lv-1)*(q.range_per_level||0)+(cfg.gear_bonus?.skill_range||0));}

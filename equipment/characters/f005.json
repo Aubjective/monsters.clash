@@ -88,7 +88,7 @@
   "trait": {
     "name": "Twin Flame Eyes",
     "type": "twin_guardians",
-    "description": "Two floating eyes fire magical energy spheres at nearby ground and airborne enemies. Divine converts 15% of its attack to true damage. Demonic curses enemies (20% less healing for 4s) and restores 8% of damage dealt as HP. Divine deals +50% damage by day; Demonic +50% at night. Instability neutralises elemental bonuses and effects.",
+    "description": "Two floating eyes fire magical energy spheres at nearby ground and airborne enemies. Divine converts 15% of its attack to true damage. Demonic applies Curse of Agony for 4s: subsequent direct HP damage echoes 25% as magical damage to up to three nearby teammates of the cursed enemy. Demonic restores 8% of direct damage dealt as HP. Divine deals +50% damage by day; Demonic +50% at night. Instability neutralises elemental bonuses and effects.",
     "unlock_level": 1,
     "icon": "twin_guardians",
     "day_night_bonus": 0.5,
@@ -182,7 +182,7 @@
       "name": "Twin Barrage",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Successful eye hits fill the charge (six at base, minimum four). Both eyes alternate firing eight energy spheres in rapid succession at nearby enemies. Each sphere retains its divine or demonic effect.",
+      "description": "Successful eye hits fill the charge (six at base, minimum four). Both eyes alternate firing eight energy spheres in rapid succession at nearby enemies. Each sphere retains its divine true damage or demonic Curse of Agony and life drain.",
       "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
@@ -277,7 +277,7 @@
       "name": "Heaven and Hell",
       "id": "celestial_descent",
       "unlock_level": 5,
-      "description": "Both eyes charge and launch two giant energy spheres in quick succession at the selected area. Each explodes on arrival, damaging ground and airborne enemies in its radius, with divine true damage or demonic curse and life drain.",
+      "description": "Both eyes charge and launch two giant energy spheres in quick succession at the selected area. Each explodes on arrival, damaging ground and airborne enemies in its radius, with divine true damage or demonic Curse of Agony and life drain.",
       "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
@@ -319,9 +319,10 @@
       "hover_height_ratio": 0.97,
       "hover_bob_ratio": 0.04,
       "holy_true_ratio": 0.15,
-      "curse_healing_reduction": 0.2,
       "curse_seconds": 4,
-      "demonic_drain_ratio": 0.08
+      "demonic_drain_ratio": 0.08,
+      "curse_share_ratio": 0.25,
+      "curse_radius": 75
     },
     "devour": {
       "threshold": 0.4,

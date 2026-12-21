@@ -96,10 +96,55 @@ function applyCombatBurn(u,dps,duration,source){
 }
 // Common combat statuses. Each source supplies its own strength and duration.
 function applyWet(u,value,duration){if(immuneToStatus(u))return false;if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('wet'))return false;const s=status(u);s.wetPct=Math.max(s.wetTime>0?s.wetPct||0:0,Math.min(.5,value));s.wetTime=Math.max(s.wetTime||0,duration);return true;}
-function applyCurse(u,value,duration){if(immuneToStatus(u))return false;if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('curse'))return false;const s=status(u);s.cursePct=Math.max(s.curseTime>0?s.cursePct||0:0,Math.min(.8,value));s.curseTime=Math.max(s.curseTime||0,duration);return true;}
+// Dark curses share a registry, coexist by ID, and refresh rather than stack.
+const curseRules=Object.freeze({
+ agony:{strength:.25,cap:.30,duration:4,maxDuration:8,radius:75,maxRadius:120,maxTargets:3},
+ decay:{duration:5,maxDuration:8},siphoning:{duration:5,maxDuration:8,healRatio:.30},
+ ruin:{strength:.15,cap:.40,duration:4,maxDuration:8},
+ weakness:{strength:.20,cap:.40,duration:4,maxDuration:8},
+ suppression:{strength:.20,cap:.40,duration:4,maxDuration:8},
+ wasting:{strength:.15,cap:.40,duration:4,maxDuration:8},
+ despair:{strength:.20,cap:.80,duration:4,maxDuration:8},
+ doom:{duration:4,maxDuration:6,radius:75,maxRadius:120,maxTargets:3},
+ silence:{duration:2,maxDuration:3}
+});
+function curseOf(u,id){const c=u?.environmentStatus?.curses?.[id];return !immuneToStatus(u)&&c?.remaining>0?c:null;}
+function hasCurse(u){return !immuneToStatus(u)&&Object.values(u?.environmentStatus?.curses||{}).some(c=>c.remaining>0);}
+function applyNamedCurse(u,id,options={}){
+ const q=Object.hasOwn(curseRules,id)?curseRules[id]:null;if(!q||immuneToStatus(u)||!(u?.hp>0)||u.m?.elemental?.status_immunities?.some(x=>x==='curse'||x===id))return false;
+ const duration=Math.min(q.maxDuration,Math.max(0,Number(options.duration??q.duration)||0));if(!duration)return false;
+ const strength=Math.min(q.cap??1,Math.max(0,Number(options.strength??q.strength??0)||0)),dps=Math.max(0,Number(options.damagePerSecond)||0),damage=Math.max(0,Number(options.damage)||0);
+ if((q.cap&&strength<=0)||(['decay','siphoning'].includes(id)&&!dps)||(id==='doom'&&!damage))return false;
+ const radius=Math.min(q.maxRadius??0,Math.max(0,Number(options.radius??q.radius??0)||0)),healRatio=Math.min(.50,Math.max(0,Number(options.healRatio??q.healRatio??0)||0));
+ const list=status(u).curses||=(Object.create(null)),old=list[id],metric=damage||dps||strength;
+ if(old?.remaining>0){
+  const oldMetric=old.damage||old.dps||old.strength;
+  if(metric>=oldMetric)Object.assign(old,{strength,dps,damage,radius,healRatio,source:options.source??null});
+  // Doom keeps its first countdown; silence cannot be refreshed mid-disable.
+  if(id!=='doom'&&id!=='silence')old.remaining=Math.max(old.remaining,duration);
+ }else list[id]={remaining:duration,strength,dps,damage,radius,healRatio,source:options.source??null,tick:0,pending:0};
+ return true;
+}
+function applyCurse(u,value,duration){return applyNamedCurse(u,'despair',{strength:value,duration});}
+function outgoingCurseMultiplier(u,type){if(type==='true')return 1;const physical=type==='physical',magical=type==='magical'||type==='magic';return 1-Math.min(.40,(curseOf(u,'wasting')?.strength||0)+(physical?curseOf(u,'weakness')?.strength||0:magical?curseOf(u,'suppression')?.strength||0:0));}
+function defenceCurseMultiplier(u){return 1-(curseOf(u,'ruin')?.strength||0);}
+function canUseSkill(u){return !curseOf(u,'silence');}
+function curseNearby(victim,units,radius,maxTargets){return units.filter(u=>u!==victim&&u.hp>0&&u.side===victim.side&&Math.hypot(u.x-victim.x,(u.y-victim.y)*1.45)<=radius).sort((a,b)=>Math.hypot(a.x-victim.x,(a.y-victim.y)*1.45)-Math.hypot(b.x-victim.x,(b.y-victim.y)*1.45)).slice(0,maxTargets);}
+function tickCurses(u,dt,units,applyDamage){
+ const list=u.environmentStatus?.curses;if(!list)return;
+ for(const [id,c] of Object.entries(list)){
+  if(u.hp<=0)break;const span=Math.min(c.remaining,dt);c.remaining=Math.max(0,c.remaining-span);if(c.remaining<1e-8)c.remaining=0;
+  if(id==='decay'||id==='siphoning'){
+   c.pending+=c.dps*span;c.tick+=span;if(c.tick>=.5-1e-8||!c.remaining){if(c.pending>0)applyDamage?.(u,c.pending,'magical','dark',null,{curse:true,healSource:id==='siphoning'?c.source:null,healRatio:c.healRatio});c.pending=0;c.tick=0;}
+  }else if(id==='doom'&&!c.remaining){
+   for(const v of [u,...curseNearby(u,units,c.radius,curseRules.doom.maxTargets)])if(v.hp>0)applyDamage?.(v,c.damage,'magical','dark',null,{curse:true});
+  }
+  if(!c.remaining)delete list[id];
+ }
+}
 function applySeed(u,damage,duration,source){if(immuneToStatus(u))return false;if(!(u?.hp>0&&damage>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('seeded'))return false;const s=status(u);if(s.seedTime>0)return false;s.seedTime=duration;s.seedDuration=duration;s.seedDamage=damage;s.seedSource=source;return true;}
 function lightningMultiplier(u,element){const s=u?.environmentStatus;return element==='lightning'&&s?.wetTime>0?1+(s.wetPct||0):1;}
-function healingMultiplier(u){const s=u?.environmentStatus;return s?.curseTime>0?1-(s.cursePct||0):1;}
+function healingMultiplier(u){return 1-(curseOf(u,'despair')?.strength||0);}
 function movementMultiplier(u){if(immuneToStatus(u))return 1;const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(1-Math.max(s?.slowTime>0?s.slowPct||0:0,s?.combatSlowPct||0))}
 function canAct(u){if(immuneToStatus(u))return true;return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
 function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
@@ -146,7 +191,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    if(immuneToStatus(u))continue;
    const s=status(u);
    const feedback=s.feedback||(s.feedback={});
-   s.wetTime=Math.max(0,(s.wetTime||0)-dt);s.curseTime=Math.max(0,(s.curseTime||0)-dt);
+   s.wetTime=Math.max(0,(s.wetTime||0)-dt);tickCurses(u,dt,units,applyDamage);if(u.hp<=0)continue;
    if(s.seedTime>0){s.seedTime=Math.max(0,s.seedTime-dt);if(s.seedTime<1e-8){s.seedTime=0;applyDamage?.(u,s.seedDamage,'magical','nature',s.seedSource);s.seedDamage=0;s.seedSource=null;}}
    if(u.hp<=0)continue;
    for(const key of Object.keys(feedback)){feedback[key]=Math.max(0,feedback[key]-dt);if(!feedback[key])delete feedback[key];}
@@ -559,7 +604,7 @@ function renderStatus(ctx,u){
  const s=u?.environmentStatus;
  if(!s)return;
  if(s.wetTime>0){ctx.save();ctx.fillStyle='#65c9ff';for(let i=0;i<5;i++){const p=(elapsed*.8+i*.21)%1;ctx.globalAlpha=Math.sin(Math.PI*p)*.85;ctx.beginPath();ctx.ellipse(u.x+Math.sin(i*2.4)*17,u.y-50+p*35,1.5,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
- if(s.curseTime>0){ctx.save();ctx.fillStyle='#7954a9';for(let i=0;i<6;i++){const p=(elapsed*.65+i*.16)%1;ctx.globalAlpha=Math.sin(Math.PI*p)*.65;ctx.beginPath();ctx.arc(u.x+Math.sin(i*2.4+p)*19,u.y-17-p*48,1.7+p,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ if(hasCurse(u)){ctx.save();ctx.fillStyle='#4c4557';for(let i=0;i<6;i++){const p=(elapsed*.65+i*.16)%1;ctx.globalAlpha=Math.sin(Math.PI*p)*.65;ctx.beginPath();ctx.arc(u.x+Math.sin(i*2.4+p)*19,u.y-17-p*48,1.7+p,0,Math.PI*2);ctx.fill();}ctx.restore();}
  if(s.seedTime>0){const q=1-s.seedTime/Math.max(.01,s.seedDuration),x=u.x+12,y=u.y-37;ctx.save();ctx.strokeStyle='#9bd570';ctx.fillStyle='#a8dc78';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-3-q*9);ctx.stroke();ctx.beginPath();ctx.ellipse(x-2,y-3-q*9,2+q*2,1.7,-.5,0,Math.PI*2);ctx.ellipse(x+2,y-3-q*9,2+q*2,1.7,.5,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(s.fireVisual>0||s.combatBurnTime>0){
    // Body-bound burn particles use the same unit transform as other status effects.
@@ -676,8 +721,8 @@ function renderStatus(ctx,u){
 // Draw status badges separately from body effects so HP bars remain legible.
 function renderIndicators(ctx,u,barY){
  const s=u?.environmentStatus;if(!s||!s.feedback)return;
- const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0||s.combatBurnTime>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')&&!(s.freezeTime>0),drenched:s.wetTime>0||s.slowTime>0&&s.source==='rain',cursed:s.curseTime>0,seeded:s.seedTime>0};
- const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff',cursed:'#ac81df',seeded:'#a8dc78'};
+ const active={airborne:s.airborneTime>0,dizzy:s.dizzyTime>0,burning:s.fireVisual>0||s.combatBurnTime>0,bleeding:s.bleedTime>0||s.combatBleedTime>0,paralyzed:s.paralysisTime>0,rooted:s.rootTime>0,staggered:s.staggerTime>0,frozen:s.freezeTime>0,chilled:(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')&&!(s.freezeTime>0),drenched:s.wetTime>0||s.slowTime>0&&s.source==='rain',cursed:hasCurse(u),seeded:s.seedTime>0};
+ const colors={airborne:'#a9e8ce',dizzy:'#f5d27a',burning:'#ff9948',bleeding:'#fa5965',paralyzed:'#bc9dff',rooted:'#a8d86c',staggered:'#f5d27a',frozen:'#9ceaff',chilled:'#9ceaff',drenched:'#65c9ff',cursed:'#a5a2ad',seeded:'#a8dc78'};
  const iceKey=active.frozen?'frozen':active.chilled?'chilled':s.feedback.frozen>0&&s.feedback.frozen>=(s.feedback.chilled||0)?'frozen':s.feedback.chilled>0?'chilled':null;
  const keys=Object.keys(colors).filter(k=>k==='chilled'||k==='frozen'?k===iceKey:active[k]||s.feedback[k]>0);
  for(let i=0;i<keys.length;i++){
@@ -870,5 +915,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled,setStatusImmunity,immuneToStatus});
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled,setStatusImmunity,immuneToStatus,curseRules,applyNamedCurse,curseOf,hasCurse,outgoingCurseMultiplier,defenceCurseMultiplier,canUseSkill,curseNearby});
 })(window);
