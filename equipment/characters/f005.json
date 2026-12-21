@@ -1,0 +1,431 @@
+{
+  "id": "f005",
+  "name": "Gemina",
+  "title": "The Twinblade Princess",
+  "description": "A young princess riding a black-and-white rabbit, guarded by two ancient swords of divine and devilish power.",
+  "series": "Celestial",
+  "sheet": "assets/characters/gemina/gemina-sheet.webp",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "render_mode": "walker",
+  "movement": "hop",
+  "max_hp": 2200,
+  "def": 20,
+  "res": 16,
+  "attributes": {
+    "con": 16,
+    "str": 14,
+    "agi": 8,
+    "int": 12
+  },
+  "unlock_cost": 0,
+  "ability": "Heavenly Leap",
+  "abilities": [],
+  "visual_scale": 1.22,
+  "lobby_height": 195,
+  "move_speed": 8,
+  "walk_frame_distance": 5,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "shield_orbit": {
+    "rx": 100,
+    "ry": 44,
+    "plate_scale": 0.8
+  },
+  "shield_center": [
+    0.47,
+    0.55
+  ],
+  "basic_attack": {
+    "type": "frog_tongue",
+    "damage_type": "physical",
+    "range": 145,
+    "maximum_range": 210,
+    "damage": 32,
+    "cooldown_seconds": 1.35,
+    "minimum_interval_seconds": 0.45,
+    "animation_seconds": 0.55,
+    "impact_fraction": 0.5,
+    "critical_chance": 0.05,
+    "critical_multiplier": 1.5
+  },
+  "frames": {
+    "idle": 4,
+    "idle_loop": [
+      4,
+      5
+    ],
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "affected": 6,
+    "defeat": 7,
+    "basic": [
+      8,
+      9
+    ],
+    "devour": [
+      10,
+      11
+    ],
+    "ability1": [
+      12,
+      13
+    ],
+    "ability2": [
+      14,
+      14
+    ],
+    "ability3": [
+      15,
+      15
+    ]
+  },
+  "trait": {
+    "name": "Twin Sovereigns",
+    "type": "twin_guardians",
+    "description": "Two mystical swords independently strike nearby ground and airborne enemies. Divine deals +50% damage by day; Devil deals +50% at night. The empowered sword strikes first when both are ready.",
+    "unlock_level": 1,
+    "icon": "twin_guardians",
+    "day_night_bonus": 0.5,
+    "scaling": {
+      "affects": [
+        "Magical ATK",
+        "Attack speed",
+        "Penetration",
+        "Critical chance",
+        "Critical damage",
+        "Sword reach (Twin Execution / equipment)",
+        "Day / night"
+      ],
+      "unaffected": [
+        "Physical ATK",
+        "Cooldown reduction",
+        "Movement speed"
+      ],
+      "targets": "Ground and all air",
+      "damageType": "Magical"
+    }
+  },
+  "upgrades": {
+    "character_physical_attack": {
+      "label": "Physical ATK",
+      "step": 0.1,
+      "cost": 75
+    },
+    "character_magical_attack": {
+      "label": "Magical ATK",
+      "step": 0.1,
+      "cost": 75
+    }
+  },
+  "skill_catalog": [
+    {
+      "category": "Normal Attack",
+      "name": "Bunny Strike",
+      "unlock_level": 1,
+      "description": "The rabbit makes a short forward leap to hit a nearby enemy and stays at its landing point. The two swords attack independently.",
+      "implemented": true,
+      "icon": "leap_slam",
+      "scaling": {
+        "affects": [
+          "Physical ATK (rabbit)",
+          "Magical ATK (swords)",
+          "Attack speed",
+          "Attack range",
+          "Penetration",
+          "Critical chance",
+          "Critical damage"
+        ],
+        "unaffected": [
+          "Cooldown reduction",
+          "Movement speed"
+        ],
+        "targets": "Rabbit: ground / low air; swords: ground / all air",
+        "damageType": "Physical + magical"
+      }
+    },
+    {
+      "category": "Passive 1",
+      "name": "Carrot Recovery",
+      "id": "devour",
+      "unlock_level": 2,
+      "description": "When Gemina's HP falls to 40% or less, her rabbit eats a carrot and recovers 15% of maximum HP at base. Can trigger again after cooldown.",
+      "icon": "recovery",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "scaling": {
+        "affects": [
+          "Maximum HP",
+          "Skill level",
+          "Cooldown reduction",
+          "Healing received"
+        ],
+        "unaffected": [
+          "Attack speed",
+          "Physical ATK",
+          "Magical ATK",
+          "Penetration",
+          "Critical chance"
+        ],
+        "targets": "Self",
+        "formula": "Max HP × healing ratio"
+      }
+    },
+    {
+      "category": "Passive 2",
+      "name": "Twin Execution",
+      "id": "celestial_surge",
+      "unlock_level": 3,
+      "description": "Six successful sword hits charge an automatic five-strike combo. Four alternating downward diagonal strikes hit enemy crowds, followed by both swords together. Damage increases through the combo: 25%, 35%, 50%, 75%, then 100% per sword.",
+      "icon": "orb_surge",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Sword attack speed (charge only)",
+          "Skill level",
+          "Sword reach",
+          "Day / night"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Cooldown reduction",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 85% × skill level factor × strike multiplier; final strike uses both swords"
+      },
+      "activation": "charged_auto",
+      "charge_display": {
+        "counter": "dualEnergy",
+        "active_state": "dualSurge",
+        "requirement": "hits_required"
+      }
+    },
+    {
+      "category": "Ability 1",
+      "name": "Heavenly Leap",
+      "id": "leaping_slam",
+      "unlock_level": 1,
+      "description": "Leap high to the selected location, deal physical area damage and knockback, then leap back.",
+      "icon": "leap_slam",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "cast": "targeted",
+      "cooldown": 9,
+      "scaling": {
+        "affects": [
+          "Physical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Skill level",
+          "Skill range equipment",
+          "Skill radius equipment"
+        ],
+        "unaffected": [
+          "Magical ATK",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and low air",
+        "damageType": "Physical",
+        "formula": "PATK × 200% × skill level factor"
+      }
+    },
+    {
+      "category": "Ability 2",
+      "name": "Twin Guard",
+      "id": "celestial_guard",
+      "unlock_level": 4,
+      "description": "Both swords orbit Gemina, gradually enlarging as their orbit shrinks. They damage enemies on contact and reduce incoming non-true damage.",
+      "icon": "orbit_guard",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "cast": "instant",
+      "cooldown": 14,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Day / night",
+          "Skill level"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Magical DEF",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 40% × skill level factor per sword contact; 25–40% damage reduction"
+      }
+    },
+    {
+      "category": "Ability 3",
+      "name": "Heaven and Hell",
+      "id": "celestial_descent",
+      "unlock_level": 5,
+      "description": "Both swords fly above the selected area, enlarge, and fall together, dealing massive magical area damage. The shared ground-breaking impact knocks back and stuns survivors.",
+      "icon": "orb_cataclysm",
+      "implemented": true,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "cast": "targeted",
+      "cooldown": 32,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Penetration",
+          "Cooldown reduction",
+          "Skill level",
+          "Skill range equipment",
+          "Skill radius equipment"
+        ],
+        "unaffected": [
+          "Physical ATK",
+          "Attack speed",
+          "Movement speed",
+          "Critical chance"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical",
+        "formula": "MATK × 700% (centre) / 350% (outer) × skill level factor"
+      }
+    }
+  ],
+  "skill_progression": {
+    "damage_per_level": 0.1,
+    "twin_orbs": {
+      "damage": 24,
+      "range": 340,
+      "interval": 2.6,
+      "min_interval": 1.4,
+      "projectile_seconds": 0.55,
+      "maximum_range": 430,
+      "orbit_speed": 0.8
+    },
+    "devour": {
+      "threshold": 0.4,
+      "heal": 0.15,
+      "heal_per_level": 0.002,
+      "heal_cap": 0.3,
+      "range": 165,
+      "cooldown": 30,
+      "minimum_cooldown": 21,
+      "cooldown_reduction_per_level": 0.12,
+      "duration": 0.75,
+      "range_per_level": 1,
+      "maximum_range": 200
+    },
+    "leaping_slam": {
+      "cooldown": 9,
+      "minimum_cooldown": 5,
+      "cooldown_reduction_per_level": 0.1,
+      "range": 325,
+      "radius": 120,
+      "damage_multiplier": 2,
+      "knockback": 60,
+      "duration": 1.8,
+      "range_per_level": 2.5,
+      "maximum_range": 450,
+      "maximum_radius": 150,
+      "radius_per_level": 0.75
+    },
+    "celestial_descent": {
+      "cooldown": 32,
+      "minimum_cooldown": 20,
+      "cooldown_reduction_per_level": 0.3,
+      "range": 550,
+      "radius": 225,
+      "maximum_radius": 342,
+      "radius_per_level": 1.95,
+      "damage_multiplier": 7,
+      "outer_multiplier": 3.5,
+      "knockback": 85,
+      "stun_seconds": 1,
+      "duration": 2.5,
+      "merge_seconds": 0.4,
+      "rise_seconds": 0.65,
+      "fall_seconds": 0.5,
+      "orb_size_multiplier": 3.2,
+      "range_per_level": 3,
+      "maximum_range": 700
+    },
+    "celestial_guard": {
+      "cooldown": 14,
+      "minimum_cooldown": 8,
+      "cooldown_reduction_per_level": 0.15,
+      "duration": 3.4,
+      "charge_seconds": 0.2,
+      "spin_seconds": 3,
+      "rounds": 3,
+      "return_seconds": 0.2,
+      "orbit_radius_ratio": 1.35,
+      "orbit_depth_ratio": 0.52,
+      "orb_size_multiplier": 1.15,
+      "damage_reduction": 0.25,
+      "damage_multiplier": 0.4,
+      "damage_reduction_per_level": 0.003,
+      "maximum_damage_reduction": 0.4,
+      "orbit_final_radius_ratio": 0.85,
+      "orbit_final_depth_ratio": 0.33,
+      "orb_final_size_multiplier": 1.55
+    },
+    "celestial_surge": {
+      "hits_required": 6,
+      "damage_multiplier": 0.85,
+      "orb_stagger": 0.2,
+      "speed": 1700,
+      "line_width": 38,
+      "return_seconds": 0.18,
+      "minimum_hits_required": 4,
+      "hits_reduction_interval": 25,
+      "orb_range_per_level": 2,
+      "outgoing_damage_multipliers": [
+        1,
+        0.5,
+        0.25
+      ],
+      "return_damage_multiplier": 0.25,
+      "strike_seconds": 0.48,
+      "strike_radius": 64,
+      "execution_multipliers": [
+        0.25,
+        0.35,
+        0.5,
+        0.75,
+        1
+      ]
+    }
+  },
+  "hop_interval_seconds": 1.3,
+  "hop_lift_ratio": 0.075,
+  "hp_bar_offset_y": -55,
+  "effects_sheet": "assets/characters/c001/giant-effects.png",
+  "effects_columns": 4,
+  "effects_rows": 4,
+  "effect_frames": {
+    "ability3": [
+      12,
+      13
+    ]
+  },
+  "weapon_sheet": "assets/characters/gemina/gemina-swords.webp",
+  "starter": true
+}
