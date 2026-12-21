@@ -280,7 +280,7 @@
       "name": "Twin Cataclysm",
       "id": "celestial_descent",
       "unlock_level": 5,
-      "description": "Both orbs rise above the selected location, orbit one another while enlarging, pause, and fall together. Each descending orb damages airborne enemies once on contact, then the final ground-breaking impact deals large area damage, knockback and stun.",
+      "description": "Both orbs rise above the selected location, orbit one another while enlarging, then spiral continuously downward together. Each descending orb damages airborne enemies once on contact, then the final ground-breaking impact deals large area damage, knockback and stun.",
       "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
@@ -366,6 +366,7 @@
       "range_per_level": 3,
       "maximum_range": 700,
       "hold_seconds": 0.22,
+      "orbit_turns": [0.5, 1.5, 0.5, 1.5],
       "descent_damage_multiplier": 0.9
     },
     "celestial_guard": {
