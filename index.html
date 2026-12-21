@@ -3096,6 +3096,45 @@ function stepTowerDefense(dt){
  if(target&&state.droneTimers[i]<=0){soundEffect('drone_shot');dmg(target,attack.droneDamage,attack.droneDamageType,attack.dronePenetration);const mx=16,my=2,ax=x+facing*(mx*Math.cos(aim.tilt)-my*Math.sin(aim.tilt)),ay=y+mx*Math.sin(aim.tilt)+my*Math.cos(aim.tilt);const type=dc.drone_projectile_type||'arrow',tx=target.x,ty=target.y-(target.m.ai.flight_height||0)-32;towerProjectiles.push({type,drone:true,length:dc.drone_projectile_length,x:ax,y:ay,tx,ty,age:0,duration:type==='laser'?Math.max(.08,Math.hypot(tx-ax,ty-ay)/(dc.drone_projectile_speed||1300)):.35});state.droneTimers[i]=attack.droneInterval;}
  }
 }
+// Status notifications share the combat-number rise, fade and stacking animation.
+const floatingStatusHistory=new WeakMap();
+function activeFloatingStatuses(u){
+ const s=u.environmentStatus||{},out=[];
+ if(u.statusImmune){out.push(['immune','STATUS IMMUNE','#ffe19b']);return out;}
+ if(s.fireVisual>0||s.combatBurnTime>0||u.guardianBurn>0)out.push(['burn','BURNING',damageElementColors.fire]);
+ if(s.bleedTime>0||s.combatBleedTime>0)out.push(['bleed','BLEEDING',damageElementColors.bleed]);
+ if(u.castlePoison?.remaining>0||u.dualPoison?.remaining>0||s.poisonTime>0)out.push(['poison','POISONED',damageElementColors.poison]);
+ if(s.freezeTime>0)out.push(['freeze','FROZEN',damageElementColors.ice]);
+ else if(s.combatSlowPct>0||s.slowTime>0&&s.source==='ice')out.push(['chill','CHILLED',damageElementColors.ice]);
+ if(s.wetTime>0||s.slowTime>0&&s.source==='rain')out.push(['wet','DRENCHED',damageElementColors.water]);
+ if(s.paralysisTime>0)out.push(['paralysis','PARALYZED',damageElementColors.lightning]);
+ if(s.rootTime>0)out.push(['root','ROOTED',damageElementColors.nature]);
+ if(s.staggerTime>0)out.push(['stagger','STAGGERED','#f5d27a']);
+ if(s.airborneTime>0)out.push(['airborne','AIRBORNE',damageElementColors.wind]);
+ if(s.dizzyTime>0)out.push(['dizzy','DIZZY','#f5d27a']);
+ if(s.seedTime>0)out.push(['seed','SEEDED',damageElementColors.nature]);
+ for(const [id,c] of Object.entries(s.curses||{}))if(c.remaining>0)out.push(['curse:'+id,'CURSE: '+id.toUpperCase(),damageElementColors.dark]);
+ return out;
+}
+function emitFloatingStatuses(u,numbers,x,y){
+ if(!u||!(u.hp>0))return;
+ const active=activeFloatingStatuses(u),previous=floatingStatusHistory.get(u)||new Set();
+ floatingStatusHistory.set(u,new Set(active.map(([key])=>key)));
+ for(const [key,value,color] of active){
+  if(previous.has(key))continue;
+  for(const f of numbers)if(f.id===u.uid)f.target+=19;
+  numbers.push({id:u.uid,x,y,value,color,statusLabel:true,age:0,lift:0,target:0});
+ }
+}
+function updateFloatingStatuses(leader,companions){
+ for(const u of state.units)emitFloatingStatuses(u,state.damageNumbers,u.x,u.y-(u.m.ai.flight_height||0)-(u.environmentStatus?.windLift||0)-90*u.visualScale);
+ if(!frenzyMode()&&leader&&state.allyBase>0){
+  leader.hp=state.allyBase;
+  const fp=characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose():null;
+  emitFloatingStatuses(leader,state.damageNumbers,fp?.x??towerLayout.x,(fp?.y??towerLayout.ground)-(fp?.lift||0)-towerLayout.height);
+  for(const c of companions)emitFloatingStatuses(c,state.damageNumbers,c.x,c.y-(c.environmentLift||0)-towerLayout.height*.6);
+ }
+}
 function step(dt){
  if(state.ended)return;
  if(state.preparing&&waveMode()){beginEndlessWave();return;}
@@ -3104,11 +3143,12 @@ function step(dt){
  if(state.portalUnlocked){const cfg=progression.defence;state.time+=dt;state.portalAge+=dt;state.characterMoving=false;state.guardianRecoil=(state.guardianRecoil||0)*Math.exp(-dt*9);state.guardianTilt=(state.guardianTilt||0)*Math.exp(-dt*7);state.titanAnim=null;
  // Finish visual effects without applying new damage. Keep every actor at its own ground position.
  chargeEffects=chargeEffects.filter(p=>(p.life-=dt)>0);towerProjectiles=towerProjectiles.filter(p=>(p.age+=dt)<p.duration);state.earnings=state.earnings.filter(f=>(f.life-=dt)>0);
+ for(const f of state.damageNumbers){f.age+=dt;f.lift+=(f.target-f.lift)*(1-Math.exp(-dt*12));}state.damageNumbers=state.damageNumbers.filter(f=>f.age<1.35);
  for(const u of state.units){u.walking=false;u.motion=0;u.charge=null;u.anim=null;u.phase+=dt*3;}
  for(const aim of state.droneAim){if(!aim)continue;aim.walking=false;aim.throwAge=null;const action=aim.special;if(action){action.returning=true;action.returnFlight=null;action.jumpBack=false;action.lift=Math.max(0,(action.lift||0)-dt*220);}}
  state.portalExit=Math.max(0,Math.min(1,(state.portalAge-cfg.portal_activation_seconds)/cfg.portal_exit_seconds));if(state.portalExit>=1){state.victory=true;state.ended=true;run.totalSeconds+=state.time;settleBattle();soundEffect('victory');$('status').textContent='Destination Reached';showResult();}return;}
  state.time+=dt;
- const pending=state.rebirths||=([]);for(let i=pending.length-1;i>=0;i--){const r=pending[i];if(state.time<r.at)continue;pending.splice(i,1);const u=r.unit;Object.assign(u,{hp:u.maxhp*u.m.trait.hp_fraction,reborn:true,deathProcessed:false,pendingRebirth:false,dualPoison:null,shield:0,shieldTime:0,shieldImpact:0,hit:0,motion:0,anim:null,charge:null,projectileAction:null,healCast:0,environmentStatus:{},guardianBurn:0,walking:false,atk:.5,skill:u.skillCD});state.units.push(u);towerProjectiles.push({type:'monster_area_impact',shape:'healing_ripple',x:u.x,y:u.y,range:36*u.visualScale,age:0,duration:.85});}
+ const pending=state.rebirths||=([]);for(let i=pending.length-1;i>=0;i--){const r=pending[i];if(state.time<r.at)continue;pending.splice(i,1);const u=r.unit;floatingStatusHistory.delete(u);Object.assign(u,{hp:u.maxhp*u.m.trait.hp_fraction,reborn:true,deathProcessed:false,pendingRebirth:false,dualPoison:null,shield:0,shieldTime:0,shieldImpact:0,hit:0,motion:0,anim:null,charge:null,projectileAction:null,healCast:0,environmentStatus:{},guardianBurn:0,walking:false,atk:.5,skill:u.skillCD});state.units.push(u);towerProjectiles.push({type:'monster_area_impact',shape:'healing_ripple',x:u.x,y:u.y,range:36*u.visualScale,age:0,duration:.85});}
  for(const k in state.skillCD)state.skillCD[k]=Math.max(0,state.skillCD[k]-dt);const mb=frenzyMode()?0:equipmentConfig.skillLevels?.mountain_blood||0,mp=characterConfigs.ally.skill_progression?.mountain_blood;if(mb&&mp&&state.allyBase<gearStats.maxHp*mp.threshold)state.allyBase=Math.min(gearStats.maxHp,state.allyBase+gearStats.maxHp*Math.min(mp.regen_cap,mp.regen+(mb-1)*mp.regen_per_level)*dt*healingMultiplier(state.characterEnvironment));if(state.time>=(state.shieldUntil||0)){state.skillShield=0;state.earthBarrierVisualUntil=0;}if(state.time<(state.regenUntil||0))state.allyBase=Math.min(gearStats.maxHp,state.allyBase+gearStats.maxHp*(state.regenRate||.01)*dt*healingMultiplier(state.characterEnvironment));for(const f of state.damageNumbers){f.age+=dt;f.lift+=(f.target-f.lift)*(1-Math.exp(-dt*12));}state.damageNumbers=state.damageNumbers.filter(f=>f.age<1.35);state.generatorPulse=Math.max(0,state.generatorPulse-dt);if(run.generatorLevel>0&&state.allyBase>0){run.generatorElapsed+=dt;while(run.generatorElapsed>=gearStats.generatorInterval){run.generatorElapsed-=gearStats.generatorInterval;state.generatorPulse=.85;const coins=gearStats.generatorIncome;run.wallet+=coins;run.coins+=coins;state.roundCoins+=coins;if(coins>0)soundEffect('coin');state.earnings.push({x:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.x-(state.guardianFacing||1)*towerLayout.height*.42:towerLayout.generatorX,y:equipmentConfig.generator_render_mode==='attached_lantern'?towerLayout.ground-towerLayout.height*.85:towerLayout.generatorY-towerLayout.generatorHeight/2-5,value:coins,life:1.35});refreshCoinDisplays();}}state.earnings=state.earnings.filter(f=>(f.life-=dt)>0);CharacterUpgrades.update(state.towerShield,dt,equipmentConfig,run);if(state.towerShield.hp>0&&gearStats.shieldHealing>0&&state.allyBase>0){const injured=state.units.filter(u=>u.side>0&&u.hp>0&&u.hp<u.maxhp&&Math.hypot(u.x-towerLayout.x,(u.y-towerLayout.ground)*.6)<=gearStats.shieldHealingRange).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp).slice(0,gearStats.shieldHealingTargets);for(const u of injured){u.hp=Math.min(u.maxhp,u.hp+gearStats.shieldHealing*dt*healingMultiplier(u));u.shieldHealVisual=state.time+.35;}}
  window.MonstersClashDayNight?.update(dt);
  window.MonstersClashDayNight?.updateLabel($('day-night-label'));
@@ -3323,6 +3363,7 @@ function step(dt){
  chargeEffects=chargeEffects.filter(p=>(p.life-=dt)>0);
  stepHealingSprings();stepTowerDefense(dt);
  const impacts=[];towerProjectiles=towerProjectiles.filter(p=>{p.age+=dt;if(p.scatter&&advanceMudScatter(p,dt,impacts))return false;if(p.royal&&p.pierce){for(const h of p.pierce){if(!h.hit&&p.age>=h.at){h.hit=true;if(h.victim.hp>0)dmg(h.victim,h.damage,'physical',p.penetration);}}}if(p.age<p.duration)return true;if(p.royal&&p.victim?.hp>0)dmg(p.victim,p.damage,p.damageType,p.penetration,true,p.basic,'',p.critical);if(p.type==='monster_projectile'){resolveMonsterProjectile(p,impacts);return false;}if(p.type==='monster_heal'){resolveMonsterHeal(p,impacts);return false;}if(p.type==='rock'){const v=p.victim,ix=v?.hp>0?v.x:p.tx,iy=v?.hp>0?v.y-(v.m.ai.flight_height||0)-32:p.ty;if(p.impactRadius){for(const u of state.units){if(u.side<0&&u.hp>0&&Math.hypot(u.x-ix,u.y-(u.m.ai.flight_height||0)-32-iy)<=p.impactRadius)dmg(u,p.damage,p.damageType,p.penetration);}impacts.push({type:'companion_impact',x:ix,y:iy,range:p.impactRadius,age:0,duration:.35});}else if(v?.hp>0)dmg(v,p.damage,p.damageType,p.penetration);soundEffect('impact');}return false;});towerProjectiles.push(...impacts);
+ updateFloatingStatuses(leader,companions);
  // Trigger death effects once and queue rebirth before rewards; resolve chain explosions before cleanup.
  let death;while((death=state.units.find(u=>u.hp<=0&&!u.deathProcessed))){death.deathProcessed=true;const t=death.m.trait;
   if(t?.type==='death_burst'){const radius=t.radius;for(const v of state.units){if(v.side===death.side||v.hp<=0||unitDistance(death,v)>radius+v.radius)continue;const reach=reachMultiplier(v,t.target_layers);if(!reach)continue;const hit=dmg(v,death.m.attack.base_damage*death.damageScale*t.damage_multiplier*reach,'magical',0,true,false,'fire',false,death);if(hit>0&&v.hp>0&&!unstableElement('fire'))window.MonstersClashEnvironment?.applyCombatBurn(v,t.burn_dps*death.damageScale,t.burn_seconds,death);}towerProjectiles.push({type:'monster_area_impact',shape:'death_burst',x:death.x,y:death.y-20,range:radius,age:0,duration:.65});}
@@ -4134,7 +4175,7 @@ function paintBattleScene(renderWidth,renderHeight){
 
  for(const o of state.loot){const q=o.age*Math.PI*2/progression.loot.breath_seconds,y=o.y-19+Math.sin(q)*progression.loot.float_height,r=9+Math.sin(q-.5)*1.3;ctx.save();ctx.globalAlpha=o.fade==null?1:Math.max(0,1-o.fade/progression.loot.fade_seconds);ctx.shadowColor=o.color;ctx.shadowBlur=10+4*Math.sin(q);const halo=ctx.createRadialGradient(o.x,y,r*.5,o.x,y,r*2.4);halo.addColorStop(0,o.color+'66');halo.addColorStop(1,o.color+'00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(o.x,y,r*2.4,0,Math.PI*2);ctx.fill();const g=ctx.createRadialGradient(o.x-r*.3,y-r*.4,0,o.x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.4,o.color);g.addColorStop(1,'#292438');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(o.label,o.x,y+r+11);ctx.restore();}
 
- for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.color===damageElementColors.dark?'#d9dce4':'#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
+ for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.statusLabel?14:f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=f.color===damageElementColors.dark?'#e0e2ea':'#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot){drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
