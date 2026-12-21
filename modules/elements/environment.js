@@ -62,39 +62,46 @@ function status(u){
  if(!u.environmentStatus)u.environmentStatus={slowTime:0,slowPct:0,freezeTime:0,lastTick:-1,source:null,fireVisual:0,shatterTime:0,rootTime:0,rootRelease:0,staggerTime:0,bleedTime:0,bleedRate:0,bleedTick:0,feedback:{}};
  return u.environmentStatus;
 }
+// Timed self-protection removes current ailments and blocks newly applied ones.
+function setStatusImmunity(u,enabled){
+ if(!u)return;enabled=!!enabled;
+ if(enabled&&!u.statusImmune){u.environmentStatus=null;status(u);}
+ u.statusImmune=enabled;
+}
+function immuneToStatus(u){return !!u?.statusImmune;}
 // Combat ailments are independent of map hazards. Refresh the strongest wound rather than stack it.
 function applyCombatBleed(u,totalDamage,duration){
- if(!(u?.hp>0&&totalDamage>0&&duration>0))return false;
+ if(immuneToStatus(u))return false;if(!(u?.hp>0&&totalDamage>0&&duration>0))return false;
  const s=status(u),dps=totalDamage/duration;
  s.combatBleedDps=Math.max(s.combatBleedTime>0?s.combatBleedDps||0:0,dps);
  s.combatBleedTime=Math.max(s.combatBleedTime||0,duration);return true;
 }
 function applyParalysis(u,duration,maxDuration,immunitySeconds){
- if(!(u?.hp>0&&duration>0))return false;
+ if(immuneToStatus(u))return false;if(!(u?.hp>0&&duration>0))return false;
  const s=status(u);if(s.paralysisTime>0||s.paralysisImmunity>0)return false;
  s.paralysisTime=Math.min(duration,Math.max(0,maxDuration));
  s.paralysisImmunity=s.paralysisTime+Math.max(0,immunitySeconds);
  return s.paralysisTime>0;
 }
 function applyCombatSlow(u,pct,duration){
- if(!(u?.hp>0&&pct>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('slow'))return false;
+ if(immuneToStatus(u))return false;if(!(u?.hp>0&&pct>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('slow'))return false;
  const s=status(u),strength=Math.min(.9,pct),effects=s.combatSlows||=( {} );
  effects[strength]=Math.max(effects[strength]||0,duration);
  s.combatSlowPct=Math.max(s.combatSlowPct||0,strength);return true;
 }
 function applyCombatBurn(u,dps,duration,source){
- if(!(u?.hp>0&&dps>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('burn'))return false;
+ if(immuneToStatus(u))return false;if(!(u?.hp>0&&dps>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('burn'))return false;
  const s=status(u);if(!(s.combatBurnTime>0)||dps>=s.combatBurnDps){s.combatBurnDps=dps;s.combatBurnSource=source;}
  s.combatBurnTime=Math.max(s.combatBurnTime||0,duration);return true;
 }
 // Common combat statuses. Each source supplies its own strength and duration.
-function applyWet(u,value,duration){if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('wet'))return false;const s=status(u);s.wetPct=Math.max(s.wetTime>0?s.wetPct||0:0,Math.min(.5,value));s.wetTime=Math.max(s.wetTime||0,duration);return true;}
-function applyCurse(u,value,duration){if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('curse'))return false;const s=status(u);s.cursePct=Math.max(s.curseTime>0?s.cursePct||0:0,Math.min(.8,value));s.curseTime=Math.max(s.curseTime||0,duration);return true;}
-function applySeed(u,damage,duration,source){if(!(u?.hp>0&&damage>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('seeded'))return false;const s=status(u);if(s.seedTime>0)return false;s.seedTime=duration;s.seedDuration=duration;s.seedDamage=damage;s.seedSource=source;return true;}
+function applyWet(u,value,duration){if(immuneToStatus(u))return false;if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('wet'))return false;const s=status(u);s.wetPct=Math.max(s.wetTime>0?s.wetPct||0:0,Math.min(.5,value));s.wetTime=Math.max(s.wetTime||0,duration);return true;}
+function applyCurse(u,value,duration){if(immuneToStatus(u))return false;if(!(u?.hp>0&&duration>0&&value>0)||u.m?.elemental?.status_immunities?.includes('curse'))return false;const s=status(u);s.cursePct=Math.max(s.curseTime>0?s.cursePct||0:0,Math.min(.8,value));s.curseTime=Math.max(s.curseTime||0,duration);return true;}
+function applySeed(u,damage,duration,source){if(immuneToStatus(u))return false;if(!(u?.hp>0&&damage>0&&duration>0)||u.m?.elemental?.status_immunities?.includes('seeded'))return false;const s=status(u);if(s.seedTime>0)return false;s.seedTime=duration;s.seedDuration=duration;s.seedDamage=damage;s.seedSource=source;return true;}
 function lightningMultiplier(u,element){const s=u?.environmentStatus;return element==='lightning'&&s?.wetTime>0?1+(s.wetPct||0):1;}
 function healingMultiplier(u){const s=u?.environmentStatus;return s?.curseTime>0?1-(s.cursePct||0):1;}
-function movementMultiplier(u){const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(1-Math.max(s?.slowTime>0?s.slowPct||0:0,s?.combatSlowPct||0))}
-function canAct(u){return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
+function movementMultiplier(u){if(immuneToStatus(u))return 1;const s=u?.environmentStatus;return (s?.paralysisTime>0||s?.freezeTime>0||s?.rootTime>0||s?.staggerTime>0||s?.airborneTime>0||s?.dizzyTime>0)?0:(1-Math.max(s?.slowTime>0?s.slowPct||0:0,s?.combatSlowPct||0))}
+function canAct(u){if(immuneToStatus(u))return true;return !(u?.environmentStatus?.paralysisTime>0||u?.environmentStatus?.freezeTime>0||u?.environmentStatus?.staggerTime>0||u?.environmentStatus?.airborneTime>0||u?.environmentStatus?.dizzyTime>0)}
 function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,groundMin=343,groundMax=429){
  const mapActive=!!stage&&enabled;
  dt=Math.max(0,Math.min(.06,Number(dt)||0));if(!dt)return;
@@ -136,6 +143,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
  for(const u of units){
    if(!u||u.hp<=0)continue;
    u.environmentAge=(u.environmentAge||0)+dt;
+   if(immuneToStatus(u))continue;
    const s=status(u);
    const feedback=s.feedback||(s.feedback={});
    s.wetTime=Math.max(0,(s.wetTime||0)-dt);s.curseTime=Math.max(0,(s.curseTime||0)-dt);
@@ -208,28 +216,28 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='tornado'){
              if(zone.caught.has(u))continue;zone.caught.add(u);
-             const st=status(u),duration=Number(hazard.airborne_seconds)||1.4;
+             if(!immuneToStatus(u)){const st=status(u),duration=Number(hazard.airborne_seconds)||1.4;
              st.airborneDuration=duration;st.airborneTime=duration;st.liftHeight=Number(hazard.lift_height)||75;st.landingDizzy=Number(hazard.dizzy_seconds)||1;
-             u.charge=null;u.walking=false;u.anim=null;
+             u.charge=null;u.walking=false;u.anim=null;}
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04),'true','wind');
            }else if(hazard.type==='piercing_spikes'){
              if(!impact||zone.caught.has(u))continue;
-             zone.caught.add(u);const st=status(u);
+             zone.caught.add(u);if(!immuneToStatus(u)){const st=status(u);
              st.bleedRate=Math.max(st.bleedTime>0?st.bleedRate||0:0,Math.max(0,Number(hazard.bleed_max_hp_pct_per_second)||0)*factor);
-             st.bleedTime=Math.max(st.bleedTime||0,Number(hazard.bleed_duration_seconds)||4);
+             st.bleedTime=Math.max(st.bleedTime||0,Number(hazard.bleed_duration_seconds)||4);}
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true','metal');
            }else if(hazard.type==='earth_tremor'){
              if(!impact||zone.caught.has(u))continue;
-             zone.caught.add(u);const st=status(u);
+             zone.caught.add(u);if(!immuneToStatus(u)){const st=status(u);
              st.staggerTime=Math.max(st.staggerTime||0,Number(hazard.stagger_duration_seconds)||.8);
              u.charge=null;u.walking=false;if(u.anim)u.anim=null;
              const vx=u.x-zone.x,vy=(u.y-zone.y)*1.45,len=Math.hypot(vx,vy),push=(u.m?.trait?.type==='knockback_immunity'||u.m?.passive?.type==='knockback_immunity')?0:Math.max(0,Number(hazard.knockback_distance)||20);
              u.x=Math.max(u.environmentMinX??frontline,Math.min(worldRight,u.x+(len>.001?vx/len:(u.side>0?-1:1))*push));
-             u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));
+             u.y=Math.max(groundMin,Math.min(groundMax,u.y+(len>.001?vy/len:0)*push/1.45));}
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct)||0)*factor,'true','earth');
            }else if(hazard.type==='entangling_roots'){
-             if(!zone.caught.has(u)){zone.caught.add(u);const st=status(u);st.rootTime=Math.max(st.rootTime||0,Number(hazard.root_duration_seconds)||1.8);st.rootRelease=0;}
-           }else if(typeof applyDamage==='function'){status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt*factor,'true','fire');}
+             if(!zone.caught.has(u)){zone.caught.add(u);if(immuneToStatus(u))continue;const st=status(u);st.rootTime=Math.max(st.rootTime||0,Number(hazard.root_duration_seconds)||1.8);st.rootRelease=0;}
+           }else if(typeof applyDamage==='function'){if(!immuneToStatus(u))status(u).fireVisual=Math.max(.1,Number(hazard.burn_visual_seconds)||8);applyDamage(u,u.maxhp*Math.max(0,Number(hazard.damage_max_hp_pct_per_second)||0)*dt*factor,'true','fire');}
          }
        }
      }
@@ -261,6 +269,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
  for(const u of units){
    if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0))continue;
    if(hazard.type==='chill_freeze'||hazard.type==='heavy_rain'){
+     if(immuneToStatus(u))continue;
      const isRain=hazard.type==='heavy_rain';
      const s=status(u);
      s.slowTime=Math.max(s.slowTime,Number(hazard.slow_duration_seconds)||3);
@@ -861,5 +870,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled});
+global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled,setStatusImmunity,immuneToStatus});
 })(window);

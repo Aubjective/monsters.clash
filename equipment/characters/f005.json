@@ -246,34 +246,30 @@
     },
     {
       "category": "Ability 2",
-      "name": "Twin Guard",
+      "name": "Divine Sanctuary",
       "id": "celestial_guard",
       "unlock_level": 4,
-      "description": "Both flame guardians circle Gemina, passing behind the rider on the far side and in front on the near side. They enlarge slightly as the orbit shrinks, deal contact damage and reduce incoming non-true damage.",
+      "description": "Immediately cleanses negative status effects and grants temporary immunity to ailments, crowd control and forced movement. All direct damage remains unchanged. Gemina can move, attack and cast other skills; Sanctuary can be activated even while disabled.",
       "icon": "orbit_guard",
       "implemented": true,
       "default_level": 1,
-      "max_level": 9007199254740991,
+      "max_level": 41,
       "cast": "instant",
-      "cooldown": 14,
+      "cooldown": 18,
       "scaling": {
         "affects": [
-          "Magical ATK",
-          "Penetration",
-          "Cooldown reduction",
-          "Day / night",
-          "Skill level"
+          "Skill level",
+          "Cooldown reduction"
         ],
         "unaffected": [
           "Physical ATK",
-          "Magical DEF",
+          "Magical ATK",
+          "Defence",
           "Attack speed",
-          "Movement speed",
-          "Critical chance"
+          "Damage taken"
         ],
-        "targets": "Ground and air",
-        "damageType": "Magical",
-        "formula": "MATK × 40% × skill level factor per guardian contact; 25–40% damage reduction"
+        "targets": "Self",
+        "formula": "Duration 4s + 0.05s per level, capped at 6s; cooldown 18s, minimum 12s."
       }
     },
     {
@@ -380,24 +376,12 @@
       "ball_travel": 0.8
     },
     "celestial_guard": {
-      "cooldown": 14,
-      "minimum_cooldown": 8,
+      "cooldown": 18,
+      "minimum_cooldown": 12,
       "cooldown_reduction_per_level": 0.15,
-      "duration": 3.4,
-      "charge_seconds": 0.2,
-      "spin_seconds": 3,
-      "rounds": 3,
-      "return_seconds": 0.2,
-      "orbit_radius_ratio": 0.88,
-      "orbit_depth_ratio": 0.33,
-      "orb_size_multiplier": 1.05,
-      "damage_reduction": 0.25,
-      "damage_multiplier": 0.4,
-      "damage_reduction_per_level": 0.003,
-      "maximum_damage_reduction": 0.4,
-      "orbit_final_radius_ratio": 0.46,
-      "orbit_final_depth_ratio": 0.18,
-      "orb_final_size_multiplier": 1.35
+      "duration": 4,
+      "maximum_duration": 6,
+      "duration_per_level": 0.05
     },
     "celestial_surge": {
       "hits_required": 6,
