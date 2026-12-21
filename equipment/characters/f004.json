@@ -280,7 +280,7 @@
       "name": "Twin Cataclysm",
       "id": "celestial_descent",
       "unlock_level": 5,
-      "description": "Target a location. Both orbs rise above it, orbit each other while enlarging, then crash down together, breaking the ground for huge magical area damage. Enemies closer to the impact take more damage; surviving enemies are knocked back and briefly stunned.",
+      "description": "Both orbs rise above the selected location, orbit one another while enlarging, pause, and fall together. Each descending orb damages airborne enemies once on contact, then the final ground-breaking impact deals large area damage, knockback and stun.",
       "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
@@ -304,7 +304,7 @@
         ],
         "targets": "Ground and air",
         "damageType": "Magical",
-        "formula": "MATK × 700% (centre) / 350% (outer) × skill level factor"
+        "formula": "Descent: MATK × 90% × skill level factor per weapon contact with air. Impact: MATK × 700% (centre) / 350% (outer) × skill level factor"
       }
     }
   ],
@@ -358,13 +358,15 @@
       "outer_multiplier": 3.5,
       "knockback": 85,
       "stun_seconds": 1,
-      "duration": 2.5,
-      "merge_seconds": 0.4,
-      "rise_seconds": 0.65,
-      "fall_seconds": 0.5,
+      "duration": 2.75,
+      "merge_seconds": 0.45,
+      "rise_seconds": 0.85,
+      "fall_seconds": 0.58,
       "orb_size_multiplier": 4.5,
       "range_per_level": 3,
-      "maximum_range": 700
+      "maximum_range": 700,
+      "hold_seconds": 0.22,
+      "descent_damage_multiplier": 0.9
     },
     "celestial_guard": {
       "cooldown": 14,
