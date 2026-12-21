@@ -3438,23 +3438,31 @@ function drawDualEffects(ctx,actorRatio=1){
 
 }
 // Decorative roof torches: map-space anchors on crenellation tops, not weapon slots.
-const FRENZY_TORCHES=[[140,265,1.43],[387,243,1.38],[542,303,1.16]];
+// Three broad iron braziers rest on the roof floors, behind the crenellations.
+const FRENZY_TORCHES=[[127,227,1],[277,230,1],[498,294,.88]];
 function drawFrenzyTorchFixtures(){
  ctx.save();ctx.scale(W/1774,H/887);
  for(const [x,y,size] of FRENZY_TORCHES){
   ctx.save();ctx.translate(x,y);ctx.scale(size,size);
-  // Broad bronze fire-baskets remain recognizable even when completely unlit.
-  ctx.fillStyle='rgba(20,15,12,.36)';ctx.beginPath();ctx.ellipse(4,2,13,4,0,0,Math.PI*2);ctx.fill();
-  const metal=ctx.createLinearGradient(-12,0,12,0);metal.addColorStop(0,'#302a26');metal.addColorStop(.23,'#79705f');metal.addColorStop(.46,'#b09b72');metal.addColorStop(.66,'#695744');metal.addColorStop(1,'#342b25');
-  ctx.fillStyle=metal;ctx.beginPath();ctx.ellipse(0,-1,10,3.8,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-3,-19);ctx.lineTo(3,-19);ctx.lineTo(6,-2);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#b89866';ctx.fillRect(-4,-10,8,3);
-  ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(-12,-31);ctx.bezierCurveTo(-10,-22,-7,-18,0,-18);ctx.bezierCurveTo(7,-18,10,-22,12,-31);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#cbb287';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-8,-29);ctx.lineTo(-5,-21);ctx.moveTo(0,-28);ctx.lineTo(0,-20);ctx.moveTo(8,-29);ctx.lineTo(5,-21);ctx.stroke();
-  ctx.fillStyle='#291e17';ctx.beginPath();ctx.ellipse(0,-31,12,4.4,0,0,Math.PI*2);ctx.fill();
-  // A dark cavity with exposed split wood; no glowing pixels during the day.
-  ctx.lineCap='round';ctx.strokeStyle='#875330';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(-7,-31);ctx.lineTo(6,-34);ctx.moveTo(-4,-34);ctx.lineTo(7,-30);ctx.stroke();ctx.strokeStyle='#c48a50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-7,-32);ctx.lineTo(5,-34);ctx.stroke();
-  ctx.strokeStyle='#e1bd82';ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,-31,12,4.4,0,0,Math.PI*2);ctx.stroke();
+  const shade=ctx.createRadialGradient(5,0,2,5,0,27);shade.addColorStop(0,'rgba(24,19,15,.48)');shade.addColorStop(1,'rgba(24,19,15,0)');ctx.save();ctx.scale(1,.36);ctx.fillStyle=shade;ctx.fillRect(-25,-27,60,54);ctx.restore();
+  // Low, wide iron foot and stem. The fire bowl is a substantial roof fixture.
+  const iron=ctx.createLinearGradient(-25,0,25,0);iron.addColorStop(0,'#302923');iron.addColorStop(.24,'#77716a');iron.addColorStop(.45,'#a39a88');iron.addColorStop(.7,'#514b45');iron.addColorStop(1,'#29231f');
+  ctx.fillStyle='#35302a';ctx.beginPath();ctx.ellipse(0,-2,15,5.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=iron;ctx.beginPath();ctx.ellipse(0,-4,14,4.5,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-10,-5);ctx.lineTo(-5,-17);ctx.lineTo(5,-17);ctx.lineTo(10,-5);ctx.closePath();ctx.fill();
+  // Rounded cauldron with a thick brass rim and iron straps.
+  const body=ctx.createRadialGradient(-12,-29,2,1,-20,29);body.addColorStop(0,'#a8a195');body.addColorStop(.35,'#77736b');body.addColorStop(.72,'#46423c');body.addColorStop(1,'#292622');
+  ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-26,-30);ctx.bezierCurveTo(-23,-16,-13,-10,0,-10);ctx.bezierCurveTo(13,-10,23,-16,26,-30);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#36322b';ctx.lineWidth=1.5;ctx.stroke();
+  for(const k of [-.67,0,.67]){ctx.strokeStyle='#94866c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(k*24,-27);ctx.quadraticCurveTo(k*22,-16,k*10,-12);ctx.stroke();}
+  ctx.fillStyle='#201b17';ctx.beginPath();ctx.ellipse(0,-30,25.5,9,0,0,Math.PI*2);ctx.fill();
+  // Visible charcoal and split logs, completely unlit during daytime.
+  for(const [cx,cy,r] of [[-13,-30,5],[-4,-33,5],[9,-31,6],[15,-28,4],[0,-27,6]]){ctx.fillStyle='#3c352c';ctx.beginPath();ctx.ellipse(cx,cy,r,r*.55,-.24,0,Math.PI*2);ctx.fill();}
+  ctx.lineCap='round';ctx.strokeStyle='#8b603a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,-29);ctx.lineTo(10,-34);ctx.moveTo(-9,-34);ctx.lineTo(14,-27);ctx.stroke();
+  ctx.strokeStyle='#bb8b59';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-14,-31);ctx.lineTo(9,-35);ctx.moveTo(-8,-35);ctx.lineTo(13,-28);ctx.stroke();
+  const rim=ctx.createLinearGradient(0,-39,0,-21);rim.addColorStop(0,'#dbbb83');rim.addColorStop(.4,'#ab8856');rim.addColorStop(.7,'#5e4931');rim.addColorStop(1,'#b89560');
+  ctx.strokeStyle=rim;ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(0,-30,25.5,9,0,0,Math.PI*2);ctx.stroke();
+  for(const k of [-1,0,1]){ctx.fillStyle='#d4b27c';ctx.beginPath();ctx.arc(k*13,-21+k*k*-1.8,1.6,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
  ctx.restore();
@@ -3466,9 +3474,10 @@ function drawFrenzyNightLighting(blend){
  const t=state.time||0;
  for(let i=0;i<FRENZY_TORCHES.length;i++){
   const [x,y,size]=FRENZY_TORCHES[i],f=.88+.09*Math.sin(t*8+i*2.7)+.03*Math.sin(t*17+i),lean=2.6*Math.sin(t*5+i*2);
-  ctx.save();ctx.translate(x,y-32*size);ctx.scale(size,size);
-  const halo=ctx.createRadialGradient(0,-5,0,0,-5,70);halo.addColorStop(0,'rgba(255,194,78,'+(.38*f*blend)+')');halo.addColorStop(.37,'rgba(255,155,54,'+(.21*f*blend)+')');halo.addColorStop(1,'rgba(255,132,35,0)');ctx.globalCompositeOperation='screen';ctx.fillStyle=halo;ctx.fillRect(-70,-75,140,140);ctx.globalCompositeOperation='source-over';
+  ctx.save();ctx.translate(x,y-30*size);ctx.scale(size,size);
+  const halo=ctx.createRadialGradient(0,-5,0,0,-5,88);halo.addColorStop(0,'rgba(255,194,78,'+(.38*f*blend)+')');halo.addColorStop(.37,'rgba(255,155,54,'+(.21*f*blend)+')');halo.addColorStop(1,'rgba(255,132,35,0)');ctx.globalCompositeOperation='screen';ctx.fillStyle=halo;ctx.fillRect(-88,-93,176,176);ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=blend;
+  ctx.scale(1.65,1.32); // Wide brazier flame, matching Iron Citadel's fire bowls.
   const flame=ctx.createLinearGradient(0,2,0,-34);flame.addColorStop(0,'#d75b19');flame.addColorStop(.26,'#ffad31');flame.addColorStop(.67,'#ffd45b');flame.addColorStop(1,'#ff8d29');ctx.fillStyle=flame;
   ctx.beginPath();ctx.moveTo(-7,1);ctx.bezierCurveTo(-14,-11,-3,-17,-5,-22);ctx.bezierCurveTo(0,-16,2,-25,lean,-34*f);ctx.bezierCurveTo(14+lean,-22,8,-16,11,-11);ctx.bezierCurveTo(13,-4,7,3,-7,1);ctx.fill();
   ctx.fillStyle='#fff5b8';ctx.beginPath();ctx.moveTo(-3,1);ctx.bezierCurveTo(-8,-6,-1,-9,lean*.4,-19*f);ctx.bezierCurveTo(7,-12,8,-4,3,1);ctx.fill();
