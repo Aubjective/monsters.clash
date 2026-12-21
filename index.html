@@ -1370,11 +1370,11 @@ function frenzyUpgradeAddon(repair=false){
  if(repair)a.hp=s.maxHp;else{a.level++;a.hp=Math.min(frenzyAddonStats(a).maxHp,a.hp+frenzyAddonStats(a).maxHp-s.maxHp);}
  refreshCoinDisplays();return true;
 }
-function frenzyHitAddon(amount,type,source,contact,penetration){
+function frenzyHitAddon(amount,type,source,contact,penetration,element=''){
  const a=frenzyAddon();if(!a)return false;
  const s=frenzyAddonStats(a),p=frenzyAddonPosition(),damage=Math.max(0,amount*(type==='true'?1:1-s.reduction*(1-Math.max(0,Math.min(100,penetration))/100)));
  applyMonsterSustain(source,Math.min(a.hp,damage),type);a.hp=Math.max(0,a.hp-damage);
- if(damage>0)state.damageNumbers.push({id:-7,x:p.x,y:p.y-72,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});
+ if(damage>0)state.damageNumbers.push({id:-7,x:p.x,y:p.y-72,value:String(Math.round(damage)),color:damageElementColors[String(element).toLowerCase()]||'#ffccbb',age:0,lift:0,target:0});
  if(a.id==='spike'&&damage>0&&type==='physical'&&contact&&source?.hp>0&&!isAirUnit(source)&&source.m.attack?.type!=='ranged'&&source.m.combat_position!=='ranged'&&source.x<=frenzyAddonFrontX()+frenzyBodyClearance(source)+Math.max(12,Number(source.m.attack.range)||32)+8)dmg(source,s.power,'physical',0,true,false,'',false,null);
  if(a.hp<=0){run.frontAddon=null;syncFrenzyFront();}return true;
 }
@@ -2400,7 +2400,7 @@ const row=groundRows.map(y=>({y,clearance:state.units.reduce((best,u)=>Math.min(
 const forward=side>0?1:-1;
 const x=deployment?.x??(side<0?spawnX:spawnX+forward*Math.min(54,Math.max(0,54-row.clearance)));
 state.units.push({m,side,rank,enemyCapacityCost:side<0&&weightedEnemyMode()?Math.min(enemyFieldLimit(),enemyFormCost(m,rank)):1,scale,damageScale,skillScale,skillArea:1+(bonus.skill_area||0)/100,skillRange:1+(bonus.skill_range||0)/100,skillKnockback:1+(bonus.skill_knockback||0)/100,skillCharge:1+(bonus.skill_charge||0)/100,skillControl:1+(bonus.skill_control||0)/100,attackSpeed,defenceScale:(1+(bonus.defence||0)/100)*(side<0&&endlessMode()?endlessScale('defence'):1),skillCD:monsterSkillCooldown(m,bonus),rankStyle:specialBosses.includes(m)?'normal':rank,blighted:rank==='blighted',nightBoost:false,rankParticles:[],rankEmit:0,visualScale:cfg.normal_sprite_scale*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.size:variantConfig(rank)?.size||(rank==='boss'?2:rank==='elite'?1.5:1)),x,y:deployment?.y??row.y,radius:(m.role==='tank'?27:23)*(m.mapCondition==='giant_infestation'?progression.map_conditions.giant_infestation.collision_scale:1),hp,maxhp:hp,shield:0,shieldTime:0,shieldImpact:0,shieldStart:0,atk:.5/attackSpeed,skill:monsterSkillCooldown(m,bonus),motion:0,hit:0,phase:Math.random()*6,mod:b,walking:false,anim:null,charge:null,uid:++unitSerial,facing:side>0?1:-1});if(side<0&&['elite','boss'].includes(rank)){soundEffect(rank+'_arrival');state.heartbeatRank=rank;state.heartbeatTimer=.85;}return true}
-const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#a7d83d',poison:'#a7d83d',dark:'#b583ed',light:'#fff0a3',bleed:'#fa5965'};
+const damageElementColors={fire:'#ff9948',ice:'#9ceaff',wind:'#8ce4b2',earth:'#d9b17a',nature:'#a8d86c',wood:'#a8d86c',metal:'#bdc5d1',lightning:'#ffdb45',water:'#65c9ff',toxic:'#b583ed',poison:'#b583ed',dark:'#41434b',light:'#fff0a3',bleed:'#fa5965'};
 function monsterSustainRate(m,blighted,damageType,hpRatio=1){
  const key=damageType==='physical'?'lifesteal':['magic','magical'].includes(damageType)?'spellvamp':null;
  if(!key)return 0;
@@ -2674,7 +2674,7 @@ function monsterMovePoint(u,point){
 
 function markCharacterHit(element=''){if(['poison','burn','bleed'].includes(String(element).toLowerCase()))return;if(state.time>=(state.characterHitReady||0)){state.characterHitUntil=state.time+.22;state.characterHitReady=state.time+.40;}}
 function hitTower(side,amount,damageType='physical',element='',critical=false,source=null,basic=true,penetration=0,contact=false){
- if(frenzyMode()){if(side>0)return;if(frenzyHitAddon(amount,damageType,source,contact,penetration))return;const damage=Math.max(0,amount);applyMonsterSustain(source,Math.min(state.allyBase,damage),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0){state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-100,value:String(Math.round(damage)),color:'#ffccbb',age:0,lift:0,target:0});soundEffect('tower_hit');}return;}
+ if(frenzyMode()){if(side>0)return;if(frenzyHitAddon(amount,damageType,source,contact,penetration,element))return;const damage=Math.max(0,amount);applyMonsterSustain(source,Math.min(state.allyBase,damage),damageType);state.allyBase=Math.max(0,state.allyBase-damage);if(damage>0){state.damageNumbers.push({id:-1,x:towerLayout.x,y:towerLayout.ground-100,value:String(Math.round(damage)),color:damageElementColors[String(element).toLowerCase()]||'#ffccbb',age:0,lift:0,target:0});soundEffect('tower_hit');}return;}
  ({amount,element}=neutralisedDamage(amount,element||source?.m?.element||''));
  const reduction=Math.max(0,Math.min(.9,Number(battleRules.characters?.common_passive?.direct_damage_reduction_pct)||0));
  const amountDone=Math.max(0,amount*Math.max(1-(characterRegistry.mechanical_limits.maximum_damage_reduction_pct??80)/100,(damageType==='true'?1:1-reduction)*(1-dualGuardReduction(damageType)))*(window.MonstersClashEnvironment?.lightningMultiplier(state.characterEnvironment,element)??1));
@@ -2782,7 +2782,7 @@ const FRENZY_ARROW_SKILLS={
 const FRENZY_ENHANCEMENTS={
  normal:{name:'Normal',element:'',cost:0,description:'Standard physical damage.'},
  fire:{name:'Fire',element:'fire',cost:120,color:'#ff8136',description:'Burns for 3s (20% shot damage per second).'},
- poison:{name:'Poison',element:'nature',cost:120,color:'#8bdf68',description:'Poisons for 5s (15% shot damage per second; refreshes, does not stack).'},
+ poison:{name:'Poison',element:'poison',cost:120,color:'#8bdf68',description:'Poisons for 5s (15% shot damage per second; refreshes, does not stack).'},
  frost:{name:'Frost',element:'ice',cost:120,color:'#7be5ff',description:'Slows by 35% for 3s.'},
  lightning:{name:'Lightning',element:'lightning',cost:140,color:'#ffe86e',description:'20% chance to paralyse for 0.6s.'},
  piercing:{name:'Piercing',element:'',cost:140,color:'#e5e5ef',description:'+15% defence penetration (max 40%).'},
@@ -2827,7 +2827,7 @@ function resolveFrenzyExtra(p,impacts){
  else hit(v);
 }
 function stepFrenzyZones(dt){for(const z of state.castleZones||[]){z.remaining-=dt;z.tick-=dt;if(z.tick<=0&&z.remaining>=-dt){z.tick+=1;for(const u of state.units)if(u.side<0&&u.hp>0&&reachMultiplier(u,['ground'])>0&&Math.hypot(u.x-z.x,(u.y-z.y)*1.45)<=z.radius+u.radius)frenzyApplyEnhancement(u,z.p,z.p.damage);}}if(state.castleZones)state.castleZones=state.castleZones.filter(z=>z.remaining>0);}
-function stepFrenzyArrowPoison(dt){for(const u of state.units){const p=u.castlePoison;if(!p||u.hp<=0)continue;const elapsed=Math.min(p.remaining,dt);p.remaining-=elapsed;p.tick-=elapsed;if(p.tick<=1e-8){p.tick+=1;dmg(u,p.damage,'magical',0,false,false,'nature');}if(p.remaining<=1e-8)delete u.castlePoison;}}
+function stepFrenzyArrowPoison(dt){for(const u of state.units){const p=u.castlePoison;if(!p||u.hp<=0)continue;const elapsed=Math.min(p.remaining,dt);p.remaining-=elapsed;p.tick-=elapsed;if(p.tick<=1e-8){p.tick+=1;dmg(u,p.damage,'magical',0,false,false,'poison');}if(p.remaining<=1e-8)delete u.castlePoison;}}
 function frenzyWindowOrigins(){return FRENZY_CASTLE.archers.windows.map(([x,y])=>({x:W*x/1774,y:H*y/887}));}
 function frenzyArrowTarget(stats){
  const origins=frenzyWindowOrigins(),cursor=state.windowCursor||0;
@@ -3936,7 +3936,7 @@ function paintBattleScene(renderWidth,renderHeight){
 
  for(const o of state.loot){const q=o.age*Math.PI*2/progression.loot.breath_seconds,y=o.y-19+Math.sin(q)*progression.loot.float_height,r=9+Math.sin(q-.5)*1.3;ctx.save();ctx.globalAlpha=o.fade==null?1:Math.max(0,1-o.fade/progression.loot.fade_seconds);ctx.shadowColor=o.color;ctx.shadowBlur=10+4*Math.sin(q);const halo=ctx.createRadialGradient(o.x,y,r*.5,o.x,y,r*2.4);halo.addColorStop(0,o.color+'66');halo.addColorStop(1,o.color+'00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(o.x,y,r*2.4,0,Math.PI*2);ctx.fill();const g=ctx.createRadialGradient(o.x-r*.3,y-r*.4,0,o.x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.4,o.color);g.addColorStop(1,'#292438');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(o.label,o.x,y+r+11);ctx.restore();}
 
- for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
+ for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.color===damageElementColors.dark?'#d9dce4':'#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
  if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot)drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
