@@ -3526,25 +3526,33 @@ function dualSurgePose(a,i,age,q,home){
  const k=(t-a.setup-2*a.travel)/q.return_seconds;return {x:lerp(a.x,home.x,k),y:lerp(a.y,home.y,k)};
 }
 function ultimateTimeline(q){const rise=q.merge_seconds+q.rise_seconds,drop=rise+(q.hold_seconds??.2);return {rise,drop,impact:drop+q.fall_seconds};}
-// Shared visual and collision path. Both weapons stop at the same height before the synchronized fall.
-function twinUltimatePose(a,q,i,age,home,h,gemina){
- const t=ultimateTimeline(q),r=h*.058,vertical=gemina?3.48:1.31,
-  large=Math.min(r*q.orb_size_multiplier,Math.max(r,(a.targetY-65)/(gemina?7.2:3.2))),
-  bottom=a.targetY-large*vertical,top=Math.min(bottom-42,Math.max(large*(gemina?3.6:1.45)+8,a.targetY-h*1.7)),
-  separation=large*(gemina?1.35:.78),sign=i?1:-1,startAngle=i?0:Math.PI,
-  lerp=(x,y,k)=>x+(y-x)*k,clamp=k=>Math.max(0,Math.min(1,k)),ease=k=>{k=clamp(k);return k*k*(3-2*k);};
- if(age<q.merge_seconds){const k=ease(age/q.merge_seconds),offset=r*1.25;return {x:lerp(home.x,a.targetX+sign*offset,k),y:lerp(home.y,top,k),size:r,rot:0};}
- if(age<t.rise){const p=clamp((age-q.merge_seconds)/q.rise_seconds),k=ease(p),angle=startAngle+Math.PI*4*k,reach=lerp(r*1.25,separation,k);return {x:a.targetX+Math.cos(angle)*reach,y:top+Math.sin(angle)*reach*.36,size:lerp(r,large,k),rot:gemina?Math.sin(angle)*.42:0};}
- if(age<t.drop)return {x:a.targetX+sign*separation,y:top,size:large,rot:0};
- if(age<t.impact){const p=clamp((age-t.drop)/q.fall_seconds);return {x:a.targetX+sign*separation,y:lerp(top,bottom,p*p),size:large,rot:0};}
- const k=ease((age-t.impact)/Math.max(.01,a.duration-t.impact));return {x:lerp(a.targetX+sign*separation,home.x,k),y:lerp(bottom,home.y,k),size:lerp(large,r,k),rot:0};
+// Dualis: continuous opposite-phase spiral, shared by rendering and air contacts.
+function twinUltimatePose(a,q,i,age,home,h){
+ const t=ultimateTimeline(q),r=h*.058,large=Math.min(r*q.orb_size_multiplier,Math.max(r,(a.targetY-65)/3.2)),
+ bottom=a.targetY-large*1.31,top=Math.min(bottom-42,Math.max(large*1.45+8,a.targetY-h*1.7)),
+ separation=large*.92,finalReach=large*.65,startAngle=i?0:Math.PI,
+ lerp=(x,y,k)=>x+(y-x)*k,clamp=k=>Math.max(0,Math.min(1,k)),ease=k=>{k=clamp(k);return k*k*(3-2*k);};
+ const turns=q.orbit_turns||[.5,1.5,.5,1.5],tau=Math.PI*2;
+ const orbit=(centerY,reach,depth,size,turn)=>{const angle=startAngle+turn*tau;return {x:a.targetX+Math.cos(angle)*reach,y:centerY+Math.sin(angle)*reach*depth,size,depth:Math.sin(angle)};};
+ if(age<q.merge_seconds){const p=clamp(age/q.merge_seconds),k=ease(p),o=orbit(top,r*1.25,.36,r,turns[0]*p);return {...o,x:lerp(home.x,o.x,k),y:lerp(home.y,o.y,k)};}
+ if(age<t.rise){const p=clamp((age-q.merge_seconds)/q.rise_seconds),k=ease(p);return orbit(top,lerp(r*1.25,separation,k),.36,lerp(r,large,k),turns[0]+turns[1]*p);}
+ if(age<t.drop){const p=clamp((age-t.rise)/Math.max(.01,t.drop-t.rise));return orbit(top,separation,.36,large,turns[0]+turns[1]+turns[2]*p);}
+ const beforeDrop=turns[0]+turns[1]+turns[2];
+ if(age<t.impact){const p=clamp((age-t.drop)/q.fall_seconds);return orbit(lerp(top,bottom,p*p),lerp(separation,finalReach,p),.36*(1-p*p),large,beforeDrop+turns[3]*(.60*p+.40*p*p));}
+ const end=orbit(bottom,finalReach,0,large,beforeDrop+turns[3]),k=ease((age-t.impact)/Math.max(.01,a.duration-t.impact));
+ return {x:lerp(end.x,home.x,k),y:lerp(end.y,home.y,k),size:lerp(large,r,k),depth:end.depth};
 }
 function stepTwinCataclysm(a,q,damage,penetration,lv,previousAge=0){
  const {drop,impact}=ultimateTimeline(q),from=Math.max(previousAge,drop),to=Math.min(a.age,impact);
  if(to>=from&&a.age>=drop&&!a.hit){
-  const gemina=isGemina(),h=towerLayout.height,hits=a.descentHits||=( [new Set(),new Set()] ),home={x:towerLayout.x,y:towerLayout.ground-h*.81};
-  for(let i=0;i<2;i++){const p0=twinUltimatePose(a,q,i,from,home,h,gemina),p1=twinUltimatePose(a,q,i,to,home,h,gemina),rx=p0.size*(gemina?1.08:1.30),ry=p0.size*(gemina?3.45:1.30);
-   for(const u of state.units){if(u.hp<=0||u.side>=0||elevation(u)==='ground'||hits[i].has(u.uid))continue;const pt=dualEnemyPoint(u),cx=p0.x,cy=Math.max(Math.min(p0.y,p1.y),Math.min(Math.max(p0.y,p1.y),pt.y));if(Math.hypot((pt.x-cx)/(rx+u.radius),(pt.y-cy)/(ry+u.radius))>1)continue;hits[i].add(u.uid);dualDamage(u,damage*(q.descent_damage_multiplier??.9),'magical',penetration,true,false,i?'dark':'light');}
+  const h=towerLayout.height,hits=a.descentHits||=([new Set(),new Set()]),home={x:towerLayout.x,y:towerLayout.ground-h*.81};
+  // Subdivide the curved sweep; each orb can contact an airborne enemy only once.
+  const segments=Math.max(1,Math.ceil((to-from)/.012));
+  for(let i=0;i<2;i++){let p0=twinUltimatePose(a,q,i,from,home,h);
+   for(let j=1;j<=segments;j++){const p1=twinUltimatePose(a,q,i,from+(to-from)*j/segments,home,h),r=p0.size*1.30,dx=p1.x-p0.x,dy=p1.y-p0.y;
+    for(const u of state.units){if(u.hp<=0||u.side>=0||elevation(u)==='ground'||hits[i].has(u.uid))continue;const pt=dualEnemyPoint(u),k=Math.max(0,Math.min(1,((pt.x-p0.x)*dx+(pt.y-p0.y)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(pt.x-p0.x-k*dx,pt.y-p0.y-k*dy)>r+u.radius)continue;hits[i].add(u.uid);dualDamage(u,damage*(q.descent_damage_multiplier??.9),'magical',penetration,true,false,i?'dark':'light');}
+    p0=p1;
+   }
   }
  }
  if(a.hit||a.age<impact)return;a.hit=true;
@@ -3661,15 +3669,15 @@ function drawGeminaGuardian(ctx,i,x,y,r,rotation=0,charge=0,orbitDepth=0){
  ctx.restore();
 }
 // Enlarged Dualis orbs are painted at their final Canvas radius, not magnified from a bitmap.
-function drawDualOrbLive(ctx,i,x,y,r){
- const t=state.time,spin=t*(i?-1.9:1.7),rgb=i?'158,177,200':'255,206,75',hot=i?'224,234,244':'255,251,202',deep=i?'#10141c':'#ae6312';
+function drawDualOrbLive(ctx,i,x,y,r,charge=0){
+ const t=state.time,spin=t*(i?-1.9:1.7)*(1+charge*.75),rgb=i?(charge?'154,105,239':'158,177,200'):'255,206,75',hot=i?(charge?'231,208,255':'224,234,244'):'255,251,202',deep=i?(charge?'#160b2b':'#10141c'):'#ae6312';
  ctx.save();ctx.translate(x,y);
  const aura=ctx.createRadialGradient(0,0,r*.24,0,0,r*1.68);
  aura.addColorStop(0,'rgba('+rgb+',.36)');aura.addColorStop(.47,'rgba('+rgb+',.33)');aura.addColorStop(.71,'rgba('+rgb+',.19)');aura.addColorStop(1,'rgba('+rgb+',0)');
  ctx.fillStyle=aura;ctx.fillRect(-r*1.68,-r*1.68,r*3.36,r*3.36);
  ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
  const fill=ctx.createRadialGradient(-r*.28,-r*.31,r*.03,0,0,r);
- fill.addColorStop(0,i?'#73808e':'#fffbe0');fill.addColorStop(.34,i?'#424b59':'#ffd166');fill.addColorStop(.74,deep);fill.addColorStop(1,i?'#8593a6':'#ffdc90');
+ fill.addColorStop(0,i?(charge?'#73649d':'#73808e'):'#fffbe0');fill.addColorStop(.34,i?(charge?'#34204e':'#424b59'):'#ffd166');fill.addColorStop(.74,deep);fill.addColorStop(1,i?(charge?'#9b72d6':'#8593a6'):'#ffdc90');
  ctx.fillStyle=fill;ctx.fillRect(-r,-r,2*r,2*r);
  // Flowing plasma filaments wrap round the sphere; their changing width suggests depth.
  for(let j=0;j<5;j++){
@@ -3688,6 +3696,16 @@ function drawDualOrbLive(ctx,i,x,y,r){
  // A precise, luminous rim and scattered sparks are drawn at the enlarged size.
  const rim=ctx.createRadialGradient(0,0,r*.80,0,0,r*1.15);rim.addColorStop(0,'rgba('+hot+',0)');rim.addColorStop(.47,'rgba('+hot+',.77)');rim.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=rim;ctx.fillRect(-r*1.15,-r*1.15,r*2.3,r*2.3);
  for(let j=0;j<8;j++){const a=spin*.65+j*2.399963,p=(t*.83+j*.127)%1,rr=r*(1.03+.34*p),px=Math.cos(a)*rr,py=Math.sin(a)*rr,rad=Math.max(.9,r*.056*(1-.4*p));geminaSoftGlow(ctx,px,py,rad*2.2,rad*2.2,rgb,Math.sin(Math.PI*p)*.73);ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*p)*.87;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(px,py,rad*.4,0,Math.PI*2);ctx.fill();ctx.restore();}
+ if(charge>0){
+  // Irregular animated plasma corona instead of a second rigid sphere.
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(let j=0;j<7;j++){
+   const angle=spin*.78+j*Math.PI*2/7,extent=.42+.19*Math.sin(t*5+j*2),power=.55+.45*Math.sin(t*6+j*1.7);
+   ctx.beginPath();for(let k=0;k<=10;k++){const p=k/10,a=angle+extent*p,rr=r*(1.01+.17*Math.sin(Math.PI*p)+.08*Math.sin(p*10+t*5+j));const px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   ctx.strokeStyle='rgba('+rgb+','+(.17+.22*power)*charge+')';ctx.lineWidth=r*.17;ctx.stroke();
+   ctx.strokeStyle='rgba('+hot+','+(.34+.54*power)*charge+')';ctx.lineWidth=Math.max(.7,r*.038);ctx.stroke();
+  }
+ }
  ctx.restore();
 }
 function drawDualOrb(ctx,i,x,y,r,rotation=0){
@@ -3890,11 +3908,23 @@ function drawDualEffects(ctx,actorRatio=1){
 
  if(a?.id==='celestial_descent'){
   const u=q.celestial_descent,timing=ultimateTimeline(u);
-  for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h),p=twinUltimatePose(a,u,i,a.age,home,h,false);
-   // Visual cap only; twinUltimatePose, the swept air hitbox and ground AoE retain their original size.
-   const visual=Math.min(p.size,h*.058*3.1),contact=a.age<timing.drop?0:a.age<timing.impact?Math.pow(Math.max(0,Math.min(1,(a.age-timing.drop)/u.fall_seconds)),2):Math.max(0,1-(a.age-timing.impact)/Math.max(.01,a.duration-timing.impact));
-   drawDualOrb(ctx,i,p.x,p.y+(p.size-visual)*1.31*contact,visual,p.rot);
+  const base=h*.058,clamp=k=>Math.max(0,Math.min(1,k)),orbs=[];
+  for(let i=0;i<2;i++){
+   const sample=age=>{const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h,age<u.merge_seconds?t-a.age:t),p=twinUltimatePose(a,u,i,age,home,h),visual=Math.min(p.size,base*3.1),contact=age<timing.drop?0:age<timing.impact?Math.pow(clamp((age-timing.drop)/u.fall_seconds),2):clamp(1-(age-timing.impact)/Math.max(.01,a.duration-timing.impact));return {...p,y:p.y+(p.size-visual)*1.31*contact,visual};};
+   const p=sample(a.age),charge=a.age<timing.impact?clamp(a.age/(u.merge_seconds+.25)):clamp(1-(a.age-timing.impact)/.22);
+   // Tapered energy ribbons trace the actual spiral.
+   if(a.age<timing.impact&&charge>0){
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const rgb=i?'151,91,242':'255,190,58',hot=i?'232,212,255':'255,250,200',span=a.age>=timing.drop?.22:.16;
+    for(let j=12;j>=1;j--){const from=sample(Math.max(0,a.age-span*j/12)),to=sample(Math.max(0,a.age-span*(j-1)/12)),fade=(1-(j-1)/12)*charge;if(Math.hypot(to.x-from.x,to.y-from.y)<.3)continue;
+     ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.strokeStyle='rgba('+rgb+','+(.23*fade)+')';ctx.lineWidth=Math.max(1,p.visual*.85*fade);ctx.stroke();
+     ctx.strokeStyle='rgba('+hot+','+(.72*fade)+')';ctx.lineWidth=Math.max(.8,p.visual*.15*fade);ctx.stroke();
+    }ctx.restore();
+   }
+   orbs.push({i,p,charge});
   }
+  // Depth sorting keeps the overlapping orbs readable.
+  orbs.sort((a,b)=>a.p.depth-b.p.depth);
+  for(const {i,p,charge} of orbs){if(charge>0){if(charge<1){ctx.save();ctx.globalAlpha*=1-charge;drawDualOrb(ctx,i,p.x,p.y,p.visual);ctx.restore();}ctx.save();ctx.globalAlpha*=charge;drawDualOrbLive(ctx,i,p.x,p.y,p.visual,charge);ctx.restore();}else drawDualOrb(ctx,i,p.x,p.y,p.visual);}
   if(a.age<timing.impact){const lv=equipmentConfig.skillLevels?.celestial_descent||1;drawSkillLanding(ctx,a.targetX,a.targetY,skillRadius(u,lv),true,true);}return;
  }
 
