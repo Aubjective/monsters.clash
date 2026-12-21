@@ -3520,7 +3520,7 @@ function dualBodyPose(){
  return {x:px,y:py,lift,frame};
 }
 const twinWeaponImage=new Image();
-const dualOrbArt=[],dualOrbFrameSize=128,dualOrbFrameCount=32,dualOrbAtlasColumns=8;
+const dualOrbArt=[],dualOrbFrameSize=192,dualOrbFrameCount=32,dualOrbAtlasColumns=8;
 function dualOrbTexture(i){
  // Cache a complete luminous sphere animation for each loaded artwork source.
  const hasArt=!isGemina()&&readyImage(twinWeaponImage),key=hasArt?twinWeaponImage.src:'procedural';
@@ -3554,7 +3554,7 @@ function dualOrbTexture(i){
    for(let k=0;k<22;k++){
     const point=t=>{const lat=-1.04+2.08*t,lon=offset+t*3.1,depth=Math.cos(lat)*Math.cos(lon);return {x:r*.96*Math.cos(lat)*Math.sin(lon),y:r*.96*Math.sin(lat),depth};};
     const a=point(k/22),b=point((k+1)/22);const z=(a.depth+b.depth)/2;if(z<=0)continue;
-    g.globalAlpha=.14+.65*z;g.strokeStyle=i?'#d5dce3':'#fff5bd';g.lineWidth=1.1+1.25*z;
+    g.globalAlpha=.14+.65*z;g.strokeStyle=i?'#d5dce3':'#fff5bd';g.lineWidth=(1.1+1.25*z)*n/128;
     g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
    }
   }
@@ -3563,21 +3563,33 @@ function dualOrbTexture(i){
   const rim=g.createRadialGradient(0,0,r*.80,0,0,r*1.15);
   rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(.44,i?'rgba(218,226,235,.58)':'rgba(255,244,171,.70)');rim.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=rim;g.fillRect(-c,-c,n,n);
-  for(let j=0;j<4;j++){const t=phase+j*Math.PI/2,rr=r*(1.12+.19*Math.sin(t+j));g.globalAlpha=.22+.43*(.5+.5*Math.cos(t));g.fillStyle=i?'#e6edf4':'#fff4af';g.beginPath();g.arc(Math.cos(t)*rr,Math.sin(t)*rr,1.15+.45*Math.sin(t+j),0,Math.PI*2);g.fill();}
+  for(let j=0;j<4;j++){const t=phase+j*Math.PI/2,rr=r*(1.12+.19*Math.sin(t+j));g.globalAlpha=.22+.43*(.5+.5*Math.cos(t));g.fillStyle=i?'#e6edf4':'#fff4af';g.beginPath();g.arc(Math.cos(t)*rr,Math.sin(t)*rr,(1.15+.45*Math.sin(t+j))*n/128,0,Math.PI*2);g.fill();}
   g.restore();out.drawImage(tile,f%dualOrbAtlasColumns*n,Math.floor(f/dualOrbAtlasColumns)*n);
  }
  dualOrbArt[i]={key,atlas};return atlas;
 }
-// Gemina's independent core and frame layers use the four quadrants of the guardian sheet.
-function drawGeminaGuardian(ctx,i,x,y,r,rotation=0){
- const size=r*4.8,pulse=.98+.04*Math.sin(state.time*4+i*1.8),tilt=Math.sin(state.time*1.6+i*Math.PI)*.09,depth=.94+.06*Math.cos(state.time*1.3+i*Math.PI);
+// The eye artwork is a paired sprite; energy is animated separately at render resolution.
+function drawGeminaGuardian(ctx,i,x,y,r,rotation=0,charge=0){
+ const size=r*4.8,t=state.time,energy=Math.max(0,Math.min(1,charge)),pulse=.96+.04*Math.sin(t*4+i*1.8),tilt=Math.sin(t*1.6+i*Math.PI)*.065,depth=.96+.04*Math.cos(t*1.3+i*Math.PI);
+ const rgb=i?'248,70,38':'255,221,112',hot=i?'#ffad82':'#fff7d0',power=.72+.28*Math.sin(t*3.5+i*2),outer=size*(.57+.11*energy);
  ctx.save();ctx.translate(x,y);
- const halo=ctx.createRadialGradient(0,0,size*.08,0,0,size*.66);halo.addColorStop(0,i?'rgba(234,62,32,.36)':'rgba(255,224,105,.40)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.fillRect(-size*.66,-size*.66,size*1.32,size*1.32);
+ const halo=ctx.createRadialGradient(0,0,size*.12,0,0,outer);
+ halo.addColorStop(0,'rgba('+rgb+','+(.42+.17*energy)+')');halo.addColorStop(.46,'rgba('+rgb+','+(.24+.18*energy)*power+')');halo.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=halo;ctx.fillRect(-outer,-outer,outer*2,outer*2);
+ // Irregular rising wisps make the guardians visibly charged without obscuring the artwork.
+ for(let j=0;j<6;j++){
+  const phase=(t*(.63+.07*(j%3))+j*.173+i*.31)%1,angle=j*2.399963+t*(i?-.69:.69);
+  const px=Math.cos(angle)*size*(.27+.24*phase),py=Math.sin(angle)*size*.22-size*.24*phase;
+  const rr=size*(.042+.025*energy)*(1-.38*phase),alpha=Math.sin(Math.PI*phase)*(.38+.48*energy);
+  const mote=ctx.createRadialGradient(px,py,0,px,py,rr*2.8);mote.addColorStop(0,'rgba('+rgb+','+alpha+')');mote.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=mote;ctx.fillRect(px-rr*2.8,py-rr*2.8,rr*5.6,rr*5.6);
+  ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=hot;ctx.beginPath();ctx.ellipse(px,py,rr*.37,rr*.62,angle,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
  if(readyImage(twinWeaponImage)){
-  const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight/2;
-  ctx.save();ctx.rotate(state.time*(i?-.64:.64));const core=size*.73*pulse;ctx.drawImage(twinWeaponImage,i*cw,0,cw,ch,-core/2,-core/2,core,core);ctx.restore();
-  ctx.save();ctx.rotate(tilt+Math.max(-.25,Math.min(.25,rotation)));ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,i*cw,ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();
+  const bounds=characterConfigs.ally.weapon_sheet_bounds?.[i];
+  if(bounds){const [sx,sy,sw,sh]=bounds,w=size*.79*pulse,h=w*sh/sw;ctx.save();ctx.rotate(tilt+Math.max(-.25,Math.min(.25,rotation)));ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,sx,sy,sw,sh,-w/2,-h/2,w,h);ctx.restore();}
+  else{const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight/2;ctx.save();ctx.rotate(t*(i?-.64:.64));const core=size*.73*pulse;ctx.drawImage(twinWeaponImage,i*cw,0,cw,ch,-core/2,-core/2,core,core);ctx.restore();ctx.save();ctx.rotate(tilt);ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,i*cw,ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();}
  }else{ctx.fillStyle=i?'#e64b27':'#ffe899';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();}
+ // A light touch of rim glow over the outside edge, brighter when the barrage is ready.
+ if(energy>.1){ctx.save();ctx.globalAlpha*=energy*.5;ctx.strokeStyle=hot;ctx.lineWidth=Math.max(.6,size*.015);ctx.lineCap='round';for(let j=0;j<2;j++){const a=t*(i?-1.4:1.4)+j*Math.PI;ctx.beginPath();ctx.ellipse(0,0,size*.41,size*.36,tilt,a,a+.45);ctx.stroke();}ctx.restore();}
  ctx.restore();
 }
 function drawDualOrb(ctx,i,x,y,r,rotation=0){
@@ -3637,7 +3649,8 @@ function drawGeminaEffects(ctx){
  const ultimate=a?.id==='celestial_descent',active=ultimate?a:state.dualSurge;
  for(let i=0;i<2;i++){
   const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h);const size=r*(dualOrbBonus(i)>1?1.10:1);
-  drawGeminaGuardian(ctx,i,home.x,home.y,size);
+  const lv=equipmentConfig.skillLevels?.celestial_surge||0,charge=active?1:lv?Math.min(1,(state.dualEnergy||0)/surgeHits(q.celestial_surge,lv)):0;
+  drawGeminaGuardian(ctx,i,home.x,home.y,size,0,Math.max(charge,state.dualOrbs?.[i]?.flight?.hit===false ? .28 : 0));
   if(ultimate&&a.age<q.celestial_descent.ball_charge+(a.shotIndex||0)*q.celestial_descent.ball_stagger&&!(a.shots||[]).some(p=>p.i===i)){
    const t=Math.max(0,Math.min(1,a.age/q.celestial_descent.ball_charge));drawGeminaEnergy(ctx,i,home.x,home.y,size*(.25+t*2.4),t*.8);
   }
@@ -3661,7 +3674,11 @@ function drawDualEffects(ctx,actorRatio=1){
 
  if(a?.id==='celestial_descent'){
   const u=q.celestial_descent,timing=ultimateTimeline(u);
-  for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h),p=twinUltimatePose(a,u,i,a.age,home,h,false);drawDualOrb(ctx,i,p.x,p.y,p.size,p.rot);}
+  for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h),p=twinUltimatePose(a,u,i,a.age,home,h,false);
+   // Visual cap only; twinUltimatePose, the swept air hitbox and ground AoE retain their original size.
+   const visual=Math.min(p.size,h*.058*3.1),contact=a.age<timing.drop?0:a.age<timing.impact?Math.pow(Math.max(0,Math.min(1,(a.age-timing.drop)/u.fall_seconds)),2):Math.max(0,1-(a.age-timing.impact)/Math.max(.01,a.duration-timing.impact));
+   drawDualOrb(ctx,i,p.x,p.y+(p.size-visual)*1.31*contact,visual,p.rot);
+  }
   if(a.age<timing.impact){const lv=equipmentConfig.skillLevels?.celestial_descent||1;drawSkillLanding(ctx,a.targetX,a.targetY,skillRadius(u,lv),true,true);}return;
  }
 

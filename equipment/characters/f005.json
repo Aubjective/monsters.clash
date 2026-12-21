@@ -424,6 +424,20 @@
       13
     ]
   },
-  "weapon_sheet": "assets/characters/gemina/gemina-guardians-v2.webp",
-  "starter": true
+  "weapon_sheet": "assets/characters/gemina/gemina-flame-eyes-v3.webp",
+  "starter": true,
+  "weapon_sheet_bounds": [
+    [
+      190,
+      153,
+      590,
+      529
+    ],
+    [
+      1011,
+      158,
+      578,
+      526
+    ]
+  ]
 }
