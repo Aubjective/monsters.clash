@@ -3532,14 +3532,26 @@ function drawDualGuard(ctx,rear){
 function drawGeminaBeam(ctx,i,p){
  if(p.intensity<=0)return;
  const dx=p.endX-p.x,dy=p.endY-p.y,len=Math.hypot(dx,dy);if(len<1)return;
- ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(dy,dx));ctx.globalAlpha*=p.intensity;ctx.lineCap='round';
- const wide=p.width*2,flow=.94+.06*Math.sin(state.time*22+i);
- for(const [ratio,color] of [[1.25,i?'rgba(158,24,18,.16)':'rgba(255,182,40,.18)'],[1,i?'rgba(240,65,31,.36)':'rgba(255,211,70,.40)'],[.62,i?'rgba(255,115,44,.83)':'rgba(255,231,155,.87)'],[.19,i?'rgba(255,222,174,.95)':'rgba(255,255,233,.97)']]){
-  ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,wide*ratio*flow);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.stroke();
+ const t=state.time,iPhase=i*2.6,w=Math.max(1.3,p.width),wide=w>=8,n=Math.max(12,Math.min(36,Math.ceil(len/18))),fade=Math.min(1,len/24);
+ const rgb=i?[255,82,44]:[255,210,83],mid=i?[255,140,73]:[255,232,148],hot=i?[255,233,196]:[255,255,231];
+ const rgba=(c,a)=>'rgba('+c.join(',')+','+a+')',wave=(x,k)=>Math.sin(x*17-t*6+iPhase+k)*.56+Math.sin(x*31-t*9-k)*.24;
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(dy,dx));ctx.globalAlpha*=p.intensity*fade;
+ // Soft transverse light falloff; irregular edges flow out from the eye.
+ function ribbon(scale,stops,shift=0){
+  const reach=w*scale,g=ctx.createLinearGradient(0,-reach,0,reach);for(const [at,c,a] of stops)g.addColorStop(at,rgba(c,a));
+  ctx.fillStyle=g;ctx.beginPath();
+  for(let j=0;j<=n;j++){const u=j/n,x=u*len,center=w*.11*wave(u,shift),taper=.28+.72*Math.min(1,u*8)*Math.pow(Math.max(0,1-u),.10),radius=reach*taper*(.88+.18*wave(u,shift+1));const y=center-radius;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  for(let j=n;j>=0;j--){const u=j/n,x=u*len,center=w*.11*wave(u,shift),taper=.28+.72*Math.min(1,u*8)*Math.pow(Math.max(0,1-u),.10),radius=reach*taper*(.91+.16*wave(u,shift+3));ctx.lineTo(x,center+radius);}
+  ctx.closePath();ctx.fill();
  }
- // Small travelling streaks keep a sustained beam visibly alive without many particles.
- ctx.fillStyle=i?'#ffb36a':'#fff7cb';ctx.globalAlpha*=.75;
- for(let k=0;k<5;k++){const t=(state.time*2.2+k/5)%1;ctx.fillRect(t*len,-p.width*.24*Math.sin(k*2.1),Math.min(18,len*.06),Math.max(1,p.width*.045));}
+ ribbon(1.8,[[0,rgb,0],[.23,rgb,.055],[.43,rgb,.19],[.57,rgb,.19],[.77,rgb,.055],[1,rgb,0]],1);
+ ribbon(1.05,[[0,rgb,0],[.18,rgb,.18],[.37,mid,.61],[.5,mid,.86],[.63,mid,.61],[.82,rgb,.18],[1,rgb,0]],3);
+ ribbon(.43,[[0,mid,0],[.27,hot,.60],[.5,hot,.96],[.73,hot,.60],[1,mid,0]],5);
+ // Low-cost, softly fading vapor pockets flow along the beam, not hard-edged streaks.
+ const count=wide?9:4;
+ for(let k=0;k<count;k++){const u=(t*(wide?.53:1.9)+k/count+i*.13)%1,x=u*len,y=w*.85*Math.sin(k*2.4+t*2.7+iPhase),rad=w*(.38+.22*Math.sin(k*1.7+t*3)+.24),a=Math.sin(Math.PI*u)*(wide?.24:.18);ctx.save();ctx.translate(x,y);ctx.scale(wide?2.7:3.5,1);const fog=ctx.createRadialGradient(0,0,0,0,0,rad);fog.addColorStop(0,rgba(mid,a));fog.addColorStop(.45,rgba(rgb,a*.58));fog.addColorStop(1,rgba(rgb,0));ctx.fillStyle=fog;ctx.fillRect(-rad,-rad,rad*2,rad*2);ctx.restore();}
+ // Brief, soft muzzle bloom and impact flare provide depth and energy.
+ for(const [x,r,a] of [[0,w*1.35,.75],[len,w*.70,.45]]){const g=ctx.createRadialGradient(x,0,0,x,0,r);g.addColorStop(0,rgba(hot,a));g.addColorStop(.28,rgba(mid,a*.7));g.addColorStop(1,rgba(rgb,0));ctx.fillStyle=g;ctx.fillRect(x-r,-r,r*2,r*2);}
  ctx.restore();
 }
 function drawGeminaBeamAim(ctx,spot){
