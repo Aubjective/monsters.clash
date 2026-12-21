@@ -3438,8 +3438,8 @@ function drawDualEffects(ctx,actorRatio=1){
 
 }
 // Decorative roof torches: map-space anchors on crenellation tops, not weapon slots.
-// Three broad iron braziers rest on the roof floors, behind the crenellations.
-const FRENZY_TORCHES=[[127,227,1],[277,230,1],[498,294,.88]];
+// Three iron braziers rest along the outer roof walls, keeping the central deck clear.
+const FRENZY_TORCHES=[[125,195,.95],[369,230,.95],[565,295,.85]];
 function drawFrenzyTorchFixtures(){
  ctx.save();ctx.scale(W/1774,H/887);
  for(const [x,y,size] of FRENZY_TORCHES){
