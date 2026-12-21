@@ -3005,7 +3005,7 @@ function stepTowerDefense(dt){
   if(!canAct){state.titanAnim=null;state.guardianFacing=dualCombatFacing(center,attack.secondaryRange??range);return;}
   if(a){
    const prev=a.age/a.duration;a.age+=dt;const p=Math.min(1,a.age/a.duration),lv=levels[a.id]||1,factor=1+(lv-1)*rules.damage_per_level;
-   if(a.id==='basic'&&!a.hit&&p>=.5){a.hit=true;if(isGemina()&&Number.isFinite(a.landingX)){towerLayout.x=a.landingX;towerLayout.ground=a.landingY;TOWER_APPROACH.ally=towerLayout.x+Math.max(79,towerLayout.height*.66);towerLayout.generatorX=towerLayout.x-78;}if(a.target?.hp>0&&targets(range,['ground','low_air']).includes(a.target)){const crit=Math.random()<attack.criticalChance;dualDamage(a.target,damage*reachMultiplier(a.target,['ground','low_air'])*(crit?attack.criticalMultiplier:1),'physical',attack.penetration,true,true,'',crit);}}
+   if(a.id==='basic'&&!a.hit&&p>=.5){a.hit=true;if(a.target?.hp>0&&targets(range,['ground','low_air']).includes(a.target)){const crit=Math.random()<attack.criticalChance;dualDamage(a.target,damage*reachMultiplier(a.target,['ground','low_air'])*(crit?attack.criticalMultiplier:1),'physical',attack.penetration,true,true,'',crit);}}
    if(a.id==='devour'&&!a.hit&&p>=.45){a.hit=true;const q=rules.devour,u=a.target;if(isGemina()){const old=state.allyBase;state.allyBase=Math.min(attack.maxHp,old+attack.maxHp*Math.min(q.heal_cap,q.heal+(lv-1)*q.heal_per_level)*healingMultiplier(state.characterEnvironment));if(state.allyBase>old)state.damageNumbers.push({id:-1,x:center.x,y:center.y-towerLayout.height,value:'+'+Math.round(state.allyBase-old),color:'#9de68b',age:0,lift:0,target:0});}else if(u?.hp>0&&u.hp/u.maxhp<=q.threshold&&targets(skillRange(q,lv),['ground','low_air']).includes(u)){state.damageNumbers.push({id:u.uid,x:u.x,y:targetY(u),value:'DEVOUR',color:'#b8e681',age:0,lift:0,target:0});u.devoured=true;u.hp=0;const old=state.allyBase;state.allyBase=Math.min(attack.maxHp,state.allyBase+attack.maxHp*Math.min(q.heal_cap,q.heal+(lv-1)*q.heal_per_level)*healingMultiplier(state.characterEnvironment));if(state.allyBase>old)state.damageNumbers.push({id:-1,x:center.x,y:center.y-towerLayout.height,value:'+'+Math.round(state.allyBase-old),color:'#9de68b',age:0,lift:0,target:0});}}
    if(a.id==='leaping_slam'&&!a.hit&&p>=.50){a.hit=true;const q=rules.leaping_slam;for(const u of state.units){const reach=reachMultiplier(u,['ground','low_air']);if(u.hp<=0||u.side>=0||!reach||Math.hypot(u.x-a.targetX,(u.y-a.targetY)*1.45)>skillRadius(q,lv)+u.radius)continue;dualDamage(u,damage*q.damage_multiplier*factor*reach,'physical',attack.penetration);if(u.hp>0&&!knockbackImmune(u))u.x=Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,Math.max(TOWER_APPROACH.ally+1,u.x+(state.guardianFacing||1)*q.knockback));}
    towerProjectiles.push({type:'ground_thump',x:a.targetX,y:a.targetY,range:skillRadius(q,lv),age:0,duration:.65,scale:1.2,side:1,seed:Math.random()*1000,hits:[]});soundEffect('giant_stomp');}
@@ -3017,7 +3017,7 @@ function stepTowerDefense(dt){
    const q=rules.devour,devourLv=levels.devour||0,edible=!isGemina()&&devourLv&&state.time>=(state.devourReady||0)?targets(skillRange(q,devourLv),['ground','low_air']).find(u=>u.hp/u.maxhp<=q.threshold):null;
    if(isGemina()&&devourLv&&state.time>=(state.devourReady||0)&&state.allyBase/attack.maxHp<=q.threshold){state.titanAnim={row:6,id:'devour',age:0,duration:q.duration,hit:false};state.devourReady=state.time+CharacterUpgrades.skillCooldown(c,run,equipmentConfig,'devour');}
    else if(edible){state.guardianFacing=Math.sign(edible.x-center.x)||1;state.titanAnim={row:6,id:'devour',target:edible,tx:edible.x,ty:targetY(edible),age:0,duration:q.duration,hit:false};state.devourReady=state.time+CharacterUpgrades.skillCooldown(c,run,equipmentConfig,'devour');}
-   else if(towerCooldowns.ally<=0){const u=targets(range,['ground','low_air'])[0];if(u){state.guardianFacing=Math.sign(u.x-center.x)||1;state.titanAnim={row:2,id:'basic',target:u,tx:u.x,ty:targetY(u),age:0,duration:Math.min(c.basic_attack.animation_seconds,attack.interval*.9),hit:false};if(isGemina()){const a=state.titanAnim,ec=progression.defence,dx=u.x-center.x,dy=u.y-center.y,d=Math.hypot(dx,dy)||1,travel=(window.MonstersClashEnvironment?.movementMultiplier(state.characterEnvironment)??1)>0?Math.max(0,Math.min(95,d-u.radius-36)):0;Object.assign(a,{originX:center.x,originY:center.y,landingX:Math.max(ec.character_start_x,Math.min(ec.character_goal_x-ec.portal_clearance,center.x+dx/d*travel)),landingY:Math.max(ec.ground_min_y,Math.min(ec.ground_max_y,center.y+dy/d*travel))});}towerCooldowns.ally=attack.interval;}}
+   else if(towerCooldowns.ally<=0){const u=targets(range,['ground','low_air'])[0];if(u){state.guardianFacing=Math.sign(u.x-center.x)||1;state.titanAnim={row:2,id:'basic',target:u,tx:u.x,ty:targetY(u),age:0,duration:Math.min(c.basic_attack.animation_seconds,attack.interval*.9),hit:false};if(isGemina()){const a=state.titanAnim,ec=progression.defence,dx=u.x-center.x,dy=u.y-center.y,d=Math.hypot(dx,dy)||1,travel=(window.MonstersClashEnvironment?.movementMultiplier(state.characterEnvironment)??1)>0?Math.max(0,Math.min(c.basic_attack.leap_distance??85,d-u.radius-36)):0;Object.assign(a,{originX:center.x,originY:center.y,landingX:Math.max(ec.character_start_x,Math.min(ec.character_goal_x-ec.portal_clearance,center.x+dx/d*travel)),landingY:Math.max(ec.ground_min_y,Math.min(ec.ground_max_y,center.y+dy/d*travel))});}towerCooldowns.ally=attack.interval;}}
   }
   return;
  }
@@ -3333,8 +3333,10 @@ function step(dt){
 }
 function isGemina(){return characterConfigs.ally?.id==='f005';}
 function dualOrbHome(i,x=towerLayout.x,y=towerLayout.ground,h=towerLayout.height,t=state.time){
- const angle=t*(characterConfigs.ally.skill_progression.twin_orbs.orbit_speed||.8)+i*Math.PI;
- return {x:x+Math.cos(angle)*h*(isGemina()?.36:.22),y:y-h*.81+Math.sin(angle)*h*.08};
+ const q=characterConfigs.ally.skill_progression.twin_orbs,angle=t*(q.orbit_speed||.8)+i*Math.PI;
+ // Long blades need a stable home beside the rider, not the small circular orb path.
+ if(isGemina()){const sign=i?1:-1;return {x:x+sign*h*(q.hover_offset_ratio??.60),y:y-h*(q.hover_height_ratio??.80)+Math.sin(angle*2)*h*(q.hover_bob_ratio??.035)};}
+ return {x:x+Math.cos(angle)*h*.22,y:y-h*.81+Math.sin(angle)*h*.08};
 }
 function dualEnemyPoint(u){return {x:u.x,y:u.y-(u.m.ai.flight_height||0)-34*u.visualScale};}
 function dualOrbOrder(phase=window.MonstersClashDayNight?.getPhase()||'day'){return phase==='night'?[1,0]:[0,1];}
@@ -3425,9 +3427,15 @@ function dualGuardReduction(type){
  const a=state.titanAnim,q=characterConfigs.ally.skill_progression?.celestial_guard;
  return type!=='true'&&a?.id==='celestial_guard'&&q&&a.age>=q.charge_seconds&&a.age<q.charge_seconds+q.spin_seconds?guardReduction(q,equipmentConfig.skillLevels.celestial_guard||1):0;
 }
+function geminaBunnyPose(a,p,x,y,h){
+ // The basic leap is an attack lunge, not permanent positional movement.
+ const forward=p<=.5,k=forward?Math.max(0,p*2):Math.max(0,(1-p)*2),
+ lift=Math.sin(k*Math.PI)*h*(forward?.17:.10),dx=a.landingX-a.originX,dy=a.landingY-a.originY;
+ return {x:x+dx*k,y:y+dy*k,lift:Math.abs(dx)+Math.abs(dy)>1?lift:0,frame:forward?(p<.12?8:9):(p>.90?4:p>.75?3:2)};
+}
 function dualBodyPose(){
  const a=state.titanAnim,h=towerLayout.height,x=towerLayout.x,y=towerLayout.ground;let frame=state.allyBase<=0?7:4+Math.floor(state.time*1.35)%2,px=x,py=y,lift=0;
- if(state.allyBase>0&&a){const p=Math.min(1,a.age/a.duration);if(a.id==='basic'){frame=p<.18||p>=.92?8:9;if(isGemina()&&Number.isFinite(a.landingX)){const k=Math.min(1,p/.5);px=a.originX+(a.landingX-a.originX)*k;py=a.originY+(a.landingY-a.originY)*k;lift=Math.sin(k*Math.PI)*h*.17;}}else if(a.id==='devour')frame=p<.91?10:11;else if(a.id==='leaping_slam'){if(p<.12)frame=12;else if(p<.5){const t=(p-.12)/.38;px=x+(a.targetX-x)*t;py=y+(a.targetY-y)*t;lift=Math.sin(t*Math.PI)*h*.44;frame=13;}else if(p<.61){px=a.targetX;py=a.targetY;frame=12;}else{const t=(p-.61)/.39;px=a.targetX+(x-a.targetX)*t;py=a.targetY+(y-a.targetY)*t;lift=Math.sin(t*Math.PI)*h*.36;frame=t>.89?3:2;}}else if(a.id==='celestial_guard')frame=14;else if(a.id==='celestial_descent')frame=15;}
+ if(state.allyBase>0&&a){const p=Math.min(1,a.age/a.duration);if(a.id==='basic'){frame=p<.18||p>=.92?8:9;if(isGemina()&&Number.isFinite(a.landingX)){const hop=geminaBunnyPose(a,p,x,y,h);px=hop.x;py=hop.y;lift=hop.lift;frame=hop.frame;}}else if(a.id==='devour')frame=p<.91?10:11;else if(a.id==='leaping_slam'){if(p<.12)frame=12;else if(p<.5){const t=(p-.12)/.38;px=x+(a.targetX-x)*t;py=y+(a.targetY-y)*t;lift=Math.sin(t*Math.PI)*h*.44;frame=13;}else if(p<.61){px=a.targetX;py=a.targetY;frame=12;}else{const t=(p-.61)/.39;px=a.targetX+(x-a.targetX)*t;py=a.targetY+(y-a.targetY)*t;lift=Math.sin(t*Math.PI)*h*.36;frame=t>.89?3:2;}}else if(a.id==='celestial_guard')frame=14;else if(a.id==='celestial_descent')frame=15;}
  else if(state.allyBase>0&&state.characterMoving){const p=((state.dualHop||0)%1+1)%1,q=Math.max(0,Math.min(1,(p-.22)/.55));frame=p<.20?0:p<.38?1:p<.68?2:p<.87?3:4;lift=Math.sin(q*Math.PI)*h*(characterConfigs.ally.hop_lift_ratio||.075);}
  if(state.allyBase>0&&!a&&state.time<(state.characterHitUntil||0))frame=characterConfigs.ally.frames.affected;
  return {x:px,y:py,lift,frame};
@@ -3497,10 +3505,14 @@ function drawGeminaEffects(ctx){
  const pose=dualBodyPose(),h=towerLayout.height,a=state.titanAnim,q=characterConfigs.ally.skill_progression,r=h*.058,lerp=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
  if(a?.id==='celestial_guard')return;
  if(a?.id==='celestial_descent'&&a.age<ultimateTimeline(q.celestial_descent).impact){const lv=equipmentConfig.skillLevels?.celestial_descent||1;drawSkillLanding(ctx,a.targetX,a.targetY,skillRadius(q.celestial_descent,lv),true,true);}
- for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h);let x=home.x,y=home.y,size=r*(dualOrbBonus(i)>1?1.1:1),rot=i?.15:-.15;
+ for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h);let x=home.x,y=home.y,size=r*(dualOrbBonus(i)>1?1.1:1),rot=0;
  if(a?.id==='celestial_descent'){const p=twinUltimatePose(a,q.celestial_descent,i,a.age,home,h,true);x=p.x;y=p.y;size=p.size;rot=p.rot;}
  else if(state.dualSurge){const p=geminaExecutionPose(state.dualSurge,i,q.celestial_surge,home,r);x=p.x;y=p.y;rot=p.rot;size=p.size;}
- else{const f=state.dualOrbs?.[i]?.flight;if(f){const d=q.twin_orbs.projectile_seconds,k=Math.max(0,1-Math.abs(f.age/d-1)),pt=f.target?.hp>0?dualEnemyPoint(f.target):{x:f.tx,y:f.ty};x=lerp(home.x,pt.x,k);y=lerp(home.y,pt.y,k);rot=Math.atan2(pt.y-home.y,pt.x-home.x)-Math.PI/2;}}
+ else{const f=state.dualOrbs?.[i]?.flight;if(f){const d=q.twin_orbs.projectile_seconds,raw=Math.max(0,1-Math.abs(f.age/d-1)),k=raw*raw*(3-2*raw),pt=f.target?.hp>0?dualEnemyPoint(f.target):{x:f.tx,y:f.ty},cross=(home.x-pose.x)*(pt.x-pose.x)<0;
+ // The opposite-side blade lifts over the rider before it crosses to the target.
+ if(cross){const top=pose.y-pose.lift-h*1.22,side=Math.sign(pt.x-pose.x)||1,way={x:pose.x+side*h*.57,y:top};if(k<.47){const v=k/.47;x=lerp(home.x,way.x,v);y=lerp(home.y,way.y,v)-Math.sin(v*Math.PI)*h*.24;}else{const v=(k-.47)/.53;x=lerp(way.x,pt.x,v);y=lerp(way.y,pt.y,v);}}
+ else{x=lerp(home.x,pt.x,k);y=lerp(home.y,pt.y,k);}
+ const aim=Math.atan2(pt.y-home.y,pt.x-home.x)-Math.PI/2;rot=aim*Math.min(1,raw*4);}}
  drawDualOrb(ctx,i,x,y,size,rot);}
 }
 function drawDualEffects(ctx,actorRatio=1){
