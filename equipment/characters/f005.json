@@ -88,7 +88,7 @@
   "trait": {
     "name": "Twin Flame Eyes",
     "type": "twin_guardians",
-    "description": "Two floating eyes independently fire magical beams at nearby ground and airborne enemies. Divine deals +50% damage by day; Demonic deals +50% at night. The empowered eye fires first.",
+    "description": "Two floating eyes fire magical energy spheres at nearby ground and airborne enemies. Divine converts 15% of its attack to true damage. Demonic curses enemies (20% less healing for 4s) and restores 8% of damage dealt as HP. Divine deals +50% damage by day; Demonic +50% at night. Instability neutralises elemental bonuses and effects.",
     "unlock_level": 1,
     "icon": "twin_guardians",
     "day_night_bonus": 0.5,
@@ -99,7 +99,7 @@
         "Penetration",
         "Critical chance",
         "Critical damage",
-        "Beam reach (Twin Resonance / equipment)",
+        "Energy reach (Twin Resonance / equipment)",
         "Day / night"
       ],
       "unaffected": [
@@ -108,7 +108,7 @@
         "Movement speed"
       ],
       "targets": "Ground and all air",
-      "damageType": "Magical"
+      "damageType": "Magical + partial true (Divine)"
     }
   },
   "upgrades": {
@@ -128,7 +128,7 @@
       "category": "Normal Attack",
       "name": "Bunny Strike",
       "unlock_level": 1,
-      "description": "The rabbit makes a short leap to strike a nearby enemy, then hops back to its starting position. Normal attacks do not advance the battle line. The two guardian eyes fire beams independently.",
+      "description": "The rabbit makes a short leap to strike a nearby enemy, then hops back to its starting position. Normal attacks do not advance the battle line. The two guardian eyes fire energy spheres independently.",
       "implemented": true,
       "icon": "leap_slam",
       "scaling": {
@@ -179,10 +179,10 @@
     },
     {
       "category": "Passive 2",
-      "name": "Twin Resonance",
+      "name": "Twin Barrage",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Successful beam hits fill the charge (six at base, minimum four). Both eyes move into firing position and sustain long beams for 2.4s, sweeping slowly up and down in opposite directions. Each beam deals six timed hits, with damage reduced after the first enemy in each tick.",
+      "description": "Successful eye hits fill the charge (six at base, minimum four). Both eyes alternate firing eight energy spheres in rapid succession at nearby enemies. Each sphere retains its divine or demonic effect.",
       "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
@@ -191,7 +191,7 @@
         "affects": [
           "Magical ATK",
           "Penetration",
-          "Beam attack speed (charge only)",
+          "Eye attack speed (charge only)",
           "Skill level",
           "Day / night"
         ],
@@ -202,8 +202,8 @@
           "Critical chance"
         ],
         "targets": "Ground and air",
-        "damageType": "Magical",
-        "formula": "Per eye per tick: MATK × 21% × skill level factor × falloff (100% / 50% / 25% for later targets). Six ticks; 520 beam range."
+        "damageType": "Magical + partial true (Divine)",
+        "formula": "Per sphere: MATK × 30% × skill level factor × day/night bonus. Eight spheres (four per eye)."
       },
       "activation": "charged_auto",
       "charge_display": {
@@ -281,7 +281,7 @@
       "name": "Heaven and Hell",
       "id": "celestial_descent",
       "unlock_level": 5,
-      "description": "Aim in the selected direction. Both eyes enlarge and charge, then unleash two massive sustained beams for 1.65s. Each beam deals five timed hits to ground and airborne enemies in its path.",
+      "description": "Both eyes charge and launch two giant energy spheres in quick succession at the selected area. Each explodes on arrival, damaging ground and airborne enemies in its radius, with divine true damage or demonic curse and life drain.",
       "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
@@ -295,7 +295,7 @@
           "Cooldown reduction",
           "Skill level",
           "Skill range equipment",
-          "Skill radius equipment (beam width)"
+          "Skill radius equipment (impact radius)"
         ],
         "unaffected": [
           "Physical ATK",
@@ -304,8 +304,8 @@
           "Critical chance"
         ],
         "targets": "Ground and air",
-        "damageType": "Magical",
-        "formula": "Per eye per tick: MATK × 70% × skill level factor × day/night bonus. Five ticks. Beam width scales with skill radius, capped."
+        "damageType": "Magical + partial true (Divine)",
+        "formula": "Per giant sphere: MATK × 350% × skill level factor × day/night bonus. Two AoE impacts. Base impact radius 120, capped at 180."
       }
     }
   ],
@@ -321,7 +321,11 @@
       "orbit_speed": 0.8,
       "hover_offset_ratio": 0.42,
       "hover_height_ratio": 0.97,
-      "hover_bob_ratio": 0.04
+      "hover_bob_ratio": 0.04,
+      "holy_true_ratio": 0.15,
+      "curse_healing_reduction": 0.2,
+      "curse_seconds": 4,
+      "demonic_drain_ratio": 0.08
     },
     "devour": {
       "threshold": 0.4,
@@ -355,9 +359,9 @@
       "minimum_cooldown": 20,
       "cooldown_reduction_per_level": 0.3,
       "range": 550,
-      "radius": 225,
-      "maximum_radius": 342,
-      "radius_per_level": 1.95,
+      "radius": 120,
+      "maximum_radius": 180,
+      "radius_per_level": 0.9,
       "damage_multiplier": 7,
       "outer_multiplier": 3.5,
       "knockback": 85,
@@ -371,11 +375,9 @@
       "maximum_range": 700,
       "hold_seconds": 0.22,
       "descent_damage_multiplier": 0.9,
-      "beam_ticks": 5,
-      "beam_charge": 0.65,
-      "beam_duration": 1.65,
-      "beam_recover": 0.45,
-      "beam_radius_ratio": 0.27
+      "ball_charge": 0.65,
+      "ball_stagger": 0.3,
+      "ball_travel": 0.8
     },
     "celestial_guard": {
       "cooldown": 14,
@@ -399,7 +401,7 @@
     },
     "celestial_surge": {
       "hits_required": 6,
-      "damage_multiplier": 0.21,
+      "damage_multiplier": 0.3,
       "speed": 1450,
       "line_width": 13,
       "return_seconds": 0.22,
@@ -418,16 +420,11 @@
       ],
       "merge_seconds": 0.22,
       "turn_seconds": 0.16,
-      "beam_range": 520,
-      "beam_ticks": 6,
-      "beam_charge": 0.3,
-      "beam_duration": 2.4,
-      "beam_recover": 0.22,
-      "beam_falloff": [
-        1,
-        0.5,
-        0.25
-      ]
+      "barrage_range": 520,
+      "barrage_shots": 8,
+      "barrage_charge": 0.25,
+      "barrage_interval": 0.24,
+      "ball_travel": 0.45
     }
   },
   "hop_interval_seconds": 1.3,
@@ -442,6 +439,6 @@
       13
     ]
   },
-  "weapon_sheet": "assets/characters/gemina/gemina-guardians-v1.webp",
+  "weapon_sheet": "assets/characters/gemina/gemina-guardians-v2.webp",
   "starter": true
 }
