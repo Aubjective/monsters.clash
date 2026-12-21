@@ -1,8 +1,8 @@
 {
   "id": "f005",
   "name": "Gemina",
-  "title": "The Twinblade Princess",
-  "description": "A young princess riding a black-and-white rabbit, guarded by two ancient swords of divine and devilish power.",
+  "title": "The Twinflame Princess",
+  "description": "A young princess riding a black-and-white rabbit, guarded by living divine and demonic eyes of flame.",
   "series": "Celestial",
   "sheet": "assets/characters/gemina/gemina-sheet-v5.webp",
   "sheet_columns": 4,
@@ -86,9 +86,9 @@
     ]
   },
   "trait": {
-    "name": "Twin Sovereigns",
+    "name": "Twin Flame Eyes",
     "type": "twin_guardians",
-    "description": "Two mystical swords independently strike nearby ground and airborne enemies. Divine deals +50% damage by day; Devil deals +50% at night. The empowered sword strikes first when both are ready.",
+    "description": "Two floating eyes independently fire magical beams at nearby ground and airborne enemies. Divine deals +50% damage by day; Demonic deals +50% at night. The empowered eye fires first.",
     "unlock_level": 1,
     "icon": "twin_guardians",
     "day_night_bonus": 0.5,
@@ -99,7 +99,7 @@
         "Penetration",
         "Critical chance",
         "Critical damage",
-        "Sword reach (Twin Execution / equipment)",
+        "Beam reach (Twin Resonance / equipment)",
         "Day / night"
       ],
       "unaffected": [
@@ -128,13 +128,13 @@
       "category": "Normal Attack",
       "name": "Bunny Strike",
       "unlock_level": 1,
-      "description": "The rabbit makes a short leap to strike a nearby enemy, then hops back to its starting position. Normal attacks do not advance the battle line. The two swords attack independently.",
+      "description": "The rabbit makes a short leap to strike a nearby enemy, then hops back to its starting position. Normal attacks do not advance the battle line. The two guardian eyes fire beams independently.",
       "implemented": true,
       "icon": "leap_slam",
       "scaling": {
         "affects": [
           "Physical ATK (rabbit)",
-          "Magical ATK (swords)",
+          "Magical ATK (eyes)",
           "Attack speed",
           "Attack range",
           "Penetration",
@@ -145,7 +145,7 @@
           "Cooldown reduction",
           "Movement speed"
         ],
-        "targets": "Rabbit: ground / low air; swords: ground / all air",
+        "targets": "Rabbit: ground / low air; eyes: ground / all air",
         "damageType": "Physical + magical"
       }
     },
@@ -179,10 +179,10 @@
     },
     {
       "category": "Passive 2",
-      "name": "Twin Execution",
+      "name": "Twin Resonance",
       "id": "celestial_surge",
       "unlock_level": 3,
-      "description": "Successful sword hits fill the charge (six at base, minimum four). Both swords join into one flying twin-blade formation, pierce enemies along a straight line toward the edge, turn together, and return. The return is the stronger pass. Each sword hits each enemy at most once per pass; damage falls off through consecutive targets.",
+      "description": "Successful beam hits fill the charge (six at base, minimum four). Both eyes move into firing position and sustain long beams for 2.4s, sweeping slowly up and down in opposite directions. Each beam deals six timed hits, with damage reduced after the first enemy in each tick.",
       "icon": "orb_surge",
       "implemented": true,
       "default_level": 1,
@@ -191,9 +191,8 @@
         "affects": [
           "Magical ATK",
           "Penetration",
-          "Sword attack speed (charge only)",
+          "Beam attack speed (charge only)",
           "Skill level",
-          "Sword reach",
           "Day / night"
         ],
         "unaffected": [
@@ -204,7 +203,7 @@
         ],
         "targets": "Ground and air",
         "damageType": "Magical",
-        "formula": "Per sword: MATK × 85% × skill level factor × hit multiplier. Outgoing: 50% / 25% / 25%; returning: 100% / 50% / 25%."
+        "formula": "Per eye per tick: MATK × 21% × skill level factor × falloff (100% / 50% / 25% for later targets). Six ticks; 520 beam range."
       },
       "activation": "charged_auto",
       "charge_display": {
@@ -250,7 +249,7 @@
       "name": "Twin Guard",
       "id": "celestial_guard",
       "unlock_level": 4,
-      "description": "Both swords circle closely around Gemina, passing behind the rider on the far side and in front on the near side. Their blades point outward, enlarge slightly as the orbit shrinks, deal contact damage, and reduce incoming non-true damage.",
+      "description": "Both flame guardians circle Gemina, passing behind the rider on the far side and in front on the near side. They enlarge slightly as the orbit shrinks, deal contact damage and reduce incoming non-true damage.",
       "icon": "orbit_guard",
       "implemented": true,
       "default_level": 1,
@@ -274,7 +273,7 @@
         ],
         "targets": "Ground and air",
         "damageType": "Magical",
-        "formula": "MATK × 40% × skill level factor per sword contact; 25–40% damage reduction"
+        "formula": "MATK × 40% × skill level factor per guardian contact; 25–40% damage reduction"
       }
     },
     {
@@ -282,7 +281,7 @@
       "name": "Heaven and Hell",
       "id": "celestial_descent",
       "unlock_level": 5,
-      "description": "Both swords rise above the selected location, orbit one another while enlarging, pause, and fall together. Each descending sword damages airborne enemies once on contact, then the final ground-breaking impact deals large area damage, knockback and stun.",
+      "description": "Aim in the selected direction. Both eyes enlarge and charge, then unleash two massive sustained beams for 1.65s. Each beam deals five timed hits to ground and airborne enemies in its path.",
       "icon": "orb_cataclysm",
       "implemented": true,
       "default_level": 1,
@@ -296,7 +295,7 @@
           "Cooldown reduction",
           "Skill level",
           "Skill range equipment",
-          "Skill radius equipment"
+          "Skill radius equipment (beam width)"
         ],
         "unaffected": [
           "Physical ATK",
@@ -306,7 +305,7 @@
         ],
         "targets": "Ground and air",
         "damageType": "Magical",
-        "formula": "Descent: MATK × 90% × skill level factor per weapon contact with air. Impact: MATK × 700% (centre) / 350% (outer) × skill level factor"
+        "formula": "Per eye per tick: MATK × 70% × skill level factor × day/night bonus. Five ticks. Beam width scales with skill radius, capped."
       }
     }
   ],
@@ -320,9 +319,9 @@
       "projectile_seconds": 0.55,
       "maximum_range": 430,
       "orbit_speed": 0.8,
-      "hover_offset_ratio": 0.6,
-      "hover_height_ratio": 0.8,
-      "hover_bob_ratio": 0.035
+      "hover_offset_ratio": 0.42,
+      "hover_height_ratio": 0.97,
+      "hover_bob_ratio": 0.04
     },
     "devour": {
       "threshold": 0.4,
@@ -371,7 +370,12 @@
       "range_per_level": 3,
       "maximum_range": 700,
       "hold_seconds": 0.22,
-      "descent_damage_multiplier": 0.9
+      "descent_damage_multiplier": 0.9,
+      "beam_ticks": 5,
+      "beam_charge": 0.65,
+      "beam_duration": 1.65,
+      "beam_recover": 0.45,
+      "beam_radius_ratio": 0.27
     },
     "celestial_guard": {
       "cooldown": 14,
@@ -395,9 +399,9 @@
     },
     "celestial_surge": {
       "hits_required": 6,
-      "damage_multiplier": 0.85,
+      "damage_multiplier": 0.21,
       "speed": 1450,
-      "line_width": 42,
+      "line_width": 13,
       "return_seconds": 0.22,
       "minimum_hits_required": 4,
       "hits_reduction_interval": 25,
@@ -413,7 +417,17 @@
         0.25
       ],
       "merge_seconds": 0.22,
-      "turn_seconds": 0.16
+      "turn_seconds": 0.16,
+      "beam_range": 520,
+      "beam_ticks": 6,
+      "beam_charge": 0.3,
+      "beam_duration": 2.4,
+      "beam_recover": 0.22,
+      "beam_falloff": [
+        1,
+        0.5,
+        0.25
+      ]
     }
   },
   "hop_interval_seconds": 1.3,
@@ -428,6 +442,6 @@
       13
     ]
   },
-  "weapon_sheet": "assets/characters/gemina/gemina-swords-v2.webp",
+  "weapon_sheet": "assets/characters/gemina/gemina-guardians-v1.webp",
   "starter": true
 }

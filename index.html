@@ -2026,7 +2026,7 @@ function renderBattleSkillIcons(cfg){
   button.disabled=!lv||cd>0||bar.hidden||!!state.dualSurge||!!(state.titanAnim&&state.titanAnim.row!==2)||state.time<(state.skillRecoveryUntil||0)||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false;button.dataset.aiming=String(state.skillAim?.id===item.id);
  }
  for(const item of automatic){
-  const tile=$('charge-'+item.id),v=chargedSkillStatus(item,cfg,state,character.skill_progression),detail=v.phase==='locked'?'Unlocks at Player Lv '+item.unlock_level:v.phase==='casting'?'Auto-casting':v.phase==='ready'?'Charged — waiting for an enemy and available '+(isGemina()?'swords':'orbs'):v.charge+'/'+v.need+' successful '+(isGemina()?'sword':'orb')+' hits';
+  const tile=$('charge-'+item.id),v=chargedSkillStatus(item,cfg,state,character.skill_progression),detail=v.phase==='locked'?'Unlocks at Player Lv '+item.unlock_level:v.phase==='casting'?'Auto-casting':v.phase==='ready'?'Charged — waiting for an enemy and available '+(isGemina()?'guardians':'orbs'):v.charge+'/'+v.need+' successful '+(isGemina()?'beam':'orb')+' hits';
   tile.dataset.phase=v.phase;tile.querySelector('.cast-mask').style.height=(100-v.fill)+'%';tile.querySelector('.cast-count').textContent=v.label;tile.setAttribute('aria-valuemin','0');tile.setAttribute('aria-valuemax',String(v.need));tile.setAttribute('aria-valuenow',String(v.casting?v.need:v.charge));tile.setAttribute('aria-valuetext',detail);tile.title=item.name+' · '+detail;
  }
 }
@@ -3010,7 +3010,7 @@ function stepTowerDefense(dt){
    if(a.id==='leaping_slam'&&!a.hit&&p>=.50){a.hit=true;const q=rules.leaping_slam;for(const u of state.units){const reach=reachMultiplier(u,['ground','low_air']);if(u.hp<=0||u.side>=0||!reach||Math.hypot(u.x-a.targetX,(u.y-a.targetY)*1.45)>skillRadius(q,lv)+u.radius)continue;dualDamage(u,damage*q.damage_multiplier*factor*reach,'physical',attack.penetration);if(u.hp>0&&!knockbackImmune(u))u.x=Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,Math.max(TOWER_APPROACH.ally+1,u.x+(state.guardianFacing||1)*q.knockback));}
    towerProjectiles.push({type:'ground_thump',x:a.targetX,y:a.targetY,range:skillRadius(q,lv),age:0,duration:.65,scale:1.2,side:1,seed:Math.random()*1000,hits:[]});soundEffect('giant_stomp');}
    if(a.id==='celestial_guard'){const q=rules.celestial_guard,period=q.spin_seconds/q.rounds,hits=a.guardHits;for(let j=0;j<q.rounds;j++){const from=Math.max(prev*a.duration,q.charge_seconds+j*period),to=Math.min(a.age,q.charge_seconds+(j+1)*period);if(to<=from)continue;for(let i=0;i<2;i++){const p0=dualGuardOrbPose(from,i,q,center.x,center.y,towerLayout.height),p1=dualGuardOrbPose(to,i,q,center.x,center.y,towerLayout.height),dx=p1.x-p0.x,dy=p1.y-p0.y;for(const u of state.units){if(u.hp<=0||u.side>=0||hits[j][i].has(u.uid))continue;const uy=targetY(u),k=Math.max(0,Math.min(1,((u.x-p0.x)*dx+(uy-p0.y)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(u.x-p0.x-k*dx,uy-p0.y-k*dy) >p0.r+(p1.r-p0.r)*k+u.radius)continue;hits[j][i].add(u.uid);dualDamage(u,attack.magicalAttack*q.damage_multiplier*factor*dualOrbBonus(i),'magical',attack.penetration,true,false,i?'dark':'light');}}}}
-   if(a.id==='celestial_descent')stepTwinCataclysm(a,rules.celestial_descent,attack.magicalAttack*factor,attack.penetration,lv,prev*a.duration);
+   if(a.id==='celestial_descent'){if(isGemina())stepGeminaUltimate(a,rules.celestial_descent,attack.magicalAttack*factor,attack.penetration,lv);else stepTwinCataclysm(a,rules.celestial_descent,attack.magicalAttack*factor,attack.penetration,lv,prev*a.duration);}
    if(a.age>=a.duration){state.titanAnim=null;state.guardianFacing=dualCombatFacing(center,attack.secondaryRange??range);}
   }else if(state.time>=(state.skillRecoveryUntil||0)){
    state.guardianFacing=dualCombatFacing(center,attack.secondaryRange??range);
@@ -3334,8 +3334,8 @@ function step(dt){
 function isGemina(){return characterConfigs.ally?.id==='f005';}
 function dualOrbHome(i,x=towerLayout.x,y=towerLayout.ground,h=towerLayout.height,t=state.time){
  const q=characterConfigs.ally.skill_progression.twin_orbs,angle=t*(q.orbit_speed||.8)+i*Math.PI;
- // Long blades need a stable home beside the rider, not the small circular orb path.
- if(isGemina()){const sign=i?1:-1;return {x:x+sign*h*(q.hover_offset_ratio??.60),y:y-h*(q.hover_height_ratio??.80)+Math.sin(angle*2)*h*(q.hover_bob_ratio??.035)};}
+ // Separate guardian hover positions leave the rider and both halo silhouettes unobstructed.
+ if(isGemina()){const sign=i?1:-1;return {x:x+sign*h*(q.hover_offset_ratio??.42)+Math.cos(angle*1.3)*h*.035,y:y-h*((q.hover_height_ratio??.97)+i*.09)+Math.sin(angle*2)*h*(q.hover_bob_ratio??.04)};}
  return {x:x+Math.cos(angle)*h*.22,y:y-h*.81+Math.sin(angle)*h*.08};
 }
 function dualEnemyPoint(u){return {x:u.x,y:u.y-(u.m.ai.flight_height||0)-34*u.visualScale};}
@@ -3343,33 +3343,45 @@ function dualOrbOrder(phase=window.MonstersClashDayNight?.getPhase()||'day'){ret
 function dualOrbBonus(i,phase=window.MonstersClashDayNight?.getPhase()||'day'){return !instabilityActive()&&i===dualOrbOrder(phase)[0]?1+(characterConfigs.ally.trait?.day_night_bonus||0):1;}
 function startDualSurge(foe,q,attack,lv){
  if(isGemina()){
-  const x=towerLayout.x,dir=Math.sign(foe.x-x)||1,endX=dir>0?progression.defence.character_goal_x-progression.defence.portal_clearance:0,y=dualEnemyPoint(foe).y,travel=Math.max(.15,Math.abs(endX-x)/q.speed),phase=window.MonstersClashDayNight?.getPhase()||'day';
-  state.dualSurge={age:0,phase,x,endX,y,dir,travel,setup:q.merge_seconds,turn:q.turn_seconds,damage:attack.magicalAttack*q.damage_multiplier*(1+(lv-1)*characterConfigs.ally.skill_progression.damage_per_level),penetration:attack.penetration,hits:[new Set(),new Set()]};return;
+  const originX=towerLayout.x,originY=towerLayout.ground,dir=Math.sign(foe.x-originX)||1,phase=window.MonstersClashDayNight?.getPhase()||'day';
+  state.dualSurge={age:0,originX,originY,dir,phase,targetX:foe.x,targetY:foe.y,range:q.beam_range,duration:q.beam_charge+q.beam_duration+q.beam_recover,damage:attack.magicalAttack*q.damage_multiplier*(1+(lv-1)*characterConfigs.ally.skill_progression.damage_per_level),penetration:attack.penetration,beamTick:0};return;
  }
  const x=towerLayout.x,endX=progression.defence.character_goal_x-progression.defence.portal_clearance,y=dualEnemyPoint(foe).y,distance=Math.max(1,endX-x),travel=distance/q.speed,phase=window.MonstersClashDayNight?.getPhase()||'day';
  state.dualSurge={age:0,x,endX,y,travel,setup:.12,damage:attack.magicalAttack*q.damage_multiplier*(1+(lv-1)*characterConfigs.ally.skill_progression.damage_per_level),penetration:attack.penetration,phase,orbs:dualOrbOrder(phase).map((i,n)=>({i,delay:n*q.orb_stagger,hits:[new Set(),new Set()]}))};
 }
-function stepGeminaExecution(dt,q){
- const a=state.dualSurge,prev=a.age;a.age+=dt;
- for(let leg=0;leg<2;leg++){
-  const start=a.setup+leg*(a.travel+a.turn),from=Math.max(prev,start),to=Math.min(a.age,start+a.travel);if(to<=from)continue;
-  const pos=t=>a.x+(a.endX-a.x)*(leg?1-(t-start)/a.travel:(t-start)/a.travel),x0=pos(from),x1=pos(to),dir=leg?-a.dir:a.dir,contacts=[];
-  for(const u of state.units){if(u.hp<=0||u.side>=0||a.hits[leg].has(u.uid))continue;const pt=dualEnemyPoint(u),cx=Math.max(Math.min(x0,x1),Math.min(Math.max(x0,x1),pt.x));if(Math.hypot(pt.x-cx,pt.y-a.y)<=q.line_width+u.radius)contacts.push({u,x:pt.x});}
-  contacts.sort((p,r)=>(p.x-r.x)*dir);
-  const falloff=leg?q.return_damage_multipliers:q.outgoing_damage_multipliers;
-  for(const {u} of contacts){if(u.hp<=0)continue;const mult=falloff[Math.min(a.hits[leg].size,falloff.length-1)];a.hits[leg].add(u.uid);for(const i of dualOrbOrder(a.phase)){if(u.hp<=0)break;dualDamage(u,a.damage*mult*dualOrbBonus(i,a.phase),'magical',a.penetration,true,false,i?'dark':'light');}}
+function geminaBeamPose(a,i,q,age,ultimate=false,lv=1){
+ const h=towerLayout.height,dir=a.dir||Math.sign(a.targetX-a.originX)||1,charge=q.beam_charge,duration=q.beam_duration,recover=q.beam_recover,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+ const t=clamp((age-charge)/duration),phase=age<charge?ease(age/charge):age>charge+duration?1-ease((age-charge-duration)/recover):1;
+ const home=dualOrbHome(i,a.originX,a.originY,h,state.time),sideX=a.originX+dir*h*(ultimate?(i?.49:.61):(i?.38:.51)),sideY=a.originY-h*(ultimate?(i?.56:1.24):(i?.47:1.05)),x=home.x+(sideX-home.x)*phase,y=home.y+(sideY-home.y)*phase;
+ const length=ultimate?skillRange(q,lv):a.range,endX=Math.max(0,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,a.originX+dir*length));
+ // Rotate the aim smoothly across the vertical combat space. The two beams sweep in opposite directions.
+ const high=a.originY-h*1.23,low=a.originY-h*.14,sweep=.5-.5*Math.cos(t*Math.PI*2),base=ultimate?a.targetY-h*.49:0;
+ const aimY=ultimate?base+(i?.37:-.37)*h+(a.originY-a.targetY)*.15:high+(low-high)*(i?1-sweep:sweep),aimX=a.originX+dir*Math.max(h*.85,Math.min(length,Math.abs(a.targetX-a.originX))),slope=(aimY-y)/(Math.abs(aimX-x)||1),endY=y+Math.max(-1.4,Math.min(1.4,slope))*Math.abs(endX-x);
+ const width=ultimate?Math.max(20,skillRadius(q,lv)*q.beam_radius_ratio):q.line_width;
+ const intensity=age>=charge&&age<charge+duration?Math.min(1,.4+(age-charge)*9,.4+(charge+duration-age)*9):0;
+ return {x,y,endX,endY,width,intensity,size:h*.058*(1+(ultimate?1.2:.18)*phase),rotation:Math.atan2(endY-y,(endX-x)*dir)*.13};
+}
+function geminaBeamContacts(p){
+ const dx=p.endX-p.x,dy=p.endY-p.y,d2=dx*dx+dy*dy||1,contacts=[];
+ for(const u of state.units){if(u.hp<=0||u.side>=0)continue;const pt=dualEnemyPoint(u),raw=((pt.x-p.x)*dx+(pt.y-p.y)*dy)/d2;if(raw<0||raw>1)continue;const off=Math.hypot(pt.x-p.x-raw*dx,pt.y-p.y-raw*dy);if(off<=p.width+u.radius*.55)contacts.push({u,raw});}
+ return contacts.sort((a,b)=>a.raw-b.raw);
+}
+function tickGeminaBeams(a,q,damage,penetration,ultimate=false,lv=1){
+ const ticks=q.beam_ticks,charge=q.beam_charge,duration=q.beam_duration;
+ a.phase??=window.MonstersClashDayNight?.getPhase()||'day';a.beamTick??=0;
+ while(a.beamTick<ticks){
+  const tickAge=charge+(a.beamTick+.5)*duration/ticks;if(a.age<tickAge)break;
+  for(const i of dualOrbOrder(a.phase)){const p=geminaBeamPose(a,i,q,tickAge,ultimate,lv),contacts=geminaBeamContacts(p);
+   for(let j=0;j<contacts.length;j++){const u=contacts[j].u;if(u.hp<=0)continue;const falloff=ultimate?1:(q.beam_falloff||[1,.5,.25])[Math.min(j,(q.beam_falloff||[1,.5,.25]).length-1)];dualDamage(u,damage*falloff*dualOrbBonus(i,a.phase),'magical',penetration,true,false,i?'dark':'light');}
+  }
+  a.beamTick++;
  }
- if(a.age>=a.setup+a.travel*2+a.turn+q.return_seconds){state.dualSurge=null;state.dualNextOrbAt=state.time;}
 }
-function geminaExecutionPose(a,i,q,home,r){
- const t=a.age,outEnd=a.setup+a.travel,backStart=outEnd+a.turn,backEnd=backStart+a.travel,clamp=v=>Math.max(0,Math.min(1,v)),lerp=(x,y,k)=>x+(y-x)*clamp(k),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
- const outward=-a.dir*Math.PI/2,rot=t<outEnd?outward:t<backStart?outward+Math.PI*ease((t-outEnd)/a.turn):outward+Math.PI;
- // Two closely paired parallel blades travel as a single formation.
- const off=(i?1:-1)*r*.73,offsetX=Math.cos(rot)*off,offsetY=Math.sin(rot)*off;
- if(t<a.setup){const k=ease(t/a.setup);return {x:lerp(home.x,a.x+offsetX,k),y:lerp(home.y,a.y+offsetY,k),rot:lerp(0,rot,k),size:lerp(r,r*1.35,k)};}
- if(t<backEnd){const x=t<outEnd?lerp(a.x,a.endX,(t-a.setup)/a.travel):t<backStart?a.endX:lerp(a.endX,a.x,(t-backStart)/a.travel);return {x:x+offsetX,y:a.y+offsetY,rot,size:r*1.35};}
- const k=ease((t-backEnd)/q.return_seconds);return {x:lerp(a.x+offsetX,home.x,k),y:lerp(a.y+offsetY,home.y,k),rot:lerp(rot,0,k),size:lerp(r*1.35,r,k)};
+function stepGeminaExecution(dt,q){
+ const a=state.dualSurge;a.age+=dt;tickGeminaBeams(a,q,a.damage,a.penetration);
+ if(a.age>=a.duration){state.dualSurge=null;state.dualNextOrbAt=state.time;}
 }
+function stepGeminaUltimate(a,q,damage,penetration,lv){tickGeminaBeams(a,q,damage*q.damage_multiplier/(q.beam_ticks*2),penetration,true,lv);}
 function stepDualSurge(dt,q){
  if(isGemina()){stepGeminaExecution(dt,q);return;}
  const a=state.dualSurge,prev=a.age;a.age+=dt;
@@ -3489,26 +3501,20 @@ function dualOrbTexture(i){
  }
  dualOrbArt[i]={key,atlas};return atlas;
 }
-// Cache the soft blade aura instead of repeatedly blurring full-size weapon artwork.
-const geminaSwordGlow=[];
-function geminaSwordTexture(i){
- const key=twinWeaponImage.src;if(geminaSwordGlow[i]?.key===key)return geminaSwordGlow[i].canvas;
- const canvas=document.createElement('canvas'),n=224,pad=22;canvas.width=canvas.height=n+2*pad;
- const g=canvas.getContext('2d'),cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight;
- g.shadowColor=i?'rgba(140,23,39,.92)':'rgba(255,198,55,.95)';g.shadowBlur=4;
- g.drawImage(twinWeaponImage,i*cw,0,cw,ch,pad,pad,n,n);g.shadowBlur=0;g.drawImage(twinWeaponImage,i*cw,0,cw,ch,pad,pad,n,n);
- geminaSwordGlow[i]={key,canvas};return canvas;
+// Gemina's independent core and frame layers use the four quadrants of the guardian sheet.
+function drawGeminaGuardian(ctx,i,x,y,r,rotation=0){
+ const size=r*4.8,pulse=.98+.04*Math.sin(state.time*4+i*1.8),tilt=Math.sin(state.time*1.6+i*Math.PI)*.09,depth=.94+.06*Math.cos(state.time*1.3+i*Math.PI);
+ ctx.save();ctx.translate(x,y);
+ const halo=ctx.createRadialGradient(0,0,size*.08,0,0,size*.66);halo.addColorStop(0,i?'rgba(234,62,32,.36)':'rgba(255,224,105,.40)');halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.fillRect(-size*.66,-size*.66,size*1.32,size*1.32);
+ if(readyImage(twinWeaponImage)){
+  const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight/2;
+  ctx.save();ctx.rotate(state.time*(i?-.64:.64));const core=size*.73*pulse;ctx.drawImage(twinWeaponImage,i*cw,0,cw,ch,-core/2,-core/2,core,core);ctx.restore();
+  ctx.save();ctx.rotate(tilt+Math.max(-.25,Math.min(.25,rotation)));ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,i*cw,ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();
+ }else{ctx.fillStyle=i?'#e64b27':'#ffe899';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
 }
 function drawDualOrb(ctx,i,x,y,r,rotation=0){
- if(isGemina()){
-  if(!readyImage(twinWeaponImage))return;const size=r*7.2,tex=geminaSwordTexture(i),extent=size*tex.width/224,pulse=.5+.5*Math.sin(state.time*4+i*2.3);
-  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.drawImage(tex,-extent/2,-extent/2,extent,extent);
-  // Thin, flowing light along the blade and a few small motes; keep the metal detail visible.
-  ctx.globalAlpha=.22+.16*pulse;ctx.lineCap='round';const shimmer=(state.time*.9+i*.5)%1,sy=size*(-.05+shimmer*.42);
-  ctx.strokeStyle=i?'#e05258':'#fff2a0';ctx.lineWidth=Math.max(.8,size*.012);ctx.beginPath();ctx.moveTo(0,sy-size*.048);ctx.lineTo(0,sy+size*.048);ctx.stroke();
-  for(let j=0;j<3;j++){const t=(state.time*.6+j/3+i*.25)%1;ctx.globalAlpha=Math.sin(t*Math.PI)*.30;ctx.fillStyle=i?'#bb424c':'#ffdc77';ctx.beginPath();ctx.arc(Math.sin(t*8+j)*size*.09,size*(.24-t*.47),Math.max(.6,size*.012*(1-t*.5)),0,Math.PI*2);ctx.fill();}
-  ctx.restore();return;
- }
+ if(isGemina()){drawGeminaGuardian(ctx,i,x,y,r,rotation);return;}
  const img=dualOrbTexture(i),n=dualOrbFrameSize,cycles=state.time/(i?2.5:2.0),phase=((i?-cycles:cycles)%1+1)%1,frame=Math.floor(phase*dualOrbFrameCount);
  ctx.drawImage(img,frame%dualOrbAtlasColumns*n,Math.floor(frame/dualOrbAtlasColumns)*n,n,n,x-r*1.7,y-r*1.7,r*3.4,r*3.4);
 }
@@ -3523,19 +3529,34 @@ function drawDualGuard(ctx,rear){
   drawDualOrb(ctx,i,lerp(hx,g.x,k),lerp(hy,g.y,k),lerp(h*.058,g.r,k)*(dualOrbBonus(i)>1?1.1:1),g.rotation??0);
  }
 }
+function drawGeminaBeam(ctx,i,p){
+ if(p.intensity<=0)return;
+ const dx=p.endX-p.x,dy=p.endY-p.y,len=Math.hypot(dx,dy);if(len<1)return;
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(dy,dx));ctx.globalAlpha*=p.intensity;ctx.lineCap='round';
+ const wide=p.width*2,flow=.94+.06*Math.sin(state.time*22+i);
+ for(const [ratio,color] of [[1.25,i?'rgba(158,24,18,.16)':'rgba(255,182,40,.18)'],[1,i?'rgba(240,65,31,.36)':'rgba(255,211,70,.40)'],[.62,i?'rgba(255,115,44,.83)':'rgba(255,231,155,.87)'],[.19,i?'rgba(255,222,174,.95)':'rgba(255,255,233,.97)']]){
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,wide*ratio*flow);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);ctx.stroke();
+ }
+ // Small travelling streaks keep a sustained beam visibly alive without many particles.
+ ctx.fillStyle=i?'#ffb36a':'#fff7cb';ctx.globalAlpha*=.75;
+ for(let k=0;k<5;k++){const t=(state.time*2.2+k/5)%1;ctx.fillRect(t*len,-p.width*.24*Math.sin(k*2.1),Math.min(18,len*.06),Math.max(1,p.width*.045));}
+ ctx.restore();
+}
+function drawGeminaBeamAim(ctx,spot){
+ const q=characterConfigs.ally.skill_progression.celestial_descent,lv=equipmentConfig.skillLevels.celestial_descent||1,a={originX:towerLayout.x,originY:towerLayout.ground,targetX:spot.x,targetY:spot.y};
+ ctx.save();ctx.strokeStyle=spot.valid?'rgba(255,227,151,.42)':'rgba(255,100,100,.5)';ctx.lineCap='butt';for(let i=0;i<2;i++){const p=geminaBeamPose(a,i,q,q.beam_charge,true,lv);ctx.lineWidth=p.width*2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.endX,p.endY);ctx.stroke();}ctx.restore();
+}
 function drawGeminaEffects(ctx){
- const pose=dualBodyPose(),h=towerLayout.height,a=state.titanAnim,q=characterConfigs.ally.skill_progression,r=h*.058,lerp=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));
+ const pose=dualBodyPose(),h=towerLayout.height,a=state.titanAnim,q=characterConfigs.ally.skill_progression,r=h*.058;
  if(a?.id==='celestial_guard')return;
- if(a?.id==='celestial_descent'&&a.age<ultimateTimeline(q.celestial_descent).impact){const lv=equipmentConfig.skillLevels?.celestial_descent||1;drawSkillLanding(ctx,a.targetX,a.targetY,skillRadius(q.celestial_descent,lv),true,true);}
- for(let i=0;i<2;i++){const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h);let x=home.x,y=home.y,size=r*(dualOrbBonus(i)>1?1.1:1),rot=0;
- if(a?.id==='celestial_descent'){const p=twinUltimatePose(a,q.celestial_descent,i,a.age,home,h,true);x=p.x;y=p.y;size=p.size;rot=p.rot;}
- else if(state.dualSurge){const p=geminaExecutionPose(state.dualSurge,i,q.celestial_surge,home,r);x=p.x;y=p.y;rot=p.rot;size=p.size;}
- else{const f=state.dualOrbs?.[i]?.flight;if(f){const d=q.twin_orbs.projectile_seconds,raw=Math.max(0,1-Math.abs(f.age/d-1)),k=raw*raw*(3-2*raw),pt=f.target?.hp>0?dualEnemyPoint(f.target):{x:f.tx,y:f.ty},cross=(home.x-pose.x)*(pt.x-pose.x)<0;
- // The opposite-side blade lifts over the rider before it crosses to the target.
- if(cross){const top=pose.y-pose.lift-h*1.22,side=Math.sign(pt.x-pose.x)||1,way={x:pose.x+side*h*.57,y:top};if(k<.47){const v=k/.47;x=lerp(home.x,way.x,v);y=lerp(home.y,way.y,v)-Math.sin(v*Math.PI)*h*.24;}else{const v=(k-.47)/.53;x=lerp(way.x,pt.x,v);y=lerp(way.y,pt.y,v);}}
- else{x=lerp(home.x,pt.x,k);y=lerp(home.y,pt.y,k);}
- const aim=Math.atan2(pt.y-home.y,pt.x-home.x)-Math.PI/2;rot=aim*Math.min(1,raw*4);}}
- drawDualOrb(ctx,i,x,y,size,rot);}
+ const ultimate=a?.id==='celestial_descent',active=ultimate?a:state.dualSurge,parts=[];
+ for(let i=0;i<2;i++){
+  const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h);let p={...home,size:r*(dualOrbBonus(i)>1?1.10:1),rotation:0};
+  if(active){p=geminaBeamPose(active,i,ultimate?q.celestial_descent:q.celestial_surge,active.age,ultimate,equipmentConfig.skillLevels.celestial_descent||1);}
+  else{const f=state.dualOrbs?.[i]?.flight;if(f){const d=q.twin_orbs.projectile_seconds,pt=f.target?.hp>0?dualEnemyPoint(f.target):{x:f.tx,y:f.ty};p={...p,endX:pt.x,endY:pt.y,intensity:Math.max(0,Math.min(1,(f.age-d*.50)/(d*.15),(d*1.55-f.age)/(d*.25))),width:2.8};}}
+  parts.push(p);
+ }
+ for(let i=0;i<2;i++)if(parts[i].intensity>0)drawGeminaBeam(ctx,i,parts[i]);for(let i=0;i<2;i++){const p=parts[i];drawGeminaGuardian(ctx,i,p.x,p.y,p.size,p.rotation);}
 }
 function drawDualEffects(ctx,actorRatio=1){
  if(frenzyMode()||characterConfigs.ally.basic_attack.type!=='frog_tongue'||state.allyBase<=0)return;
@@ -4065,7 +4086,7 @@ function paintBattleScene(renderWidth,renderHeight){
  for(const o of state.loot){const q=o.age*Math.PI*2/progression.loot.breath_seconds,y=o.y-19+Math.sin(q)*progression.loot.float_height,r=9+Math.sin(q-.5)*1.3;ctx.save();ctx.globalAlpha=o.fade==null?1:Math.max(0,1-o.fade/progression.loot.fade_seconds);ctx.shadowColor=o.color;ctx.shadowBlur=10+4*Math.sin(q);const halo=ctx.createRadialGradient(o.x,y,r*.5,o.x,y,r*2.4);halo.addColorStop(0,o.color+'66');halo.addColorStop(1,o.color+'00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(o.x,y,r*2.4,0,Math.PI*2);ctx.fill();const g=ctx.createRadialGradient(o.x-r*.3,y-r*.4,0,o.x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.4,o.color);g.addColorStop(1,'#292438');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(o.label,o.x,y+r+11);ctx.restore();}
 
  for(const f of state.damageNumbers){if(f.x<cameraX-70||f.x>cameraX+W+70)continue;ctx.save();ctx.globalAlpha=Math.min(1,(1.35-f.age)/.45);ctx.font=`bold ${f.critical?24:16}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.color===damageElementColors.dark?'#d9dce4':'#15151c';ctx.fillStyle=f.color;const y=f.y-f.age*25-f.lift;ctx.strokeText(f.value,f.x,y);ctx.fillText(f.value,f.x,y);ctx.restore();}
- if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot)drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}
+ if(state.skillAim&&!state.preparing&&!state.ended&&!battleMenuOpen){const a=state.skillAim,spot=skillTargetInfo(a.id,a);if(a.inside&&spot){if(isGemina()&&a.id==='celestial_descent')drawGeminaBeamAim(ctx,spot);else drawSkillLanding(ctx,spot.x,spot.y,spot.radius,spot.valid);}}
  if(state.ended){ctx.fillStyle='#06152578';ctx.fillRect(-viewOffsetX,-viewOffsetY,viewWidth,viewHeight)}
  ctx.restore();
 }
