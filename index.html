@@ -3445,25 +3445,49 @@ function geminaEnergyHit(u,amount,i,penetration,basic=false,critical=false){
   if(state.allyBase>0){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,before=state.allyBase;state.allyBase=Math.min(max,state.allyBase+actual*q.demonic_drain_ratio*healingMultiplier(state.characterEnvironment));queueHealingFeedback(null,state.allyBase-before,'LIFE DRAIN');}
  }return actual;
 }
+// During the ultimate each eye rises a little, then launches down a straight diagonal.
+function geminaMeteorChargePoint(i,a,progress=1){
+ const home=geminaEyeHome(i),h=towerLayout.height,k=Math.max(0,Math.min(1,progress)),targetY=a.targetY-h*.28+(i?24:-24);
+ const high=Math.max(60,Math.min(home.y-h*.44,targetY-h*.60));
+ return {...home,x:home.x+(i?1:-1)*h*.14*k,y:home.y+(high-home.y)*k};
+}
 function geminaShotPosition(p,age){
- const t=Math.max(0,Math.min(1,(age-p.start)/p.travel)),ease=t*t*(3-2*t);
+ const t=Math.max(0,Math.min(1,(age-p.start)/p.travel)),ease=p.ultimate?t*t:t*t*(3-2*t);
  const end=p.target?.hp>0?dualEnemyPoint(p.target):{x:p.tx,y:p.ty};
- return {x:p.x+(end.x-p.x)*ease,y:p.y+(end.y-p.y)*ease-Math.sin(t*Math.PI)*p.arc,t};
+ return {x:p.x+(end.x-p.x)*ease,y:p.y+(end.y-p.y)*ease-(p.ultimate?0:Math.sin(t*Math.PI)*p.arc),t};
 }
 function geminaEnergyLaunch(a,i,start,q,damage,ultimate=false,lv=1){
- const h=towerLayout.height,home=geminaEyeHome(i),dir=Math.sign(a.targetX-a.originX)||1;
+ const h=towerLayout.height,home=ultimate?geminaMeteorChargePoint(i,a):geminaEyeHome(i),dir=Math.sign(a.targetX-a.originX)||1;
  let target=null,tx=a.targetX,ty=a.targetY-h*.28;
  if(!ultimate){
   const foes=state.units.filter(u=>u.hp>0&&u.side<0&&Math.hypot(u.x-a.originX,(u.y-a.originY)*.75)<=a.range+u.radius).sort((u,v)=>Math.abs(u.x-a.originX)-Math.abs(v.x-a.originX));
   if(!foes.length)return;target=foes[0];const p=dualEnemyPoint(target);tx=p.x;ty=p.y;
  }else{tx+=dir*(i?32:-32);ty+=i?24:-24;}
  const radius=ultimate?skillRadius(q,lv):0;
- (a.shots??=[]).push({i,start,travel:q.ball_travel,x:home.x,y:home.y,tx,ty,target,arc:ultimate?h*.48:h*.08,radius,size:ultimate?geminaMeteorRadius(radius):h*.042,damage:damage*dualOrbBonus(i,a.phase),hit:false});
+ (a.shots??=[]).push({i,start,travel:q.ball_travel,x:home.x,y:home.y,tx,ty,target,arc:ultimate?0:h*.08,ultimate,radius,size:ultimate?geminaMeteorRadius(radius):h*.042,damage:damage*dualOrbBonus(i,a.phase),hit:false});
+}
+// Continuous swept collision follows the rendered meteor, including enemies between frames.
+function geminaMeteorAirHits(p,age,penetration,units=state.units){
+ const from=Math.max(p.start,p.sweptAge??p.start),to=Math.min(age,p.start+p.travel);if(to<=from)return;
+ const a=geminaShotPosition(p,from),b=geminaShotPosition(p,to),dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+ const hitIds=p.hitIds||=new Set();p.sweptAge=to;
+ const contacts=[];
+ for(const u of units){
+  if(u.hp<=0||u.side>=0||hitIds.has(u.uid)||(elevation(u)==='ground'&&!(u.environmentStatus?.airborneTime>0)))continue;
+  const pt=dualEnemyPoint(u);pt.y-=u.environmentStatus?.windLift||0;
+  const t=den>0?Math.max(0,Math.min(1,((pt.x-a.x)*dx+(pt.y-a.y)*dy)/den)):0;
+  const radius=p.size*.8+u.radius*.55;
+  if(Math.hypot(pt.x-(a.x+t*dx),pt.y-(a.y+t*dy))<=radius)contacts.push({u,t});
+ }
+ contacts.sort((a,b)=>a.t-b.t);
+ for(const {u} of contacts){if(u.hp<=0)continue;hitIds.add(u.uid);geminaEnergyHit(u,p.damage,p.i,penetration);}
 }
 function geminaEnergyImpacts(a,penetration){
  for(const p of a.shots||[]){
-  if(p.hit||a.age<p.start+p.travel)continue;p.hit=true;const end=geminaShotPosition(p,p.start+p.travel);p.tx=end.x;p.ty=end.y;p.target=p.target?.hp>0?p.target:null;
-  if(p.radius){for(const u of state.units){if(u.hp<=0||u.side>=0)continue;const pt=dualEnemyPoint(u);if(Math.hypot(pt.x-end.x,pt.y-end.y)<=p.radius+u.radius*.55)geminaEnergyHit(u,p.damage,p.i,penetration);}}
+  if(p.hit)continue;
+  if(p.ultimate)geminaMeteorAirHits(p,a.age,penetration);
+  if(a.age<p.start+p.travel)continue;p.hit=true;const end=geminaShotPosition(p,p.start+p.travel);p.tx=end.x;p.ty=end.y;p.target=p.target?.hp>0?p.target:null;
+  if(p.radius){for(const u of state.units){if(u.hp<=0||u.side>=0||p.hitIds?.has(u.uid))continue;const pt=dualEnemyPoint(u);if(Math.hypot(pt.x-end.x,pt.y-end.y)<=p.radius+u.radius*.55){if(p.ultimate)(p.hitIds||=new Set()).add(u.uid);geminaEnergyHit(u,p.damage,p.i,penetration);}}}
   else if(p.target?.hp>0)geminaEnergyHit(p.target,p.damage,p.i,penetration);
  }
 }
@@ -3762,7 +3786,7 @@ function drawGeminaEyes(ctx,rear){
    const shot=(a.shots||[]).find(p=>p.i===i);if(shot){if(a.age>=geminaMeteorReturnEnd(shot))drawGeminaGuardian(ctx,i,home.x,home.y,size,0,glow,home.depth);continue;}
    const uq=q.celestial_descent,idx=dualOrbOrder(a.phase||window.MonstersClashDayNight?.getPhase()||'day').indexOf(i),launch=uq.ball_charge+Math.max(0,idx)*uq.ball_stagger,progress=Math.max(0,Math.min(1,a.age/launch)),k=progress*progress*(3-2*progress),lv=equipmentConfig.skillLevels?.celestial_descent||1;
    const full=geminaMeteorRadius(skillRadius(uq,lv)),eyeWidth=size*4.8*.79,rr=eyeWidth*.54+(full-eyeWidth*.54)*k;
-   drawGeminaMeteorCore(ctx,i,home.x,home.y,rr,Math.min(1,.13+k*1.2),eyeWidth+(full*1.16-eyeWidth)*k);continue;
+   const chargePoint=geminaMeteorChargePoint(i,a,k);drawGeminaMeteorCore(ctx,i,chargePoint.x,chargePoint.y,rr,Math.min(1,.13+k*1.2),eyeWidth+(full*1.16-eyeWidth)*k);continue;
   }
   drawGeminaGuardian(ctx,i,home.x,home.y,size,0,glow,home.depth);
  }
