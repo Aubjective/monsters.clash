@@ -2435,6 +2435,9 @@ function dmg(u,amount,damageType='physical',penetration=0,hitReaction=true,basic
  let multiplier=(source&&damageType==='true')?1:1-(u.mod.incoming_damage_reduction_pct||0);if(damageType==='physical'&&u.m.trait?.type==='physical_damage_resistance')multiplier*=1-u.m.trait.value;
  if(damageType==='physical'&&u.m.passive?.type==='physical_damage_taken_multiplier')multiplier*=u.m.passive.value;else if(u.m.passive?.id==='bark_shell'&&u.hp/u.maxhp>.5&&damageType==='physical')multiplier*=.88;
  amount*=Math.max(1-(characterRegistry.mechanical_limits.maximum_damage_reduction_pct??80)/100,multiplier)*(window.MonstersClashEnvironment?.lightningMultiplier(u,String(element).toLowerCase())??1);
+ // Elements identify effects and affinity, not immunity to another monster's attack.
+ // Give landed direct hits a minimum impact; leave periodic damage and shields fractional.
+ if(hitReaction&&!environmental)amount=Math.max(1,amount);
  const shield=Math.min(u.shieldTime>0?u.shield:0,amount);
  u.shield=Math.max(0,u.shield-shield);
  if(shield>0){u.shieldImpact=.32;if(u.shield<=0)u.natureShieldBreak=.55;}
@@ -2670,6 +2673,23 @@ function monsterMovePoint(u,point){
    return {x:point.x,y:u.passLane};
  }
  return point;
+}
+
+function advanceGroundSupport(u,opponent,dt,rooted){
+ const cfg=progression.defence;
+ const gap=unitFootprint(u).x+unitFootprint(opponent).x+8;
+ const limit=cfg.character_goal_x-cfg.portal_clearance;
+ const goal=Math.min(limit,opponent.x-gap);
+ if(rooted||goal<=u.x+.5)return;
+ const point={x:goal,y:opponent.y},move=monsterMovePoint(u,point),dx=Math.max(0,move.x-u.x),dy=move.y-u.y,dist=Math.hypot(dx,dy*1.45);
+ if(dist<=.01)return;
+ const speed=(Number(u.m.stats.move_speed)||28)*.45*(variantConfig(u.rank)?.movement||1)*(u.mood?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1);
+ const travel=Math.min(dist,Math.max(0,speed*dt));
+ u.stepGoalX=move.x;u.stepGoalY=move.y;
+ const beforeX=u.x,beforeY=u.y;
+ u.x=Math.max(unitMovementMin(u),Math.min(limit,u.x+dx/dist*travel));
+ u.y=Math.max(cfg.ground_min_y,Math.min(cfg.ground_max_y,u.y+dy/dist*travel));
+ u.walking=Math.hypot(u.x-beforeX,u.y-beforeY)>.01;u.waiting=!u.walking;
 }
 
 function markCharacterHit(element=''){if(['poison','burn','bleed'].includes(String(element).toLowerCase()))return;if(state.time>=(state.characterHitReady||0)){state.characterHitUntil=state.time+.22;state.characterHitReady=state.time+.40;}}
@@ -3188,10 +3208,22 @@ function step(dt){
   }
   if(!characterConfigs.ally.trait&&u.side<0&&run.drones>0&&(equipmentConfig.drone_locomotion==='ground'?(u.m.attack.target_layers||['ground']).includes('ground'):u.m.ai.target_drones)){const patrol=equipmentConfig.drone_patrol||{min_x:270,max_x:525,period_seconds:9,vertical_amplitude:7};const drones=run.droneHp.map((hp,i)=>{const phase=(state.time/(patrol.period_seconds||9)+i/Math.max(1,equipmentConfig.drone_max||3))*Math.PI*2;return {i,hp,x:Math.min(progression.defence.character_world_width-60-(equipmentConfig.drone_locomotion==='ground'?(2-i)*(patrol.formation_spacing||91):0),towerLayout.x-156+patrol.min_x+(equipmentConfig.drone_locomotion==='ground'?i*(patrol.formation_spacing||91)+(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(state.time/(patrol.period_seconds||9)*Math.PI*2)):(patrol.max_x-patrol.min_x)*(.5-.5*Math.cos(phase)))),y:(equipmentConfig.drone_locomotion==='ground'&&characterConfigs.ally.trait?.companion_id?towerLayout.ground+(equipmentConfig.drone_variants?.[i]?.formation_depth??(i%2?18:-8)):equipmentConfig.drone_locomotion==='ground'?towerLayout.ground-12+(i%3-1)*(patrol.lane_spacing||28):towerLayout.droneY+(i%2)*20+Math.sin(state.time*2+i)*(patrol.vertical_amplitude||7))};}).filter(d=>d.hp>0).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x));const d=drones[0];if(d&&(!target||Math.abs(d.x-u.x)<=unitDistance(u,target))){const groundDrone=equipmentConfig.drone_locomotion==='ground',sy=u.y-(u.m.ai.flight_height||0)-34*u.visualScale,dx=d.x-u.x,dy=d.y-u.y,dist=groundDrone?Math.hypot(dx,dy*1.45):Math.hypot(dx,d.y-sy);u.facing=dx>=0?1:-1;u.assaultTower=false;const reach=u.m.attack.range+(groundDrone?u.radius+14:0);u.walking=dist>reach&&!rooted;if(u.walking){const step=Math.min(Math.max(0,dist-reach),u.m.stats.move_speed*dt*(variantConfig(u.rank)?.movement||1)*(window.MonstersClashEnvironment?.movementMultiplier(u)??1));u.stepGoalX=d.x;u.stepGoalY=groundDrone?d.y:u.y;u.x=Math.max(groundDrone?allyMovementMin():TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,u.x+dx/Math.max(1,dist)*step));if(groundDrone)u.y=Math.max(progression.defence.ground_min_y,Math.min(progression.defence.ground_max_y,u.y+dy/Math.max(1,dist)*step));}else if(dist<=reach&&u.atk<=0){const stats=CharacterUpgrades.equipmentStats(run,equipmentConfig),def=u.m.attack.damage_type==='magical'?stats.droneRes:stats.droneDef,damage=u.m.attack.base_damage*u.damageScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.damage||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1)*100/(100+Math.max(0,def));const anchor=u.m.attack.emission_anchor,sz=128*u.visualScale;towerProjectiles.push({type:u.m.attack.visual||'lightning',x:u.x+(anchor?anchor.x*sz*(u.facing||u.side):0),y:anchor?u.y-(u.m.ai.flight_height||0)-Math.sin(u.phase)*6-(u.environmentStatus?.windLift||0)+anchor.y*sz:sy,tx:d.x,ty:d.y,age:0,duration:.42,scale:u.visualScale});CharacterUpgrades.damageDrone(run,d.i,damage);if(run.droneHp.length<drones.length){state.droneTimers.splice(d.i,1);state.droneAim.splice(d.i,1);}u.atk=monsterAttackInterval(u.m,u.attackSpeed);u.anim={type:'attack',duration:.34,remaining:.34};soundEffect('lightning');}continue;}}
 
+  const effect=u.m.skill?.effect;
+  if(u.skill<=0&&effect?.type==='area_hit'&&state.units.some(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=(effect.radius||65)*(u.skillArea||1)+u.radius+v.radius)){
+   const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=state.units.filter(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=radius+v.radius);
+   for(const v of victims){dmg(v,effect.damage*reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)*u.skillScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1),effect.damage_type||u.m.attack.damage_type,0,true,false,effect.element||u.m.element,false,u);if(v.hp>0&&effect.stagger_seconds>0){v.environmentStatus=v.environmentStatus||{slowTime:0,slowPct:0,freezeTime:0};v.environmentStatus.staggerTime=Math.max(v.environmentStatus.staggerTime||0,Math.min(effect.max_stagger_seconds??Infinity,effect.stagger_seconds*(u.skillControl||1)));}}
+   towerProjectiles.push({type:effect.visual,x:u.x,y:u.y,range:radius,age:0,duration:1.35,scale:u.visualScale,side:u.side,seed:Math.random()*1000,hits:victims.map(v=>({x:v.x,y:v.y,radius:v.radius}))});
+   const duration=(u.m.animation.skill?.duration_ms||720)/1000;u.anim={type:'skill',duration,remaining:duration};u.skill=u.skillCD;u.atk=Math.max(u.atk,duration);u.walking=false;soundEffect('impact');continue;
+  }
   u.assaultTower=!target&&u.side<0;
   if(u.side>0&&!target){
-    // Hold only when no attackable enemy exists. Clear an approaching character if necessary.
+    // Ground-only allies cannot hit every airborne enemy, but should still advance with their army.
+    // Stop at a safe distance from the nearest opponent and preserve normal elevation restrictions.
     u.waiting=true;u.walking=false;u.motion=0;u.facing=1;
+    if(!isAirUnit(u)){
+      const opponent=state.units.reduce((best,v)=>v.side!==u.side&&v.hp>0&&(!best||unitDistance(u,v)<unitDistance(u,best))?v:best,null);
+      if(opponent){advanceGroundSupport(u,opponent,dt,rooted);continue;}
+    }
     const clearance=u.x-TOWER_APPROACH.ally;
     if(clearance<cfg.ally_wait_clearance)u.regrouping=true;
     if(clearance>=cfg.ally_wait_resume_clearance-.5)u.regrouping=false;
@@ -3211,15 +3243,8 @@ function step(dt){
   const attackRange=target?Math.max((u.m.attack.range||32)+u.radius+target.radius,unitFootprint(u).x+unitFootprint(target).x+3):
     (u.side<0&&slot.rank===0?Math.max(12,Number(u.m.attack.range)||32):10);
   const atTarget=distance<=attackRange+.5;
-  const effect=u.m.skill?.effect;
   const skillReach=effect?.range>0?Math.min(effect.max_range??Infinity,effect.range*(u.skillRange||1)):0,atSkillTarget=atTarget||(skillReach>0&&distance<=skillReach+(target?u.radius+target.radius:0)+.5);
   if(atSkillTarget&&(target||slot?.rank===0)&&u.skill<=0&&['projectile_burst','projectile','area_magic'].includes(effect?.type)&&(u.m.art.projectile||effect.projectile||effect.projectile_shape)){beginMonsterProjectiles(u,target,effect);continue;}
-  if(u.skill<=0&&effect?.type==='area_hit'&&state.units.some(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=(effect.radius||65)*(u.skillArea||1)+u.radius+v.radius)){
-   const radius=(effect.radius||65)*(u.skillArea||1)+u.radius,victims=state.units.filter(v=>v.hp>0&&v.side!==u.side&&reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)>0&&unitDistance(u,v)<=radius+v.radius);
-   for(const v of victims){dmg(v,effect.damage*reachMultiplier(v,effect.target_layers||u.m.attack.target_layers)*u.skillScale*(1+(u.mod.outgoing_damage_bonus_pct||0))*(u.mood?.skill_power||1)*(u.nightBoost?1+progression.dark_night_bonus_pct.damage/100:1),effect.damage_type||u.m.attack.damage_type,0,true,false,effect.element||u.m.element,false,u);if(v.hp>0&&effect.stagger_seconds>0){v.environmentStatus=v.environmentStatus||{slowTime:0,slowPct:0,freezeTime:0};v.environmentStatus.staggerTime=Math.max(v.environmentStatus.staggerTime||0,Math.min(effect.max_stagger_seconds??Infinity,effect.stagger_seconds*(u.skillControl||1)));}}
-   towerProjectiles.push({type:effect.visual,x:u.x,y:u.y,range:radius,age:0,duration:1.35,scale:u.visualScale,side:u.side,seed:Math.random()*1000,hits:victims.map(v=>({x:v.x,y:v.y,radius:v.radius}))});
-   const duration=(u.m.animation.skill?.duration_ms||720)/1000;u.anim={type:'skill',duration,remaining:duration};u.skill=u.skillCD;u.atk=Math.max(u.atk,duration);u.walking=false;soundEffect('impact');continue;
-  }
   if(atTarget&&target&&u.skill<=0&&['single_hit','chain_hit'].includes(effect?.type)){
    const eligible=validTargets.filter(v=>unitDistance(u,v)<=u.m.attack.range+u.radius+v.radius);let victim=effect.type==='single_hit'?eligible.sort((a,b)=>a.hp-b.hp)[0]:target;
    const struck=new Set();let source=u;const count=effect.type==='chain_hit'?effect.max_targets:1;
