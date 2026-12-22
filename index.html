@@ -3491,7 +3491,7 @@ function geminaEnergyImpacts(a,penetration){
   if(p.ultimate)geminaMeteorAirHits(p,a.age,penetration);
   if(a.age<p.start+p.travel)continue;p.hit=true;const end=geminaShotPosition(p,p.start+p.travel);p.tx=end.x;p.ty=end.y;p.target=p.target?.hp>0?p.target:null;
   // Visual-only aftermath is independent of the attack animation and never hits again.
-  if(p.ultimate)(state.geminaAftermath??=[]).push({i:p.i,x:end.x,y:end.y,r:p.radius,start:state.time,duration:2.6});
+  if(p.ultimate)(state.geminaAftermath??=[]).push({i:p.i,x:end.x,y:end.y,r:p.radius,start:state.time,duration:3.2});
   if(p.radius){for(const u of state.units){if(u.hp<=0||u.side>=0||p.hitIds?.has(u.uid))continue;const pt=dualEnemyPoint(u);if(Math.hypot(pt.x-end.x,pt.y-end.y)<=p.radius+u.radius*.55){if(p.ultimate)(p.hitIds||=new Set()).add(u.uid);geminaEnergyHit(u,p.damage,p.i,penetration);}}}
   else if(p.target?.hp>0)geminaEnergyHit(p.target,p.damage,p.i,penetration);
  }
@@ -3666,8 +3666,9 @@ function drawGeminaGuardian(ctx,i,x,y,r,rotation=0,charge=0,orbitDepth=0){
   if(bounds){const [sx,sy,sw,sh]=bounds,w=size*.79*pulse,h=w*sh/sw;ctx.save();ctx.rotate(tilt+Math.max(-.25,Math.min(.25,rotation)));ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,sx,sy,sw,sh,-w/2,-h/2,w,h);ctx.restore();}
   else{const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight/2;ctx.save();ctx.rotate(t*(i?-.64:.64));const core=size*.73*pulse;ctx.drawImage(twinWeaponImage,i*cw,0,cw,ch,-core/2,-core/2,core,core);ctx.restore();ctx.save();ctx.rotate(tilt);ctx.scale(depth,1);ctx.drawImage(twinWeaponImage,i*cw,ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();}
  }else{ctx.fillStyle=i?'#e64b27':'#ffe899';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();}
- // A light touch of rim glow over the outside edge, brighter when the barrage is ready.
- if(energy>.1){ctx.save();ctx.globalAlpha*=energy*.5;ctx.strokeStyle=hot;ctx.lineWidth=Math.max(.6,size*.015);ctx.lineCap='round';for(let j=0;j<2;j++){const a=t*(i?-1.4:1.4)+j*Math.PI;ctx.beginPath();ctx.ellipse(0,0,size*.41,size*.36,tilt,a,a+.45);ctx.stroke();}ctx.restore();}
+ // Charged guardians use soft moving glints instead of outlined arcs.
+ if(energy>.1){for(let j=0;j<3;j++){const a=t*(i?-1.8:1.8)+j*Math.PI*2/3,px=Math.cos(a)*size*.41,py=Math.sin(a)*size*.34;geminaSoftGlow(ctx,px,py,size*.10,size*.065,rgb,energy*.42);geminaSoftGlow(ctx,px,py,size*.044,size*.031,i?'255,173,130':'255,247,208',energy*.48);}}
+
  ctx.restore();
 }
 // One original orb atlas at every scale; charge is a separate external effect.
@@ -3722,9 +3723,10 @@ function drawGeminaEnergy(ctx,i,x,y,r,alpha=1){
  const color=i?'255,79,46':'255,221,104',dark=i?'104,15,36':'187,117,20',hot=i?'255,205,165':'255,255,228';
  const glow=ctx.createRadialGradient(0,0,0,0,0,r*1.65);glow.addColorStop(0,'rgba('+color+',.6)');glow.addColorStop(.52,'rgba('+color+',.35)');glow.addColorStop(1,'rgba('+color+',0)');ctx.fillStyle=glow;ctx.fillRect(-r*1.65,-r*1.65,r*3.3,r*3.3);
  const g=ctx.createRadialGradient(-r*.30,-r*.35,r*.05,0,0,r);g.addColorStop(0,'rgb('+hot+')');g.addColorStop(.34,'rgb('+color+')');g.addColorStop(.78,'rgb('+dark+')');g.addColorStop(1,'rgba('+color+',.45)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
- // Broad luminous swirls turn inside the round energy body.
- ctx.save();ctx.beginPath();ctx.arc(0,0,r*.95,0,Math.PI*2);ctx.clip();ctx.rotate(state.time*(i?-2.3:2.1));ctx.lineCap='round';
- for(let k=0;k<3;k++){ctx.rotate(Math.PI*2/3);ctx.strokeStyle='rgba('+hot+',.48)';ctx.lineWidth=r*.15;ctx.beginPath();ctx.moveTo(-r*.86,-r*.40);ctx.quadraticCurveTo(r*.25,-r*.85,r*.66,r*.22);ctx.stroke();}
+ // Soft moving plasma lobes inside the energy projectile; no strokes.
+ ctx.save();ctx.beginPath();ctx.arc(0,0,r*.95,0,Math.PI*2);ctx.clip();
+ for(let k=0;k<4;k++){const angle=state.time*(i?-2.3:2.1)+k*Math.PI*.5,px=Math.cos(angle)*r*.47,py=Math.sin(angle)*r*.47;ctx.save();ctx.translate(px,py);ctx.rotate(angle+Math.PI*.5);geminaSoftGlow(ctx,0,0,r*.48,r*.18,hot,.52);ctx.restore();}
+
  ctx.restore();ctx.restore();
 }
 // Ultimate-only visual scales; damage radius and impact timing remain independent.
@@ -3742,18 +3744,17 @@ function drawGeminaMeteorCore(ctx,i,x,y,r,energy=1,eyeWidth=r*1.16){
  ctx.save();ctx.translate(x,y);
  ctx.save();ctx.globalAlpha*=power;
  geminaSoftGlow(ctx,0,0,r*1.7,r*1.7,rgb,.60);
- const shell=ctx.createRadialGradient(0,0,r*.25,0,0,r*1.08);
- shell.addColorStop(0,'rgba('+deep+',.08)');shell.addColorStop(.54,'rgba('+rgb+',.13)');shell.addColorStop(.77,'rgba('+rgb+',.48)');shell.addColorStop(.91,'rgba('+hot+',.84)');shell.addColorStop(1,'rgba('+rgb+',0)');
- ctx.fillStyle=shell;ctx.beginPath();ctx.arc(0,0,r*1.08,0,Math.PI*2);ctx.fill();
- // Curved plasma streams and bright hot points orbit at irregular speeds.
- for(let k=0;k<6;k++){const a=spin+k*Math.PI/3,rr=r*(.83+.10*Math.sin(t*4+k*2.1));ctx.save();ctx.rotate(a);ctx.strokeStyle='rgba('+rgb+',.55)';ctx.lineWidth=r*.085;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,0,rr,r*.72,0,-.72,.24);ctx.stroke();ctx.strokeStyle='rgba('+hot+',.78)';ctx.lineWidth=Math.max(.7,r*.025);ctx.beginPath();ctx.ellipse(0,0,rr,r*.72,0,-.47,.14);ctx.stroke();ctx.restore();
- const p=(t*.91+k*.167)%1,ang=a+p*1.8,rr2=r*(.84+.33*p);geminaSoftGlow(ctx,Math.cos(ang)*rr2,Math.sin(ang)*rr2,r*.105,r*.105,hot,.83*Math.sin(Math.PI*p));}
+ // Irregular molten fog wisps orbit the original eye artwork.
+ for(let k=0;k<8;k++){
+  const phase=(t*(.74+.04*(k%3))+k*.127)%1,a=spin+k*2.399963+phase*.9,rr=r*(.63+.64*phase),x=Math.cos(a)*rr,y=Math.sin(a)*rr*.87,w=r*(.18+.12*phase),alpha=Math.sin(Math.PI*phase);
+  ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI*.5);geminaSoftGlow(ctx,0,0,w*1.5,w*.85,deep,alpha*.58);geminaSoftGlow(ctx,0,0,w*1.05,w*.64,rgb,alpha*.63);geminaSoftGlow(ctx,0,0,w*.44,w*.23,hot,alpha*.55);ctx.restore();
+ }
+
  ctx.restore();
  const bounds=characterConfigs.ally.weapon_sheet_bounds?.[i];
  if(readyImage(twinWeaponImage)&&bounds){const [sx,sy,sw,sh]=bounds,w=eyeWidth,h=w*sh/sw;ctx.drawImage(twinWeaponImage,sx,sy,sw,sh,-w/2,-h/2,w,h);}
  else{drawGeminaEnergy(ctx,i,0,0,eyeWidth*.42,1);}
- // Thin outer rim and a translucent glint leave the eye clearly legible.
- ctx.save();ctx.globalAlpha*=power*.8;ctx.strokeStyle='rgba('+hot+',.82)';ctx.lineWidth=Math.max(.7,r*.038);ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,r*.94,-2.5,-.80);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.94,.24,.80);ctx.stroke();ctx.restore();ctx.restore();
+ ctx.restore();
 }
 function drawGeminaMeteorFlight(ctx,p,age){
  const v=geminaShotPosition(p,age),prev=geminaShotPosition(p,Math.max(p.start,age-.035)),r=p.size,{rgb,hot,deep}=geminaMeteorColors(p.i);
@@ -3769,28 +3770,19 @@ function drawGeminaMeteorFlight(ctx,p,age){
  ctx.restore();drawGeminaMeteorCore(ctx,p.i,v.x,v.y,r,1);
 }
 function drawGeminaMeteorImpact(ctx,p,age){
- const t=(age-p.start-p.travel)/.80;if(t<0||t>=1)return;
- const {rgb,hot,deep}=geminaMeteorColors(p.i),r=p.radius,ease=1-Math.pow(1-t,3),fade=1-t;
+ const t=(age-p.start-p.travel)/.92;if(t<0||t>=1)return;
+ const {rgb,hot,deep}=geminaMeteorColors(p.i),r=p.radius,ease=1-Math.pow(1-t,3),fade=Math.pow(1-t,.8);
  ctx.save();ctx.translate(p.tx,p.ty);
- // The impact flash collapses into rising fog, expanding fog waves and embers.
- geminaSoftGlow(ctx,0,-r*.12,r*(.62+.46*ease),r*(.64+.30*ease),rgb,fade*.74);
- for(let k=0;k<8;k++){const a=k*2.399963+p.i,reach=r*(.15+.48*ease),xx=Math.cos(a)*reach,yy=Math.sin(a)*reach*.42-r*t*.38;
-  geminaSoftGlow(ctx,xx,yy,r*(.20+.13*t),r*(.30+.38*t),deep,.46*fade);geminaSoftGlow(ctx,xx,yy-r*.08,r*(.12+.09*t),r*(.20+.20*t),rgb,.62*fade);
+ // Sudden luminous shock and a turbulent upward plume, never an outlined ring.
+ geminaSoftGlow(ctx,0,-r*.16,r*(.54+.53*ease),r*(.48+.52*ease),rgb,fade*.80);
+ geminaSoftGlow(ctx,0,-r*.10,r*(.35+.36*ease),r*(.42+.30*ease),hot,Math.pow(1-t,3)*.96);
+ for(let k=0;k<13;k++){
+  const a=k*2.399963+p.i,reach=r*(.12+.71*ease)*(.55+.45*Math.sin(k*3.17)**2),xx=Math.cos(a)*reach,yy=Math.sin(a)*reach*.36-r*(.10+.85*ease)*(.3+.7*Math.sin(k*1.97)**2),w=r*(.23+.16*t);
+  geminaSoftGlow(ctx,xx,yy,w*1.23,w*1.32,deep,.73*fade);
+  geminaSoftGlow(ctx,xx,yy-w*.14,w*.94,w*.91,rgb,.68*fade);
+  geminaSoftGlow(ctx,xx,yy-w*.26,w*.48,w*.47,hot,.34*fade);
  }
- geminaSoftGlow(ctx,0,-r*.11,r*(.44+.2*ease),r*(.51+.18*ease),hot,Math.pow(fade,4)*.91);
- // Expanding swirls of fog replace outlined pressure rings.
- for(let arm=0;arm<3;arm++){
-  const w=Math.max(0,(t-arm*.095)/(1-arm*.095));if(!w)continue;
-  const expansion=1-Math.pow(1-w,2.1),alpha=Math.sin(Math.PI*w)*fade;
-  for(let j=0;j<9;j++){
-   const q=j/8,angle=arm*Math.PI*2/3+(p.i?-1:1)*(w*2.5+q*1.8),reach=r*(.24+.69*expansion)*(.70+.30*q),x=Math.cos(angle)*reach,y=Math.sin(angle)*reach*.52-r*(.06+.11*q),size=r*(.13+.12*w)*(.66+.34*Math.sin(Math.PI*q));
-   ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI*.5);
-   geminaSoftGlow(ctx,0,0,size*1.7,size*.82,p.i?deep:hot,alpha*(p.i?.70:.45));
-   geminaSoftGlow(ctx,0,-size*.14,size*1.24,size*.52,rgb,alpha*.46);
-   ctx.restore();
-  }
- }
- for(let k=0;k<18;k++){const a=k*2.399963+p.i*.74,dist=r*ease*(.44+.48*(.5+.5*Math.sin(k*4.17))),xx=Math.cos(a)*dist,yy=Math.sin(a)*dist*.46-r*Math.sin(t*Math.PI)*(.22+.18*Math.cos(k));const rr=r*(.021+.014*(.5+.5*Math.sin(k)));geminaSoftGlow(ctx,xx,yy,rr*2.7,rr*2.7,rgb,fade*.7);ctx.save();ctx.globalAlpha*=fade;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.ellipse(xx,yy,rr,rr*.62,a,0,Math.PI*2);ctx.fill();ctx.restore();}
+ for(let k=0;k<20;k++){const a=k*2.399963+p.i*.74,dist=r*ease*(.45+.56*Math.sin(k*4.17)**2),xx=Math.cos(a)*dist,yy=Math.sin(a)*dist*.40-r*Math.sin(t*Math.PI*.75)*(.25+.7*Math.sin(k*2.31)**2),rr=r*(.014+.014*Math.sin(k*5.17)**2);geminaSoftGlow(ctx,xx,yy,rr*3,rr*3,rgb,fade*.85);ctx.save();ctx.globalAlpha*=fade;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(xx,yy,rr*.55,0,Math.PI*2);ctx.fill();ctx.restore();}
  ctx.restore();
 }
 function drawGeminaMeteor(ctx,p,age){
@@ -3849,32 +3841,37 @@ function drawGeminaEyes(ctx,rear){
 // Visual-only Divine / Demonic fog, anchored to each meteor's own impact zone.
 function drawGeminaAftermath(ctx,e,now){
  const seconds=now-e.start,t=seconds/e.duration;if(t<0||t>=1||e.r<=0)return;
- const r=e.r,divine=!e.i,fade=Math.min(1,seconds/.28)*Math.pow(1-t,1.25),
- rgb=divine?'255,219,125':'124,29,37',mist=divine?'255,246,210':'40,30,37',hot=divine?'255,255,238':'204,62,45',
- spread=.56+.44*(1-Math.pow(1-t,2)),
+ const r=e.r,divine=!e.i,fade=Math.min(1,seconds/.18)*Math.pow(1-t,.85),
+ rgb=divine?'255,200,77':'163,31,35',mist=divine?'255,239,181':'50,24,32',hot=divine?'255,255,225':'245,92,51',
+ spread=.35+.65*(1-Math.pow(1-Math.min(1,t*2.7),2)),lift=.25+.75*(1-Math.exp(-seconds*2.2)),
  rand=seed=>{const n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n);};
  ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha*=fade;
- // Diffuse ground haze with no outline or persistent damage-zone ring.
- geminaSoftGlow(ctx,0,r*.04,r*spread,r*.35,rgb,divine?.28:.39);
- // Broad overlapping clouds swirl, spread along the ground and billow upward.
- for(let band=0;band<2;band++){
-  for(let j=0;j<10;j++){
-   const seed=j*31+band*73+e.i*137,angle=rand(seed+1)*Math.PI*2,
-   distance=Math.sqrt(rand(seed+2))*r*.76*spread,phase=seconds*(.75+.7*rand(seed+3))+rand(seed+4)*Math.PI*2,
-   swirl=angle+(e.i?-1:1)*seconds*(1.32+.47*band)+Math.sin(phase)*.29,
-   x=Math.cos(swirl)*distance+Math.sin(phase)*r*.10,y=Math.sin(swirl)*distance*.44-r*(band*.16+.04+.11*t)+Math.cos(phase*.8)*r*.07,
-   size=r*(.19+.15*rand(seed+5))*(.74+.36*t),opacity=(.65+.35*Math.sin(phase+seed))*(band?.72:1);
-   geminaSoftGlow(ctx,x,y,size*1.45,size*.70,mist,opacity*(divine?.30:.46));
-   geminaSoftGlow(ctx,x+Math.cos(phase)*size*.15,y-size*.1,size*.93,size*.4,rgb,opacity*(divine?.29:.38));
-   if(divine||j%2===0)geminaSoftGlow(ctx,x-size*.12,y-size*.22,size*.62,size*.28,hot,opacity*(divine?.19:.21));
+ // A dense, soft base expands sideways as the main cloud towers above the impact.
+ geminaSoftGlow(ctx,0,r*.02,r*(.48+.66*spread),r*.45,rgb,divine?.46:.52);
+ geminaSoftGlow(ctx,0,-r*lift*.46,r*.73*spread,r*.71*lift,mist,divine?.50:.66);
+ // Three swirling layers: rolling ground cloud, turbulent shoulders, rising crown.
+ // Large irregular overlapping gradients make a volumetric cloud instead of concentric outlines.
+ for(let band=0;band<3;band++){
+  const n=band===0?10:band===1?9:6;
+  for(let j=0;j<n;j++){
+   const seed=j*31+band*73+e.i*137,angle=rand(seed+1)*Math.PI*2,phase=seconds*(.85+.65*rand(seed+3))+rand(seed+4)*Math.PI*2,
+   swirl=angle+(e.i?-1:1)*seconds*(1.45+.55*band)+Math.sin(phase)*.45,
+   reach=r*(band===0?.90:band===1?.69:.45)*spread*(.48+.52*rand(seed+2)),
+   x=Math.cos(swirl)*reach+Math.sin(phase)*r*.15,
+   y=Math.sin(swirl)*reach*.39-r*lift*(band*.43+.10+.17*rand(seed+6))+Math.cos(phase*.9)*r*.09,
+   size=r*(.24+.17*rand(seed+5))*(.78+.30*spread)*(band===2?.85:1),
+   opacity=(.68+.32*Math.sin(phase+seed))*(band===2?.83:1);
+   geminaSoftGlow(ctx,x,y,size*1.30,size*(band===0?.77:1.06),mist,opacity*(divine?.56:.70));
+   geminaSoftGlow(ctx,x+Math.cos(phase)*size*.20,y-size*.10,size*.99,size*.63,rgb,opacity*(divine?.43:.56));
+   geminaSoftGlow(ctx,x-size*.12,y-size*.23,size*.65,size*.39,hot,opacity*(divine?.28:.22));
   }
  }
- // Sparse Divine motes or Demonic embers drift independently through the dissipating fog.
- for(let j=0;j<14;j++){
-  const lifespan=.85+(j%5)*.13,clock=(seconds+j*.127)/lifespan,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*59+j*29+e.i*173,
-  angle=rand(seed+1)*Math.PI*2,reach=r*(.10+.62*rand(seed+2))*spread,x=Math.cos(angle)*reach+Math.sin(p*2.2+j)*r*.06,y=Math.sin(angle)*reach*.38-r*(.08+p*.38),w=Math.max(.65,r*(.012+.010*rand(seed+3))*(1-.45*p)),alpha=Math.sin(Math.PI*p);
-  geminaSoftGlow(ctx,x,y,w*2.6,w*2.4,hot,alpha*.62);
-  ctx.save();ctx.globalAlpha*=alpha*.8;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(x,y,w*.59,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Radiant motes / embers ascend through the cloud and disappear with it.
+ for(let j=0;j<18;j++){
+  const lifespan=.8+(j%5)*.16,clock=(seconds+j*.119)/lifespan,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*59+j*29+e.i*173,
+  angle=rand(seed+1)*Math.PI*2+(e.i?-1:1)*p*.75,reach=r*(.13+.77*rand(seed+2))*spread,x=Math.cos(angle)*reach,y=Math.sin(angle)*reach*.34-r*lift*(.12+p*.96),w=Math.max(.7,r*(.013+.010*rand(seed+3))*(1-.45*p)),alpha=Math.sin(Math.PI*p);
+  geminaSoftGlow(ctx,x,y,w*2.8,w*2.5,hot,alpha*.68);
+  ctx.save();ctx.globalAlpha*=alpha*.85;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(x,y,w*.6,0,Math.PI*2);ctx.fill();ctx.restore();
  }
  ctx.restore();
 }
