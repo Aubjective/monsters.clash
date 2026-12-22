@@ -3491,7 +3491,7 @@ function geminaEnergyImpacts(a,penetration){
   if(p.ultimate)geminaMeteorAirHits(p,a.age,penetration);
   if(a.age<p.start+p.travel)continue;p.hit=true;const end=geminaShotPosition(p,p.start+p.travel);p.tx=end.x;p.ty=end.y;p.target=p.target?.hp>0?p.target:null;
   // Visual-only aftermath is independent of the attack animation and never hits again.
-  if(p.ultimate)(state.geminaAftermath??=[]).push({i:p.i,x:end.x,y:end.y,r:p.radius,start:state.time,duration:1.65});
+  if(p.ultimate)(state.geminaAftermath??=[]).push({i:p.i,x:end.x,y:end.y,r:p.radius,start:state.time,duration:2.6});
   if(p.radius){for(const u of state.units){if(u.hp<=0||u.side>=0||p.hitIds?.has(u.uid))continue;const pt=dualEnemyPoint(u);if(Math.hypot(pt.x-end.x,pt.y-end.y)<=p.radius+u.radius*.55){if(p.ultimate)(p.hitIds||=new Set()).add(u.uid);geminaEnergyHit(u,p.damage,p.i,penetration);}}}
   else if(p.target?.hp>0)geminaEnergyHit(p.target,p.damage,p.i,penetration);
  }
@@ -3835,38 +3835,34 @@ function drawGeminaEyes(ctx,rear){
  }
 }
 // Projectiles remain above battlefield sprites, separate from the eye depth passes.
-// Long-lived, soft-edged ground shockwaves and rising energy after the meteor's immediate impact.
+// Visual-only Divine / Demonic fog, anchored to each meteor's own impact zone.
 function drawGeminaAftermath(ctx,e,now){
  const seconds=now-e.start,t=seconds/e.duration;if(t<0||t>=1||e.r<=0)return;
- const r=e.r,{rgb,hot,deep}=geminaMeteorColors(e.i),fade=Math.min(1,seconds/.12)*Math.pow(1-t,1.55),rot=seconds*(e.i?-1.9:1.1);
- ctx.save();ctx.translate(e.x,e.y+r*.10);ctx.globalAlpha*=fade;
- // A low, diffuse ground wash gives the impact residual energy without hiding units.
- geminaSoftGlow(ctx,0,0,r*(.66+.20*t),r*.43,rgb,e.i?.31:.25);
- // Soft annular pressure waves: several delayed ripples, broadened by gradients rather than hard lines.
- for(let k=0;k<3;k++){
-  const q=(seconds-.14-k*.22)/1.05;if(q<=0||q>=1)continue;
-  const radius=r*(.18+.84*(1-Math.pow(1-q,1.65))),w=Math.max(2,r*.11*(1-.45*q));
-  ctx.save();ctx.scale(1,.53);
-  const g=ctx.createRadialGradient(0,0,Math.max(0,radius-w),0,0,radius+w);
-  g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(.30,'rgba('+rgb+',.25)');g.addColorStop(.5,'rgba('+hot+',.83)');g.addColorStop(.7,'rgba('+rgb+',.28)');g.addColorStop(1,'rgba('+rgb+',0)');
-  ctx.globalAlpha*=(1-q)*(.9-k*.16);ctx.fillStyle=g;ctx.fillRect(-radius-w,-radius-w,(radius+w)*2,(radius+w)*2);ctx.restore();
- }
- // Helical wisps rise and peel away. Demonic energy is smoky and tighter; Divine flows outward.
- const n=e.i?3:2;
- for(let arm=0;arm<n;arm++){
-  for(let k=0;k<9;k++){
-   const q=k/8,a=rot+arm*Math.PI*2/n+q*(e.i?3.1:2.4),reach=r*(e.i?(.57-.22*q):(.27+.43*q))*(.75+.25*t);
-   const x=Math.cos(a)*reach,y=Math.sin(a)*reach*.49-r*q*(.32+.52*t);
-   const w=r*(.10+.05*q),alpha=(.22+.16*Math.sin(Math.PI*q))*(1-.6*t);
-   geminaSoftGlow(ctx,x,y,w*1.45,w*(1.15+.6*q),deep,e.i?alpha:.12);
-   geminaSoftGlow(ctx,x,y,w,w*.82,rgb,alpha);
-   if(k%3===0)geminaSoftGlow(ctx,x,y,w*.37,w*.28,hot,alpha*.88);
+ const r=e.r,divine=!e.i,fade=Math.min(1,seconds/.28)*Math.pow(1-t,1.25),
+ rgb=divine?'255,219,125':'124,29,37',mist=divine?'255,246,210':'40,30,37',hot=divine?'255,255,238':'204,62,45',
+ spread=.56+.44*(1-Math.pow(1-t,2)),
+ rand=seed=>{const n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n);};
+ ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha*=fade;
+ // Diffuse ground haze with no outline or persistent damage-zone ring.
+ geminaSoftGlow(ctx,0,r*.04,r*spread,r*.35,rgb,divine?.28:.39);
+ // Broad overlapping clouds drift along the ground and billow upward, not a fixed spiral.
+ for(let band=0;band<2;band++){
+  for(let j=0;j<10;j++){
+   const seed=j*31+band*73+e.i*137,angle=rand(seed+1)*Math.PI*2,
+   distance=Math.sqrt(rand(seed+2))*r*.72*spread,phase=seconds*(.65+.5*rand(seed+3))+rand(seed+4)*Math.PI*2,
+   x=Math.cos(angle)*distance+Math.sin(phase)*r*.13,y=Math.sin(angle)*distance*.40-r*(band*.16+.04+.10*t)+Math.cos(phase*.8)*r*.06,
+   size=r*(.19+.15*rand(seed+5))*(.74+.36*t),opacity=(.65+.35*Math.sin(phase+seed))*(band?.72:1);
+   geminaSoftGlow(ctx,x,y,size*1.45,size*.70,mist,opacity*(divine?.30:.46));
+   geminaSoftGlow(ctx,x+Math.cos(phase)*size*.15,y-size*.1,size*.93,size*.4,rgb,opacity*(divine?.29:.38));
+   if(divine||j%2===0)geminaSoftGlow(ctx,x-size*.12,y-size*.22,size*.62,size*.28,hot,opacity*(divine?.19:.21));
   }
  }
- // A small number of bright flecks drift up from the fading vortex.
- for(let k=0;k<10;k++){
-  const a=k*2.399963+rot*.55,reach=r*(.19+.64*t)*(0.57+.43*Math.sin(k*5.71)**2),x=Math.cos(a)*reach,y=Math.sin(a)*reach*.47-r*t*(.25+.48*(.5+.5*Math.sin(k*2.31))),w=Math.max(.8,r*.018*(1-.55*t));
-  geminaSoftGlow(ctx,x,y,w*2.6,w*2.6,rgb,.67);ctx.fillStyle='rgba('+hot+',.86)';ctx.beginPath();ctx.arc(x,y,w,0,Math.PI*2);ctx.fill();
+ // Sparse Divine motes or Demonic embers drift independently through the dissipating fog.
+ for(let j=0;j<14;j++){
+  const lifespan=.85+(j%5)*.13,clock=(seconds+j*.127)/lifespan,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*59+j*29+e.i*173,
+  angle=rand(seed+1)*Math.PI*2,reach=r*(.10+.62*rand(seed+2))*spread,x=Math.cos(angle)*reach+Math.sin(p*2.2+j)*r*.06,y=Math.sin(angle)*reach*.38-r*(.08+p*.38),w=Math.max(.65,r*(.012+.010*rand(seed+3))*(1-.45*p)),alpha=Math.sin(Math.PI*p);
+  geminaSoftGlow(ctx,x,y,w*2.6,w*2.4,hot,alpha*.62);
+  ctx.save();ctx.globalAlpha*=alpha*.8;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(x,y,w*.59,0,Math.PI*2);ctx.fill();ctx.restore();
  }
  ctx.restore();
 }
