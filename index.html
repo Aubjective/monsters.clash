@@ -3671,32 +3671,31 @@ function drawGeminaGuardian(ctx,i,x,y,r,rotation=0,charge=0,orbitDepth=0){
 // One original orb atlas at every scale; charge is a separate external effect.
 function drawDualOrbCharge(ctx,i,x,y,r,charge){
  if(charge<=0)return;
- const t=state.time,dir=i?-1:1,rgb=i?'168,184,205':'255,199,70',hot=i?'235,241,250':'255,246,183',
- rand=(seed)=>{const n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n);};
+ const t=state.time,dir=i?-1:1,rgb=i?'56,59,64':'255,205,83',hot=i?'169,174,181':'255,251,223',
+ rand=seed=>{const n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n);};
  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=charge;
- const pulse=.73+.27*Math.sin(t*12+i*2),extent=r*(1.72+.13*pulse);
- const aura=ctx.createRadialGradient(0,0,r*.94,0,0,extent);
- aura.addColorStop(0,'rgba('+rgb+',0)');aura.addColorStop(.26,'rgba('+rgb+','+(.24+.16*pulse)+')');aura.addColorStop(.57,'rgba('+rgb+',.13)');aura.addColorStop(1,'rgba('+rgb+',0)');
+ // Soft, breathing elemental aura behind the unchanged sprite.
+ const pulse=.82+.18*Math.sin(t*4.5+i*2),extent=r*(1.68+.16*pulse);
+ const aura=ctx.createRadialGradient(0,0,r*.82,0,0,extent);
+ aura.addColorStop(0,'rgba('+rgb+',0)');aura.addColorStop(.27,'rgba('+rgb+','+(.28+.17*pulse)+')');aura.addColorStop(.63,'rgba('+rgb+',.16)');aura.addColorStop(1,'rgba('+rgb+',0)');
  ctx.fillStyle=aura;ctx.fillRect(-extent,-extent,extent*2,extent*2);
- ctx.lineCap='round';ctx.lineJoin='round';
- // Independent short-lived electrical discharges: each arc grows, travels, breaks and vanishes.
- // Staggered deterministic lifetimes prevent a fixed ring or per-frame random flicker.
- for(let j=0;j<6;j++){
-  const lifetime=.19+j*.027,clock=(t+j*.071+i*.109)/lifetime,cycle=Math.floor(clock),age=clock-cycle,seed=cycle*97+j*17+i*131;
-  const envelope=Math.sin(Math.PI*age),power=envelope*(.55+.45*rand(seed+4));if(power<.08)continue;
-  const angle=rand(seed+1)*Math.PI*2+dir*age*.96,span=(.28+rand(seed+2)*.76)*(.35+.65*Math.min(1,age*4)),radius=1.13+.19*rand(seed+3),points=[];
-  const count=8;
-  for(let k=0;k<=count;k++){
-   const p=k/count,theta=angle+dir*span*p,jag=(rand(seed+8+k)-.5)*.32*Math.sin(Math.PI*p),rr=r*(radius+.18*Math.sin(p*Math.PI)+jag+.11*age);
-   points.push({x:Math.cos(theta)*rr,y:Math.sin(theta)*rr,theta,rr});
-  }
-  ctx.beginPath();for(let k=0;k<points.length;k++){const p=points[k];if(k===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}
-  ctx.strokeStyle='rgba('+rgb+','+(.40*power)+')';ctx.lineWidth=Math.max(1,r*.18);ctx.stroke();
-  ctx.strokeStyle='rgba('+hot+','+(.95*power)+')';ctx.lineWidth=Math.max(.7,r*.036);ctx.stroke();
-  if(rand(seed+9)>.48){const p=points[4],theta=p.theta+dir*.30;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(Math.cos(theta)*p.rr*1.13,Math.sin(theta)*p.rr*1.13);ctx.lineTo(Math.cos(theta+dir*.13)*p.rr*1.23,Math.sin(theta+dir*.13)*p.rr*1.23);ctx.strokeStyle='rgba('+hot+','+power*.58+')';ctx.lineWidth=Math.max(.55,r*.024);ctx.stroke();}
+ // Independent wisps circulate, expand and dissolve with staggered lifetimes.
+ // Gold-white light blooms; dark-grey shadow mist has a subtle silver edge.
+ for(let j=0;j<8;j++){
+  const lifetime=.65+(j%4)*.13,clock=(t+j*.137+i*.19)/lifetime,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*97+j*17+i*131;
+  const strength=Math.sin(Math.PI*p)*(.56+.44*rand(seed+4)),angle=rand(seed+1)*Math.PI*2+dir*p*(1.0+rand(seed+2)*1.6),reach=r*(.98+p*(.35+.25*rand(seed+3))),px=Math.cos(angle)*reach,py=Math.sin(angle)*reach;
+  const size=r*(.21+.23*p)*( .75+.45*rand(seed+5));
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle+dir*Math.PI*.5);
+  geminaSoftGlow(ctx,0,0,size*(1.4+p*.6),size*.8,rgb,strength*(i?.8:.62));
+  geminaSoftGlow(ctx,-size*.18,0,size*.76,size*.34,hot,strength*(i?.19:.42));
+  ctx.restore();
  }
- // Sparks detach and fly outward, with independent directions, speeds and fade envelopes.
- for(let j=0;j<12;j++){const lifetime=.34+(j%4)*.09,clock=(t+j*.071+i*.17)/lifetime,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*67+j*19+i*151,a=rand(seed+1)*Math.PI*2+dir*p*.62,rr=r*(1.12+p*(.42+rand(seed+2)*.45)),px=Math.cos(a)*rr,py=Math.sin(a)*rr,rad=Math.max(.65,r*.052*(1-.55*p)),alpha=Math.sin(Math.PI*p)*(.65+.35*rand(seed+3));geminaSoftGlow(ctx,px,py,rad*2.3,rad*2.3,rgb,alpha*.7);ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(px,py,rad*.48,0,Math.PI*2);ctx.fill();ctx.restore();}
+ // Golden-white or silver-grey motes peel away and fade, never forming a fixed ring.
+ for(let j=0;j<14;j++){
+  const lifetime=.55+(j%5)*.12,clock=(t+j*.091+i*.17)/lifetime,cycle=Math.floor(clock),p=clock-cycle,seed=cycle*67+j*19+i*151,angle=rand(seed+1)*Math.PI*2+dir*p*(.6+rand(seed+2)),reach=r*(1.04+p*(.52+rand(seed+3)*.45)),px=Math.cos(angle)*reach,py=Math.sin(angle)*reach-p*r*.15,rad=Math.max(.65,r*(.032+.025*rand(seed+4))*(1-.45*p)),alpha=Math.sin(Math.PI*p)*(.48+.52*rand(seed+5));
+  geminaSoftGlow(ctx,px,py,rad*2.6,rad*2.6,i?'110,114,121':'255,214,113',alpha*.68);
+  ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.arc(px,py,rad*.56,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
  ctx.restore();
 }
 function drawDualOrb(ctx,i,x,y,r,rotation=0){
@@ -3902,13 +3901,16 @@ function drawDualEffects(ctx,actorRatio=1){
   for(let i=0;i<2;i++){
    const sample=age=>{const home=dualOrbHome(i,pose.x,pose.y-pose.lift,h,age<u.merge_seconds?t-a.age:t),p=twinUltimatePose(a,u,i,age,home,h),visual=Math.min(p.size,base*3.1),contact=age<timing.drop?0:age<timing.impact?Math.pow(clamp((age-timing.drop)/u.fall_seconds),2):clamp(1-(age-timing.impact)/Math.max(.01,a.duration-timing.impact));return {...p,y:p.y+(p.size-visual)*1.31*contact,visual};};
    const p=sample(a.age),charge=a.age<timing.impact?clamp(a.age/(u.merge_seconds+.25)):clamp(1-(a.age-timing.impact)/.22);
-   // Tapered energy ribbons trace the actual spiral.
+   // Soft luminous and shadow wisps trace the actual spiral.
    if(a.age<timing.impact&&charge>0){
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const rgb=i?'168,184,205':'255,190,58',hot=i?'235,241,250':'255,250,200',span=a.age>=timing.drop?.22:.16;
-    for(let j=12;j>=1;j--){const from=sample(Math.max(0,a.age-span*j/12)),to=sample(Math.max(0,a.age-span*(j-1)/12)),fade=(1-(j-1)/12)*charge;if(Math.hypot(to.x-from.x,to.y-from.y)<.3)continue;
-     ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.strokeStyle='rgba('+rgb+','+(.23*fade)+')';ctx.lineWidth=Math.max(1,p.visual*.85*fade);ctx.stroke();
-     ctx.strokeStyle='rgba('+hot+','+(.72*fade)+')';ctx.lineWidth=Math.max(.8,p.visual*.15*fade);ctx.stroke();
-    }ctx.restore();
+    const rgb=i?'56,59,64':'255,205,83',hot=i?'150,155,162':'255,249,213',span=a.age>=timing.drop?.25:.18;
+    for(let j=14;j>=1;j--){const from=sample(Math.max(0,a.age-span*j/14)),to=sample(Math.max(0,a.age-span*(j-1)/14)),fade=(1-(j-1)/14)*charge,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy);if(len<.3)continue;
+     const width=p.visual*(.22+.35*fade);
+     ctx.save();ctx.translate((from.x+to.x)*.5,(from.y+to.y)*.5);ctx.rotate(Math.atan2(dy,dx));
+     geminaSoftGlow(ctx,0,0,Math.max(width,len*.8),width,rgb,fade*(i?.40:.34));
+     geminaSoftGlow(ctx,0,0,Math.max(width*.60,len*.65),width*.40,hot,fade*(i?.17:.35));
+     ctx.restore();
+    }
    }
    orbs.push({i,p,charge});
   }
