@@ -3587,16 +3587,18 @@ function dualBodyPose(){
  return {x:px,y:py,lift,frame};
 }
 const twinWeaponImage=new Image();
-const dualOrbArt=[],dualOrbFrameSize=192,dualOrbFrameCount=32,dualOrbAtlasColumns=8;
+const dualOrbArt=[],dualOrbFrameSize=384,dualOrbFrameCount=32,dualOrbAtlasColumns=8;
 function dualOrbTexture(i){
- // Cache a complete luminous sphere animation for each loaded artwork source.
+ // Cache the same rotating original art at high resolution, including enlarged ultimate orbs.
  const hasArt=!isGemina()&&readyImage(twinWeaponImage),key=hasArt?twinWeaponImage.src:'procedural';
  if(dualOrbArt[i]?.key===key)return dualOrbArt[i].atlas;
  const n=dualOrbFrameSize,c=n/2,r=n*.294,atlas=document.createElement('canvas'),tile=document.createElement('canvas');
  atlas.width=n*dualOrbAtlasColumns;atlas.height=n*Math.ceil(dualOrbFrameCount/dualOrbAtlasColumns);tile.width=tile.height=n;
  const out=atlas.getContext('2d'),g=tile.getContext('2d');
- const art=document.createElement('canvas');art.width=art.height=n;const ag=art.getContext('2d');
- if(hasArt){const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight;ag.filter=i?'grayscale(1) brightness(1.12)':'none';ag.drawImage(twinWeaponImage,i*cw,0,cw,ch,0,0,n,n);ag.filter='none';}
+ const art=document.createElement('canvas');
+ // Retain each original cell at native resolution so the atlas never enlarges a downsampled sprite.
+ if(hasArt){const cw=twinWeaponImage.naturalWidth/2,ch=twinWeaponImage.naturalHeight;art.width=Math.ceil(cw);art.height=ch;const ag=art.getContext('2d');ag.filter=i?'grayscale(1) brightness(1.12)':'none';ag.drawImage(twinWeaponImage,i*cw,0,cw,ch,0,0,art.width,art.height);ag.filter='none';}
+ out.imageSmoothingQuality='high';g.imageSmoothingQuality='high';
  for(let f=0;f<dualOrbFrameCount;f++){
   const phase=f*Math.PI*2/dualOrbFrameCount,pulse=.97+.03*Math.sin(phase*2);
   g.clearRect(0,0,n,n);g.save();g.translate(c,c);g.scale(pulse,pulse);
@@ -3770,14 +3772,23 @@ function drawGeminaMeteorImpact(ctx,p,age){
  const t=(age-p.start-p.travel)/.80;if(t<0||t>=1)return;
  const {rgb,hot,deep}=geminaMeteorColors(p.i),r=p.radius,ease=1-Math.pow(1-t,3),fade=1-t;
  ctx.save();ctx.translate(p.tx,p.ty);
- // An incandescent impact flash collapses into rising flame, expanding pressure waves and embers.
+ // The impact flash collapses into rising fog, expanding fog waves and embers.
  geminaSoftGlow(ctx,0,-r*.12,r*(.62+.46*ease),r*(.64+.30*ease),rgb,fade*.74);
  for(let k=0;k<8;k++){const a=k*2.399963+p.i,reach=r*(.15+.48*ease),xx=Math.cos(a)*reach,yy=Math.sin(a)*reach*.42-r*t*.38;
   geminaSoftGlow(ctx,xx,yy,r*(.20+.13*t),r*(.30+.38*t),deep,.46*fade);geminaSoftGlow(ctx,xx,yy-r*.08,r*(.12+.09*t),r*(.20+.20*t),rgb,.62*fade);
  }
  geminaSoftGlow(ctx,0,-r*.11,r*(.44+.2*ease),r*(.51+.18*ease),hot,Math.pow(fade,4)*.91);
- for(let k=0;k<2;k++){const w=Math.max(0,t-k*.16);if(!w)continue;const p0=1-Math.pow(1-w,3),rr=r*p0,alpha=Math.max(0,1-w)*(.86-k*.28);
-  ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle='rgba('+rgb+',.64)';ctx.lineWidth=Math.max(1,r*.037*(1-w));ctx.beginPath();ctx.ellipse(0,r*.08,rr,rr*.58,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='rgba('+hot+',.75)';ctx.lineWidth=Math.max(.6,r*.012);ctx.stroke();ctx.restore();
+ // Expanding swirls of fog replace outlined pressure rings.
+ for(let arm=0;arm<3;arm++){
+  const w=Math.max(0,(t-arm*.095)/(1-arm*.095));if(!w)continue;
+  const expansion=1-Math.pow(1-w,2.1),alpha=Math.sin(Math.PI*w)*fade;
+  for(let j=0;j<9;j++){
+   const q=j/8,angle=arm*Math.PI*2/3+(p.i?-1:1)*(w*2.5+q*1.8),reach=r*(.24+.69*expansion)*(.70+.30*q),x=Math.cos(angle)*reach,y=Math.sin(angle)*reach*.52-r*(.06+.11*q),size=r*(.13+.12*w)*(.66+.34*Math.sin(Math.PI*q));
+   ctx.save();ctx.translate(x,y);ctx.rotate(angle+Math.PI*.5);
+   geminaSoftGlow(ctx,0,0,size*1.7,size*.82,p.i?deep:hot,alpha*(p.i?.70:.45));
+   geminaSoftGlow(ctx,0,-size*.14,size*1.24,size*.52,rgb,alpha*.46);
+   ctx.restore();
+  }
  }
  for(let k=0;k<18;k++){const a=k*2.399963+p.i*.74,dist=r*ease*(.44+.48*(.5+.5*Math.sin(k*4.17))),xx=Math.cos(a)*dist,yy=Math.sin(a)*dist*.46-r*Math.sin(t*Math.PI)*(.22+.18*Math.cos(k));const rr=r*(.021+.014*(.5+.5*Math.sin(k)));geminaSoftGlow(ctx,xx,yy,rr*2.7,rr*2.7,rgb,fade*.7);ctx.save();ctx.globalAlpha*=fade;ctx.fillStyle='rgb('+hot+')';ctx.beginPath();ctx.ellipse(xx,yy,rr,rr*.62,a,0,Math.PI*2);ctx.fill();ctx.restore();}
  ctx.restore();
@@ -3845,12 +3856,13 @@ function drawGeminaAftermath(ctx,e,now){
  ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha*=fade;
  // Diffuse ground haze with no outline or persistent damage-zone ring.
  geminaSoftGlow(ctx,0,r*.04,r*spread,r*.35,rgb,divine?.28:.39);
- // Broad overlapping clouds drift along the ground and billow upward, not a fixed spiral.
+ // Broad overlapping clouds swirl, spread along the ground and billow upward.
  for(let band=0;band<2;band++){
   for(let j=0;j<10;j++){
    const seed=j*31+band*73+e.i*137,angle=rand(seed+1)*Math.PI*2,
-   distance=Math.sqrt(rand(seed+2))*r*.72*spread,phase=seconds*(.65+.5*rand(seed+3))+rand(seed+4)*Math.PI*2,
-   x=Math.cos(angle)*distance+Math.sin(phase)*r*.13,y=Math.sin(angle)*distance*.40-r*(band*.16+.04+.10*t)+Math.cos(phase*.8)*r*.06,
+   distance=Math.sqrt(rand(seed+2))*r*.76*spread,phase=seconds*(.75+.7*rand(seed+3))+rand(seed+4)*Math.PI*2,
+   swirl=angle+(e.i?-1:1)*seconds*(1.32+.47*band)+Math.sin(phase)*.29,
+   x=Math.cos(swirl)*distance+Math.sin(phase)*r*.10,y=Math.sin(swirl)*distance*.44-r*(band*.16+.04+.11*t)+Math.cos(phase*.8)*r*.07,
    size=r*(.19+.15*rand(seed+5))*(.74+.36*t),opacity=(.65+.35*Math.sin(phase+seed))*(band?.72:1);
    geminaSoftGlow(ctx,x,y,size*1.45,size*.70,mist,opacity*(divine?.30:.46));
    geminaSoftGlow(ctx,x+Math.cos(phase)*size*.15,y-size*.1,size*.93,size*.4,rgb,opacity*(divine?.29:.38));
