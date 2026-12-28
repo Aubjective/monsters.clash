@@ -1,0 +1,64 @@
+{
+  "id": "f006",
+  "name": "Ophiron",
+  "title": "The Worldbreaker",
+  "description": "A python titan wielding a massive stone hammer. His resilient scales resist poison and harden under attack; his powerful rearing strikes reach airborne foes.",
+  "series": "Titan",
+  "sheet": "assets/characters/ophiron/ophiron-sheet-v8.webp",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "render_mode": "walker",
+  "movement": "slither",
+  "max_hp": 2500,
+  "def": 25,
+  "res": 16,
+  "attributes": {"con": 18, "str": 18, "agi": 8, "int": 6},
+  "unlock_cost": 0,
+  "starter": true,
+  "ability": "Worldbreaker",
+  "abilities": [],
+  "visual_scale": 1.45,
+  "lobby_height": 195,
+  "move_speed": 8,
+  "walk_frame_distance": 4,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "shield_orbit": {"rx": 100, "ry": 44, "plate_scale": 0.8},
+  "shield_center": [0.47, 0.55],
+  "hp_bar_offset_y": 0,
+  "ground_anchor": 301,
+  "elemental": {"status_immunities": ["poison", "toxic"]},
+  "basic_attack": {
+    "type": "python_hammer", "damage_type": "physical", "range": 180,
+    "maximum_range": 260, "width": 65, "damage": 44,
+    "cooldown_seconds": 1.35, "minimum_interval_seconds": 0.45,
+    "animation_seconds": 0.58, "impact_fraction": 0.5,
+    "critical_chance": 0.05, "critical_multiplier": 1.5
+  },
+  "frames": {"idle": 4, "idle_loop": [4,5], "walk": [0,1,2,3], "affected": 6, "defeat": 7, "basic": [8,9], "raised": [10,11], "ability1": [4,5], "ability2": [12,13], "ability3": [14,15]},
+  "trait": {
+    "name": "Python Scales", "type": "python_scales", "icon": "defence",
+    "description": "Immune to poison and toxic damage. Each damaging direct attack increases Physical DEF by 5% of its current unstacked value, up to +40%. Stacks reset each stage.",
+    "defence_per_hit": 0.05, "maximum_defence_bonus": 0.4,
+    "scaling": {"affects": ["Physical DEF"], "unaffected": ["Magical DEF"], "targets": "Self"}
+  },
+  "upgrades": {
+    "character_physical_attack": {"label":"Physical ATK", "step":0.1, "cost":75}
+  },
+  "skill_catalog": [
+    {"category":"Normal Attack","name":"Hammer Swing","description":"A wide physical hammer swing hits nearby ground enemies in front. Low airborne targets take half damage until Rising Strike unlocks.","implemented":true,"icon":"physical","unlock_level":1,"scaling":{"affects":["Physical ATK","Attack speed","Attack range","Critical chance","Critical damage","Penetration"],"targets":"Ground and low air","damageType":"Physical"}},
+    {"category":"Passive 1","id":"rising_strike","name":"Rising Strike","description":"Rears up on his anchored python tail to swing at airborne foes. The raised hammer hits air targets in its forward reach, including high air.","implemented":true,"icon":"leap_slam","unlock_level":2,"default_level":1,"max_level":9007199254740991,"scaling":{"affects":["Physical ATK","Skill level","Attack speed","Attack range","Critical chance","Penetration"],"targets":"Low and high air","damageType":"Physical"}},
+    {"category":"Passive 2","id":"triple_swing","name":"Triple Swing","description":"Every fourth normal attack becomes three rapid hammer impacts. Uses ground swing or raised swing according to the available target. Each strike deals 70% of normal damage at Lv 1.","implemented":true,"icon":"charge","unlock_level":3,"default_level":1,"max_level":9007199254740991,"activation":"charged_auto","charge_display":{"counter":"ophironCharge","active_state":"ophironTriple","requirement":"hits_required"},"scaling":{"affects":["Physical ATK","Skill level","Attack speed","Critical chance","Penetration"],"targets":"Ground or air, according to stance","damageType":"Physical"}},
+    {"category":"Ability 1","id":"extended_reach","name":"Titan's Reach","description":"For 6 seconds, increases the reach of all hammer strikes by 35% and normal attack speed by 30%, with caps. Does not interrupt movement or require a new pose.","implemented":true,"icon":"wind","unlock_level":1,"default_level":1,"max_level":31,"cast":"instant","cooldown":15,"scaling":{"affects":["Skill level","Cooldown reduction"],"targets":"Self"}},
+    {"category":"Ability 2","id":"serpent_rush","name":"Serpent Rush","description":"Slides forward on his python tail, strikes a wide area and pushes ground enemies away, then retreats to his starting position.","implemented":true,"icon":"charge","unlock_level":4,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":10,"scaling":{"affects":["Physical ATK","Skill level","Skill range","Cooldown reduction","Penetration"],"targets":"Ground and low air","damageType":"Physical"}},
+    {"category":"Ability 3","id":"worldbreaker","name":"Worldbreaker","description":"Smashes the earth, sending a wide ground fracture progressively forward. Each ground enemy in its path is hit once, with rising debris and dust.","implemented":true,"icon":"ultimate","unlock_level":5,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":28,"scaling":{"affects":["Physical ATK","Skill level","Skill range","Skill radius","Cooldown reduction","Penetration"],"targets":"Ground","damageType":"Physical"}}
+  ],
+  "skill_progression": {
+    "damage_per_level": 0.1,
+    "rising_strike": {"damage_multiplier":1.0},
+    "triple_swing": {"hits_required":3,"strikes":3,"damage_multiplier":0.7,"strike_interval":0.24},
+    "extended_reach": {"duration":6,"range_bonus":0.35,"range_per_level":0.005,"maximum_range_bonus":0.5,"speed_bonus":0.3,"speed_per_level":0.005,"maximum_speed_bonus":0.45,"maximum_attack_range":330,"cooldown":15,"minimum_cooldown":10.5,"cooldown_reduction_per_level":0},
+    "serpent_rush": {"range":220,"maximum_range":300,"radius":105,"maximum_radius":140,"duration":1.15,"damage_multiplier":2.0,"knockback":95,"cooldown":10,"minimum_cooldown":7,"cooldown_reduction_per_level":0},
+    "worldbreaker": {"range":440,"maximum_range":550,"radius":82,"maximum_radius":115,"duration":1.45,"windup":0.48,"wave_seconds":0.6,"damage_multiplier":3.5,"cooldown":28,"minimum_cooldown":19.6,"cooldown_reduction_per_level":0}
+  }
+}

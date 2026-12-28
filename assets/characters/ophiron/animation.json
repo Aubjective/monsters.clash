@@ -1,27 +1,51 @@
 {
   "name": "Ophiron",
-  "sheet": "ophiron-sheet-v7.webp",
+  "sheet": "ophiron-sheet-v8.webp",
   "cell_size": 320,
   "columns": 4,
   "rows": 4,
   "ground_anchor": 301,
-  "visual_scale": 1.35,
+  "visual_scale": 1.45,
   "frames": {
-    "walk": [0, 1, 2, 3],
-    "idle": [4, 5],
-    "affected": [6],
-    "defeat": [7],
-    "basic": [8, 9],
-    "raised": [10, 11],
-    "dash": [12, 13],
-    "ultimate": [14, 15]
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "idle": [
+      4,
+      5
+    ],
+    "affected": [
+      6
+    ],
+    "defeat": [
+      7
+    ],
+    "basic": [
+      8,
+      9
+    ],
+    "raised": [
+      10,
+      11
+    ],
+    "dash": [
+      12,
+      13
+    ],
+    "ultimate": [
+      14,
+      15
+    ]
   },
   "preview": {
     "walk_fps": 8,
     "walk_speed": 62,
-    "dash_distance": 175,
-    "dash_duration": 1.45,
-    "basic_duration": 0.55,
-    "worldbreaker_duration": 1.3
+    "dash_distance": 220,
+    "dash_duration": 1.15,
+    "basic_duration": 0.58,
+    "worldbreaker_duration": 1.45
   }
 }

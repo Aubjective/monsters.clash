@@ -11,6 +11,10 @@
     {
       "id": "f005",
       "file": "equipment/characters/f005.json"
+    },
+    {
+      "id": "f006",
+      "file": "equipment/characters/f006.json"
     }
   ],
   "default_shield": "s001",
