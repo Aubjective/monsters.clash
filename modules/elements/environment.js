@@ -5,6 +5,7 @@
 const W=960,H=480,rand=(a,b)=>a+Math.random()*(b-a);
 const palettes={
  leaves:['#b3e87b','#75b951','#d6d77c','#edf2a9'],
+ wind:['#dce9b3','#d8e3a1','#c1d78e'],
  embers:['#ffe18c','#ff9c35','#ff692e','#f7c35a'],
  snow:['#ffffff','#e5f8ff','#c0e9f8'],
  dust:['#d9c9a5','#b6a68c','#f1e3bf'],
@@ -21,6 +22,7 @@ function matchesElement(unitOrMonster){
 }
 function seed(initial=false){
  const k=ambient.type,up=k==='embers'||k==='spores';
+ if(k==='wind')return {x:initial?rand(-30,W+30):-25,y:rand(105,H-25),size:rand(.45,1.1)*ambient.size,speed:rand(.65,1.35)*ambient.speed,phase:rand(0,7),rotation:0,color:palettes.wind[Math.floor(rand(0,palettes.wind.length))]};
  if(k==='dust'&&ambient.sand_wind?.enabled){
    const near=Math.random()<.72;
    return {x:initial?rand(-30,W+30):rand(-65,-8),y:near?rand(275,465):rand(110,290),size:rand(.45,1.1)*ambient.size,speed:rand(.55,1.45)*ambient.speed,phase:rand(0,7),rotation:rand(0,7),near,color:palettes.dust[Math.floor(rand(0,palettes.dust.length))]};
@@ -164,6 +166,13 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    const visibleCount=ambient.type==='rain'&&heavyRainTime<=0?ambient.count:particles.length;
    for(let i=0;i<visibleCount;i++){
      const p=particles[i];
+     if(ambient.type==='wind'){
+       const pulse=.6+.4*Math.sin(gustClock*.8+p.phase*.4);
+       p.x+=(ambient.drift+p.speed*(.7+pulse))*dt;
+       p.y+=Math.sin(elapsed*1.3+p.phase)*6*dt;
+       if(p.x>W+30)particles[i]=seed(false);
+       continue;
+     }
      if(ambient?.type==='dust'&&ambient.sand_wind?.enabled){
        const sw=ambient.sand_wind,period=Math.max(3,Number(sw.gust_period_seconds)||9),strength=Math.max(0,Number(sw.gust_strength)||48);
        const pulse=Math.pow(Math.max(0,Math.sin(gustClock*Math.PI*2/period)),3);
@@ -341,6 +350,11 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
    switch(ambient.type){
    case 'leaves':{
      ctx.rotate(p.rotation+Math.sin(elapsed+p.phase)*.6);const z=p.size;ctx.beginPath();ctx.moveTo(-z*1.6,0);ctx.quadraticCurveTo(0,-z*1.6,z*1.7,0);ctx.quadraticCurveTo(0,z*1.35,-z*1.6,0);ctx.fill();ctx.strokeStyle='#e4efab';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(-z,0);ctx.lineTo(z,0);ctx.stroke();break;
+   }
+   case 'wind':{
+     // Tiny airborne meadow pollen, not tree leaves or baked wind streaks.
+     ctx.globalAlpha*=.55+.45*Math.sin(elapsed*1.3+p.phase)**2;
+     ctx.beginPath();ctx.ellipse(0,0,p.size*.86,p.size*.48,Math.sin(elapsed+p.phase)*.35,0,Math.PI*2);ctx.fill();break;
    }
    case 'snow':ctx.beginPath();ctx.arc(0,0,p.size*.65,0,Math.PI*2);ctx.fill();break;
    case 'embers':{
@@ -857,7 +871,7 @@ function renderVegetation(ctx,img,x,y,w,h){
  }
  ctx.restore();
 }
-// Water highlights stay within authored open-water regions, in tile coordinates.
+// Water highlights and shore wash follow authored water regions in tile coordinates.
 function renderWater(ctx,x,y,w,h){
  const cfg=stage?.water_animation;
  if(!enabled||!cfg?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
@@ -884,6 +898,48 @@ function renderWater(ctx,x,y,w,h){
     const f=(elapsed*2.3+i*.37+j*.19)%1;
     ctx.globalAlpha=(1-f)*.45;ctx.beginPath();ctx.ellipse(px,py,2+f*9,.7+f*2.5,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
    }
+  }
+  ctx.restore();
+ }
+ const shore=cfg.shoreline;
+ if(shore?.enabled&&shore.points?.length>=2){
+  const points=shore.points,period=Math.max(2,shore.period_seconds||4.8);
+  const depth=(shore.wash_depth||.012)*(heavy?1.32:1),light=1-.56*night;
+  // Smoothly interpolate the painted waterline; the water remains behind the combat floor.
+  const coast=u=>{
+   let j=1;while(j<points.length-1&&u>points[j][0])j++;
+   const a=points[j-1],b=points[j],v=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0])));
+   return a[1]+(b[1]-a[1])*v;
+  };
+  // Slightly staggered crests travel landward, expand, and dissolve as the tide retreats.
+  const wave=(u,phase)=>coast(u)+depth*(1.55*phase-.74+.15*Math.cos(u*Math.PI*12)*Math.sin(Math.PI*phase)+.08*Math.cos(u*Math.PI*26));
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let n=0;n<3;n++){
+   const p=(t/period+n/3)%1,fade=Math.pow(Math.sin(Math.PI*p),.8),alpha=fade*light*(heavy?1.2:1);
+   // Shallow turquoise water washes over the wet sand, then becomes transparent.
+   ctx.beginPath();
+   for(let k=0;k<=120;k++){const u=k/120,px=x+w*u,py=y+h*wave(u,p);if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   for(let k=120;k>=0;k--){const u=k/120;ctx.lineTo(x+w*u,y+h*(wave(u,p)-depth*(.34+.18*Math.sin(Math.PI*p))));}
+   ctx.closePath();ctx.fillStyle='rgba(127,226,216,'+(.17*alpha)+')';ctx.fill();
+   // Broken organic foam crests: alternating widths and lengths, never a ruler-straight strip.
+   for(let k=0;k<38;k++){
+    const u=k/38,span=(.45+.43*Math.sin(k*2.61+n)**2)/38;
+    const v=Math.min(1,u+span),m=(u+v)/2;
+    ctx.strokeStyle='rgba(239,255,246,'+(.56*alpha*(.45+.55*Math.sin(k*1.71+n)**2))+')';
+    ctx.lineWidth=Math.max(.65,h*(.001+.0015*Math.sin(k*2.41+n)**2));
+    ctx.beginPath();ctx.moveTo(x+u*w,y+h*wave(u,p));
+    ctx.quadraticCurveTo(x+m*w,y+h*(wave(m,p)-depth*.12*Math.sin(k*5+n)),x+v*w,y+h*wave(v,p));ctx.stroke();
+   }
+  }
+  // Foam bubbles appear just behind a crest, grow slightly, and fade into the backwash.
+  for(let i=0;i<(shore.foam_count||100);i++){
+   const u=(i*.61803398875+.017)%1,n=i%3,p=(t/period+n/3)%1;
+   const life=(p*1.35+i*.137)%1,fade=Math.sin(Math.PI*p)*Math.sin(Math.PI*life)*light;
+   const py=y+h*(wave(u,p)-depth*(.1+.42*life+.12*Math.sin(i*3.1)));
+   const px=x+w*u,r=Math.max(.38,h*(.00065+.0017*Math.sin(i*1.87)**2)*(1+.45*life));
+   ctx.strokeStyle='rgba(240,255,250,'+(.54*fade*(heavy?1.25:1))+')';ctx.lineWidth=Math.max(.5,r*.34);
+   ctx.beginPath();ctx.ellipse(px,py,r*1.55,r*.63,0,0,Math.PI*2);ctx.stroke();
+   if(i%3===0){ctx.fillStyle='rgba(245,255,249,'+(.35*fade)+')';ctx.beginPath();ctx.ellipse(px+r*1.4,py-r*.6,r*.45,r*.3,0,0,Math.PI*2);ctx.fill();}
   }
   ctx.restore();
  }
