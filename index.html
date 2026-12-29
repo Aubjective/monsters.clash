@@ -3009,7 +3009,7 @@ function ophironPose(){
  if(state.allyBase>0&&a){
   const p=Math.max(0,Math.min(1,a.age/a.duration));
   if(a.id==='ophiron_basic'){
-   frame=frames[a.raised?'raised':'basic'][a.hit?1:0];
+   frame=frames[a.raised?'basic_air':'basic'][a.hit?1:0];
   }else if(a.id==='extended_reach'||a.id==='ophiron_slam'){
    frame=frames.ability3[a.hit?1:0];
   }else if(a.id==='serpent_rush'){
