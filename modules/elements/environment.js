@@ -13,7 +13,7 @@ const palettes={
  rain:['#b7def1','#8cc6d9'],
  metal:['#d7e5f2','#9aaec4','#fff1b8']
 };
-let stage=null,ambient=null,hazard=null,particles=[],hazardZones=[],elapsed=0,hazardIn=Infinity,gustClock=0,heavyRainTime=0,enabled=true,hazardsEnabled=true;
+let stage=null,ambient=null,hazard=null,particles=[],hazardZones=[],elapsed=0,hazardIn=Infinity,gustClock=0,heavyRainTime=0,shoreClock=0,shoreStorm=0,enabled=true,hazardsEnabled=true;
 function matchesElement(unitOrMonster){
  const m=unitOrMonster?.m||unitOrMonster;
  const element=String(m?.elemental?.primary||m?.element||'neutral').toLowerCase();
@@ -56,7 +56,7 @@ function configure(map,round=1,growth={}){
  if(Array.isArray(hazard.interval_seconds))hazard.interval_seconds=hazard.interval_seconds.map(v=>Math.max(growth.min_interval_seconds||1,Math.round(v/frequency*100)/100));
  for(const k of ['active_seconds','bleed_duration_seconds','burn_visual_seconds','visual_duration_seconds','slow_duration_seconds','freeze_duration_seconds','stagger_duration_seconds','root_duration_seconds','dizzy_seconds','airborne_seconds'])if(Number.isFinite(hazard[k]))hazard[k]=Math.round(hazard[k]*duration*100)/100;
  hazard.max_zone_count=Math.max(1,Math.min(2,Math.floor(growth.max_zone_count||2)));hazard.warning_seconds=Math.max(growth.min_warning_seconds||.3,Number(hazard.warning_seconds)||1);hazard.visual_thickness=growth.visual_thickness||1;}
- elapsed=0;gustClock=0;heavyRainTime=0;particles=[];hazardZones=[];
+ elapsed=0;gustClock=0;heavyRainTime=0;shoreClock=0;shoreStorm=0;particles=[];hazardZones=[];
  if(ambient)for(let i=0;i<(ambient.type==='rain'?Math.max(ambient.count,ambient.heavy_count):ambient.count);i++)particles.push(seed(true));
  hazardIn=hazard?Math.max(1,Number(hazard.first_trigger_seconds)||10):Infinity;
 }
@@ -154,6 +154,12 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
  dt=Math.max(0,Math.min(.06,Number(dt)||0));if(!dt)return;
  elapsed+=dt;gustClock+=dt;
  heavyRainTime=Math.max(0,heavyRainTime-dt);
+ const shoreline=stage?.water_animation?.shoreline;
+ if(shoreline?.enabled){
+   // Blend the storm in and out; integrate the wave clock rather than jump phase.
+   shoreStorm+=((heavyRainTime>0?1:0)-shoreStorm)*(1-Math.exp(-dt*3));
+   shoreClock+=dt*(1+((shoreline.storm_speed_multiplier||1.8)-1)*shoreStorm);
+ }
  if(mapActive&&ambient){
    const up=ambient.type==='embers'||ambient.type==='spores';
    // Wind is expressed by gently varied particle motion, never by drawn lines.
@@ -872,11 +878,11 @@ function renderVegetation(ctx,img,x,y,w,h){
  ctx.restore();
 }
 // Water highlights and shore wash follow authored water regions in tile coordinates.
-function renderWater(ctx,x,y,w,h){
+function renderWater(ctx,x,y,w,h,previewTime){
  const cfg=stage?.water_animation;
  if(!enabled||!cfg?.enabled||global.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- const heavy=heavyRainTime>0, boost=heavy?(cfg.heavy_multiplier||1.8):1;
- const t=elapsed*(cfg.speed||1),night=global.MonstersClashDayNight?.getState()?.nightBlend||0;
+ const preview=Number.isFinite(previewTime),heavy=!preview&&heavyRainTime>0,boost=heavy?(cfg.heavy_multiplier||1.8):1;
+ const t=(preview?previewTime:elapsed)*(cfg.speed||1),night=preview?0:(global.MonstersClashDayNight?.getState()?.nightBlend||0);
  ctx.save();
  for(const [j,r] of (cfg.regions||[]).entries()){
   ctx.save();ctx.beginPath();ctx.rect(x+r.x*w,y+r.y*h,r.width*w,r.height*h);ctx.clip();
@@ -903,43 +909,85 @@ function renderWater(ctx,x,y,w,h){
  }
  const shore=cfg.shoreline;
  if(shore?.enabled&&shore.points?.length>=2){
-  const points=shore.points,period=Math.max(2,shore.period_seconds||4.8);
-  const depth=(shore.wash_depth||.012)*(heavy?1.32:1),light=1-.56*night;
-  // Smoothly interpolate the painted waterline; the water remains behind the combat floor.
+  const points=shore.points,period=Math.max(2,shore.period_seconds||6.2);
+  const storm=preview?0:shoreStorm,clock=(preview?previewTime:shoreClock)*(cfg.speed||1);
+  const depth=(shore.wash_depth||.023)*(1+((shore.storm_depth_multiplier||1.65)-1)*storm);
+  const foamWidth=(shore.foam_width||.0075)*(1+.7*storm),light=1-.48*night;
   const coast=u=>{
    let j=1;while(j<points.length-1&&u>points[j][0])j++;
    const a=points[j-1],b=points[j],v=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0])));
    return a[1]+(b[1]-a[1])*v;
   };
-  // Slightly staggered crests travel landward, expand, and dissolve as the tide retreats.
-  const wave=(u,phase)=>coast(u)+depth*(1.55*phase-.74+.15*Math.cos(u*Math.PI*12)*Math.sin(Math.PI*phase)+.08*Math.cos(u*Math.PI*26));
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
-  for(let n=0;n<3;n++){
-   const p=(t/period+n/3)%1,fade=Math.pow(Math.sin(Math.PI*p),.8),alpha=fade*light*(heavy?1.2:1);
-   // Shallow turquoise water washes over the wet sand, then becomes transparent.
+  // Swash follows the painted shoreline, approaching and receding at a smooth pace.
+  // Cosine spatial terms keep the slope seamless at the mirrored tile edges.
+  const phase=clock/period*Math.PI*2;
+  const runup=u=>.5-.5*Math.cos(phase+.27*Math.cos(u*Math.PI*6)+.13*Math.cos(u*Math.PI*16));
+  const front=u=>coast(u)+depth*(runup(u)-.31+.085*Math.cos(u*Math.PI*14)+.045*Math.cos(u*Math.PI*34));
+  const band=(upper,lower,style)=>{
    ctx.beginPath();
-   for(let k=0;k<=120;k++){const u=k/120,px=x+w*u,py=y+h*wave(u,p);if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
-   for(let k=120;k>=0;k--){const u=k/120;ctx.lineTo(x+w*u,y+h*(wave(u,p)-depth*(.34+.18*Math.sin(Math.PI*p))));}
-   ctx.closePath();ctx.fillStyle='rgba(127,226,216,'+(.17*alpha)+')';ctx.fill();
-   // Broken organic foam crests: alternating widths and lengths, never a ruler-straight strip.
-   for(let k=0;k<38;k++){
-    const u=k/38,span=(.45+.43*Math.sin(k*2.61+n)**2)/38;
-    const v=Math.min(1,u+span),m=(u+v)/2;
-    ctx.strokeStyle='rgba(239,255,246,'+(.56*alpha*(.45+.55*Math.sin(k*1.71+n)**2))+')';
-    ctx.lineWidth=Math.max(.65,h*(.001+.0015*Math.sin(k*2.41+n)**2));
-    ctx.beginPath();ctx.moveTo(x+u*w,y+h*wave(u,p));
-    ctx.quadraticCurveTo(x+m*w,y+h*(wave(m,p)-depth*.12*Math.sin(k*5+n)),x+v*w,y+h*wave(v,p));ctx.stroke();
+   for(let k=0;k<=144;k++){const u=k/144,px=x+w*u,py=y+h*upper(u);if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+   for(let k=144;k>=0;k--){const u=k/144;ctx.lineTo(x+w*u,y+h*lower(u));}
+   ctx.closePath();ctx.fillStyle=style;ctx.fill();
+  };
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.lineCap='round';ctx.lineJoin='round';
+  // A slowly fading stain remains on the wet sand behind a retreating wave.
+  const wetEdge=u=>Math.max(coast(u)+depth*.12,front(u)+depth*(.12+.24*(1-runup(u))));
+  const wetGrad=ctx.createLinearGradient(0,y+h*.419,0,y+h*(.435+depth*.83));
+  wetGrad.addColorStop(0,'rgba(128,90,49,'+(.20*light)+')');
+  wetGrad.addColorStop(.5,'rgba(150,112,66,'+(.17*light)+')');
+  wetGrad.addColorStop(1,'rgba(150,112,66,0)');
+  band(u=>coast(u)-.002,wetEdge,wetGrad);
+  // Nearshore swell: broad translucent water with a second, softer breaker.
+  for(let n=0;n<2;n++){
+   const q=(clock/period+n*.5)%1,fade=Math.sin(Math.PI*q);
+   const crest=u=>coast(u)-.043+.032*q+.003*Math.cos(u*Math.PI*10+q*3);
+   const sw=ctx.createLinearGradient(0,y+h*.367,0,y+h*.424);
+   sw.addColorStop(0,'rgba(86,212,218,0)');sw.addColorStop(.65,'rgba(144,244,232,'+(.18*fade*light*(1+.55*storm))+')');sw.addColorStop(1,'rgba(144,244,232,0)');
+   band(u=>crest(u)-.014,crest,sw);
+   for(let k=0;k<30;k++){
+    const a=k/30,b=Math.min(1,a+(.42+.46*Math.sin(k*3.71+n)**2)/30),m=(a+b)/2;
+    ctx.strokeStyle='rgba(218,255,246,'+(.32*fade*light*(1+.65*storm))+')';ctx.lineWidth=Math.max(.6,h*.0016*(1+storm*.6));
+    ctx.beginPath();ctx.moveTo(x+w*a,y+h*crest(a));ctx.quadraticCurveTo(x+w*m,y+h*(crest(m)-.0018),x+w*b,y+h*crest(b));ctx.stroke();
    }
   }
-  // Foam bubbles appear just behind a crest, grow slightly, and fade into the backwash.
-  for(let i=0;i<(shore.foam_count||100);i++){
-   const u=(i*.61803398875+.017)%1,n=i%3,p=(t/period+n/3)%1;
-   const life=(p*1.35+i*.137)%1,fade=Math.sin(Math.PI*p)*Math.sin(Math.PI*life)*light;
-   const py=y+h*(wave(u,p)-depth*(.1+.42*life+.12*Math.sin(i*3.1)));
-   const px=x+w*u,r=Math.max(.38,h*(.00065+.0017*Math.sin(i*1.87)**2)*(1+.45*life));
-   ctx.strokeStyle='rgba(240,255,250,'+(.54*fade*(heavy?1.25:1))+')';ctx.lineWidth=Math.max(.5,r*.34);
-   ctx.beginPath();ctx.ellipse(px,py,r*1.55,r*.63,0,0,Math.PI*2);ctx.stroke();
-   if(i%3===0){ctx.fillStyle='rgba(245,255,249,'+(.35*fade)+')';ctx.beginPath();ctx.ellipse(px+r*1.4,py-r*.6,r*.45,r*.3,0,0,Math.PI*2);ctx.fill();}
+  const washGrad=ctx.createLinearGradient(0,y+h*.382,0,y+h*(.427+depth*.85));
+  washGrad.addColorStop(0,'rgba(22,178,192,0)');
+  washGrad.addColorStop(.48,'rgba(61,195,201,'+(.29*light)+')');
+  washGrad.addColorStop(1,'rgba(122,222,211,'+(.50*light)+')');
+  band(u=>Math.min(coast(u)-.02,front(u)-.016),front,washGrad);
+  // One continuous, organically uneven crest with no repeated triangular teeth.
+  const foamEdge=u=>front(u)-foamWidth*(.36+.32*Math.sin(u*Math.PI*42+phase*.34)**2+.32*Math.sin(u*Math.PI*76-phase*.51)**2);
+  const foamGrad=ctx.createLinearGradient(0,y+h*.399,0,y+h*(.427+depth*.85));
+  foamGrad.addColorStop(0,'rgba(220,255,246,'+(.48*light)+')');
+  foamGrad.addColorStop(.53,'rgba(236,255,247,'+(.69*light)+')');
+  foamGrad.addColorStop(1,'rgba(250,255,246,'+(.87*light)+')');
+  band(foamEdge,front,foamGrad);
+  // Fine overlapping fragments break up the crest and feather into the turquoise wash.
+  for(let k=0;k<38;k++){
+   const a=k/38,b=Math.min(1,a+(.22+.58*Math.sin(k*2.71)**2)/38),m=(a+b)/2;
+   const py=u=>foamEdge(u)-foamWidth*(.18+.28*Math.sin(k*2.17+phase*.6)**2);
+   ctx.strokeStyle='rgba(243,255,247,'+(.46*light*(.45+.55*runup(m)))+')';ctx.lineWidth=Math.max(.65,h*.0018*(1+storm*.5));
+   ctx.beginPath();ctx.moveTo(x+w*a,y+h*py(a));ctx.quadraticCurveTo(x+w*m,y+h*(py(m)-foamWidth*.25),x+w*b,y+h*py(b));ctx.stroke();
+  }
+  // Connected foam cells: irregular clusters dissolve in the backwash, not uniform circles.
+  const count=Math.round((shore.foam_count||110)*(1+.55*storm));
+  for(let i=0;i<count;i++){
+   const group=Math.floor(i/3),member=i%3;
+   const anchor=((group*.61803398875+.017+member*.0046)%1),life=(clock/period*1.25+group*.137+member*.074)%1;
+   const fade=Math.sin(Math.PI*life)*(.55+.45*runup(anchor))*light;
+   const u=anchor+.0018*Math.sin(phase+i*2.4)*Math.sin(Math.PI*anchor);
+   const px=x+w*u,py=y+h*(front(u)-foamWidth*(.6+life*1.1+.7*Math.sin(i*3.1)**2));
+   const rx=Math.max(.55,w*(.0007+.0022*Math.sin(i*1.87)**6)*(1+.35*life)*(1+.45*storm));
+   const ry=Math.max(.45,h*(.001+.0017*Math.cos(i*2.71)**2)*(1+.5*storm));
+   ctx.beginPath();ctx.moveTo(px-rx,py);ctx.quadraticCurveTo(px-rx*.9,py-ry,px+rx*.2,py-ry*.85);
+   ctx.quadraticCurveTo(px+rx*1.24,py-ry*.3,px+rx*.8,py+ry*.55);
+   ctx.quadraticCurveTo(px+rx*.25,py+ry*1.2,px-rx*.55,py+ry*.6);ctx.quadraticCurveTo(px-rx*1.05,py+ry*.5,px-rx,py);
+   ctx.fillStyle='rgba(225,253,242,'+(.22*fade)+')';ctx.fill();
+   ctx.strokeStyle='rgba(246,255,246,'+Math.min(.9,.66*fade*(1+.2*storm))+')';ctx.lineWidth=Math.max(.6,h*.00145);ctx.stroke();
+   if(i%3===0){
+    ctx.beginPath();ctx.moveTo(px+rx*.6,py+ry*.25);ctx.quadraticCurveTo(px+rx*1.35,py+ry*.8,px+rx*2,py-ry*.2);ctx.stroke();
+    ctx.fillStyle='rgba(248,255,247,'+(.61*fade)+')';ctx.beginPath();ctx.ellipse(px+rx*1.7,py-ry*.15,rx*.35,ry*.45,0,0,Math.PI*2);ctx.fill();
+   }
   }
   ctx.restore();
  }

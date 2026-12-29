@@ -149,9 +149,12 @@
           0.425
         ]
       ],
-      "period_seconds": 4.8,
-      "wash_depth": 0.012,
-      "foam_count": 100
+      "period_seconds": 6.2,
+      "wash_depth": 0.023,
+      "foam_count": 110,
+      "storm_depth_multiplier": 1.65,
+      "storm_speed_multiplier": 1.8,
+      "foam_width": 0.0075
     }
   }
 }
