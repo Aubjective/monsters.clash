@@ -1945,9 +1945,8 @@ function renderCharacterSkills(container){const character=characterConfigs.ally,
  close.onclick=()=>{closeSkillInfo(container);read.focus({preventScroll:true});};read.onclick=()=>{const opening=info.hidden;closeSkillInfo(container);if(opening){info.hidden=false;read.setAttribute('aria-expanded','true');container.dataset.openSkill=String(i);close.focus({preventScroll:true});}};
  const desc=document.createElement('p');desc.textContent=item.description||'';info.append(desc);const makeRows=(lv,cfg,combat)=>{const n=Math.max(0,(lv||1)-1),q=rules[item.id],rows=[];if(item.category==='Normal Attack'){const a=character.basic_attack||{};rows.push(['Damage',combat.damage],['Range',combat.range],['Maximum range',a.maximum_range||cfg.tower_range_cap||425],['Attack speed',Number(combat.attackSpeed.toFixed(2))+'/s'],['Interval',combat.interval+'s']);if(combat.projectileCount!=null)rows.push(['Projectiles per attack',combat.projectileCount]);if(combat.stunDuration>0)rows.push(['Stun duration',combat.stunDuration+'s']);}if(character.id==='f006'){
  if(item.type==='python_scales')rows.push(['Poison','Immune'],['DEF bonus / hit',item.defence_per_hit*100+'%'],['Maximum bonus',item.maximum_defence_bonus*100+'%']);
- if(item.id==='rising_strike'&&q)rows.push(['Air strike damage',combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level)]);
- if(item.id==='triple_swing'&&q)rows.push(['Charge',q.hits_required+' normal attacks'],['Waves',q.strikes],['First wave damage',combat.damage*q.first_damage_multiplier],['Preparation',q.charge_seconds+'s'],['Charged wave damage',combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level)],['Charged wave range',Math.round(q.charged_range_multiplier*100)+'%'],['Charged wave size',Math.round(q.charged_size_multiplier*100)+'%']);
- if(item.id==='extended_reach'&&q)rows.push(['Duration',q.duration+'s'],['Reach bonus',Math.round(Math.min(q.maximum_range_bonus,q.range_bonus+n*q.range_per_level)*100)+'%'],['Attack speed bonus',Math.round(Math.min(q.maximum_speed_bonus,q.speed_bonus+n*q.speed_per_level)*100)+'%'],['Wave damage bonus',Math.round((q.wave_damage_multiplier-1)*100)+'%'],['Wave size bonus',Math.round((q.wave_size_multiplier-1)*100)+'%'],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)]);
+ if(item.id==='triple_swing'&&q)rows.push(['Trigger distance',q.trigger_range],['Area radius',q.radius],['Damage',combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level)],['Stun',q.stun_seconds+'s'],['Internal cooldown',q.cooldown+'s']);
+ if(item.id==='extended_reach'&&q)rows.push(['Charge time',q.minimum_charge+'–'+q.maximum_charge+'s'],['Damage',Math.round(combat.damage*q.minimum_damage_multiplier*(1+n*rules.damage_per_level))+'–'+Math.round(combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level))],['Reach',q.range+'–'+q.maximum_range],['Wave size',q.radius+'–'+q.maximum_radius],['Push distance',q.minimum_push+'–'+q.maximum_push],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)]);
  if(['serpent_rush','worldbreaker'].includes(item.id)&&q)rows.push(['Damage',combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level)],['Reach',skillRange(q,lv,cfg)],['Area width',skillRadius(q,lv,cfg)],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)]);
  }if(item.type==='toxic_skin')rows.push(['Damage per second',combat.toxicDps],['Duration',item.poison_seconds+'s'],['Scaling','Magical ATK']);if(item.id==='stomp'&&combat.skill)rows.push(['Damage',combat.skill.damage],['Range',combat.skill.range],['Cooldown',combat.skill.cooldown_seconds+'s'],['Impact damage',combat.skill.impact_zones.map(z=>Math.round(z.damage_multiplier*100)+'%').join(' / ')],['Knockback',combat.skill.knockback_min_hits+' hits'],['Stun',combat.skill.stun_min_hits+' hits · '+combat.skill.stun_seconds+'s']);if(item.id==='stone_skin'&&q)rows.push(['Physical defence',Math.min(q.cap,q.physical+n*q.per_level)*100+'%'],['Magical defence',Math.min(q.cap,q.magical+n*q.per_level)*100+'%']);if(item.id==='mountain_blood'&&q)rows.push(['HP threshold',q.threshold*100+'%'],['Regen / sec',Math.min(q.regen_cap,q.regen+n*q.regen_per_level)*100+'%'],['Damage reduction',Math.min(q.reduction_cap,q.reduction+n*q.reduction_per_level)*100+'%']);if(item.id==='barrier'&&q)rows.push(['Shield',Math.min(q.ratio_cap,q.ratio+n*q.ratio_per_level)*100+'% HP'],['Duration',Math.min(q.max_duration,q.duration+n*q.duration_per_level)+'s'],['Cooldown',(item.cast?CharacterUpgrades.skillCooldown(character,inBattle?run:{battle:1},cfg,item.id):Math.max(q.minimum_cooldown,q.cooldown-n*q.cooldown_reduction_per_level))+'s']);if(item.id==='ultimate'&&q)rows.push(['Damage',combat.damage*q.damage_multiplier*(1+n*rules.damage_per_level)],['Cast range',q.range],['Radius',Math.min(q.maximum_radius,q.radius+n*q.radius_per_level)],['Cooldown',(item.cast?CharacterUpgrades.skillCooldown(character,inBattle?run:{battle:1},cfg,item.id):Math.max(q.minimum_cooldown,q.cooldown-n*q.cooldown_reduction_per_level))+'s']);if(item.id==='quick_draw'&&q)rows.push(['Attack speed bonus',Math.round(Math.min(q.cap,q.bonus+n*q.per_level)*100)+'%']);if(item.id==='precision'&&q)rows.push(['Critical chance bonus',Math.round(Math.min(q.cap,q.bonus+n*q.per_level)*100)+'%']);if(['piercing','multishot','arrow_rain'].includes(item.id)&&q){rows.push(['Cast range',q.range],['Cooldown',(item.cast?CharacterUpgrades.skillCooldown(character,inBattle?run:{battle:1},cfg,item.id):Math.max(q.minimum_cooldown,q.cooldown-n*q.cooldown_reduction_per_level))+'s']);const factor=1+n*rules.damage_per_level;if(item.id==='piercing')rows.push(['Damage per target',q.multipliers.map(v=>Math.round(combat.damage*v*factor)).join(' / ')]);else if(item.id==='multishot')rows.push(['Damage per target',combat.damage*q.damage_multiplier*factor],['Targets',q.max_targets]);else rows.push(['Damage per second',combat.damage*q.damage_multiplier*factor],['Duration',q.ticks*q.tick_seconds+'s'],['Radius',Math.min(q.maximum_radius,q.radius+n*q.radius_per_level)]);}if(item.type==='twin_guardians')rows.push(['Day/Night damage bonus',Math.round(item.day_night_bonus*100)+'%']);if(item.category==='Normal Attack'&&rules.twin_orbs){const q=rules.twin_orbs;rows.push([character.id==='f005'?'Damage / eye':'Damage / orb',combat.orbDamage],[character.id==='f005'?'Eye range':'Orb range',combat.secondaryRange??q.range],[character.id==='f005'?'Attack speed / eye':'Attack speed / orb',Number(combat.secondaryAttackSpeed.toFixed(2))+'/s'],[character.id==='f005'?'Interval / eye':'Interval / orb',combat.orbInterval+'s'],[character.id==='f005'?'Maximum eye reach':'Maximum orb reach',q.maximum_range??q.range],[character.id==='f005'?'Eye reach upgrade':'Orb reach upgrade',character.id==='f005'?'Twin Barrage':'Celestial Surge'],[character.id==='f005'?'Minimum eye interval':'Minimum orb interval',q.min_interval+'s']);}if(item.id==='celestial_surge'&&q&&character.id==='f005')rows.push(['Activation','Automatic when fully charged'],['Hits to charge',surgeHits(q,lv)],['Energy spheres',q.barrage_shots],['Damage / sphere',Math.round(combat.magicalAttack*q.damage_multiplier*(1+n*rules.damage_per_level))],['Shot interval',q.barrage_interval+'s'],['Range',q.barrage_range]);else if(item.id==='celestial_surge'&&q)rows.push(['Activation','Automatic when fully charged'],['Hits to charge',surgeHits(q,lv)+(surgeHits(q,lv)===q.minimum_hits_required?' · MAX':'')],['First outgoing hit',combat.magicalAttack*q.damage_multiplier*(1+n*rules.damage_per_level)],['Second outgoing hit',combat.magicalAttack*q.damage_multiplier*(1+n*rules.damage_per_level)*(q.outgoing_damage_multipliers?.[1]??.5)],['Further outgoing hits',combat.magicalAttack*q.damage_multiplier*(1+n*rules.damage_per_level)*(q.outgoing_damage_multipliers?.[2]??.25)],['Every return hit',combat.magicalAttack*q.damage_multiplier*(1+n*rules.damage_per_level)*(q.return_damage_multiplier??.25)],['Orb stagger',q.orb_stagger+'s'],['Max hits / enemy',4],['Guardian orb reach',CharacterUpgrades.orbRange(character,cfg,lv)+(CharacterUpgrades.orbRange(character,cfg,lv)>=rules.twin_orbs.maximum_range?' · MAX':'')],['Maximum orb reach',rules.twin_orbs.maximum_range]);if(item.id==='devour'&&q&&character.id==='f005'){const heal=Math.min(q.heal_cap,q.heal+n*q.heal_per_level);rows.push(['Triggers below HP',q.threshold*100+'%'],['Max HP restored',Number((heal*100).toFixed(2))+'%'],['Heal amount',Math.round(combat.maxHp*heal)],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)]);}else if(item.id==='devour'&&q){const heal=Math.min(q.heal_cap,q.heal+n*q.heal_per_level);rows.push(['Execute at HP',q.threshold*100+'% · MAX'],['Range',skillRange(q,lv,cfg)+(skillRange(q,lv,cfg)===q.maximum_range?' · MAX':'')],['Max HP restored',Number((heal*100).toFixed(2))+'%'+(heal===q.heal_cap?' · MAX':'')],['Heal amount',Math.round(combat.maxHp*heal)],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)],['Rebirth','Prevented on successful Devour']);}if(item.id==='celestial_guard'&&q&&character.id==='f005'){rows.push(['Duration',Number(sanctuaryDuration(q,lv).toFixed(2))+'s'+(sanctuaryDuration(q,lv)>=q.maximum_duration?' · MAX':'')],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)],['Status immunity','All negative effects'],['Damage reduction','None'],['Cleanse','Immediate']);}else if(['leaping_slam','celestial_guard','celestial_descent'].includes(item.id)&&q){rows.push(['Damage'+(item.id==='leaping_slam'?'':item.id==='celestial_descent'?(character.id==='f005'?' / sphere':' / centre hit'):character.id==='f005'?' / eye':' / orb'),(item.id==='leaping_slam'?combat.damage:combat.magicalAttack)*q.damage_multiplier*(1+n*rules.damage_per_level)*(item.id==='celestial_descent'&&character.id==='f005'?.5:1)],['Cooldown',skillCooldownLabel(character,inBattle?run:{battle:1},cfg,item.id)]);if(q.range)rows.push([item.id==='celestial_descent'?'Target range':'Cast range',skillRange(q,lv,cfg)+(skillRange(q,lv,cfg)===q.maximum_range?' · MAX':'')]);if(q.radius)rows.push(['Radius',skillRadius(q,lv,cfg)+(skillRadius(q,lv,cfg)===q.maximum_radius?' · MAX':'')]);if(item.id==='leaping_slam')rows.push(['Knockback',q.knockback]);if(item.id==='celestial_descent'&&character.id==='f005')rows.push(['Giant spheres',2],['Launch interval',q.ball_stagger+'s'],['Targets','Ground & air']);else if(item.id==='celestial_descent')rows.push(['Air descent damage / weapon',combat.magicalAttack*(q.descent_damage_multiplier??.9)*(1+n*rules.damage_per_level)],['Outer damage',combat.magicalAttack*q.outer_multiplier*(1+n*rules.damage_per_level)],['Knockback',q.knockback],['Stun',q.stun_seconds+'s']);if(item.id==='celestial_guard')rows.push(['Damage reduction',Number((guardReduction(q,lv)*100).toFixed(2))+'%'+(guardReduction(q,lv)===q.maximum_damage_reduction?' · MAX':'')],['Duration',q.spin_seconds+'s'],['Rotations',q.rounds],['Orbit radius',Math.round(160*(character.visual_scale||1)*q.orbit_radius_ratio)+' → '+Math.round(160*(character.visual_scale||1)*(q.orbit_final_radius_ratio??.85))],[character.id==='f005'?'Eye size':'Orb size',Math.round(q.orb_size_multiplier*100)+'% → '+Math.round((q.orb_final_size_multiplier??1.55)*100)+'%']);}return rows;};const rows=makeRows(locked?1:lv,locked?{...cfg,skillLevels:{...cfg.skillLevels,[item.id]:1}}:cfg,combat),next=item.id&&!locked&&lv<item.max_level?makeRows(lv+1,{...cfg,skillLevels:{...cfg.skillLevels,[item.id]:lv+1}},combat):null;
  const mapped=rows.map(([k,v],i)=>[k,next&&next[i]?.[0]===k&&next[i][1]!==v?abilityValue(v)+' → '+abilityValue(next[i][1]):abilityValue(v)]);
@@ -2027,12 +2026,16 @@ function renderBattleSkillIcons(cfg){
  bar.hidden=frenzyMode()||state.preparing||state.ended||state.portalUnlocked||battleMenuOpen;
  for(const item of active){
   const button=$('cast-'+item.id),lv=cfg.skillLevels[item.id]||0,cd=state.skillCD?.[item.id]||0,duration=CharacterUpgrades.skillCooldown(character,run,cfg,item.id)||item.cooldown||1;
-  button.querySelector('.cast-mask').style.height=(!lv?100:Math.min(100,cd/Math.max(1,duration)*100))+'%';
-  button.querySelector('.cast-count').textContent=!lv?'🔒':cd>0?Math.ceil(cd):'';
-  button.disabled=!lv||cd>0||bar.hidden||(!isGeminaSanctuary(item.id)&&(!!state.dualSurge||!!(state.titanAnim&&(state.titanAnim.row!==2||state.ophironChargedSmash))||state.time<(state.skillRecoveryUntil||0)||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false||window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)===false));button.dataset.aiming=String(state.skillAim?.id===item.id);
+  const charging=isOphiron()&&item.id==='extended_reach'&&state.titanAnim?.id==='extended_reach'&&!state.titanAnim.released;
+  const charge=charging?Math.min(1,state.titanAnim.age/character.skill_progression.extended_reach.maximum_charge):0;
+  button.querySelector('.cast-mask').style.height=(charging?100*(1-charge):!lv?100:Math.min(100,cd/Math.max(1,duration)*100))+'%';
+  button.querySelector('.cast-count').textContent=charging?Math.round(charge*100)+'%':!lv?'🔒':cd>0?Math.ceil(cd):'';
+  button.querySelector('.cast-key').textContent=charging?'RELEASE':String(active.indexOf(item)+1);
+  if(isOphiron()&&item.id==='extended_reach'){button.setAttribute('aria-label',charging?'Release Titan’s Reach':'Charge Titan’s Reach');button.title=charging?'Tap again to release, or wait for full charge':'Tap to charge Titan’s Reach';}
+  button.disabled=isOphiron()?(bar.hidden||!skillCastReady(item.id)):!lv||cd>0||bar.hidden||(!isGeminaSanctuary(item.id)&&(!!state.dualSurge||!!(state.titanAnim&&state.titanAnim.row!==2)||state.time<(state.skillRecoveryUntil||0)||window.MonstersClashEnvironment?.canAct(state.characterEnvironment)===false||window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)===false));button.dataset.aiming=String(state.skillAim?.id===item.id);
  }
  for(const item of automatic){
-  const tile=$('charge-'+item.id),v=chargedSkillStatus(item,cfg,state,character.skill_progression),detail=v.phase==='locked'?'Unlocks at Player Lv '+item.unlock_level:v.phase==='casting'?'Auto-casting':v.phase==='ready'?(isOphiron()?'Charged — next normal attack is Charged Smash':'Charged — waiting for an enemy and available '+(isGemina()?'guardians':'orbs')):v.charge+'/'+v.need+(isOphiron()?' normal attacks':' successful '+(isGemina()?'energy':'orb')+' hits');
+  const tile=$('charge-'+item.id),v=chargedSkillStatus(item,cfg,state,character.skill_progression),detail=v.phase==='locked'?'Unlocks at Player Lv '+item.unlock_level:v.phase==='casting'?'Auto-casting':v.phase==='ready'?('Charged — waiting for an enemy and available '+(isGemina()?'guardians':'orbs')):v.charge+'/'+v.need+(' successful '+(isGemina()?'energy':'orb')+' hits');
   tile.dataset.phase=v.phase;tile.querySelector('.cast-mask').style.height=(100-v.fill)+'%';tile.querySelector('.cast-count').textContent=v.label;tile.setAttribute('aria-valuemin','0');tile.setAttribute('aria-valuemax',String(v.need));tile.setAttribute('aria-valuenow',String(v.casting?v.need:v.charge));tile.setAttribute('aria-valuetext',detail);tile.title=item.name+' · '+detail;
  }
 }
@@ -2105,7 +2108,7 @@ function renderUpgrades(){
  if($('run-progress').textContent!==label)$('run-progress').textContent=label;
  const wallet=(run.wallet||0).toLocaleString('en-US');$('prep-wallet').textContent=wallet;if($('battle-wallet').textContent!==wallet)$('battle-wallet').textContent=wallet;
  const attack=CharacterUpgrades.attackStats(characterConfigs.ally,run,cfg),maxHP=attack.maxHp;
- if(!frenzyMode()&&isOphiron()){const swing=ophironSwingStats(attack);attack.characterDef*=1+ophironDefenceBonus();attack.range=swing.range;attack.interval=swing.interval;attack.attackSpeed=1/swing.interval;}
+ if(!frenzyMode()&&isOphiron())attack.characterDef*=1+ophironDefenceBonus();
  if(state.preparing&&!frenzyMode()){const maintenance=$('prep-maintenance'),items=[['attack','Character',state.allyBase,maxHP],];const sig=JSON.stringify([items,run.wallet,state.countdown>0,battleMenuOpen,false]);if(maintenance.dataset.sig!==sig){maintenance.dataset.sig=sig;maintenance.replaceChildren();for(const [key,name,hp,max] of items){const row=document.createElement('div');row.className='map-info-entry';const label=document.createElement('span');label.textContent=name+' · '+Math.ceil(hp)+' / '+Math.round(max)+' HP';const b=document.createElement('button'),rule=cfg.recovery[key],cost=Math.ceil((max-hp)/rule.hpPerBP);b.textContent=max===0?'Not accompanying':hp>=max?'Full HP':rule.action+' · '+cost+' BP';b.disabled=hp<=0||hp>=max||run.wallet<cost||state.countdown>0||battleMenuOpen;b.onclick=()=>{if(!state.preparing||state.countdown>0||battleMenuOpen||b.disabled||run.wallet<cost)return;run.wallet-=cost;if(key==='attack')state.allyBase=max;else if(key==='shield')state.towerShield.hp=max;else run.droneHp[Number(name.split(' ')[1])-1]=max;refreshCoinDisplays();renderUpgrades();};row.append(label,b);maintenance.append(row);}}}
  const entries={attack:[frenzyMode()?'Castle Gate':characterConfigs.ally?.name,Math.ceil(state.allyBase)+'/'+Math.round(frenzyMode()?frenzyBaseHP():maxHP)+' HP'],shield:[characterRegistry.shields.find(x=>x.id===profile.shield)?.name,state.towerShield.hp>0?'Active · '+Math.ceil(state.towerShield.hp)+' HP':'Inactive'],drone:[characterRegistry.drones.find(x=>x.id===profile.drone)?.name,run.drones+'/'+cfg.drone_max+' accompanying'],generator:[characterRegistry.generators.find(x=>x.id===profile.generator)?.name,'+'+(attack.generatorIncome)+' BP / '+attack.generatorInterval.toFixed(1)+'s']};
  for(const [kind,[name,status]] of Object.entries(entries)){if(kind==='generator'||kind==='drone')continue;const label=$('gear-label-'+kind),q=CharacterUpgrades.quote(run,cfg,kind),str=(name||kind)+'\n'+(kind==='attack'?'':'Lv '+q.level+' · ')+status;if(label.textContent!==str)label.textContent=str;}
@@ -2331,7 +2334,7 @@ function reset(){
  chooseRandomStage();
  const cfg=progression.defence;
  state={preparing:true,countdown:0,characterMoving:false,availablePower:summonStarting(),units:[],allyBase:frenzyMode()?frenzyBaseHP():CharacterUpgrades.equipmentStats(run,equipmentConfig).maxHp,towerShield:CharacterUpgrades.createShield(run,equipmentConfig),shieldAttackTimer:0,time:0,ended:false,victory:false,rewarded:false,roundCoins:0,kills:0,spawned:0,finalRank:run.battle>=cfg.first_elite_round?(run.battle>=cfg.first_boss_round&&run.battle%cfg.boss_every===0?'boss':'elite'):null,finalSpawned:false,portalUnlocked:false,portalAge:0,portalExit:0,finalPhase:false,finalMinionsRemaining:run.battle>=cfg.character_extended_stage?cfg.final_minions_extended:cfg.final_minions_short,arrivalTime:null,breakLeft:cfg.round_break_seconds,droneTimers:[],droneAim:[],earnings:[],generatorPulse:0};
- state.damageNumbers=[];state.healingFeedback=new Map();state.loot=[];state.dropStats={normal:{kills:0,orbs:0,fragmentDrops:0,fragments:0},elite:{kills:0,orbs:0,fragmentDrops:0,fragments:0},boss:{kills:0,orbs:0,fragmentDrops:0,fragments:0}};state.skillCD=Object.fromEntries(characterConfigs.ally.skill_catalog.filter(x=>x.cast).map(x=>[x.id,x.category==='Ability 3'&&equipmentConfig.skillLevels[x.id]>0?(CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,x.id)||x.cooldown||0):0]));state.arrowRain=null;state.dualOrbs=[{ready:0},{ready:0}];state.dualNextOrbAt=0;state.dualEnergy=0;state.dualSurge=null;state.sanctuaryUntil=0;state.ophironCharge=0;state.ophironChargedSmash=false;state.ophironDefenceHits=0;state.ophironReachUntil=0;state.ophironEffects=[];state.characterHitUntil=0;state.characterHitReady=0;state.devourReady=0;state.dualHop=0;state.allyBase=Math.max(1,state.allyBase-(run.characterDamage||0));if(state.towerShield.max>0)state.towerShield.hp=Math.max(1,state.towerShield.max-(run.shieldDamage||0));if(['mobile_archer','toxic_skin','twin_guardians','python_scales'].includes(characterConfigs.ally.trait?.type)){run.drones=0;run.droneHp=[];run.droneLevel=0;}else if(characterConfigs.ally.trait?.companion_id){run.drones=characterConfigs.ally.trait.count;run.droneHp=[];}else if(run.previousDroneMax){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.droneHp=run.droneHp.map(h=>Math.max(1,Math.min(max,h+max-run.previousDroneMax)));}if(!['mobile_archer','toxic_skin','twin_guardians','python_scales'].includes(characterConfigs.ally.trait?.type)&&!characterConfigs.ally.trait?.companion_id&&!run.previousDroneMax){run.drones=equipmentConfig.drone_max;run.droneHp=Array(run.drones).fill(CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp);}if(frenzyMode()){run.drones=run.droneLevel=run.shieldLevel=run.generatorLevel=0;run.droneHp=[];state.towerShield.hp=state.towerShield.max=0;state.skillCD={};}refreshCoinDisplays();
+ state.damageNumbers=[];state.healingFeedback=new Map();state.loot=[];state.dropStats={normal:{kills:0,orbs:0,fragmentDrops:0,fragments:0},elite:{kills:0,orbs:0,fragmentDrops:0,fragments:0},boss:{kills:0,orbs:0,fragmentDrops:0,fragments:0}};state.skillCD=Object.fromEntries(characterConfigs.ally.skill_catalog.filter(x=>x.cast).map(x=>[x.id,x.category==='Ability 3'&&equipmentConfig.skillLevels[x.id]>0?(CharacterUpgrades.skillCooldown(characterConfigs.ally,run,equipmentConfig,x.id)||x.cooldown||0):0]));state.arrowRain=null;state.dualOrbs=[{ready:0},{ready:0}];state.dualNextOrbAt=0;state.dualEnergy=0;state.dualSurge=null;state.sanctuaryUntil=0;state.ophironSlamReady=0;state.ophironDefenceHits=0;state.ophironEffects=[];state.ophironPushes=[];state.characterHitUntil=0;state.characterHitReady=0;state.devourReady=0;state.dualHop=0;state.allyBase=Math.max(1,state.allyBase-(run.characterDamage||0));if(state.towerShield.max>0)state.towerShield.hp=Math.max(1,state.towerShield.max-(run.shieldDamage||0));if(['mobile_archer','toxic_skin','twin_guardians','python_scales'].includes(characterConfigs.ally.trait?.type)){run.drones=0;run.droneHp=[];run.droneLevel=0;}else if(characterConfigs.ally.trait?.companion_id){run.drones=characterConfigs.ally.trait.count;run.droneHp=[];}else if(run.previousDroneMax){const max=CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp;run.droneHp=run.droneHp.map(h=>Math.max(1,Math.min(max,h+max-run.previousDroneMax)));}if(!['mobile_archer','toxic_skin','twin_guardians','python_scales'].includes(characterConfigs.ally.trait?.type)&&!characterConfigs.ally.trait?.companion_id&&!run.previousDroneMax){run.drones=equipmentConfig.drone_max;run.droneHp=Array(run.drones).fill(CharacterUpgrades.equipmentStats(run,equipmentConfig).droneMaxHp);}if(frenzyMode()){run.drones=run.droneLevel=run.shieldLevel=run.generatorLevel=0;run.droneHp=[];state.towerShield.hp=state.towerShield.max=0;state.skillCD={};}refreshCoinDisplays();
  $('stage-rewards').hidden=true;$('drop-test-stats').hidden=true;
  cooldowns={ally:{},enemy:{}};enemyTimer=cfg.enemy_first_spawn_seconds??1.25;
  towerCooldowns.ally=1;
@@ -2997,15 +3000,6 @@ function renderFrenzySkillBar(bar){
 function isOphiron(){return characterConfigs.ally?.basic_attack?.type==='python_hammer';}
 function ophironPoison(element){return ['poison','toxic','venom'].includes(String(element||'').toLowerCase());}
 function ophironDefenceBonus(){const t=characterConfigs.ally.trait;return isOphiron()?Math.min(t.maximum_defence_bonus,(state.ophironDefenceHits||0)*t.defence_per_hit):0;}
-function ophironReachBonus(){
- const q=characterConfigs.ally.skill_progression.extended_reach,n=Math.max(0,(equipmentConfig.skillLevels.extended_reach||1)-1);
- return state.time<(state.ophironReachUntil||0)?Math.min(q.maximum_range_bonus,q.range_bonus+n*q.range_per_level):0;
-}
-function ophironSwingStats(attack){
- const c=characterConfigs.ally,q=c.skill_progression.extended_reach,n=Math.max(0,(equipmentConfig.skillLevels.extended_reach||1)-1),buff=ophironReachBonus();
- const speed=buff?Math.min(q.maximum_speed_bonus,q.speed_bonus+n*q.speed_per_level):0;
- return {range:Math.min(q.maximum_attack_range,attack.range*(1+buff)),width:c.basic_attack.width*(buff?q.wave_size_multiplier:1),interval:Math.max(c.basic_attack.minimum_interval_seconds,equipmentConfig.mechanical_limits.minimum_attack_interval_seconds,attack.interval/(1+speed))};
-}
 function ophironTargets(x,y,facing,range,width,layers){
  return state.units.filter(u=>u.hp>0&&u.side<0&&reachMultiplier(u,layers)>0&&(u.x-x)*facing>=-Math.min(u.radius||0,12)&&(u.x-x)*facing<=range+(u.radius||0)&&Math.abs(u.y-y)<=width+(u.radius||0)*.4);
 }
@@ -3015,9 +3009,9 @@ function ophironPose(){
  if(state.allyBase>0&&a){
   const p=Math.max(0,Math.min(1,a.age/a.duration));
   if(a.id==='ophiron_basic'){
-   const first=a.impactAt[0],second=a.impactAt[1];
-   const executing=a.age>=first&&(second==null||a.age<first+a.strikeDuration*.32||a.age>=second);
-   frame=frames[a.raised?'raised':'basic'][executing?1:0];
+   frame=frames[a.raised?'raised':'basic'][a.hit?1:0];
+  }else if(a.id==='extended_reach'||a.id==='ophiron_slam'){
+   frame=frames.ability3[a.hit?1:0];
   }else if(a.id==='serpent_rush'){
    const k=p<.16?0:p<.43?(p-.16)/.27:p<.57?1:Math.max(0,1-(p-.57)/.43),smooth=k*k*(3-2*k);
    x=ox+(a.targetX-a.originX)*smooth;
@@ -3031,11 +3025,18 @@ function characterBattlePose(){
  return isOphiron()?ophironPose():characterConfigs.ally.basic_attack.type==='frog_tongue'?dualBodyPose():null;
 }
 function ophironEffect(kind,x,y,range,width,facing,raised=false){
- (state.ophironEffects??=[]).push({kind,x,y,range,width,facing,raised,start:state.time,duration:kind==='crack'?characterConfigs.ally.skill_progression.worldbreaker.aftermath_seconds:kind==='dash'?.8:.42});
+ (state.ophironEffects??=[]).push({kind,x,y,range,width,facing,raised,start:state.time,duration:kind==='crack'?characterConfigs.ally.skill_progression.worldbreaker.aftermath_seconds:kind==='dash'||kind==='slam'?.8:.42});
 }
 function stepOphiron(dt,attack){
- const c=characterConfigs.ally,q=c.skill_progression,lv=equipmentConfig.skillLevels,s=ophironSwingStats(attack),env=window.MonstersClashEnvironment;
- // Wave simulation is independent of casting and rendering. Each wave tracks its own hits.
+ const c=characterConfigs.ally,q=c.skill_progression,lv=equipmentConfig.skillLevels,s={range:attack.range,width:c.basic_attack.width,interval:attack.interval},env=window.MonstersClashEnvironment,x=towerLayout.x,y=towerLayout.ground,cfg=progression.defence;
+ // Pressure moves enemies along the ground or their existing flight path; no airborne/stun status.
+ state.ophironPushes=(state.ophironPushes||[]).filter(p=>{
+  if(p.unit.hp<=0||!state.units.includes(p.unit))return false;
+  const time=Math.min(dt,p.remaining),delta=p.distance*time/p.duration;
+  const base=p.facing>0?Math.max(p.lastX,p.unit.x):Math.min(p.lastX,p.unit.x);
+  p.unit.x=Math.max(0,Math.min(cfg.character_goal_x-cfg.portal_clearance,base+p.facing*delta));p.lastX=p.unit.x;p.unit.walking=false;p.remaining-=time;
+  return p.remaining>1e-6;
+ });
  state.ophironEffects=(state.ophironEffects||[]).filter(e=>{
   if(e.kind!=='wave')return state.time-e.start<e.duration;
   const elapsed=state.time-e.start,front=e.range*Math.min(1,elapsed/e.duration);
@@ -3044,75 +3045,96 @@ function stepOphiron(dt,attack){
    if(e.hitIds.has(u.uid)||distance+(u.radius||0)<e.previousFront)continue;
    e.hitIds.add(u.uid);
    const crit=Math.random()<e.criticalChance;
-   dualDamage(u,e.damage*reachMultiplier(u,e.layers)*(crit?e.criticalMultiplier:1),'physical',e.penetration,true,true,'',crit);
+   dualDamage(u,e.damage*reachMultiplier(u,e.layers)*(crit?e.criticalMultiplier:1),'physical',e.penetration,true,e.basic,'',crit);
+   if(e.push>0&&u.hp>0&&!knockbackImmune(u)){
+    state.ophironPushes=state.ophironPushes.filter(p=>p.unit!==u);
+    state.ophironPushes.push({unit:u,facing:e.facing,distance:e.push,duration:e.pushSeconds,remaining:e.pushSeconds,lastX:u.x});
+   }
   }
   e.previousFront=front;
   return elapsed<e.duration;
  });
- if(env?.canAct(state.characterEnvironment)===false){state.titanAnim=null;state.ophironChargedSmash=false;return;}
- const a=state.titanAnim,x=towerLayout.x,y=towerLayout.ground;
+ const a=state.titanAnim;
+ if(env?.canAct(state.characterEnvironment)===false||(a?.id==='extended_reach'&&!a.hit&&env?.canUseSkill(state.characterEnvironment)===false)){
+  if(a?.id==='extended_reach'&&!a.hit)state.skillCD.extended_reach=CharacterUpgrades.skillCooldown(c,run,equipmentConfig,'extended_reach');
+  state.titanAnim=null;return;
+ }
  if(a){
   a.age+=dt;
-  if(a.id==='ophiron_basic'){
-   while(a.nextHit<a.strikes&&a.age>=a.impactAt[a.nextHit]){
-    const charged=a.nextHit++===1,boost=ophironReachBonus()>0,p=q.triple_swing,b=q.extended_reach,current=ophironSwingStats(attack);
-    const range=Math.min(b.maximum_attack_range,current.range*(charged?p.charged_range_multiplier:1)),width=current.width*(charged?p.charged_size_multiplier:1);
-    const layers=a.raised?['air']:['ground','low_air'],scale=a.raised?q.rising_strike.damage_multiplier*(1+Math.max(0,lv.rising_strike-1)*q.damage_per_level):1;
-    const multiplier=charged?p.damage_multiplier*(1+Math.max(0,lv.triple_swing-1)*q.damage_per_level):p.first_damage_multiplier;
-    if(a.strikes>1||boost){
-     const target=ophironTargets(x,y,a.facing,range,width,layers).sort((u,v)=>Math.abs(u.x-x)-Math.abs(v.x-x))[0];
-     const originY=a.raised?-towerLayout.height*.58:-towerLayout.height*.26;
-     const rise=a.raised?Math.min(-range*.16,target?((target.y-y)-(target.m?.ai?.flight_height||0)-34*(target.visualScale||1)-originY)*range/Math.max(70,Math.abs(target.x-x)):-range*.42):0;
-     state.ophironEffects.push({kind:'wave',x,y,range,width,facing:a.facing,raised:a.raised,originY,rise,start:state.time,duration:range/(boost?b.wave_speed:p.wave_speed),charged,boost,layers,damage:attack.damage*scale*multiplier*(boost?b.wave_damage_multiplier:1),penetration:attack.penetration,criticalChance:attack.criticalChance,criticalMultiplier:attack.criticalMultiplier,hitIds:new Set(),previousFront:-12});
-    }else{
-     for(const u of ophironTargets(x,y,a.facing,range,width,layers)){
-      const crit=Math.random()<attack.criticalChance;
-      dualDamage(u,attack.damage*scale*reachMultiplier(u,layers)*(crit?attack.criticalMultiplier:1),'physical',attack.penetration,true,true,'',crit);
-     }
-     ophironEffect('swing',x,y,range,width,a.facing,a.raised);
-    }
-    soundEffect('impact');
+  if(a.id==='ophiron_basic'||a.id==='extended_reach'){
+   const active=a.id==='extended_reach',p=q.extended_reach;
+   if(active&&!a.released&&(a.age>=p.maximum_charge||(a.releaseRequested&&a.age>=p.minimum_charge))){
+    a.released=true;a.charge=Math.max(0,Math.min(1,(a.age-p.minimum_charge)/(p.maximum_charge-p.minimum_charge)));
+    a.releaseAt=a.age+.14;a.duration=a.age+p.release_seconds;
+    state.skillCD.extended_reach=CharacterUpgrades.skillCooldown(c,run,equipmentConfig,'extended_reach');
+    state.skillRecoveryUntil=state.time+p.release_seconds;
    }
+   if(!a.hit&&(active?a.released&&a.age>=a.releaseAt:a.age>=a.windup)){
+    a.hit=true;
+    const charge=active?a.charge:0,lerp=(lo,hi)=>lo+(hi-lo)*charge;
+    const range=active?Math.min(p.maximum_range,lerp(p.range,p.maximum_range)+(equipmentConfig.gear_bonus?.skill_range||0)):s.range;
+    const width=active?Math.min(p.maximum_radius,lerp(p.radius,p.maximum_radius)+(equipmentConfig.gear_bonus?.skill_radius||0)):s.width;
+    const layers=active?['all']:a.raised?['air']:['ground'];
+    const target=ophironTargets(x,y,a.facing,range,width,layers).sort((u,v)=>Math.abs(u.x-x)-Math.abs(v.x-x))[0];
+    const raised=active?false:a.raised,originY=active?-towerLayout.height*.48:raised?-towerLayout.height*.58:-towerLayout.height*.26;
+    const rise=raised?Math.max(-range*.9,Math.min(-range*.12,target?((target.y-y)-(target.m?.ai?.flight_height||0)-34*(target.visualScale||1)-originY)*range/Math.max(70,Math.abs(target.x-x)):-range*.42)):0;
+    (state.ophironEffects??=[]).push({kind:'wave',x,y,range,width,facing:a.facing,raised,originY,rise,start:state.time,duration:range/(active?p.wave_speed:c.basic_attack.wave_speed),charged:active,boost:active,basic:!active,layers,damage:attack.damage*(active?lerp(p.minimum_damage_multiplier,p.damage_multiplier)*(1+Math.max(0,lv.extended_reach-1)*q.damage_per_level):1),penetration:attack.penetration,criticalChance:active?0:attack.criticalChance,criticalMultiplier:attack.criticalMultiplier,hitIds:new Set(),previousFront:-12,push:active?lerp(p.minimum_push,p.maximum_push):0,pushSeconds:p.push_seconds});
+    soundEffect(active?'giant_stomp':'impact');
+   }
+   if(active&&!a.released)return;
+  }else if(a.id==='ophiron_slam'&&!a.hit&&a.age>=a.windup){
+   const p=q.triple_swing;a.hit=true;state.ophironSlamReady=state.time+p.cooldown;
+   const at=x+a.facing*p.trigger_range*.65;
+   for(const u of state.units){if(u.hp<=0||u.side>=0||elevation(u)!=='ground'||Math.hypot(u.x-at,(u.y-y)*1.45)>p.radius+(u.radius||0))continue;
+    const crit=Math.random()<attack.criticalChance;
+    dualDamage(u,attack.damage*p.damage_multiplier*(1+Math.max(0,lv.triple_swing-1)*q.damage_per_level)*(crit?attack.criticalMultiplier:1),'physical',attack.penetration,true,true,'',crit);
+    if(u.hp>0){const st=u.environmentStatus??={slowTime:0,slowPct:0,freezeTime:0};st.staggerTime=Math.max(st.staggerTime||0,Math.min(p.stun_seconds,equipmentConfig.mechanical_limits.maximum_stun_seconds));}
+   }
+   ophironEffect('slam',at,y,p.radius,p.radius/1.45,a.facing);soundEffect('giant_stomp');
   }else if(a.id==='serpent_rush'&&!a.hit&&a.age>=a.duration*.43){
    a.hit=true;const p=q.serpent_rush,range=a.radius,dir=a.facing,at=x+a.targetX-a.originX;
    for(const u of state.units){const reach=reachMultiplier(u,['ground','low_air']);if(u.hp<=0||u.side>=0||!reach||Math.hypot(u.x-at,(u.y-y)*1.45)>range+(u.radius||0))continue;
     dualDamage(u,attack.damage*p.damage_multiplier*(1+(lv.serpent_rush-1)*q.damage_per_level)*reach,'physical',attack.penetration);
-    if(u.hp>0&&!knockbackImmune(u))u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(progression.defence.character_goal_x-progression.defence.portal_clearance,u.x+dir*p.knockback));
+    if(u.hp>0&&!knockbackImmune(u))u.x=Math.max(TOWER_APPROACH.ally+1,Math.min(cfg.character_goal_x-cfg.portal_clearance,u.x+dir*p.knockback));
    }
    ophironEffect('dash',at,y,range,range/1.45,dir);soundEffect('giant_stomp');
   }else if(a.id==='worldbreaker'&&a.age>=a.windup&&!a.waveComplete){
-   if(!a.hit){a.hit=true;ophironEffect('crack',x,y,a.range,a.radius,a.facing);soundEffect('giant_stomp');}
+   if(!a.hit){a.hit=true;ophironEffect('crack',a.impactX,y,a.range,a.radius,a.facing);soundEffect('giant_stomp');}
    const reach=a.range*Math.min(1,(a.age-a.windup)/q.worldbreaker.wave_seconds);
-   for(const u of ophironTargets(x,y,a.facing,reach,a.radius,['ground'])){if(a.hitIds.has(u.uid))continue;a.hitIds.add(u.uid);dualDamage(u,attack.damage*q.worldbreaker.damage_multiplier*(1+(lv.worldbreaker-1)*q.damage_per_level),'physical',attack.penetration);}
+   for(const u of ophironTargets(a.impactX,y,a.facing,reach,a.radius,['ground'])){if((u.x-a.impactX)*a.facing<0||a.hitIds.has(u.uid))continue;a.hitIds.add(u.uid);dualDamage(u,attack.damage*q.worldbreaker.damage_multiplier*(1+(lv.worldbreaker-1)*q.damage_per_level),'physical',attack.penetration);}
    if(reach>=a.range)a.waveComplete=true;
   }
-  if(a.age>=a.duration){state.titanAnim=null;state.ophironChargedSmash=false;}
+  if(a.age>=a.duration)state.titanAnim=null;
   return;
  }
  if(towerCooldowns.ally>0||state.time<(state.skillRecoveryUntil||0))return;
- const all=state.units.filter(u=>u.hp>0&&u.side<0&&(lv.rising_strike||reachMultiplier(u,['ground','low_air']))&&Math.abs(u.x-x)<=s.range+(u.radius||0)&&Math.abs(u.y-y)<=s.width+(u.radius||0)*.4).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
- const target=all[0];if(!target)return;
- const facing=Math.sign(target.x-x)||1,raised=!!lv.rising_strike&&elevation(target)!=='ground';
- // Keep the original passive ID (triple_swing) for existing saved skill levels.
- const charged=!!lv.triple_swing&&(state.ophironCharge||0)>=q.triple_swing.hits_required;
- state.ophironCharge=lv.triple_swing?(charged?0:(state.ophironCharge||0)+1):0;
- const strikes=charged?q.triple_swing.strikes:1,strikeDuration=Math.min(c.basic_attack.animation_seconds,s.interval*.9),first=strikeDuration*c.basic_attack.impact_fraction;
- const impactAt=charged?[first,first+strikeDuration*.32+q.triple_swing.charge_seconds]:[first],duration=impactAt.at(-1)+strikeDuration*(1-c.basic_attack.impact_fraction);
- state.guardianFacing=facing;state.ophironChargedSmash=charged;
- state.titanAnim={row:2,id:'ophiron_basic',age:0,duration,strikes,strikeDuration,impactAt,nextHit:0,facing,raised};
+ const p=q.triple_swing,near=lv.triple_swing&&state.time>=(state.ophironSlamReady||0)&&state.units.filter(u=>u.hp>0&&u.side<0&&elevation(u)==='ground'&&Math.hypot(u.x-x,(u.y-y)*1.45)<=p.trigger_range+(u.radius||0)).sort((u,v)=>Math.abs(u.x-x)-Math.abs(v.x-x))[0];
+ if(near){
+  const facing=Math.sign(near.x-x)||state.guardianFacing||1;state.guardianFacing=facing;
+  state.titanAnim={row:3,id:'ophiron_slam',age:0,duration:p.duration,windup:p.duration*p.impact_fraction,facing,hit:false};
+  towerCooldowns.ally=Math.max(s.interval,p.duration+.04);return;
+ }
+ const target=state.units.filter(u=>u.hp>0&&u.side<0&&Math.abs(u.x-x)<=s.range+(u.radius||0)&&Math.abs(u.y-y)<=s.width+(u.radius||0)*.4).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+ if(!target)return;
+ const facing=Math.sign(target.x-x)||1,raised=elevation(target)!=='ground',duration=Math.min(c.basic_attack.animation_seconds,s.interval*.9);
+ state.guardianFacing=facing;state.titanAnim={row:2,id:'ophiron_basic',age:0,duration,windup:duration*c.basic_attack.impact_fraction,facing,raised,hit:false};
  towerCooldowns.ally=Math.max(s.interval,duration+.04);
 }
 function castOphiron(id){
  const c=characterConfigs.ally,q=c.skill_progression[id],lv=equipmentConfig.skillLevels[id],cfg=progression.defence;
  if(!q||!lv)return false;
- if(id==='extended_reach'){state.ophironReachUntil=state.time+q.duration;}
- else if(id==='serpent_rush'||id==='worldbreaker'){
+ const x=towerLayout.x,y=towerLayout.ground;
+ if(id==='extended_reach'){
+  const a=state.titanAnim;
+  if(a?.id===id&&!a.released){a.releaseRequested=true;return true;}
+  const near=state.units.filter(u=>u.hp>0&&u.side<0&&Math.abs(u.x-x)<=q.maximum_range&&Math.abs(u.y-y)<=q.maximum_radius).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],facing=near?Math.sign(near.x-x)||1:state.guardianFacing||1;
+  state.guardianFacing=facing;state.titanAnim={row:3,id,age:0,duration:q.maximum_charge+q.release_seconds,facing,released:false,hit:false};return true;
+ }else if(id==='serpent_rush'||id==='worldbreaker'){
   if(id==='serpent_rush'&&window.MonstersClashEnvironment?.movementMultiplier(state.characterEnvironment)===0)return false;
-  const x=towerLayout.x,y=towerLayout.ground,near=state.units.filter(u=>u.hp>0&&u.side<0&&reachMultiplier(u,id==='worldbreaker'?['ground']:['ground','low_air'])>0&&Math.abs(u.x-x)<=q.range+120).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],facing=near?Math.sign(near.x-x)||1:state.guardianFacing||1,buff=ophironReachBonus();
-  const range=Math.min(q.maximum_range,skillRange(q,lv)*(1+buff)),radius=Math.min(q.maximum_radius,skillRadius(q,lv)*(1+buff));
-  state.guardianFacing=facing;state.ophironChargedSmash=false;
-  const targetX=Math.max(cfg.character_start_x,Math.min(cfg.character_goal_x-cfg.portal_clearance,x+facing*range));
-  state.titanAnim={row:id==='serpent_rush'?4:5,id,age:0,duration:q.duration,windup:q.windup,originX:x,targetX,range,radius,facing,hit:false,hitIds:new Set()};
+  const near=state.units.filter(u=>u.hp>0&&u.side<0&&reachMultiplier(u,id==='worldbreaker'?['ground']:['ground','low_air'])>0&&Math.abs(u.x-x)<=q.range+120).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0],facing=near?Math.sign(near.x-x)||1:state.guardianFacing||1;
+  const range=skillRange(q,lv),radius=skillRadius(q,lv);state.guardianFacing=facing;
+  const targetX=Math.max(cfg.character_start_x,Math.min(cfg.character_goal_x-cfg.portal_clearance,x+facing*range)),impactX=id==='worldbreaker'?x+facing*towerLayout.height*q.origin_offset_height:x;
+  state.titanAnim={row:id==='serpent_rush'?4:5,id,age:0,duration:q.duration,windup:q.windup,originX:x,impactX,targetX,range,radius,facing,hit:false,hitIds:new Set()};
   state.skillRecoveryUntil=state.time+q.duration;
  }else return false;
  state.skillCD[id]=CharacterUpgrades.skillCooldown(c,run,equipmentConfig,id);return true;
@@ -3125,16 +3147,16 @@ function drawOphironEffects(g,groundPass=false){
   const t=state.titanAnim.age/state.titanAnim.windup;
   for(let j=0;j<8;j++){const a=j*2.399+t*.6,r=24+33*t;puff(towerLayout.x+Math.cos(a)*r,towerLayout.ground+Math.sin(a)*r*.4,12+t*10,6+t*5,'171,142,105',t*.30);}
  }
+ if(!groundPass&&state.titanAnim?.id==='extended_reach'&&!state.titanAnim.hit){
+  const a=state.titanAnim,p=characterConfigs.ally.skill_progression.extended_reach,t=Math.min(1,a.age/p.maximum_charge),cx=towerLayout.x+a.facing*towerLayout.height*.32,cy=towerLayout.ground-towerLayout.height*.54;
+  for(let j=0;j<9;j++){const angle=j*2.399+a.age*(3+t*3),r=(30+t*55)*(1-.25*Math.sin(angle*2));puff(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r*.65,8+t*18,4+t*8,'233,214,164',.11+t*.25);}
+ }
  for(const e of effects){
-  if((e.kind==='crack')!==groundPass)continue;
+  if((e.kind==='crack'||e.kind==='slam')!==groundPass)continue;
   const t=Math.min(1,Math.max(0,(state.time-e.start)/e.duration));if(t>=1)continue;const fade=Math.pow(1-t,1.5),r=e.range,h=towerLayout.height;
   g.save();g.translate(e.x,e.y);g.scale(e.facing,1);
-  if(e.kind==='swing'){
-   const cy=e.raised?-h*.66:-h*.30;
-   for(let j=0;j<11;j++){const a=-1.13+j*.17+t*.8,v=r*(.65+.28*t),px=Math.max(14,Math.cos(a)*v),py=cy+Math.sin(a)*r*.42;g.save();g.translate(px,py);g.rotate(a+Math.PI/2);puff(0,0,r*.21,r*.085,'221,217,198',fade*.18);puff(0,0,r*.13,r*.026,'255,246,220',fade*.23);g.restore();}
-   if(!e.raised)for(let j=0;j<6;j++)puff(r*(.16+j*.12),-4-t*12,12+t*16,7+t*8,'162,139,106',fade*.20);
-  }else if(e.kind==='wave'){
-   const front=r*t,cy=e.originY+e.rise*t,angle=Math.atan2(e.rise,r),size=e.width*.68,thickness=size*(e.charged?.52:.36),alpha=Math.min(1,.35+t*8)*Math.pow(1-t,.45);
+  if(e.kind==='wave'){
+   const front=r*t,cy=e.originY+e.rise*t,angle=Math.atan2(e.rise,r),size=e.width*(e.charged?1.15:.68),thickness=size*(e.charged?.52:.36),alpha=Math.min(1,.35+t*8)*Math.pow(1-t,.45);
    g.save();g.translate(front,cy);g.rotate(angle);
    // The leading edge is a sharp, forward-facing crescent with two softer pressure trails.
    for(let j=2;j>=0;j--){
@@ -3149,7 +3171,7 @@ function drawOphironEffects(g,groundPass=false){
    }
    g.restore();g.globalAlpha=1;
    for(let j=0;j<6;j++){const px=front-j*size*.30;if(px<0)continue;const py=e.raised?e.originY+e.rise*px/r+size*.40:-4;const v=8+size*.12+j*2;puff(px,py-t*7,v,v*.35,e.raised?'215,211,192':'173,147,106',alpha*.28);}
-  }else if(e.kind==='dash'){
+  }else if(e.kind==='dash'||e.kind==='slam'){
    for(let j=0;j<13;j++){const a=j*2.399,radius=r*Math.min(1,t*2.9),px=Math.cos(a)*radius,py=Math.sin(a)*radius*.38;const v=17+t*24;puff(px,py-t*23,v,v*.56,'169,144,110',fade*.45);puff(px+4,py-t*12,v*.55,v*.36,'224,196,147',fade*.32);}
   }else if(e.kind==='crack'){
    const wave=characterConfigs.ally.skill_progression.worldbreaker.wave_seconds,elapsed=t*e.duration,travel=Math.min(1,elapsed/wave),length=r*travel,step=27;
@@ -4448,7 +4470,7 @@ function isGeminaSanctuary(id){return id==='celestial_guard'&&isGemina();}
 function sanctuaryDuration(q,lv){return Math.min(q.maximum_duration,q.duration+Math.max(0,lv-1)*q.duration_per_level);}
 function sanctuaryActive(){return isGemina()&&state.allyBase>0&&state.time<(state.sanctuaryUntil||0);}
 function skillCastReady(id){
- return !frenzyMode()&&!!(state&&!state.preparing&&!state.ended&&!battleMenuOpen&&!state.portalUnlocked&&state.allyBase>0&&(equipmentConfig.skillLevels?.[id]>0)&&!(state.skillCD[id]>0)&&(isGeminaSanctuary(id)||(!state.dualSurge&&(!state.titanAnim||state.titanAnim.row===2&&!state.ophironChargedSmash)&&state.time>=(state.skillRecoveryUntil||0)&&window.MonstersClashEnvironment?.canAct(state.characterEnvironment)!==false&&window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)!==false)));
+ return !frenzyMode()&&!!(state&&!state.preparing&&!state.ended&&!battleMenuOpen&&!state.portalUnlocked&&state.allyBase>0&&(equipmentConfig.skillLevels?.[id]>0)&&!(state.skillCD[id]>0)&&(isGeminaSanctuary(id)||(!state.dualSurge&&(!state.titanAnim||state.titanAnim.row===2||(isOphiron()&&id==='extended_reach'&&state.titanAnim.id===id&&!state.titanAnim.released))&&state.time>=(state.skillRecoveryUntil||0)&&window.MonstersClashEnvironment?.canAct(state.characterEnvironment)!==false&&window.MonstersClashEnvironment?.canUseSkill(state.characterEnvironment)!==false)));
 }
 function skillCooldownLabel(character,run,cfg,id){const cd=CharacterUpgrades.skillCooldown(character,run,cfg,id);return Number(cd.toFixed(2))+'s'+(cd<=character.skill_progression[id].minimum_cooldown?' · MAX':'');}
 function skillRange(q,lv,cfg=equipmentConfig){return Math.min(q.maximum_range??q.range,q.range+Math.max(0,lv-1)*(q.range_per_level||0)+(cfg.gear_bonus?.skill_range||0));}
