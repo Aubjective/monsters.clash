@@ -152,6 +152,8 @@
       "category": "Passive 1",
       "name": "Devour",
       "id": "devour",
+      "activation": "conditional_auto",
+      "charge_display": {"ready_at": "devourReady", "active_id": "devour", "duration": "devourCooldownDuration", "ready_text": "Ready — waiting for a low-HP enemy"},
       "unlock_level": 2,
       "description": "Executes a nearby enemy at or below 15% HP and restores 8% of Dualis's maximum HP at base. Healing scales with skill level; cooldown reduction applies.",
       "icon": "frog_devour",

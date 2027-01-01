@@ -153,6 +153,8 @@
       "category": "Passive 1",
       "name": "Carrot Recovery",
       "id": "devour",
+      "activation": "conditional_auto",
+      "charge_display": {"ready_at": "devourReady", "active_id": "devour", "duration": "devourCooldownDuration", "ready_text": "Ready — waiting for HP to fall to 40%"},
       "unlock_level": 2,
       "description": "When Gemina's HP falls to 40% or less, her rabbit eats a carrot and recovers 15% of maximum HP at base. Can trigger again after cooldown.",
       "icon": "recovery",
