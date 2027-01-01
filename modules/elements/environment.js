@@ -72,6 +72,12 @@ function setStatusImmunity(u,enabled){
 }
 function immuneToStatus(u){return !!u?.statusImmune;}
 // Combat ailments are independent of map hazards. Refresh the strongest wound rather than stack it.
+function applyWindLift(u,duration,height,dizzy=0,source='combat'){
+ if(!(u?.hp>0&&duration>0)||immuneToStatus(u)||u.m?.elemental?.status_immunities?.includes('wind'))return false;
+ const st=status(u);if(st.airborneTime>0)return false;
+ st.airborneDuration=duration;st.airborneTime=duration;st.liftHeight=height;st.landingDizzy=dizzy;st.windSource=source;
+ u.charge=null;u.walking=false;u.anim=null;u.projectileAction=null;return true;
+}
 function applyCombatBleed(u,totalDamage,duration){
  if(immuneToStatus(u))return false;if(!(u?.hp>0&&totalDamage>0&&duration>0))return false;
  const s=status(u),dps=totalDamage/duration;
@@ -228,7 +234,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    s.paralysisTime=Math.max(0,(s.paralysisTime||0)-dt);
    s.paralysisImmunity=Math.max(0,(s.paralysisImmunity||0)-dt);
    if(s.airborneTime>0){
-     if(!hazardsEnabled){s.airborneTime=0;s.windLift=0;}
+     if(!hazardsEnabled&&s.windSource!=='combat'){s.airborneTime=0;s.windLift=0;}
      else {s.airborneTime=Math.max(0,s.airborneTime-dt);s.windLift=(s.liftHeight||0)*Math.sin(Math.PI*s.airborneTime/s.airborneDuration);
        if(!s.airborneTime){s.windLift=0;s.dizzyTime=Math.max(s.dizzyTime,s.landingDizzy||0);}
      }
@@ -276,9 +282,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='tornado'){
              if(zone.caught.has(u))continue;zone.caught.add(u);
-             if(!immuneToStatus(u)&&!u.m?.elemental?.status_immunities?.includes('wind')){const st=status(u),duration=Number(hazard.airborne_seconds)||1.4;
-             st.airborneDuration=duration;st.airborneTime=duration;st.liftHeight=Number(hazard.lift_height)||75;st.landingDizzy=Number(hazard.dizzy_seconds)||1;
-             u.charge=null;u.walking=false;u.anim=null;}
+             applyWindLift(u,Number(hazard.airborne_seconds)||1.4,Number(hazard.lift_height)||75,Number(hazard.dizzy_seconds)||1,'map');
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04),'true','wind');
            }else if(hazard.type==='piercing_spikes'){
              if(!impact||zone.caught.has(u))continue;
@@ -343,6 +347,59 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
  }
 }
 function getHazard(){return hazard;}
+// One tapered, volumetric vortex for map hazards and character skills.
+function renderTornado(ctx,x,y,r,h,t,{fade=1,seed=0,spin=3.2,strong=false,grass=false}={}){
+ if(fade<=0||r<=0||h<=0)return;
+ const radius=z=>r*(.13+.74*Math.pow(Math.max(0,z),.78)),bend=z=>r*.11*z*Math.sin(t*1.25+z*3+seed),angle=t*spin+seed;
+ const rgba=(rgb,a)=>'rgba('+rgb+','+a+')',dark=strong?'41,79,73':'106,142,126',mid=strong?'78,133,118':'157,192,171',light=strong?'197,236,218':'237,250,229';
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha*=fade;ctx.lineCap='round';ctx.lineJoin='round';
+ // Ground contact and a continuous translucent funnel core.
+ ctx.save();ctx.scale(1,.25);const dust=ctx.createRadialGradient(0,0,0,0,0,r*.64);dust.addColorStop(0,rgba(dark,.35));dust.addColorStop(1,rgba(dark,0));ctx.fillStyle=dust;ctx.fillRect(-r*.64,-r*.64,r*1.28,r*1.28);ctx.restore();
+ const core=ctx.createLinearGradient(-r,0,r,0);core.addColorStop(0,rgba(dark,0));core.addColorStop(.25,rgba(dark,strong?.49:.24));core.addColorStop(.52,rgba(mid,strong?.57:.30));core.addColorStop(.78,rgba(light,strong?.37:.25));core.addColorStop(1,rgba(light,0));
+ ctx.fillStyle=core;ctx.beginPath();
+ for(let i=0;i<=32;i++){const z=i/32,px=bend(z)-radius(z),py=-z*h;if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+ for(let i=32;i>=0;i--){const z=i/32;ctx.lineTo(bend(z)+radius(z),-z*h);}ctx.closePath();ctx.fill();
+ // Helical wind ribbons wrap around the same axis and rotate in one direction.
+ const count=strong?5:4,turns=strong?3.1:2.7;
+ // Soft, irregular mist fills the interior between the helical ribbons.
+ for(let i=0;i<15;i++){
+  const z=(i+.5)/15,rr=radius(z),a=angle+i*.91,px=bend(z)+Math.cos(a)*rr*.22;
+  ctx.save();ctx.translate(px,-z*h);ctx.scale(rr,h*.085);const mist=ctx.createRadialGradient(0,0,0,0,0,1);
+  mist.addColorStop(0,rgba(mid,strong?.34:.26));mist.addColorStop(.62,rgba(light,strong?.15:.20));mist.addColorStop(1,rgba(light,0));ctx.fillStyle=mist;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ for(const front of [false,true]){
+  for(let j=0;j<count;j++){
+   const phase=angle+j*Math.PI*2/count,points=[];
+   const flush=()=>{
+    if(points.length<2){points.length=0;return;}
+    const first=points[0],last=points[points.length-1],z=(first.z+last.z)/2;
+    const grad=ctx.createLinearGradient(-r,-z*h,r,-z*h);
+    grad.addColorStop(0,rgba(front?mid:dark,0));grad.addColorStop(.22,rgba(front?mid:dark,front?.62:.25));grad.addColorStop(.55,rgba(front?light:mid,front?(strong?.82:.74):.34));grad.addColorStop(.85,rgba(front?mid:dark,front?.56:.23));grad.addColorStop(1,rgba(front?mid:dark,0));
+    ctx.fillStyle=grad;ctx.beginPath();
+    for(const [i,p] of points.entries()){const q=points[Math.min(points.length-1,i+1)],prev=points[Math.max(0,i-1)],dx=q.x-prev.x,dy=q.y-prev.y,len=Math.hypot(dx,dy)||1,w=p.w*Math.min(1,(i+1)/3,(points.length-i)/3);const x=p.x-dy/len*w,y=p.y+dx/len*w;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+    for(let i=points.length-1;i>=0;i--){const p=points[i],q=points[Math.min(points.length-1,i+1)],prev=points[Math.max(0,i-1)],dx=q.x-prev.x,dy=q.y-prev.y,len=Math.hypot(dx,dy)||1,w=p.w*Math.min(1,(i+1)/3,(points.length-i)/3);ctx.lineTo(p.x+dy/len*w,p.y-dx/len*w);}
+    ctx.closePath();ctx.fill();points.length=0;
+   };
+   for(let i=0;i<=128;i++){
+    const z=i/128,a=phase+z*Math.PI*2*turns;
+    if((Math.sin(a)>0)!==front){flush();continue;}
+    const rr=radius(z)*(1+.065*Math.sin(z*28+j*2+t*.7)),edge=Math.min(1,z*12,(1-z)*8),w=r*(.028+.038*z)*(strong?1.2:1)*edge*(.74+.26*Math.sin(z*19+j+t)**2);
+    points.push({x:bend(z)+Math.cos(a)*rr,y:-z*h+Math.sin(a)*rr*.18,z,w});
+   }
+   flush();
+  }
+ }
+ // Loose wisps and actual grass blades travel up with the same rotational direction.
+ for(let i=0;i<(strong?34:24);i++){
+  const z=(t*(.37+i%4*.045)+i*.173)%1,a=angle+i*2.39996+z*8,rr=radius(z)*(.8+.3*Math.sin(i*4.2));
+  const px=bend(z)+Math.cos(a)*rr,py=-z*h+Math.sin(a)*rr*.18,alpha=Math.sin(z*Math.PI)*.72;
+  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.strokeStyle=rgba(i%3?light:mid,alpha);ctx.lineWidth=Math.max(.7,r*.011);
+  if(grass&&i%3===0){ctx.strokeStyle=rgba(i%2?'112,143,61':'176,188,103',alpha);ctx.lineWidth=Math.max(1,r*.017);ctx.beginPath();ctx.moveTo(-r*.025,r*.035);ctx.quadraticCurveTo(r*.035,0,r*.05,-r*.04);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(-r*.06,0);ctx.quadraticCurveTo(0,-r*.028,r*.05,0);ctx.stroke();}
+  ctx.restore();
+ }
+ ctx.restore();
+}
 function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
  if(!stage||!enabled||layer!=='background')return;
  ctx.save();
@@ -443,48 +500,8 @@ function render(ctx,layer='background',viewX=0,viewY=0,viewW=W,viewH=H){
  if(hazardsEnabled&&hazard?.type==='tornado')for(const zone of hazardZones){
    const warning=zone.warning>0,wt=Math.max(.3,Number(hazard.warning_seconds)||1),dur=Math.max(.5,Number(hazard.active_seconds)||3);
    const progress=warning?Math.max(0,Math.min(1,1-zone.warning/wt)):Math.max(0,Math.min(1,(dur-zone.remaining)/.45));
-   const smooth=progress*progress*(3-2*progress);
-   const grow=warning?.18+.42*smooth:.60+.40*smooth;
-   const fade=warning?.35+.5*smooth:Math.min(1,zone.remaining/.35);
-   const r=zone.radius*grow,h=140*grow,t=elapsed,seed=zone.phase||0;
-   ctx.save();ctx.translate(zone.x,zone.y);ctx.lineCap='round';ctx.lineJoin='round';
-   // Soft volumetric vortex and broad, tapered rotating wind ribbons.
-   const style=hazard.swirl_visual||{},bands=style.bands||13,spin=style.spin||2.8;
-   for(let i=0;i<9;i++){
-    const z=(i+.5)/9,bend=r*.10*Math.sin(z*4+t*1.5+seed),radius=r*(.14+.67*z);
-    ctx.save();ctx.translate(bend,-z*h);ctx.scale(radius,h*.15);
-    const mist=ctx.createRadialGradient(0,0,0,0,0,1);
-    mist.addColorStop(0,'rgba(220,241,233,.17)');mist.addColorStop(.55,'rgba(198,225,217,.12)');mist.addColorStop(1,'rgba(198,225,217,0)');
-    ctx.globalAlpha=fade;ctx.fillStyle=mist;ctx.fillRect(-1,-1,2,2);ctx.restore();
-   }
-   for(let i=0;i<bands;i++){
-    const k=i*2.399963+seed,q=(t*.27+i/bands)%1;
-    const span=.17+.10*Math.sin(k)**2,ang=t*spin+k;
-    const points=[];
-    for(let n=0;n<=32;n++){
-     const v=n/32,z=q+v*span,a=ang+v*Math.PI*2*.85;
-     const radius=r*(.12+.70*Math.min(1,z)),bend=r*.10*Math.sin(z*4+t*1.5+seed);
-     const px=bend+Math.cos(a)*radius,py=-z*h+Math.sin(a)*radius*.22;
-     const thickness=(3+z*8)*grow*Math.sin(Math.PI*v)**.7;
-     points.push([px,py,thickness]);
-    }
-    const opacity=fade*Math.sin(Math.PI*q)*(.35+.14*Math.sin(k+t));
-    const ribbon=ctx.createLinearGradient(0,-(q+span)*h,0,-q*h);
-    ribbon.addColorStop(0,'rgba(229,247,241,0)');ribbon.addColorStop(.3,'rgba(239,252,245,.85)');ribbon.addColorStop(.7,'rgba(176,211,205,.65)');ribbon.addColorStop(1,'rgba(207,235,226,0)');
-    ctx.globalAlpha=opacity;ctx.fillStyle=ribbon;ctx.beginPath();
-    for(let n=0;n<points.length;n++){const [px,py,d]=points[n];if(!n)ctx.moveTo(px,py-d);else ctx.lineTo(px,py-d);}
-    for(let n=points.length-1;n>=0;n--){const [px,py,d]=points[n];ctx.lineTo(px,py+d);}
-    ctx.closePath();ctx.fill();
-   }
-   // Small leaves and dust ride the vortex rather than forming a static cone.
-   for(let i=0;i<26;i++){
-     const k=i*2.399963+seed,q=(t*(.63+i%5*.07)+i/26)%1,a=t*9+k+q*8;
-     const rr=r*(.12+.72*q)*(.85+.15*Math.sin(k+t*2));
-     const px=Math.cos(a)*rr+r*.10*Math.sin(q*4+t*1.7+seed),py=-q*h+Math.sin(a)*rr*.2;
-     ctx.save();ctx.translate(px,py);ctx.rotate(a+q*5);ctx.globalAlpha=fade*.55*Math.sin(q*Math.PI);
-     ctx.fillStyle=i%3?'#d7e9d0':'#90b77c';ctx.beginPath();ctx.ellipse(0,0,Math.max(.6,2.2*grow),Math.max(.35,.85*grow),0,0,Math.PI*2);ctx.fill();ctx.restore();
-   }
-   ctx.restore();
+   const smooth=progress*progress*(3-2*progress),grow=warning?.18+.42*smooth:.60+.40*smooth;
+   renderTornado(ctx,zone.x,zone.y,zone.radius*grow,160*grow,elapsed,{fade:warning?.35+.5*smooth:Math.min(1,zone.remaining/.35),seed:zone.phase||0,spin:hazard.swirl_visual?.spin||3.2,grass:true});
  }
  // Metal trap: floor warning, solid faceted steel cones, then retraction.
  if(hazardsEnabled&&hazard?.type==='piercing_spikes')for(const zone of hazardZones){
@@ -1019,5 +1036,5 @@ function renderNightLights(ctx,x,y,w,h){
  }
  ctx.restore();
 }
-global.MonstersClashEnvironment=Object.freeze({renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled,setStatusImmunity,immuneToStatus,curseRules,applyNamedCurse,curseOf,hasCurse,outgoingCurseMultiplier,defenceCurseMultiplier,canUseSkill,curseNearby});
+global.MonstersClashEnvironment=Object.freeze({renderTornado,applyWindLift,renderWater,renderNightLights,renderVegetation,renderSmoke,renderLava,configure,getHazard,update,render,renderStatus,renderIndicators,matchesElement,movementMultiplier,canAct,applyCombatBleed,applyParalysis,applyCombatSlow,applyCombatBurn,applyWet,applyCurse,applySeed,lightningMultiplier,healingMultiplier,setEnabled,setHazardsEnabled,setStatusImmunity,immuneToStatus,curseRules,applyNamedCurse,curseOf,hasCurse,outgoingCurseMultiplier,defenceCurseMultiplier,canUseSkill,curseNearby});
 })(window);

@@ -9,11 +9,20 @@
   "sheet_rows": 4,
   "render_mode": "walker",
   "movement": "flight",
-  "ai": {"locomotion": "fly", "elevation": "high_air", "flight_height": 76},
+  "ai": {
+    "locomotion": "fly",
+    "elevation": "high_air",
+    "flight_height": 76
+  },
   "max_hp": 2050,
   "def": 16,
   "res": 22,
-  "attributes": {"con": 11, "str": 13, "agi": 19, "int": 15},
+  "attributes": {
+    "con": 11,
+    "str": 13,
+    "agi": 19,
+    "int": 15
+  },
   "unlock_cost": 0,
   "starter": true,
   "ability": "Tempest Wings",
@@ -25,45 +34,338 @@
   "recovery_action": "Heal",
   "recovery_hp_per_bp": 20,
   "ground_anchor": 301,
-  "elemental": {"primary": "wind", "stage_affinity_enabled": false, "status_immunities": ["wind"]},
+  "elemental": {
+    "primary": "wind",
+    "stage_affinity_enabled": false,
+    "status_immunities": [
+      "wind"
+    ]
+  },
   "basic_attack": {
-    "type": "predator_assault", "damage_type": "physical", "range": 300,
-    "maximum_range": 390, "melee_range": 185, "width": 120,
-    "damage": 42, "magical_damage": 38,
-    "cooldown_seconds": 1.45, "minimum_interval_seconds": 0.55,
-    "animation_seconds": 0.90, "wind_animation_seconds": 0.52, "critical_chance": 0.05,
-    "critical_multiplier": 1.5, "air_execute_threshold": 0.15,
-    "grounded_seconds": 1.8, "minimum_dive_height": 18, "wind_speed": 650
+    "type": "predator_assault",
+    "damage_type": "physical",
+    "range": 300,
+    "maximum_range": 390,
+    "melee_range": 185,
+    "width": 120,
+    "damage": 42,
+    "magical_damage": 38,
+    "cooldown_seconds": 1.45,
+    "minimum_interval_seconds": 0.55,
+    "animation_seconds": 0.9,
+    "wind_animation_seconds": 0.52,
+    "critical_chance": 0.05,
+    "critical_multiplier": 1.5,
+    "air_execute_threshold": 0.15,
+    "grounded_seconds": 1.8,
+    "minimum_dive_height": 18,
+    "wind_speed": 650
   },
   "frames": {
-    "idle": 4, "idle_loop": [4,5], "walk": [0,1,2,3], "affected": 6, "defeat": 7,
-    "basic": [8,9,10], "dash": [8,9,10], "dive": [8,9,10], "wind": [13,14],
-    "ability1": [12,13,15], "ability2": [13,14,15], "ability3": [1,3,13,14,15]
+    "idle": 4,
+    "idle_loop": [4,5],
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "affected": 6,
+    "defeat": 7,
+    "basic": [
+      8,
+      9,
+      10
+    ],
+    "dash": [
+      8,
+      9,
+      10
+    ],
+    "dive": [
+      8,
+      9,
+      10
+    ],
+    "wind": [13,14],
+    "ability1": [
+      12,
+      13,
+      15
+    ],
+    "ability2": [
+      13,
+      14,
+      15
+    ],
+    "ability3": [
+      1,
+      3,
+      13,
+      14,
+      15
+    ]
   },
   "trait": {
-    "name": "Skyborn", "type": "skyborn", "icon": "wind",
+    "name": "Skyborn",
+    "type": "skyborn",
+    "icon": "wind",
     "description": "Permanently airborne. Immune to Wind status and takes 50% less Wind damage.",
     "wind_damage_reduction": 0.5,
-    "scaling": {"affects": [], "targets": "Self"}
+    "scaling": {
+      "affects": [],
+      "targets": "Self"
+    }
   },
   "upgrades": {
-    "character_physical_attack": {"label":"Physical ATK","step":0.1,"cost":75},
-    "character_magical_attack": {"label":"Magical ATK","step":0.1,"cost":75}
+    "character_physical_attack": {
+      "label": "Physical ATK",
+      "step": 0.1,
+      "cost": 75
+    },
+    "character_magical_attack": {
+      "label": "Magical ATK",
+      "step": 0.1,
+      "cost": 75
+    }
   },
   "skill_catalog": [
-    {"category":"Normal Attack","name":"Predator's Assault","description":"Rushes close airborne enemies with lion claws, knocking them down or executing enemies at 15% HP or less. Dives and returns against ground enemies; at mid-range uses a magical wind attack from the Galewing Sceptre.","implemented":true,"icon":"physical","unlock_level":1,"scaling":{"affects":["Physical ATK","Magical ATK","Attack speed","Attack range","Critical chance","Critical damage","Penetration"],"targets":"Ground and air","damageType":"Physical / Magical Wind"}},
-    {"category":"Passive 1","id":"swift_current","name":"Swift Current","description":"Periodically increases movement, dash, dive and return speed. Does not change skill cooldown or attack damage.","implemented":true,"icon":"wind","unlock_level":1,"default_level":1,"max_level":8,"scaling":{"affects":["Skill level"],"targets":"Self"}},
-    {"category":"Passive 2","id":"echoing_gale","name":"Echoing Gale","description":"Periodically performs two consecutive adaptive normal attacks, selecting a new target if needed.","implemented":true,"icon":"wind","unlock_level":3,"default_level":1,"max_level":8,"scaling":{"affects":["Skill level","Physical ATK","Magical ATK","Critical chance","Penetration"],"targets":"Ground and air"}},
-    {"category":"Ability 1","id":"wind_barrier","name":"Wind Barrier","description":"Surrounds Aerion with a temporary protective wind aura that absorbs damage and repels nearby enemies.","implemented":true,"icon":"defence","unlock_level":1,"default_level":1,"max_level":8,"cast":"instant","cooldown":12,"scaling":{"affects":["Maximum HP","Skill level","Cooldown reduction"],"targets":"Self / Nearby enemies"}},
-    {"category":"Ability 2","id":"feather_shower","name":"Feather Shower","description":"Releases wind-infused feathers diagonally forward and downward towards enemies. Each feather damages the first enemy it strikes.","implemented":true,"icon":"wind","unlock_level":4,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":10,"scaling":{"affects":["Magical ATK","Skill level","Skill range","Penetration","Cooldown reduction"],"targets":"Ground and air below Aerion","damageType":"Magical Wind"}},
-    {"category":"Ability 3","id":"tempest_wings","name":"Tempest Wings","description":"Powerful wing flaps release three wind blasts, followed by a giant tornado that damages enemies in its path.","implemented":true,"icon":"ultimate","unlock_level":5,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":30,"scaling":{"affects":["Magical ATK","Skill level","Skill range","Skill radius","Penetration","Cooldown reduction"],"targets":"Ground and air","damageType":"Magical Wind"}}
+    {
+      "category": "Normal Attack",
+      "name": "Predator's Assault",
+      "description": "Rushes close airborne enemies with lion claws, knocking them down or executing enemies at 15% HP or less. Dives and returns against ground enemies; at mid-range uses a magical wind attack from the Galewing Sceptre.",
+      "implemented": true,
+      "icon": "physical",
+      "unlock_level": 1,
+      "scaling": {
+        "affects": [
+          "Physical ATK",
+          "Magical ATK",
+          "Attack speed",
+          "Attack range",
+          "Critical chance",
+          "Critical damage",
+          "Penetration"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Physical / Magical Wind"
+      }
+    },
+    {
+      "category": "Passive 1",
+      "id": "swift_current",
+      "name": "Swift Current",
+      "description": "Periodically increases movement, dash, dive and return speed. Does not change skill cooldown or attack damage.",
+      "implemented": true,
+      "icon": "wind",
+      "unlock_level": 1,
+      "default_level": 1,
+      "max_level": 8,
+      "scaling": {
+        "affects": [
+          "Skill level"
+        ],
+        "targets": "Self"
+      }
+    },
+    {
+      "category": "Passive 2",
+      "id": "echoing_gale",
+      "name": "Echoing Gale",
+      "description": "Periodically performs two consecutive adaptive normal attacks, selecting a new target if needed.",
+      "implemented": true,
+      "icon": "wind",
+      "unlock_level": 3,
+      "default_level": 1,
+      "max_level": 8,
+      "scaling": {
+        "affects": [
+          "Skill level",
+          "Physical ATK",
+          "Magical ATK",
+          "Critical chance",
+          "Penetration"
+        ],
+        "targets": "Ground and air"
+      }
+    },
+    {
+      "category": "Ability 1",
+      "id": "wind_barrier",
+      "name": "Wind Barrier",
+      "description": "Surrounds Aerion with a temporary protective wind aura that absorbs damage and repels nearby enemies.",
+      "implemented": true,
+      "icon": "defence",
+      "unlock_level": 1,
+      "default_level": 1,
+      "max_level": 8,
+      "cast": "instant",
+      "cooldown": 12,
+      "scaling": {
+        "affects": [
+          "Maximum HP",
+          "Skill level",
+          "Cooldown reduction"
+        ],
+        "targets": "Self / Nearby enemies"
+      }
+    },
+    {
+      "category": "Ability 2",
+      "id": "feather_shower",
+      "name": "Feather Shower",
+      "description": "Releases seven wind-infused feathers in a fixed diagonal fan. Deals magical Wind damage once to each enemy inside the sweeping triangular area; no homing.",
+      "implemented": true,
+      "icon": "wind",
+      "unlock_level": 4,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "cast": "instant",
+      "cooldown": 10,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Skill level",
+          "Skill range",
+          "Penetration",
+          "Cooldown reduction"
+        ],
+        "targets": "Ground and air below Aerion",
+        "damageType": "Magical Wind"
+      }
+    },
+    {
+      "category": "Ability 3",
+      "id": "tempest_wings",
+      "name": "Tempest Wings",
+      "description": "Powerful wing flaps release three wind blasts, followed by a large forward-moving tornado for 3 seconds. Damages ground and flying enemies and lifts susceptible enemies once per cast.",
+      "implemented": true,
+      "icon": "ultimate",
+      "unlock_level": 5,
+      "default_level": 1,
+      "max_level": 9007199254740991,
+      "cast": "instant",
+      "cooldown": 30,
+      "scaling": {
+        "affects": [
+          "Magical ATK",
+          "Skill level",
+          "Skill range",
+          "Skill radius",
+          "Penetration",
+          "Cooldown reduction"
+        ],
+        "targets": "Ground and air",
+        "damageType": "Magical Wind"
+      }
+    }
   ],
   "skill_progression": {
     "damage_per_level": 0.1,
-    "swift_current": {"period": 8,"duration": 3,"speed_bonus": 0.30,"bonus_per_level": 0.04,"maximum_bonus": 0.55},
-    "echoing_gale": {"period": 9,"minimum_period": 5.5,"period_reduction_per_level": 0.5,"attack_count": 2},
-    "wind_barrier": {"duration": 5,"shield_ratio": 0.20,"shield_per_level": 0.025,"maximum_shield_ratio": 0.375,"radius": 200,"knockback": 36,"pulse_interval": 0.6,"cast_duration": 0.42,"cooldown": 12,"minimum_cooldown": 8.4},
-    "feather_shower": {"range": 340,"maximum_range": 430,"duration": 0.9,"feathers": 7,"first_release": 0.22,"release_interval": 0.09,"speed": 620,"damage_multiplier": 0.58,"cooldown": 10,"minimum_cooldown": 7},
-    "tempest_wings": {"range": 490,"maximum_range": 620,"radius": 105,"maximum_radius": 150,"duration": 2.05,"blasts": 3,"first_blast": 0.30,"blast_interval": 0.30,"blast_damage_multiplier": 0.60,"tornado_delay": 1.42,"tornado_duration": 3.6,"tornado_ticks": 6,"tornado_damage_multiplier": 0.55,"cooldown": 30,"minimum_cooldown": 21}
+    "swift_current": {
+      "period": 8,
+      "duration": 3,
+      "speed_bonus": 0.3,
+      "bonus_per_level": 0.04,
+      "maximum_bonus": 0.55
+    },
+    "echoing_gale": {
+      "period": 9,
+      "minimum_period": 5.5,
+      "period_reduction_per_level": 0.5,
+      "attack_count": 2
+    },
+    "wind_barrier": {
+      "duration": 5,
+      "shield_ratio": 0.2,
+      "shield_per_level": 0.025,
+      "maximum_shield_ratio": 0.375,
+      "radius": 200,
+      "knockback": 36,
+      "pulse_interval": 0.6,
+      "cast_duration": 0.42,
+      "cooldown": 12,
+      "minimum_cooldown": 8.4
+    },
+    "feather_shower": {
+      "range": 340,
+      "maximum_range": 430,
+      "duration": 0.9,
+      "feathers": 7,
+      "first_release": 0.22,
+      "release_interval": 0.09,
+      "speed": 620,
+      "damage_multiplier": 1.74,
+      "cooldown": 10,
+      "minimum_cooldown": 7,
+      "fan_min_angle": 22,
+      "fan_max_angle": 57
+    },
+    "tempest_wings": {
+      "range": 490,
+      "maximum_range": 620,
+      "radius": 105,
+      "maximum_radius": 150,
+      "duration": 2.05,
+      "blasts": 3,
+      "first_blast": 0.3,
+      "blast_interval": 0.3,
+      "blast_damage_multiplier": 0.6,
+      "tornado_delay": 1.42,
+      "tornado_duration": 3,
+      "tornado_ticks": 6,
+      "tornado_damage_multiplier": 0.55,
+      "cooldown": 30,
+      "minimum_cooldown": 21,
+      "tornado_height": 285,
+      "tornado_radius_multiplier": 1.3,
+      "airborne_seconds": 1.4,
+      "lift_height": 75
+    }
+  },
+  "movement_art": {
+    "reference_height": 295,
+    "frames": [
+      [5,77,321,215,157,301],
+      [319,0,302,293,470,302],
+      [623,64,318,228,784,301],
+      [940,97,314,218,1097,324],
+      [8,367,317,216,157,592],
+      [314,349,314,233,470,591],
+      [625,350,301,239,784,598],
+      [950,368,297,230,1097,607],
+      [6,673,317,225,157,907],
+      [308,663,322,210,470,882],
+      [633,637,307,256,784,902],
+      [941,656,306,250,1097,915],
+      [9,987,313,234,157,1230],
+      [311,933,308,301,470,1243],
+      [625,969,323,238,784,1216],
+      [944,987,310,230,1097,1226]
+    ],
+    "frame_clips": [
+      [[0,0],[0,83],[12,83],[12,84],[0,84],[0,215],[321,215],[321,192],[143,192],[143,191],[321,191],[321,184],[144,184],[144,183],[321,183],[321,154],[287,154],[287,152],[321,152],[321,146],[292,146],[292,145],[321,145],[321,143],[292,143],[292,142],[321,142],[321,138],[291,138],[291,136],[321,136],[321,20],[320,20],[320,19],[319,19],[319,17],[318,17],[318,16],[217,16],[217,15],[318,15],[318,14],[317,14],[317,11],[321,11],[321,0]],
+      [[0,0],[0,81],[15,81],[15,82],[0,82],[0,83],[16,83],[16,84],[0,84],[0,85],[17,85],[17,86],[0,86],[0,154],[41,154],[41,155],[0,155],[0,167],[63,167],[63,168],[2,168],[2,171],[3,171],[3,177],[4,177],[4,192],[3,192],[3,193],[2,193],[2,195],[1,195],[1,198],[0,198],[0,293],[302,293],[302,115],[280,115],[280,114],[281,114],[281,113],[302,113],[302,52],[278,52],[278,51],[302,51],[302,0]],
+      [[0,0],[0,10],[64,10],[64,11],[0,11],[0,27],[36,27],[36,28],[0,28],[0,88],[17,88],[17,89],[0,89],[0,90],[16,90],[16,91],[0,91],[0,228],[318,228],[318,55],[304,55],[304,54],[318,54],[318,28],[269,28],[269,27],[318,27],[318,20],[161,20],[161,19],[318,19],[318,0]],
+      [[0,0],[0,36],[62,36],[62,37],[0,37],[0,54],[51,54],[51,55],[49,55],[49,56],[0,56],[0,105],[19,105],[19,106],[0,106],[0,121],[24,121],[24,122],[0,122],[0,218],[314,218],[314,182],[290,182],[290,179],[314,179],[314,102],[311,102],[311,101],[314,101],[314,60],[274,60],[274,59],[314,59],[314,38],[233,38],[233,36],[314,36],[314,12],[229,12],[229,11],[314,11],[314,5],[210,5],[210,4],[314,4],[314,0]],
+      [[0,0],[0,60],[16,60],[16,61],[0,61],[0,62],[16,62],[16,64],[0,64],[0,95],[14,95],[14,96],[0,96],[0,98],[13,98],[13,99],[0,99],[0,143],[87,143],[87,144],[0,144],[0,157],[31,157],[31,158],[30,158],[30,159],[0,159],[0,186],[30,186],[30,188],[0,188],[0,216],[317,216],[317,171],[258,171],[258,170],[317,170],[317,95],[313,95],[313,94],[317,94],[317,70],[309,70],[309,69],[310,69],[310,66],[311,66],[311,63],[312,63],[312,61],[313,61],[313,59],[314,59],[314,57],[315,57],[315,55],[316,55],[316,54],[317,54],[317,0]],
+      [[0,0],[0,57],[21,57],[21,58],[0,58],[0,110],[4,110],[4,111],[6,111],[6,112],[8,112],[8,113],[7,113],[7,114],[8,114],[8,115],[7,115],[7,122],[8,122],[8,132],[7,132],[7,135],[6,135],[6,138],[5,138],[5,139],[4,139],[4,140],[3,140],[3,142],[2,142],[2,143],[1,143],[1,144],[2,144],[2,145],[0,145],[0,147],[48,147],[48,148],[49,148],[49,149],[0,149],[0,205],[30,205],[30,206],[0,206],[0,209],[34,209],[34,210],[0,210],[0,233],[314,233],[314,222],[129,222],[129,221],[314,221],[314,195],[201,195],[201,194],[202,194],[202,193],[203,193],[203,192],[314,192],[314,189],[212,189],[212,188],[314,188],[314,181],[251,181],[251,180],[314,180],[314,159],[285,159],[285,156],[314,156],[314,108],[307,108],[307,107],[306,107],[306,106],[314,106],[314,103],[313,103],[313,99],[314,99],[314,0]],
+      [[0,0],[0,65],[18,65],[18,66],[0,66],[0,98],[3,98],[3,102],[0,102],[0,239],[301,239],[301,210],[173,210],[173,208],[301,208],[301,156],[268,156],[268,155],[267,155],[267,154],[301,154],[301,74],[296,74],[296,73],[301,73],[301,18],[286,18],[286,17],[301,17],[301,0]],
+      [[0,0],[0,150],[23,150],[23,151],[0,151],[0,175],[4,175],[4,176],[0,176],[0,178],[3,178],[3,180],[0,180],[0,188],[5,188],[5,189],[0,189],[0,230],[297,230],[297,217],[99,217],[99,216],[297,216],[297,177],[259,177],[259,176],[297,176],[297,171],[271,171],[271,170],[297,170],[297,71],[266,71],[266,70],[297,70],[297,68],[264,68],[264,67],[297,67],[297,40],[244,40],[244,39],[297,39],[297,0]],
+      [[0,0],[0,52],[15,52],[15,53],[0,53],[0,63],[18,63],[18,64],[0,64],[0,155],[18,155],[18,156],[0,156],[0,199],[65,199],[65,203],[0,203],[0,204],[64,204],[64,206],[0,206],[0,225],[317,225],[317,167],[281,167],[281,166],[317,166],[317,95],[286,95],[286,94],[317,94],[317,79],[305,79],[305,77],[306,77],[306,74],[307,74],[307,72],[308,72],[308,69],[309,69],[309,67],[240,67],[240,66],[310,66],[310,65],[311,65],[311,63],[312,63],[312,61],[313,61],[313,60],[314,60],[314,58],[315,58],[315,57],[316,57],[316,54],[317,54],[317,42],[312,42],[312,40],[313,40],[313,39],[314,39],[314,37],[315,37],[315,36],[316,36],[316,35],[317,35],[317,24],[228,24],[228,23],[317,23],[317,12],[147,12],[147,11],[317,11],[317,0]],
+      [[0,0],[0,22],[58,22],[58,23],[0,23],[0,33],[27,33],[27,34],[0,34],[0,53],[26,53],[26,54],[24,54],[24,55],[23,55],[23,56],[22,56],[22,57],[0,57],[0,102],[23,102],[23,106],[0,106],[0,111],[1,111],[1,112],[2,112],[2,113],[8,113],[8,114],[10,114],[10,115],[11,115],[11,119],[51,119],[51,120],[12,120],[12,125],[58,125],[58,126],[60,126],[60,127],[63,127],[63,128],[71,128],[71,129],[12,129],[12,136],[11,136],[11,139],[10,139],[10,140],[7,140],[7,142],[5,142],[5,143],[4,143],[4,144],[3,144],[3,145],[2,145],[2,146],[1,146],[1,147],[0,147],[0,162],[21,162],[21,163],[0,163],[0,210],[322,210],[322,179],[280,179],[280,178],[322,178],[322,61],[266,61],[266,60],[322,60],[322,0]],
+      [[0,0],[0,22],[64,22],[64,23],[0,23],[0,44],[28,44],[28,45],[0,45],[0,66],[18,66],[18,67],[0,67],[0,97],[13,97],[13,98],[0,98],[0,194],[14,194],[14,195],[0,195],[0,236],[50,236],[50,238],[49,238],[49,242],[0,242],[0,256],[307,256],[307,29],[179,29],[179,28],[178,28],[178,27],[307,27],[307,0]],
+      [[0,0],[0,12],[63,12],[63,13],[0,13],[0,47],[23,47],[23,48],[22,48],[22,49],[0,49],[0,53],[16,53],[16,54],[15,54],[15,55],[14,55],[14,56],[0,56],[0,88],[13,88],[13,90],[0,90],[0,91],[12,91],[12,92],[0,92],[0,222],[66,222],[66,223],[0,223],[0,250],[306,250],[306,141],[236,141],[236,140],[306,140],[306,135],[241,135],[241,134],[306,134],[306,110],[246,110],[246,109],[306,109],[306,95],[261,95],[261,89],[306,89],[306,76],[254,76],[254,75],[306,75],[306,62],[242,62],[242,61],[241,61],[241,60],[240,60],[240,59],[239,59],[239,58],[238,58],[238,57],[306,57],[306,56],[236,56],[236,55],[235,55],[235,54],[234,54],[234,53],[306,53],[306,48],[221,48],[221,47],[306,47],[306,41],[208,41],[208,40],[206,40],[206,39],[204,39],[204,38],[306,38],[306,35],[178,35],[178,34],[306,34],[306,7],[125,7],[125,6],[306,6],[306,0]],
+      [[0,0],[0,150],[85,150],[85,151],[0,151],[0,159],[33,159],[33,160],[0,160],[0,215],[31,215],[31,216],[0,216],[0,234],[313,234],[313,230],[89,230],[89,229],[313,229],[313,106],[303,106],[303,105],[313,105],[313,64],[312,64],[312,63],[311,63],[311,62],[310,62],[310,60],[309,60],[309,58],[237,58],[237,57],[313,57],[313,33],[312,33],[312,31],[311,31],[311,30],[310,30],[310,28],[309,28],[309,26],[308,26],[308,24],[307,24],[307,22],[306,22],[306,19],[305,19],[305,15],[313,15],[313,0]],
+      [[0,0],[0,52],[17,52],[17,54],[0,54],[0,159],[2,159],[2,160],[6,160],[6,161],[8,161],[8,172],[7,172],[7,175],[8,175],[8,184],[7,184],[7,186],[6,186],[6,188],[5,188],[5,189],[4,189],[4,190],[1,190],[1,191],[0,191],[0,202],[40,202],[40,203],[0,203],[0,268],[22,268],[22,269],[0,269],[0,301],[308,301],[308,95],[292,95],[292,93],[308,93],[308,89],[292,89],[292,87],[308,87],[308,43],[272,43],[272,41],[308,41],[308,0]],
+      [[0,0],[0,147],[80,147],[80,148],[79,148],[79,149],[0,149],[0,238],[323,238],[323,215],[168,215],[168,214],[323,214],[323,213],[172,213],[172,212],[323,212],[323,155],[205,155],[205,154],[323,154],[323,123],[322,123],[322,118],[323,118],[323,0]],
+      [[0,0],[0,39],[36,39],[36,40],[0,40],[0,64],[12,64],[12,65],[11,65],[11,66],[0,66],[0,67],[1,67],[1,69],[0,69],[0,70],[1,70],[1,77],[0,77],[0,83],[9,83],[9,84],[8,84],[8,86],[0,86],[0,105],[13,105],[13,106],[0,106],[0,212],[25,212],[25,213],[27,213],[27,214],[29,214],[29,215],[0,215],[0,230],[310,230],[310,190],[185,190],[185,189],[310,189],[310,57],[236,57],[236,54],[310,54],[310,0]]
+    ]
+  },
+  "flight_animation": {
+    "move_fps": 3.8,
+    "hover_fps": 1.15,
+    "bob_frequency": 1.7,
+    "bob_amplitude": 2
   }
 }
