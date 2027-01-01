@@ -4,7 +4,7 @@
   "title": "The Skyborn",
   "description": "An airborne winged lion guardian wielding the Galewing Sceptre. Aerion alternates between swift claw assaults and magical wind attacks.",
   "series": "Wind",
-  "sheet": "assets/characters/aerion/aerion-sheet.png",
+  "sheet": "assets/characters/aerion/aerion-sheet.webp",
   "sheet_columns": 4,
   "sheet_rows": 4,
   "render_mode": "walker",
