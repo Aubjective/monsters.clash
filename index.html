@@ -3174,76 +3174,112 @@ function drawOphironEffects(g,groundPass=false){
   }else if(e.kind==='dash'||e.kind==='slam'){
    for(let j=0;j<13;j++){const a=j*2.399,radius=r*Math.min(1,t*2.9),px=Math.cos(a)*radius,py=Math.sin(a)*radius*.38;const v=17+t*24;puff(px,py-t*23,v,v*.56,'169,144,110',fade*.45);puff(px+4,py-t*12,v*.55,v*.36,'224,196,147',fade*.32);}
   }else if(e.kind==='crack'){
-   const wave=characterConfigs.ally.skill_progression.worldbreaker.wave_seconds,elapsed=t*e.duration,travel=Math.min(1,elapsed/wave),length=r*travel,step=27;
+   const wave=characterConfigs.ally.skill_progression.worldbreaker.wave_seconds,elapsed=t*e.duration,travel=Math.min(1,elapsed/wave),length=r*travel;
    const aftermath=Math.min(1,(1-t)*3),seed=(j,k)=>Math.sin(j*37.17+k*15.31)**2;
-   // Keep the existing crack network; each opening has a floor and two cut faces.
-   const poly=(points,fill)=>{g.fillStyle=fill;g.beginPath();g.moveTo(...points[0]);for(let i=1;i<points.length;i++)g.lineTo(...points[i]);g.closePath();g.fill();};
-   const cut=(x0,y0,x1,y1,w0,w1,axisX=x1-x0,axisY=y1-y0)=>{
-    const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<.08)return;
-    // Orient the cross-section toward the upper (lit) side of the ground,
-    // independently of the direction in which a branch grows.
-    const axisLength=Math.hypot(axisX,axisY)||1;let nx=axisY/axisLength,ny=-axisX/axisLength;if(ny>0){nx=-nx;ny=-ny;}
-    const at=(x,y,w,k)=>[x+nx*w*k,y+ny*w*k];
-    const top0=at(x0,y0,w0,1),top1=at(x1,y1,w1,1),bottom0=at(x0,y0,w0,-1),bottom1=at(x1,y1,w1,-1);
-    const far0=at(x0,y0,w0,.12),far1=at(x1,y1,w1,.12),near0=at(x0,y0,w0,-.46),near1=at(x1,y1,w1,-.46);
-    const mid=(x0+x1)/2,my=(y0+y1)/2,wide=Math.max(.1,(w0+w1)/2);
-    const face=g.createLinearGradient(mid+nx*wide,my+ny*wide,mid-nx*wide,my-ny*wide);
-    face.addColorStop(0,'#c4a784');face.addColorStop(.14,'#957654');face.addColorStop(.36,'#604635');face.addColorStop(.53,'#35251d');face.addColorStop(1,'#211b17');
-    poly([top0,top1,bottom1,bottom0],'#1c1511');
-    poly([top0,top1,far1,far0],face);
-    poly([far0,far1,near1,near0],'#211813');
-    const nearFace=g.createLinearGradient(mid-nx*wide*.46,my-ny*wide*.46,mid-nx*wide,my-ny*wide);
-    nearFace.addColorStop(0,'#30231b');nearFace.addColorStop(1,'#71523b');
-    poly([near0,near1,bottom1,bottom0],nearFace);
-    // Thin, tapered rock bevels are filled faces, never flat outline strokes.
-    poly([top0,top1,at(x1,y1,w1,.83),at(x0,y0,w0,.83)],'#c2a17b');
-   };
-   for(let j=0;j<Math.ceil(length/step);j++){
-    const px=j*step,seg=Math.min(step,length-px);if(seg<=0)continue;
-    const fraction=seg/step,center=Math.sin(j*1.78)*e.width*.13,nextCenter=Math.sin((j+1)*1.78)*e.width*.13,next=center+(nextCenter-center)*fraction;
-    const half=e.width*(.22+seed(j,1)*.12),endHalf=e.width*(.22+seed(j+1,1)*.12),nextHalf=half+(endHalf-half)*fraction,edge=e.width*(.63+seed(j,2)*.37),endEdge=e.width*(.63+seed(j+1,2)*.37),nextEdge=edge+(endEdge-edge)*fraction,age=elapsed-px/r*wave;
+   if(length>.08){
+    // One continuous irregular silhouette, not a chain of rectangular tiles.
+    const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp01(v);return v*v*(3-2*v);};
+    const origin=Math.min(r*.24,Math.max(21,e.width*.44)),tip=Math.min(r*.20,Math.max(18,e.width*.30));
+    const taper=x=>smooth(x/origin)*smooth((length-x)/tip);
+    const knots=[];let x=0,j=0;
+    const centerAt=i=>e.width*.20*(seed(i,22)*2-1)+e.width*.075*(seed(i,23)*2-1);
+    while(x<length){
+     const spacing=17+seed(j,24)*28,center=j===0?0:centerAt(j),nextCenter=centerAt(j+1),next=Math.min(length,x+spacing);
+     knots.push({x,y:center,half:e.width*(.19+seed(j,1)*.15),edge:e.width*(.54+seed(j,2)*.28),j});
+     if(next>=length){const q=(next-x)/spacing;knots.push({x:next,y:center+(nextCenter-center)*q,half:e.width*(.19+seed(j+1,1)*.15),edge:e.width*(.54+seed(j+1,2)*.28),j:j+1});break;}
+     x=next;j++;
+    }
+    // Interleave intermediate points so the edges have small natural chips,
+    // while long changes of direction remain non-periodic.
+    const nodes=[];
+    for(let i=0;i<knots.length-1;i++){
+     const a=knots[i],b=knots[i+1],span=b.x-a.x;
+     const q=.32+seed(i,41)*.32;
+     nodes.push(a,{x:a.x+span*q,y:a.y+(b.y-a.y)*q+(seed(i,42)-.5)*Math.min(e.width*.12,span*.4),half:(a.half+(b.half-a.half)*q)*(.83+seed(i,43)*.34),edge:(a.edge+(b.edge-a.edge)*q)*(.90+seed(i,44)*.20),j:i+.5});
+    }
+    nodes.push(knots[knots.length-1]);
+    const smoothPath=(points,first)=>{
+     if(!points.length)return;
+     if(first)g.moveTo(...points[0]);else g.lineTo(...points[0]);
+     // Quadratic joins remove straight crosswise seams without rounding away
+     // the small angular chips as the fracture changes direction.
+     for(let k=1;k<points.length-1;k++){const a=points[k],b=points[k+1];g.quadraticCurveTo(a[0],a[1],a[0]*.84+b[0]*.16,a[1]*.84+b[1]*.16);}
+     const last=points[points.length-1];g.lineTo(...last);
+    };
+    const strip=(upper,lower,fill)=>{
+     g.fillStyle=fill;g.beginPath();smoothPath(upper,true);smoothPath(lower.slice().reverse(),false);g.closePath();g.fill();
+    };
+    const surface=(side,amount)=>nodes.map(n=>[n.x,n.y+side*n.edge*taper(n.x)*amount*(side>0?.88:1)]);
+    const cross=(amount)=>nodes.map(n=>[n.x,n.y+n.half*taper(n.x)*amount]);
+    const dirt=g.createLinearGradient(0,-e.width*.70,0,e.width*.72);
+    dirt.addColorStop(0,'#ac946c');dirt.addColorStop(.37,'#9a7d58');dirt.addColorStop(.64,'#846447');dirt.addColorStop(1,'#a1815d');
     g.globalAlpha=aftermath*.88;
-    // Existing disturbed ground, with shallow painted shelves instead of flat colour.
-    const shelf=g.createLinearGradient(0,center-edge,0,center+edge);
-    shelf.addColorStop(0,'#b89b70');shelf.addColorStop(.4,'#947553');shelf.addColorStop(.72,'#826447');shelf.addColorStop(1,'#a1815d');
-    poly([[px,center-edge],[px+seg*.52,center-edge*.82],[px+seg,next-nextEdge],[px+seg,next+nextEdge*.78],[px+seg*.45,center+edge*(.78+seed(j,3)*.2)],[px,center+edge*.78]],shelf);
-    poly([[px,center-edge],[px+seg*.52,center-edge*.82],[px+seg,next-nextEdge],[px+seg,next-nextHalf*.93],[px+seg*.53,center-half*.88],[px,center-half*.93]],'rgba(192,160,116,.28)');
-    poly([[px,center+half],[px+seg,next+nextHalf],[px+seg,next+nextEdge*.78],[px+seg*.45,center+edge*(.78+seed(j,3)*.2)],[px,center+edge*.78]],'rgba(63,43,29,.20)');
-    // Same angular subsidiary splits, connected to the main opening. Their
-    // two tapered sections have the same shaded cross-section as the main rent.
-    for(const dir of [-1,1]){
-     if(seed(j,dir+15)<.42)continue;
-     const skew=(seed(j,dir+16)-.5)*seg*2.4,tipX=px+seg*.45+skew,tipY=center+dir*edge*(.63+seed(j,dir+17)*.30);
-     const bx=px+seg*.45,by=center+dir*half*.83,mx=tipX+skew*.35-1.5,my=center+dir*edge*.62;
-     const bw=Math.min(4.5,half*.44)*Math.min(1,seg/5);
-     cut(bx,by,mx,my,bw,bw*.56,tipX-bx,tipY-by);cut(mx,my,tipX,tipY,bw*.56,0,tipX-bx,tipY-by);
-    }
-    // A compact broken lip and a few shaded radial fractures at the original impact.
-    if(j===0){
-     const startRad=Math.min(e.width*.62,seg*1.1);
-     g.globalAlpha=aftermath*.88;
-     poly([[-startRad*.63,0],[-startRad*.42,-startRad*.68],[0,-half*1.2],[startRad*.36,-half*.72],[startRad*.36,half*.75],[0,half*1.26],[-startRad*.45,startRad*.55]],'#8c6d4d');
-     for(let k=0;k<5;k++){
-      const theta=Math.PI*.55+k*Math.PI*.23,reach=startRad*(.68+seed(k,21)*.32),dx=Math.cos(theta)*reach,dy=Math.sin(theta)*reach*.72;
-      cut(0,0,dx*.56,dy*.48,Math.min(half*.48,4.8)*fraction,Math.min(half*.26,2.6)*fraction,dx,dy);
-      cut(dx*.56,dy*.48,dx,dy,Math.min(half*.26,2.6)*fraction,0,dx,dy);
+    strip(surface(-1,1),surface(1,1),dirt);
+    strip(surface(-1,1),cross(-1),'rgba(193,161,117,.18)');
+    strip(cross(1),surface(1,1),'rgba(62,43,29,.16)');
+    // Both main and branch cavities have three dimensional painted walls.
+    // Each surface is drawn along the complete path, with no transverse cuts.
+    const rent=(rim,centerY,width)=>{
+     const bright=g.createLinearGradient(0,centerY-width,0,centerY+width*.14);
+     bright.addColorStop(0,'#c2a783');bright.addColorStop(.25,'#a48660');bright.addColorStop(.65,'#78593e');bright.addColorStop(1,'#483225');
+     const shade=g.createLinearGradient(0,centerY,0,centerY+width);
+     shade.addColorStop(0,'#2a2018');shade.addColorStop(.55,'#503a2a');shade.addColorStop(1,'#8e6b49');
+     strip(rim(-1),rim(1),'#201710');
+     strip(rim(-1),rim(-.03),bright);
+     strip(rim(-.03),rim(.48),'#211710');
+     strip(rim(.48),rim(1),shade);
+    };
+    // The side fissures have irregular curved tapers and exposed soil,
+    // rather than black strokes or separate straight-edged tiles.
+    const branch=(points,base)=>{
+     if(base<.15)return;
+     const first=points[0],last=points[points.length-1],dx=last[0]-first[0],dy=last[1]-first[1],d=Math.hypot(dx,dy);if(d<1)return;
+     let nx=dy/d,ny=-dx/d;if(ny>0){nx=-nx;ny=-ny;}
+     const weights=[1,.87,.47,0];
+     const rim=f=>points.map((p,i)=>[p[0]-nx*base*weights[i]*f,p[1]-ny*base*weights[i]*f]);
+     strip(rim(-1.45),rim(1.35),'#9b7a53');
+     rent(rim,(first[1]+last[1])/2,Math.max(base,d*.2));
+    };
+    for(let i=0;i<knots.length-1;i++){
+     const n=knots[i],next=knots[i+1],seg=next.x-n.x;
+     for(const dir of [-1,1]){
+      if(seed(i,dir+15)<.42)continue;
+      const bx=n.x+seg*.38,scale=taper(bx);if(scale<.15)continue;
+      const cy=n.y+(next.y-n.y)*.38,by=cy+dir*n.half*scale*.76,skew=(seed(i,dir+16)-.5)*seg*2.4;
+      const tx=bx+skew,ty=cy+dir*n.edge*scale*(.83+seed(i,dir+17)*.35);
+      branch([[bx,by],[bx+skew*.26+dir*seg*.18,by+(ty-by)*.27],[bx+skew*.78-dir*seg*.14,by+(ty-by)*.68],[tx,ty]],Math.min(13,Math.max(3.3,n.half*.32))*scale);
      }
-     cut(-startRad*.58,0,px+seg*.30,center,0,half,1,0);
     }
-    cut(px,center,px+seg,next,half,nextHalf,1,0);
-    const flight=Math.max(0,Math.min(1,age/.84));
-    for(let k=0;k<3;k++){
-     const xx=px+seed(j,k+5)*seg+(seed(j,k+6)-.5)*flight*40,yy=center+(seed(j,k+9)-.5)*edge*1.75, lift=age<.84?Math.sin(Math.PI*flight)*(28+seed(j,k+10)*56):0,size=5+seed(j,k+11)*12;
-     g.globalAlpha=aftermath*.27;g.fillStyle='#271f19';g.beginPath();g.ellipse(xx,yy+3,size*1.25,size*.36,0,0,Math.PI*2);g.fill();
-     g.globalAlpha=aftermath;g.save();g.translate(xx,yy-lift);g.rotate((seed(j,k+12)-.5)*(1+flight*4));g.fillStyle='#816348';g.beginPath();g.moveTo(-size,size*.2);g.lineTo(-size*.28,-size*.83);g.lineTo(size*.6,-size*.58);g.lineTo(size,size*.27);g.lineTo(0,size*.72);g.closePath();g.fill();g.fillStyle='#b99a70';g.beginPath();g.moveTo(-size*.28,-size*.83);g.lineTo(size*.6,-size*.58);g.lineTo(size*.14,size*.06);g.lineTo(-size,size*.2);g.closePath();g.fill();g.restore();
+    // Scatter narrow radial cracks near the impact, so the origin merges
+    // into the terrain instead of stopping at a hard vertical edge.
+    const reach=Math.min(length*.55,origin*1.2);
+    if(reach>2){
+     for(let k=0;k<5;k++){
+      const a=Math.PI*.56+k*Math.PI*.22+(seed(k,58)-.5)*.24,dist=reach*(.55+seed(k,59)*.45),dx=Math.cos(a)*dist,dy=Math.sin(a)*dist*.72,bx=Math.min(origin*.38,length*.28);
+      const q=Math.max(0,nodes.findIndex(n=>n.x>=bx)-1),l=nodes[q],h=nodes[q+1]||l,by=l.y+(h.y-l.y)*(bx-l.x)/Math.max(.001,h.x-l.x);
+      branch([[bx,by],[bx+dx*.26+seed(k,60)*4,by+dy*.32],[bx+dx*.69-2,by+dy*.70],[bx+dx,by+dy]],Math.min(6.5,e.width*.075)*smooth(length/origin));
+     }
     }
-    g.globalAlpha=1;
-    if(age>=0){const drift=age*12,cloudAlpha=Math.min(1,age*8)*Math.pow(Math.max(0,1-age/e.duration),1.35);
-     puff(px+drift,center-edge*.2-age*8,28+age*24,18+age*12,'113,91,68',cloudAlpha*.50);
-     puff(px+drift*.6,center+edge*.45-age*12,20+age*21,12+age*9,'187,160,120',cloudAlpha*.44);
+    rent(cross,0,e.width*.35);
+    // Preserve the existing rock flight and smoke timing; vary spacing with
+    // the new path and keep the fragments away from the tapered ends.
+    for(let i=0;i<knots.length-1;i++){
+     const n=knots[i],px=n.x,seg=knots[i+1].x-px,center=n.y,edge=n.edge*taper(px+seg*.5),age=elapsed-px/r*wave,j=n.j;
+     if(seg<=0)continue;
+     const flight=Math.max(0,Math.min(1,age/.84));
+     for(let k=0;k<3;k++){
+      const xx=px+seed(j,k+5)*seg+(seed(j,k+6)-.5)*flight*40,yy=center+(seed(j,k+9)-.5)*edge*1.75,lift=age<.84?Math.sin(Math.PI*flight)*(28+seed(j,k+10)*56):0,size=5+seed(j,k+11)*12;
+      g.globalAlpha=aftermath*.27;g.fillStyle='#271f19';g.beginPath();g.ellipse(xx,yy+3,size*1.25,size*.36,0,0,Math.PI*2);g.fill();
+      g.globalAlpha=aftermath;g.save();g.translate(xx,yy-lift);g.rotate((seed(j,k+12)-.5)*(1+flight*4));g.fillStyle='#816348';g.beginPath();g.moveTo(-size,size*.2);g.lineTo(-size*.28,-size*.83);g.lineTo(size*.6,-size*.58);g.lineTo(size,size*.27);g.lineTo(0,size*.72);g.closePath();g.fill();g.fillStyle='#b99a70';g.beginPath();g.moveTo(-size*.28,-size*.83);g.lineTo(size*.6,-size*.58);g.lineTo(size*.14,size*.06);g.lineTo(-size,size*.2);g.closePath();g.fill();g.restore();
+     }
+     g.globalAlpha=1;
+     if(age>=0){const drift=age*12,cloudAlpha=Math.min(1,age*8)*Math.pow(Math.max(0,1-age/e.duration),1.35);
+      puff(px+drift,center-edge*.2-age*8,28+age*24,18+age*12,'113,91,68',cloudAlpha*.50);
+      puff(px+drift*.6,center+edge*.45-age*12,20+age*21,12+age*9,'187,160,120',cloudAlpha*.44);
+     }
     }
    }
-   if(elapsed<.42){const f=elapsed/.42;g.globalAlpha=(1-f)*.65;g.strokeStyle='#e3c798';g.lineWidth=5*(1-f)+1;g.beginPath();g.ellipse(Math.min(length,r*.35),0,15+f*e.width,.25*e.width+f*e.width*.40,0,-Math.PI/2,Math.PI/2);g.stroke();}
+
   }
   g.restore();
  }
