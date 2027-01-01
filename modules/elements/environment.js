@@ -271,23 +271,21 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
        zone.warning=Math.max(0,zone.warning-dt);if(zone.warning===0)playSound?.(hazard.type+'_active');
      }else if(zone.remaining>0){
        zone.remaining=Math.max(0,zone.remaining-dt);
-       let tornadoTick=false;
-       if(hazard.type==='tornado'){const count=Math.max(1,Number(hazard.damage_ticks)||1),duration=Math.max(.5,Number(hazard.active_seconds)||3),interval=duration/count;zone.tornadoTick??=0;if(zone.tornadoTick<count&&duration-zone.remaining+1e-8>=zone.tornadoTick*interval){zone.tornadoTick++;tornadoTick=true;}}
        // Tremor is a single impact, not a repeated damage field.
        const impact=(hazard.type==='earth_tremor'||hazard.type==='piercing_spikes')&&!zone.impacted;
        if(impact)zone.impacted=true;
        for(const u of units){
          if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0) )continue;
-         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion)&&!((u.aerionGroundedUntil||0)>(u.aerionGroundedAt||0)),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+(hazard.type==='tornado'?0:Math.max(0,u.environmentStatus?.windLift||0));
+         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion)&&!((u.aerionGroundedUntil||0)>(u.aerionGroundedAt||0)),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+Math.max(0,u.environmentStatus?.windLift||0);
          const reach=hazard.vertical_reach||{},ground=reach.ground_height??10,upper=reach.air_height??ground;
          const factor=height<=ground?1:height<=upper?Math.max(0,Math.min(1,reach.air_factor??0)):0;
          if(factor<=0)continue;
          const dx=(u.x-zone.x)/zone.radius,dy=(u.y-zone.y)/(zone.radius*.48);
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='tornado'){
-             if(!tornadoTick)continue;
-             applyWindLift(u,Number(hazard.airborne_seconds)||1.4,Number(hazard.lift_height)||75,Number(hazard.dizzy_seconds)||1,'map',true);
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04)/Math.max(1,Number(hazard.damage_ticks)||1),'true','wind');
+             if(zone.caught.has(u))continue;zone.caught.add(u);
+             applyWindLift(u,Number(hazard.airborne_seconds)||1.4,Number(hazard.lift_height)||75,Number(hazard.dizzy_seconds)||1,'map');
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04),'true','wind');
            }else if(hazard.type==='piercing_spikes'){
              if(!impact||zone.caught.has(u))continue;
              zone.caught.add(u);if(!immuneToStatus(u)){const st=status(u);
