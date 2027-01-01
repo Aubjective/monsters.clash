@@ -861,7 +861,7 @@ h2{font-size:clamp(22px,2.8vw,30px);margin:10px 0 14px}
   <button id="battle-menu-home">Main Menu</button>
  </nav>
 </main>
-<script src="modules/elements/environment.js?v=20270102-sustained-vortex"></script>
+<script src="modules/elements/environment.js?v=20270102-map-single-hit"></script>
 <script src="modules/day-night/engine.js?v=20261213-original-night"></script>
 <script src="modules/characters/upgrades.js?v=20270101-aerion"></script>
 <script>
@@ -2280,8 +2280,7 @@ function renderStageInfo(){
   line('Bleeding',pct(hazard.bleed_max_hp_pct_per_second)+' Max HP / Second · '+hazard.bleed_duration_seconds+'s');
  }else if(hazard.type==='tornado'){
   line('Tornado',(hazard.zone_count||[1]).join('–')+' Zones');
-  line('Wind Damage / Tick',pct(hazard.damage_max_hp_pct/(hazard.damage_ticks||1))+' Max HP');
-  line('Damage Ticks',String(hazard.damage_ticks||1));
+  line('Wind Damage',pct(hazard.damage_max_hp_pct)+' Max HP');
   line('Airborne',hazard.airborne_seconds+'s');
   line('Dizzy',hazard.dizzy_seconds+'s after landing');
  }else if(hazard.type==='earth_tremor'){

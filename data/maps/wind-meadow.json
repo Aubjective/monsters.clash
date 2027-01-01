@@ -8,7 +8,7 @@
   "environment_theme": "highland_meadow",
   "background": "assets/backgrounds/whisper-meadow.webp",
   "layout": "standard_landscape_v2",
-  "description": "A windswept highland meadow where tornadoes repeatedly damage non-Wind units, hold susceptible targets airborne during contact and leave them dizzy after landing.",
+  "description": "A windswept highland meadow where tornadoes lift non-Wind units, deal damage and leave them dizzy after landing.",
   "modifier": {
     "outgoing_damage_bonus_pct": 0.15,
     "incoming_damage_reduction_pct": 0.1,
@@ -43,7 +43,6 @@
     "warning_seconds": 1,
     "active_seconds": 3,
     "damage_max_hp_pct": 0.04,
-    "damage_ticks": 6,
     "airborne_seconds": 1.4,
     "lift_height": 75,
     "dizzy_seconds": 1,
