@@ -3209,58 +3209,109 @@ function drawOphironEffects(g,groundPass=false){
     const strip=(upper,lower,fill)=>{
      g.fillStyle=fill;g.beginPath();smoothPath(upper,true);smoothPath(lower.slice().reverse(),false);g.closePath();g.fill();
     };
-    const surface=(side,amount)=>nodes.map(n=>[n.x,n.y+side*n.edge*taper(n.x)*amount*(side>0?.88:1)]);
-    const cross=(amount)=>nodes.map(n=>[n.x,n.y+n.half*taper(n.x)*amount]);
-    const dirt=g.createLinearGradient(0,-e.width*.70,0,e.width*.72);
-    dirt.addColorStop(0,'#ac946c');dirt.addColorStop(.37,'#9a7d58');dirt.addColorStop(.64,'#846447');dirt.addColorStop(1,'#a1815d');
-    g.globalAlpha=aftermath*.88;
-    strip(surface(-1,1),surface(1,1),dirt);
-    strip(surface(-1,1),cross(-1),'rgba(193,161,117,.18)');
-    strip(cross(1),surface(1,1),'rgba(62,43,29,.16)');
-    // Both main and branch cavities have three dimensional painted walls.
-    // Each surface is drawn along the complete path, with no transverse cuts.
-    const rent=(rim,centerY,width)=>{
-     const bright=g.createLinearGradient(0,centerY-width,0,centerY+width*.14);
-     bright.addColorStop(0,'#c2a783');bright.addColorStop(.25,'#a48660');bright.addColorStop(.65,'#78593e');bright.addColorStop(1,'#483225');
-     const shade=g.createLinearGradient(0,centerY,0,centerY+width);
-     shade.addColorStop(0,'#2a2018');shade.addColorStop(.55,'#503a2a');shade.addColorStop(1,'#8e6b49');
-     strip(rim(-1),rim(1),'#201710');
-     strip(rim(-1),rim(-.03),bright);
-     strip(rim(-.03),rim(.48),'#211710');
-     strip(rim(.48),rim(1),shade);
+    // Widen the actual cavity 20%, not the surrounding soil footprint.
+    const widthAt=n=>n.half*1.20*taper(n.x);
+    const cross=amount=>nodes.map(n=>[n.x,n.y+widthAt(n)*amount]);
+    const sample=x=>{
+     const q=Math.max(0,nodes.findIndex(n=>n.x>=x)-1),l=nodes[q],h=nodes[q+1]||l,f=clamp01((x-l.x)/Math.max(.001,h.x-l.x));
+     return {y:l.y+(h.y-l.y)*f,w:widthAt(l)+(widthAt(h)-widthAt(l))*f};
     };
-    // The side fissures have irregular curved tapers and exposed soil,
-    // rather than black strokes or separate straight-edged tiles.
-    const branch=(points,base)=>{
-     if(base<.15)return;
+    // Collect main, radial and subsidiary openings before painting any of
+    // their floors. They share one dark cavity layer at every intersection.
+    const rents=[{rim:cross,centerY:0,width:e.width*.42,seed:0}];
+    const branch=(points,base,id,parentWidth)=>{
+     if(base<.65||parentWidth<3.2)return;
      const first=points[0],last=points[points.length-1],dx=last[0]-first[0],dy=last[1]-first[1],d=Math.hypot(dx,dy);if(d<1)return;
      let nx=dy/d,ny=-dx/d;if(ny>0){nx=-nx;ny=-ny;}
+     // A branch may curve sideways, but its intermediate points must
+     // keep progressing toward its tip (no self-crossing at small sizes).
+     const ux=dx/d,uy=dy/d;
+     points=points.map((p,i)=>{if(i===0||i===3)return p;
+      const rx=p[0]-first[0],ry=p[1]-first[1],along=Math.max(d*(i===1?.22:.56),Math.min(d*(i===1?.44:.82),rx*ux+ry*uy)),side=Math.max(-d*.36,Math.min(d*.36,rx*nx+ry*ny));
+      return [first[0]+ux*along+nx*side,first[1]+uy*along+ny*side];
+     });
      const weights=[1,.87,.47,0];
      const rim=f=>points.map((p,i)=>[p[0]-nx*base*weights[i]*f,p[1]-ny*base*weights[i]*f]);
-     strip(rim(-1.45),rim(1.35),'#9b7a53');
-     rent(rim,(first[1]+last[1])/2,Math.max(base,d*.2));
+     rents.push({rim,centerY:(first[1]+last[1])/2,width:Math.max(base,d*.2),seed:id,junction:{x:first[0],y:first[1],r:Math.max(1.6,Math.min(base*.90,parentWidth*.65))}});
+     return {points,base,nx,ny,weights};
     };
     for(let i=0;i<knots.length-1;i++){
      const n=knots[i],next=knots[i+1],seg=next.x-n.x;
      for(const dir of [-1,1]){
       if(seed(i,dir+15)<.42)continue;
       const bx=n.x+seg*.38,scale=taper(bx);if(scale<.15)continue;
-      const cy=n.y+(next.y-n.y)*.38,by=cy+dir*n.half*scale*.76,skew=(seed(i,dir+16)-.5)*seg*2.4;
-      const tx=bx+skew,ty=cy+dir*n.edge*scale*(.83+seed(i,dir+17)*.35);
-      branch([[bx,by],[bx+skew*.26+dir*seg*.18,by+(ty-by)*.27],[bx+skew*.78-dir*seg*.14,by+(ty-by)*.68],[tx,ty]],Math.min(13,Math.max(3.3,n.half*.32))*scale);
+      const root=sample(bx),cy=root.y,by=cy+root.w*.20,skew=(seed(i,dir+16)-.5)*seg*2.4;
+      const tx=bx+skew,ty=cy+dir*n.edge*scale*(.87+seed(i,dir+17)*.36);
+      // Anchor both directions inside the MAIN floor, not at its outer lip.
+      const p=[[bx,by],[bx+skew*.26+dir*seg*.18,by+(ty-by)*.42],[bx+skew*.78-dir*seg*.14,by+(ty-by)*.76],[tx,ty]];
+      const primary=branch(p,Math.min(16,Math.max(4.0,n.half*.39))*scale,i*2+(dir>0?2:1),root.w);
+      // Occasional smaller forks begin inside the parent floor, never on
+      // the intact terrain. They taper quickly and use the same cut walls.
+      if(primary&&seed(i,dir+66)>.73&&Math.abs(ty-by)>primary.base*3){
+       const v=primary.points[1],w=primary.points[2],f=.52,childBase=primary.base*.44,ax=v[0]+(w[0]-v[0])*f-primary.nx*primary.base*.67*.20,ay=v[1]+(w[1]-v[1])*f-primary.ny*primary.base*.67*.20;
+       const dx=(seed(i,dir+67)>.5?1:-1)*Math.min(32,Math.abs(ty-by)*.48),dy=dir*Math.min(29,Math.abs(ty-by)*.28);
+       branch([[ax,ay],[ax+dx*.35,ay+dy*.24],[ax+dx*.72,ay+dy*.66],[ax+dx,ay+dy]],childBase,100+i*2+(dir>0?1:0),primary.base*.67);
+      }
      }
     }
-    // Scatter narrow radial cracks near the impact, so the origin merges
-    // into the terrain instead of stopping at a hard vertical edge.
     const reach=Math.min(length*.55,origin*1.2);
     if(reach>2){
      for(let k=0;k<5;k++){
       const a=Math.PI*.56+k*Math.PI*.22+(seed(k,58)-.5)*.24,dist=reach*(.55+seed(k,59)*.45),dx=Math.cos(a)*dist,dy=Math.sin(a)*dist*.72,bx=Math.min(origin*.38,length*.28);
-      const q=Math.max(0,nodes.findIndex(n=>n.x>=bx)-1),l=nodes[q],h=nodes[q+1]||l,by=l.y+(h.y-l.y)*(bx-l.x)/Math.max(.001,h.x-l.x);
-      branch([[bx,by],[bx+dx*.26+seed(k,60)*4,by+dy*.32],[bx+dx*.69-2,by+dy*.70],[bx+dx,by+dy]],Math.min(6.5,e.width*.075)*smooth(length/origin));
+      const root=sample(bx),by=root.y+root.w*.20;
+      branch([[bx,by],[bx+dx*.26+seed(k,60)*4,by+dy*.32],[bx+dx*.69-2,by+dy*.70],[bx+dx,by+dy]],Math.min(8,e.width*.09)*smooth(length/origin),200+k,root.w);
      }
     }
-    rent(cross,0,e.width*.35);
+    // A narrow irregular dirt lip and feathered local patches reveal the
+    // original battlefield instead of laying a large brown strip over it.
+    for(let i=0;i<nodes.length;i++){
+     const n=nodes[i],w=widthAt(n);if(w<1)continue;
+     for(const dir of [-1,1]){
+      const rad=Math.min(15,Math.max(2,w*.24))*(.7+seed(i,dir+75)*.6);
+      puff(n.x,n.y+dir*w,rad*1.5,rad*.65,'124,94,59',aftermath*.25);
+     }
+    }
+    for(const v of rents){
+     const rim=v.rim;
+     g.globalAlpha=aftermath*.23;
+     strip(rim(-1.32),rim(1.28),'#977b53');
+     g.globalAlpha=aftermath*.58;
+     strip(rim(-1.14),rim(1.12),'#947451');
+    }
+    // Composite wall facets before all the dark floors, so no wall or
+    // light-coloured rim can cross and close off a connected branch.
+    for(const v of rents){
+     const {rim,centerY,width}=v;
+     const bright=g.createLinearGradient(0,centerY-width,0,centerY+width*.14);
+     bright.addColorStop(0,'#b99a75');bright.addColorStop(.24,'#a1845e');bright.addColorStop(.67,'#76573b');bright.addColorStop(1,'#453025');
+     const shade=g.createLinearGradient(0,centerY,0,centerY+width);
+     shade.addColorStop(0,'#2a2018');shade.addColorStop(.55,'#503a2a');shade.addColorStop(1,'#8b6948');
+     g.globalAlpha=aftermath*.94;
+     strip(rim(-1),rim(1),'#503a29');
+     strip(rim(-1),rim(-.04),bright);
+     strip(rim(.48),rim(1),shade);
+    }
+    // Nonzero union: normalize winding for left/backward branches as well.
+    // A single fill keeps a uniform depth and opacity through every fork.
+    g.globalAlpha=aftermath*.96;g.fillStyle='#211710';g.beginPath();
+    for(const {rim,junction} of rents){
+     let upper=rim(-.08),lower=rim(.50),outline=upper.concat(lower.slice().reverse()),area=0;
+     for(let k=0;k<outline.length;k++){const a=outline[k],b=outline[(k+1)%outline.length];area+=a[0]*b[1]-b[0]*a[1];}
+     if(area<0){const old=upper;upper=lower;lower=old;}
+     smoothPath(upper,true);smoothPath(lower.slice().reverse(),false);g.closePath();
+     if(junction){const {x,y,r}=junction;g.moveTo(x+r,y);g.arc(x,y,r,0,Math.PI*2);g.closePath();}
+    }
+    g.fill('nonzero');
+    // Sparse broken soil facets outside the opening; avoid uniform flat
+    // bands or a bright outline. The existing flying rocks remain intact.
+    for(let i=1;i<nodes.length-1;i++){
+     const n=nodes[i],w=widthAt(n);if(w<5)continue;
+     for(const dir of [-1,1]){
+      if(seed(i,dir+79)<.64)continue;
+      const px=n.x+(seed(i,dir+80)-.5)*5,py=n.y+dir*w*(1.045+seed(i,dir+81)*.10),size=Math.min(9,w*.15)*( .7+seed(i,dir+82)*.55 );
+      g.globalAlpha=aftermath*.64;g.fillStyle=dir<0?'#ab8c64':'#70543c';g.beginPath();g.moveTo(px-size,py);g.lineTo(px-size*.14,py-dir*size*.45);g.lineTo(px+size*.77,py-dir*size*.12);g.lineTo(px+size*.30,py+dir*size*.42);g.closePath();g.fill();
+     }
+    }
     // Preserve the existing rock flight and smoke timing; vary spacing with
     // the new path and keep the fragments away from the tapered ends.
     for(let i=0;i<knots.length-1;i++){
