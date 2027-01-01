@@ -1,0 +1,69 @@
+{
+  "id": "f007",
+  "name": "Aerion",
+  "title": "The Skyborn",
+  "description": "An airborne winged lion guardian wielding the Galewing Sceptre. Aerion alternates between swift claw assaults and magical wind attacks.",
+  "series": "Wind",
+  "sheet": "assets/characters/aerion/aerion-sheet.webp",
+  "sheet_columns": 4,
+  "sheet_rows": 4,
+  "render_mode": "walker",
+  "movement": "flight",
+  "ai": {"locomotion": "fly", "elevation": "high_air", "flight_height": 76},
+  "max_hp": 2050,
+  "def": 16,
+  "res": 22,
+  "attributes": {"con": 11, "str": 13, "agi": 19, "int": 15},
+  "unlock_cost": 0,
+  "starter": true,
+  "ability": "Tempest Wings",
+  "abilities": [],
+  "visual_scale": 1.22,
+  "lobby_height": 195,
+  "move_speed": 13,
+  "walk_frame_distance": 4,
+  "recovery_action": "Heal",
+  "recovery_hp_per_bp": 20,
+  "ground_anchor": 301,
+  "elemental": {"primary": "wind", "stage_affinity_enabled": false, "status_immunities": ["wind"]},
+  "basic_attack": {
+    "type": "predator_assault", "damage_type": "physical", "range": 300,
+    "maximum_range": 390, "melee_range": 185, "width": 120,
+    "damage": 42, "magical_damage": 38,
+    "cooldown_seconds": 1.45, "minimum_interval_seconds": 0.55,
+    "animation_seconds": 0.90, "wind_animation_seconds": 0.52, "critical_chance": 0.05,
+    "critical_multiplier": 1.5, "air_execute_threshold": 0.15,
+    "grounded_seconds": 1.8, "minimum_dive_height": 18, "wind_speed": 650
+  },
+  "frames": {
+    "idle": 4, "idle_loop": [4,5], "walk": [0,1,2,3], "affected": 6, "defeat": 7,
+    "basic": [8,9,10], "dash": [8,9,10], "dive": [8,9,10], "wind": [13,14],
+    "ability1": [12,13,15], "ability2": [13,14,15], "ability3": [1,3,13,14,15]
+  },
+  "trait": {
+    "name": "Skyborn", "type": "skyborn", "icon": "wind",
+    "description": "Permanently airborne. Immune to Wind status and takes 50% less Wind damage.",
+    "wind_damage_reduction": 0.5,
+    "scaling": {"affects": [], "targets": "Self"}
+  },
+  "upgrades": {
+    "character_physical_attack": {"label":"Physical ATK","step":0.1,"cost":75},
+    "character_magical_attack": {"label":"Magical ATK","step":0.1,"cost":75}
+  },
+  "skill_catalog": [
+    {"category":"Normal Attack","name":"Predator's Assault","description":"Rushes close airborne enemies with lion claws, knocking them down or executing enemies at 15% HP or less. Dives and returns against ground enemies; at mid-range uses a magical wind attack from the Galewing Sceptre.","implemented":true,"icon":"physical","unlock_level":1,"scaling":{"affects":["Physical ATK","Magical ATK","Attack speed","Attack range","Critical chance","Critical damage","Penetration"],"targets":"Ground and air","damageType":"Physical / Magical Wind"}},
+    {"category":"Passive 1","id":"swift_current","name":"Swift Current","description":"Periodically increases movement, dash, dive and return speed. Does not change skill cooldown or attack damage.","implemented":true,"icon":"wind","unlock_level":1,"default_level":1,"max_level":8,"scaling":{"affects":["Skill level"],"targets":"Self"}},
+    {"category":"Passive 2","id":"echoing_gale","name":"Echoing Gale","description":"Periodically performs two consecutive adaptive normal attacks, selecting a new target if needed.","implemented":true,"icon":"wind","unlock_level":3,"default_level":1,"max_level":8,"scaling":{"affects":["Skill level","Physical ATK","Magical ATK","Critical chance","Penetration"],"targets":"Ground and air"}},
+    {"category":"Ability 1","id":"wind_barrier","name":"Wind Barrier","description":"Surrounds Aerion with a temporary protective wind aura that absorbs damage and repels nearby enemies.","implemented":true,"icon":"defence","unlock_level":1,"default_level":1,"max_level":8,"cast":"instant","cooldown":12,"scaling":{"affects":["Maximum HP","Skill level","Cooldown reduction"],"targets":"Self / Nearby enemies"}},
+    {"category":"Ability 2","id":"feather_shower","name":"Feather Shower","description":"Releases wind-infused feathers diagonally forward and downward towards enemies. Each feather damages the first enemy it strikes.","implemented":true,"icon":"wind","unlock_level":4,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":10,"scaling":{"affects":["Magical ATK","Skill level","Skill range","Penetration","Cooldown reduction"],"targets":"Ground and air below Aerion","damageType":"Magical Wind"}},
+    {"category":"Ability 3","id":"tempest_wings","name":"Tempest Wings","description":"Powerful wing flaps release three wind blasts, followed by a giant tornado that damages enemies in its path.","implemented":true,"icon":"ultimate","unlock_level":5,"default_level":1,"max_level":9007199254740991,"cast":"instant","cooldown":30,"scaling":{"affects":["Magical ATK","Skill level","Skill range","Skill radius","Penetration","Cooldown reduction"],"targets":"Ground and air","damageType":"Magical Wind"}}
+  ],
+  "skill_progression": {
+    "damage_per_level": 0.1,
+    "swift_current": {"period": 8,"duration": 3,"speed_bonus": 0.30,"bonus_per_level": 0.04,"maximum_bonus": 0.55},
+    "echoing_gale": {"period": 9,"minimum_period": 5.5,"period_reduction_per_level": 0.5,"attack_count": 2},
+    "wind_barrier": {"duration": 5,"shield_ratio": 0.20,"shield_per_level": 0.025,"maximum_shield_ratio": 0.375,"radius": 200,"knockback": 36,"pulse_interval": 0.6,"cast_duration": 0.42,"cooldown": 12,"minimum_cooldown": 8.4},
+    "feather_shower": {"range": 340,"maximum_range": 430,"duration": 0.9,"feathers": 7,"first_release": 0.22,"release_interval": 0.09,"speed": 620,"damage_multiplier": 0.58,"cooldown": 10,"minimum_cooldown": 7},
+    "tempest_wings": {"range": 490,"maximum_range": 620,"radius": 105,"maximum_radius": 150,"duration": 2.05,"blasts": 3,"first_blast": 0.30,"blast_interval": 0.30,"blast_damage_multiplier": 0.60,"tornado_delay": 1.42,"tornado_duration": 3.6,"tornado_ticks": 6,"tornado_damage_multiplier": 0.55,"cooldown": 30,"minimum_cooldown": 21}
+  }
+}
