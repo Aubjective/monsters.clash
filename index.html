@@ -3176,25 +3176,61 @@ function drawOphironEffects(g,groundPass=false){
   }else if(e.kind==='crack'){
    const wave=characterConfigs.ally.skill_progression.worldbreaker.wave_seconds,elapsed=t*e.duration,travel=Math.min(1,elapsed/wave),length=r*travel,step=27;
    const aftermath=Math.min(1,(1-t)*3),seed=(j,k)=>Math.sin(j*37.17+k*15.31)**2;
-   // A broad rent with separated shelves, exposed rock faces and branching cracks.
+   // Keep the existing crack network; each opening has a floor and two cut faces.
+   const poly=(points,fill)=>{g.fillStyle=fill;g.beginPath();g.moveTo(...points[0]);for(let i=1;i<points.length;i++)g.lineTo(...points[i]);g.closePath();g.fill();};
+   const cut=(x0,y0,x1,y1,w0,w1,axisX=x1-x0,axisY=y1-y0)=>{
+    const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<.08)return;
+    // Orient the cross-section toward the upper (lit) side of the ground,
+    // independently of the direction in which a branch grows.
+    const axisLength=Math.hypot(axisX,axisY)||1;let nx=axisY/axisLength,ny=-axisX/axisLength;if(ny>0){nx=-nx;ny=-ny;}
+    const at=(x,y,w,k)=>[x+nx*w*k,y+ny*w*k];
+    const top0=at(x0,y0,w0,1),top1=at(x1,y1,w1,1),bottom0=at(x0,y0,w0,-1),bottom1=at(x1,y1,w1,-1);
+    const far0=at(x0,y0,w0,.12),far1=at(x1,y1,w1,.12),near0=at(x0,y0,w0,-.46),near1=at(x1,y1,w1,-.46);
+    const mid=(x0+x1)/2,my=(y0+y1)/2,wide=Math.max(.1,(w0+w1)/2);
+    const face=g.createLinearGradient(mid+nx*wide,my+ny*wide,mid-nx*wide,my-ny*wide);
+    face.addColorStop(0,'#c4a784');face.addColorStop(.14,'#957654');face.addColorStop(.36,'#604635');face.addColorStop(.53,'#35251d');face.addColorStop(1,'#211b17');
+    poly([top0,top1,bottom1,bottom0],'#1c1511');
+    poly([top0,top1,far1,far0],face);
+    poly([far0,far1,near1,near0],'#211813');
+    const nearFace=g.createLinearGradient(mid-nx*wide*.46,my-ny*wide*.46,mid-nx*wide,my-ny*wide);
+    nearFace.addColorStop(0,'#30231b');nearFace.addColorStop(1,'#71523b');
+    poly([near0,near1,bottom1,bottom0],nearFace);
+    // Thin, tapered rock bevels are filled faces, never flat outline strokes.
+    poly([top0,top1,at(x1,y1,w1,.83),at(x0,y0,w0,.83)],'#c2a17b');
+   };
    for(let j=0;j<Math.ceil(length/step);j++){
     const px=j*step,seg=Math.min(step,length-px);if(seg<=0)continue;
-    const center=Math.sin(j*1.78)*e.width*.13,next=Math.sin((j+1)*1.78)*e.width*.13,half=e.width*(.22+seed(j,1)*.12),nextHalf=e.width*(.22+seed(j+1,1)*.12),edge=e.width*(.63+seed(j,2)*.37),nextEdge=e.width*(.63+seed(j+1,2)*.37),age=elapsed-px/r*wave;
+    const fraction=seg/step,center=Math.sin(j*1.78)*e.width*.13,nextCenter=Math.sin((j+1)*1.78)*e.width*.13,next=center+(nextCenter-center)*fraction;
+    const half=e.width*(.22+seed(j,1)*.12),endHalf=e.width*(.22+seed(j+1,1)*.12),nextHalf=half+(endHalf-half)*fraction,edge=e.width*(.63+seed(j,2)*.37),endEdge=e.width*(.63+seed(j+1,2)*.37),nextEdge=edge+(endEdge-edge)*fraction,age=elapsed-px/r*wave;
     g.globalAlpha=aftermath*.88;
-    // Disturbed ground around the cavity.
-    g.fillStyle='#947553';g.beginPath();g.moveTo(px,center-edge);g.lineTo(px+seg*.52,center-edge*.82);g.lineTo(px+seg,next-nextEdge);g.lineTo(px+seg,next+nextEdge*.78);g.lineTo(px+seg*.45,center+edge*(.78+seed(j,3)*.2));g.lineTo(px,center+edge*.78);g.closePath();g.fill();
-    // Dark opening and shaded far-facing cut layers.
-    g.fillStyle='#291f17';g.beginPath();g.moveTo(px,center-half);g.lineTo(px+seg,next-nextHalf);g.lineTo(px+seg,next+nextHalf);g.lineTo(px,center+half);g.closePath();g.fill();
-    const face=g.createLinearGradient(0,center-half,0,center+half);
-    face.addColorStop(0,'#c0a17a');face.addColorStop(.30,'#796044');face.addColorStop(.67,'#4b3627');face.addColorStop(1,'#201a16');
-    g.fillStyle=face;g.beginPath();g.moveTo(px,center-half);g.lineTo(px+seg,next-nextHalf);g.lineTo(px+seg,next+nextHalf*.22);g.lineTo(px+seg*.52,center-half*.04);g.lineTo(px,center+half*.22);g.closePath();g.fill();
-    g.strokeStyle='#c3a177';g.lineWidth=1.7;g.beginPath();g.moveTo(px,center-half);g.lineTo(px+seg,next-nextHalf);g.stroke();
-    // Angular subsidiary splits in both directions.
+    // Existing disturbed ground, with shallow painted shelves instead of flat colour.
+    const shelf=g.createLinearGradient(0,center-edge,0,center+edge);
+    shelf.addColorStop(0,'#b89b70');shelf.addColorStop(.4,'#947553');shelf.addColorStop(.72,'#826447');shelf.addColorStop(1,'#a1815d');
+    poly([[px,center-edge],[px+seg*.52,center-edge*.82],[px+seg,next-nextEdge],[px+seg,next+nextEdge*.78],[px+seg*.45,center+edge*(.78+seed(j,3)*.2)],[px,center+edge*.78]],shelf);
+    poly([[px,center-edge],[px+seg*.52,center-edge*.82],[px+seg,next-nextEdge],[px+seg,next-nextHalf*.93],[px+seg*.53,center-half*.88],[px,center-half*.93]],'rgba(192,160,116,.28)');
+    poly([[px,center+half],[px+seg,next+nextHalf],[px+seg,next+nextEdge*.78],[px+seg*.45,center+edge*(.78+seed(j,3)*.2)],[px,center+edge*.78]],'rgba(63,43,29,.20)');
+    // Same angular subsidiary splits, connected to the main opening. Their
+    // two tapered sections have the same shaded cross-section as the main rent.
     for(const dir of [-1,1]){
      if(seed(j,dir+15)<.42)continue;
      const skew=(seed(j,dir+16)-.5)*seg*2.4,tipX=px+seg*.45+skew,tipY=center+dir*edge*(.63+seed(j,dir+17)*.30);
-     g.fillStyle='#483325';g.beginPath();g.moveTo(px+seg*.45-3,center+dir*half);g.lineTo(px+seg*.45+5,center+dir*half);g.lineTo(tipX+skew*.35,center+dir*edge*.62);g.lineTo(tipX,tipY);g.lineTo(tipX+skew*.35-3,center+dir*edge*.62);g.closePath();g.fill();
+     const bx=px+seg*.45,by=center+dir*half*.83,mx=tipX+skew*.35-1.5,my=center+dir*edge*.62;
+     const bw=Math.min(4.5,half*.44)*Math.min(1,seg/5);
+     cut(bx,by,mx,my,bw,bw*.56,tipX-bx,tipY-by);cut(mx,my,tipX,tipY,bw*.56,0,tipX-bx,tipY-by);
     }
+    // A compact broken lip and a few shaded radial fractures at the original impact.
+    if(j===0){
+     const startRad=Math.min(e.width*.62,seg*1.1);
+     g.globalAlpha=aftermath*.88;
+     poly([[-startRad*.63,0],[-startRad*.42,-startRad*.68],[0,-half*1.2],[startRad*.36,-half*.72],[startRad*.36,half*.75],[0,half*1.26],[-startRad*.45,startRad*.55]],'#8c6d4d');
+     for(let k=0;k<5;k++){
+      const theta=Math.PI*.55+k*Math.PI*.23,reach=startRad*(.68+seed(k,21)*.32),dx=Math.cos(theta)*reach,dy=Math.sin(theta)*reach*.72;
+      cut(0,0,dx*.56,dy*.48,Math.min(half*.48,4.8)*fraction,Math.min(half*.26,2.6)*fraction,dx,dy);
+      cut(dx*.56,dy*.48,dx,dy,Math.min(half*.26,2.6)*fraction,0,dx,dy);
+     }
+     cut(-startRad*.58,0,px+seg*.30,center,0,half,1,0);
+    }
+    cut(px,center,px+seg,next,half,nextHalf,1,0);
     const flight=Math.max(0,Math.min(1,age/.84));
     for(let k=0;k<3;k++){
      const xx=px+seed(j,k+5)*seg+(seed(j,k+6)-.5)*flight*40,yy=center+(seed(j,k+9)-.5)*edge*1.75, lift=age<.84?Math.sin(Math.PI*flight)*(28+seed(j,k+10)*56):0,size=5+seed(j,k+11)*12;
@@ -3212,7 +3248,6 @@ function drawOphironEffects(g,groundPass=false){
   g.restore();
  }
 }
-
 function stepTowerDefense(dt){
  if(frenzyMode()){stepFrenzyDefence(dt);return;}
  const attack=CharacterUpgrades.attackStats(characterConfigs.ally,run,equipmentConfig);
