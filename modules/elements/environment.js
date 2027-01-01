@@ -72,10 +72,12 @@ function setStatusImmunity(u,enabled){
 }
 function immuneToStatus(u){return !!u?.statusImmune;}
 // Combat ailments are independent of map hazards. Refresh the strongest wound rather than stack it.
-function applyWindLift(u,duration,height,dizzy=0,source='combat'){
+function applyWindLift(u,duration,height,dizzy=0,source='combat',sustain=false){
  if(!(u?.hp>0&&duration>0)||immuneToStatus(u)||u.m?.elemental?.status_immunities?.includes('wind'))return false;
- const st=status(u);if(st.airborneTime>0)return false;
- st.airborneDuration=duration;st.airborneTime=duration;st.liftHeight=height;st.landingDizzy=dizzy;st.windSource=source;
+ const st=status(u),active=st.airborneTime>0;if(active&&!sustain)return false;
+ // Refresh time without resetting the monster's current height; smoothly hover until the final hit expires.
+ st.airborneDuration=Math.max(active?st.airborneDuration||0:0,duration);st.airborneTime=Math.max(active?st.airborneTime:0,duration);st.liftHeight=Math.max(active?st.liftHeight||0:0,height);st.landingDizzy=Math.max(active?st.landingDizzy||0:0,dizzy);st.windSource=active&&st.windSource==='combat'?'combat':source;st.windSustained=sustain;
+ if(!active)st.windLift=0;
  u.charge=null;u.walking=false;u.anim=null;u.projectileAction=null;return true;
 }
 function applyCombatBleed(u,totalDamage,duration){
@@ -235,7 +237,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
    s.paralysisImmunity=Math.max(0,(s.paralysisImmunity||0)-dt);
    if(s.airborneTime>0){
      if(!hazardsEnabled&&s.windSource!=='combat'){s.airborneTime=0;s.windLift=0;}
-     else {s.airborneTime=Math.max(0,s.airborneTime-dt);s.windLift=(s.liftHeight||0)*Math.sin(Math.PI*s.airborneTime/s.airborneDuration);
+     else {s.airborneTime=Math.max(0,s.airborneTime-dt);if(s.windSustained){const p=Math.min(1,s.airborneTime/.38),target=(s.liftHeight||0)*p*p*(3-2*p);s.windLift+=(target-(s.windLift||0))*(1-Math.exp(-dt*12));}else s.windLift=(s.liftHeight||0)*Math.sin(Math.PI*s.airborneTime/s.airborneDuration);
        if(!s.airborneTime){s.windLift=0;s.dizzyTime=Math.max(s.dizzyTime,s.landingDizzy||0);}
      }
    }
@@ -269,21 +271,23 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
        zone.warning=Math.max(0,zone.warning-dt);if(zone.warning===0)playSound?.(hazard.type+'_active');
      }else if(zone.remaining>0){
        zone.remaining=Math.max(0,zone.remaining-dt);
+       let tornadoTick=false;
+       if(hazard.type==='tornado'){const count=Math.max(1,Number(hazard.damage_ticks)||1),duration=Math.max(.5,Number(hazard.active_seconds)||3),interval=duration/count;zone.tornadoTick??=0;if(zone.tornadoTick<count&&duration-zone.remaining+1e-8>=zone.tornadoTick*interval){zone.tornadoTick++;tornadoTick=true;}}
        // Tremor is a single impact, not a repeated damage field.
        const impact=(hazard.type==='earth_tremor'||hazard.type==='piercing_spikes')&&!zone.impacted;
        if(impact)zone.impacted=true;
        for(const u of units){
          if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0) )continue;
-         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion)&&!((u.aerionGroundedUntil||0)>(u.aerionGroundedAt||0)),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+Math.max(0,u.environmentStatus?.windLift||0);
+         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion)&&!((u.aerionGroundedUntil||0)>(u.aerionGroundedAt||0)),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+(hazard.type==='tornado'?0:Math.max(0,u.environmentStatus?.windLift||0));
          const reach=hazard.vertical_reach||{},ground=reach.ground_height??10,upper=reach.air_height??ground;
          const factor=height<=ground?1:height<=upper?Math.max(0,Math.min(1,reach.air_factor??0)):0;
          if(factor<=0)continue;
          const dx=(u.x-zone.x)/zone.radius,dy=(u.y-zone.y)/(zone.radius*.48);
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='tornado'){
-             if(zone.caught.has(u))continue;zone.caught.add(u);
-             applyWindLift(u,Number(hazard.airborne_seconds)||1.4,Number(hazard.lift_height)||75,Number(hazard.dizzy_seconds)||1,'map');
-             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04),'true','wind');
+             if(!tornadoTick)continue;
+             applyWindLift(u,Number(hazard.airborne_seconds)||1.4,Number(hazard.lift_height)||75,Number(hazard.dizzy_seconds)||1,'map',true);
+             if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04)/Math.max(1,Number(hazard.damage_ticks)||1),'true','wind');
            }else if(hazard.type==='piercing_spikes'){
              if(!impact||zone.caught.has(u))continue;
              zone.caught.add(u);if(!immuneToStatus(u)){const st=status(u);
@@ -351,11 +355,11 @@ function getHazard(){return hazard;}
 function renderTornado(ctx,x,y,r,h,t,{fade=1,seed=0,spin=3.2,strong=false,grass=false}={}){
  if(fade<=0||r<=0||h<=0)return;
  const radius=z=>r*(.13+.74*Math.pow(Math.max(0,z),.78)),bend=z=>r*.11*z*Math.sin(t*1.25+z*3+seed),angle=t*spin+seed;
- const rgba=(rgb,a)=>'rgba('+rgb+','+a+')',dark=strong?'41,79,73':'106,142,126',mid=strong?'78,133,118':'157,192,171',light=strong?'197,236,218':'237,250,229';
+ const rgba=(rgb,a)=>'rgba('+rgb+','+a+')',dark=strong?'9,17,18':'106,142,126',mid=strong?'39,57,55':'157,192,171',light=strong?'158,195,178':'237,250,229';
  ctx.save();ctx.translate(x,y);ctx.globalAlpha*=fade;ctx.lineCap='round';ctx.lineJoin='round';
  // Ground contact and a continuous translucent funnel core.
  ctx.save();ctx.scale(1,.25);const dust=ctx.createRadialGradient(0,0,0,0,0,r*.64);dust.addColorStop(0,rgba(dark,.35));dust.addColorStop(1,rgba(dark,0));ctx.fillStyle=dust;ctx.fillRect(-r*.64,-r*.64,r*1.28,r*1.28);ctx.restore();
- const core=ctx.createLinearGradient(-r,0,r,0);core.addColorStop(0,rgba(dark,0));core.addColorStop(.25,rgba(dark,strong?.49:.24));core.addColorStop(.52,rgba(mid,strong?.57:.30));core.addColorStop(.78,rgba(light,strong?.37:.25));core.addColorStop(1,rgba(light,0));
+ const core=ctx.createLinearGradient(-r,0,r,0);core.addColorStop(0,rgba(dark,0));core.addColorStop(.25,rgba(dark,strong?.82:.24));core.addColorStop(.52,rgba(mid,strong?.74:.30));core.addColorStop(.78,rgba(light,strong?.37:.25));core.addColorStop(1,rgba(light,0));
  ctx.fillStyle=core;ctx.beginPath();
  for(let i=0;i<=32;i++){const z=i/32,px=bend(z)-radius(z),py=-z*h;if(!i)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
  for(let i=32;i>=0;i--){const z=i/32;ctx.lineTo(bend(z)+radius(z),-z*h);}ctx.closePath();ctx.fill();
@@ -374,7 +378,7 @@ function renderTornado(ctx,x,y,r,h,t,{fade=1,seed=0,spin=3.2,strong=false,grass=
     if(points.length<2){points.length=0;return;}
     const first=points[0],last=points[points.length-1],z=(first.z+last.z)/2;
     const grad=ctx.createLinearGradient(-r,-z*h,r,-z*h);
-    grad.addColorStop(0,rgba(front?mid:dark,0));grad.addColorStop(.22,rgba(front?mid:dark,front?.62:.25));grad.addColorStop(.55,rgba(front?light:mid,front?(strong?.82:.74):.34));grad.addColorStop(.85,rgba(front?mid:dark,front?.56:.23));grad.addColorStop(1,rgba(front?mid:dark,0));
+    grad.addColorStop(0,rgba(front?mid:dark,0));grad.addColorStop(.22,rgba(front?mid:dark,front?(strong?.84:.62):(strong?.54:.25)));grad.addColorStop(.55,rgba(front?(strong&&j%3!==0?mid:light):mid,front?(strong?.87:.74):.34));grad.addColorStop(.85,rgba(front?mid:dark,front?.56:.23));grad.addColorStop(1,rgba(front?mid:dark,0));
     ctx.fillStyle=grad;ctx.beginPath();
     for(const [i,p] of points.entries()){const q=points[Math.min(points.length-1,i+1)],prev=points[Math.max(0,i-1)],dx=q.x-prev.x,dy=q.y-prev.y,len=Math.hypot(dx,dy)||1,w=p.w*Math.min(1,(i+1)/3,(points.length-i)/3);const x=p.x-dy/len*w,y=p.y+dx/len*w;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
     for(let i=points.length-1;i>=0;i--){const p=points[i],q=points[Math.min(points.length-1,i+1)],prev=points[Math.max(0,i-1)],dx=q.x-prev.x,dy=q.y-prev.y,len=Math.hypot(dx,dy)||1,w=p.w*Math.min(1,(i+1)/3,(points.length-i)/3);ctx.lineTo(p.x+dy/len*w,p.y-dx/len*w);}
