@@ -268,7 +268,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
        if(impact)zone.impacted=true;
        for(const u of units){
          if(!u||u.hp<=0||matchesElement(u)||u.environmentAge<(Number(hazard.minimum_spawn_age_seconds)||0) )continue;
-         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+Math.max(0,u.environmentStatus?.windLift||0);
+         const ai=u.m?.ai,airborne=['fly','float'].includes(ai?.locomotion)&&!((u.aerionGroundedUntil||0)>(u.aerionGroundedAt||0)),height=Math.max(0,airborne?(Number(ai.flight_height)||65)+Math.sin(u.phase||0)*6:0)+Math.max(0,Number(u.environmentLift)||0)+Math.max(0,u.environmentStatus?.windLift||0);
          const reach=hazard.vertical_reach||{},ground=reach.ground_height??10,upper=reach.air_height??ground;
          const factor=height<=ground?1:height<=upper?Math.max(0,Math.min(1,reach.air_factor??0)):0;
          if(factor<=0)continue;
@@ -276,7 +276,7 @@ function update(dt,units,applyDamage,playSound,frontline=236,worldRight=925,grou
          if(dx*dx+dy*dy<=1){
            if(hazard.type==='tornado'){
              if(zone.caught.has(u))continue;zone.caught.add(u);
-             if(!immuneToStatus(u)){const st=status(u),duration=Number(hazard.airborne_seconds)||1.4;
+             if(!immuneToStatus(u)&&!u.m?.elemental?.status_immunities?.includes('wind')){const st=status(u),duration=Number(hazard.airborne_seconds)||1.4;
              st.airborneDuration=duration;st.airborneTime=duration;st.liftHeight=Number(hazard.lift_height)||75;st.landingDizzy=Number(hazard.dizzy_seconds)||1;
              u.charge=null;u.walking=false;u.anim=null;}
              if(typeof applyDamage==='function')applyDamage(u,u.maxhp*(Number(hazard.damage_max_hp_pct)||.04),'true','wind');

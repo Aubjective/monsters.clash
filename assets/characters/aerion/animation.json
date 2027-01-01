@@ -1,0 +1,11 @@
+{
+  "name": "Aerion",
+  "sheet": "aerion-sheet.png",
+  "source_dimensions": [1254, 1254],
+  "columns": 4,
+  "rows": 4,
+  "layout": "Original unmodified refined sheet; equal logical cells",
+  "frame_indexing": "Zero-based, row-major; runtime mappings in equipment/characters/f007.json",
+  "reserved_frames": [11],
+  "notes": "Both dash and dive use frame 10 (row 3, column 3). Frame 11 (row 3, column 4) remains stored and is not selected."
+}
