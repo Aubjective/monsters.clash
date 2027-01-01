@@ -158,10 +158,12 @@
       "name": "Swift Current",
       "description": "Periodically increases movement, dash, dive and return speed. Does not change skill cooldown or attack damage.",
       "implemented": true,
-      "icon": "wind",
+      "icon": "charge",
       "unlock_level": 1,
       "default_level": 1,
-      "max_level": 8,
+      "max_level": 26,
+      "activation": "timed_auto",
+      "charge_display": {"timer": "swift_current"},
       "scaling": {
         "affects": [
           "Skill level"
@@ -178,7 +180,9 @@
       "icon": "wind",
       "unlock_level": 3,
       "default_level": 1,
-      "max_level": 8,
+      "max_level": 36,
+      "activation": "timed_auto",
+      "charge_display": {"timer": "echoing_gale"},
       "scaling": {
         "affects": [
           "Skill level",
@@ -199,7 +203,7 @@
       "icon": "defence",
       "unlock_level": 1,
       "default_level": 1,
-      "max_level": 8,
+      "max_level": 36,
       "cast": "instant",
       "cooldown": 12,
       "scaling": {
@@ -267,19 +271,19 @@
       "period": 8,
       "duration": 3,
       "speed_bonus": 0.3,
-      "bonus_per_level": 0.04,
+      "bonus_per_level": 0.01,
       "maximum_bonus": 0.55
     },
     "echoing_gale": {
       "period": 9,
       "minimum_period": 5.5,
-      "period_reduction_per_level": 0.5,
+      "period_reduction_per_level": 0.1,
       "attack_count": 2
     },
     "wind_barrier": {
       "duration": 5,
       "shield_ratio": 0.2,
-      "shield_per_level": 0.025,
+      "shield_per_level": 0.005,
       "maximum_shield_ratio": 0.375,
       "radius": 200,
       "knockback": 36,
